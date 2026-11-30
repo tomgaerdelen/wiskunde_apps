@@ -590,7 +590,7 @@ function toonLijst() {
   const lijst = window.REM_LIJST || {};
   const pk = portaalKlas();
   if (!KLAS) KLAS = pk || (new URLSearchParams(location.search).get('klas')) || '';
-  let h = `<h1>Remediëring</h1><p class="sub">Na elke toets kan je hier tien oefeningen maken over de leerstof van die toets. Je ziet je resultaat pas als je het pdf-rapport maakt. Dat rapport stuur je door via Smartschool of Teams.</p>`;
+  let h = `<h1>Remediëring</h1><p class="sub">Na elke toets kan je hier tien oefeningen maken over de leerstof van die toets. Je ziet je resultaat pas als je het pdf-rapport maakt. Vraagt je leerkracht deze remediëring, dan komt het rapport automatisch bij je leerkracht. Oefen je uit jezelf, stuur het dan door via Smartschool of Teams.</p>`;
   if (!pk) {
     h += `<div class="klaskeuze">${KLASSEN.map(k => `<button class="knop ${k === KLAS ? '' : 'licht'} klein" onclick="KLAS='${k}';toonLijst()">${k}</button>`).join('')}</div>`;
   }
