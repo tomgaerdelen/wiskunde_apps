@@ -79,13 +79,13 @@ REM_REGISTREER({
       opgave: 'Stel de tekentabel op van $f(x)=(x+2)(x-1)^2(3-x)$.',
       velden: [{ type: 'teken', x: ['-2', '1', '3'], ok: '-0+0+0-', check: { tekenVan: '(x+2)*(x-1)^2*(3-x)' } }],
       tip: 'Kijk naar de hoogstegraadsterm: $x\\cdot x^2\\cdot(-x)=-x^4$. Een dubbele nulwaarde geeft geen tekenwissel.',
-      uitwerking: 'Nulwaarden: $-2$ (enkel), $1$ (dubbel), $3$ (enkel).\nHelemaal rechts: teken van $-x^4$ is $-$. Van rechts naar links wisselt het teken bij een enkele nulwaarde, niet bij de dubbele.\n$x \\,|\\, -2 \\quad 1 \\quad 3$\n$f(x) \\,|\\, - \\;0\\; + \\;0\\; + \\;0\\; -$'
+      uitwerking: 'Nulwaarden: $-2$ (enkel), $1$ (dubbel), $3$ (enkel).\nHelemaal rechts: teken van $-x^4$ is $-$. Van rechts naar links wisselt het teken bij een enkele nulwaarde, niet bij de dubbele.\n$\\begin{array}{c|ccccccc} x &  & -2 &  & 1 &  & 3 &  \\\\[2pt] \\hline f(x) & - & 0 & + & 0 & + & 0 & - \\end{array}$'
     },
     {
       id: 'q10', onderwerp: 'Ongelijkheid oplossen',
       opgave: 'Los op met de tekentabel van de vorige oefening: $(x+2)(x-1)^2(3-x)>0$.',
       velden: [{ type: 'interval', label: '$x\\in$', ok: ']-2;1[U]1;3[', check: { teken: { f: '(x+2)*(x-1)^2*(3-x)', rel: '>0' } } }],
-      uitwerking: 'Positief tussen $-2$ en $3$, maar in $x=1$ is $f(x)=0$ en dat voldoet niet aan "$>0$".\n$x\\in\\,]-2,1[\\,\\cup\\,]1,3[$',
+      uitwerking: 'Positief tussen $-2$ en $3$, maar in $x=1$ is $f(x)=0$ en dat voldoet niet aan "$>0$".\n$x\\in\\,\\mathopen{]}-2\\,;\\,1\\mathclose{[}\\,\\cup\\,\\mathopen{]}1\\,;\\,3\\mathclose{[}$',
       les: 'Bij een strikte ongelijkheid vallen alle nulwaarden weg, ook de dubbele.'
     }
   ]
