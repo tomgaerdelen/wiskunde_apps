@@ -25,8 +25,8 @@ REM_REGISTREER({
           waarom: ['Na vereenvoudigen blijft er geen factor $x+1$ in de noemer: geen V.A.', '', '$-1$ hoort niet bij het domein, dus het kan geen nulwaarde zijn.', 'De limiet in $-1$ is $\\frac{-2}{-1}=2$, niet 0.'] },
         { type: 'getal', label: 'Vergelijking van de V.A.: $x=$', ok: '0' }
       ],
-      uitwerking: '$f(x)=\\dfrac{(x-1)(x+1)}{x(x+1)}$, $\\text{dom } f=\\text{IR}\\setminus\\{-1,0\\}$\n$\\displaystyle\\lim_{x\\to -1}\\frac{x-1}{x}=\\frac{-2}{-1}=2$: perforatie $(-1,2)$\n$\\displaystyle\\lim_{x\\to 0}\\frac{x-1}{x}=\\frac{-1}{0}=\\pm\\infty$: V.A. $x=0$' },
-    { id: 'q6', onderwerp: 'Gemiddelde verandering', opgave: 'Bereken de gemiddelde verandering van $f(x)=x^2-3x$ over het interval $[1,4]$.',
+      uitwerking: '$f(x)=\\dfrac{(x-1)(x+1)}{x(x+1)}$, $\\text{dom } f=\\text{IR}\\setminus\\{-1\\,;\\,0\\}$\n$\\displaystyle\\lim_{x\\to -1}\\frac{x-1}{x}=\\frac{-2}{-1}=2$: perforatie $(-1,2)$\n$\\displaystyle\\lim_{x\\to 0}\\frac{x-1}{x}=\\frac{-1}{0}=\\pm\\infty$: V.A. $x=0$' },
+    { id: 'q6', onderwerp: 'Gemiddelde verandering', opgave: 'Bereken de gemiddelde verandering van $f(x)=x^2-3x$ over het interval $[1\\,;\\,4]$.',
       velden: [{ type: 'getal', label: '$\\dfrac{\\Delta y}{\\Delta x}=$', ok: '2', check: { waarde: '((16-12)-(1-3))/3' } }],
       uitwerking: '$\\dfrac{\\Delta y}{\\Delta x}=\\dfrac{f(4)-f(1)}{4-1}=\\dfrac{4-(-2)}{3}=2$' },
     { id: 'q7', onderwerp: 'Afgeleide met de definitie', opgave: 'Gegeven: $f(x)=3x^2-x$.',
