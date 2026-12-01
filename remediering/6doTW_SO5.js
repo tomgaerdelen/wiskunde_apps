@@ -4,11 +4,11 @@ REM_REGISTREER({
   vragen: [
     { id: 'q1', onderwerp: 'Domein (1)', opgave: 'Bepaal het domein van $f(x)=\\text{Bgsin}(2x-3)$.',
       velden: [{ type: 'interval', label: '$\\text{dom } f=$', ok: '[1;2]' }],
-      uitwerking: '$-1\\leq 2x-3\\leq 1 \\iff 2\\leq 2x\\leq 4 \\iff 1\\leq x\\leq 2$\n$\\text{dom } f=[1,2]$' },
+      uitwerking: '$-1\\leq 2x-3\\leq 1 \\iff 2\\leq 2x\\leq 4 \\iff 1\\leq x\\leq 2$\n$\\text{dom } f=[1\\,;\\,2]$' },
     { id: 'q2', onderwerp: 'Domein (2)', opgave: 'Bepaal het domein van $f(x)=\\text{Bgsin}\\left(\\dfrac{x+1}{x}\\right)$.',
-      velden: [{ type: 'interval', label: '$\\text{dom } f=$', ok: ']-inf;-1/2]' }],
+      velden: [{ type: 'interval', label: '$\\text{dom } f=$', ok: ']-inf;-1/2]', toon: '$\\left]-\\infty\\,;\\,-\\frac{1}{2}\\right]$' }],
       tip: 'Los de twee ongelijkheden $\\frac{x+1}{x}\\leq 1$ en $\\frac{x+1}{x}\\geq -1$ apart op (alles naar links, gelijke noemer, tekentabel) en neem de doorsnede.',
-      uitwerking: '$\\dfrac{x+1}{x}\\leq 1 \\iff \\dfrac{1}{x}\\leq 0 \\iff x<0$\n$\\dfrac{x+1}{x}\\geq -1 \\iff \\dfrac{2x+1}{x}\\geq 0 \\iff x\\leq -\\frac{1}{2}$ of $x>0$\nDoorsnede: $\\text{dom } f=\\left]-\\infty,-\\frac{1}{2}\\right]$' },
+      uitwerking: '$\\dfrac{x+1}{x}\\leq 1 \\iff \\dfrac{1}{x}\\leq 0 \\iff x<0$\n$\\dfrac{x+1}{x}\\geq -1 \\iff \\dfrac{2x+1}{x}\\geq 0 \\iff x\\leq -\\frac{1}{2}$ of $x>0$\nDoorsnede: $\\text{dom } f=\\left]-\\infty\\,;\\,-\\frac{1}{2}\\right]$' },
     { id: 'q3', onderwerp: 'Afgeleide van Bgsin', opgave: 'Bereken: $D\\,\\text{Bgsin}(x^2)$. Typ Bgsin als bgsin.',
       velden: [{ type: 'expr', label: '$f\'(x)=$', ok: '2x/sqrt(1-x^4)', dom: [-0.9, 0.9], check: { afgVan: 'bgsin(x^2)' } }],
       uitwerking: '$\\dfrac{1}{\\sqrt{1-(x^2)^2}}\\cdot 2x=\\dfrac{2x}{\\sqrt{1-x^4}}$' },
@@ -33,7 +33,7 @@ REM_REGISTREER({
         { type: 'verz', label: '$x$-waarden van de extrema:', ok: ['-1', '1'], check: { vgl: '1-2/(1+x^2)=0', bereik: [-10, 10] } },
         { type: 'getal', label: 'Relatief maximum (exact): $y=$', ok: '-1+pi/2', check: { waarde: '-1-2*bgtan(-1)' } }
       ],
-      uitwerking: '$f\'(x)=1-\\dfrac{2}{1+x^2}=\\dfrac{x^2-1}{1+x^2}$\n$f\'$: $+\\;0\\;-\\;0\\;+$ met nulwaarden $-1$ en $1$\nMAX in $x=-1$: $f(-1)=-1-2\\cdot\\left(-\\frac{\\pi}{4}\\right)=-1+\\frac{\\pi}{2}$\nMIN in $x=1$: $f(1)=1-\\frac{\\pi}{2}$' },
+      uitwerking: '$f\'(x)=1-\\dfrac{2}{1+x^2}=\\dfrac{x^2-1}{1+x^2}$\n$\\begin{array}{c|ccccc} x &  & -1 &  & 1 &  \\\\[2pt] \\hline f^{\\prime}(x) & + & 0 & - & 0 & + \\end{array}$\nMAX in $x=-1$: $f(-1)=-1-2\\cdot\\left(-\\frac{\\pi}{4}\\right)=-1+\\frac{\\pi}{2}$\nMIN in $x=1$: $f(1)=1-\\frac{\\pi}{2}$' },
     { id: 'q10', onderwerp: 'Schuine asymptoot', opgave: 'Geef de schuine asymptoot van $f(x)=x-2\\,\\text{Bgtan}\\,x$ voor $x\\to+\\infty$.',
       velden: [{ type: 'expr', label: 'S.A.: $y=$', ok: 'x-pi' }],
       uitwerking: '$\\displaystyle\\lim_{x\\to+\\infty}\\text{Bgtan}\\,x=\\frac{\\pi}{2}$, dus $f(x)-(x-\\pi)\\to 0$\nS.A. $y=x-\\pi$ (en voor $x\\to-\\infty$: $y=x+\\pi$)' }
