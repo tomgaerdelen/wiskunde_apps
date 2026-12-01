@@ -19,7 +19,7 @@ REM_REGISTREER({
       velden: [{ type: 'getal', label: 'Limiet $=$', ok: '1/2', check: { lim: { f: '1/x-1/(e^x-1)', a: 0, kant: '+' } } }],
       tip: 'Zet op gelijke noemer: $\\dfrac{e^x-1-x}{x(e^x-1)}$. Daarna (twee keer) l\'Hôpital.',
       uitwerking: '$\\displaystyle\\lim\\frac{e^x-1-x}{x(e^x-1)}$ $\\left(\\frac{0}{0}\\right)$, H: $\\displaystyle\\lim\\frac{e^x-1}{e^x-1+xe^x}$ $\\left(\\frac{0}{0}\\right)$, H: $\\displaystyle\\lim\\frac{e^x}{2e^x+xe^x}=\\frac{1}{2}$' },
-    { id: 'q6', onderwerp: '$1^\\infty$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to +\\infty}\\left(1+\\frac{3}{x}\\right)^x$. Typ het antwoord exact (bv. e^3).',
+    { id: 'q6', onderwerp: '$1^\\infty$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to +\\infty}\\left(1+\\frac{3}{x}\\right)^x$. Typ het antwoord exact (bv. e^5).',
       velden: [{ type: 'getal', label: 'Limiet $=$', ok: 'e^3', check: { lim: { f: '(1+3/x)^x', a: 'inf' } } }],
       uitwerking: '$\\left(1+\\frac{3}{x}\\right)^x=e^{x\\ln\\left(1+\\frac{3}{x}\\right)}$\n$\\displaystyle\\lim x\\ln\\left(1+\\frac{3}{x}\\right)=\\lim\\frac{\\ln(1+\\frac{3}{x})}{\\frac{1}{x}}$ ($\\frac{0}{0}$), H: $\\displaystyle\\lim\\frac{\\frac{-3/x^2}{1+3/x}}{-1/x^2}=\\lim\\frac{3}{1+\\frac{3}{x}}=3$\nLimiet $=e^3$' },
     { id: 'q7', onderwerp: '$0^0$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0^+} x^x$',
