@@ -27,7 +27,7 @@ REM_REGISTREER({
       fig: { x: [-3, 6], y: [-10, 4], sy: 2, ly: 2, krommen: [{ f: 'x^3/3-x^2-3x' }] },
       velden: [{ type: 'teken', x: ['-1', '3'], rij: "f'(x)", ok: '+0-0+', check: { tekenVan: 'x^2-2x-3' } }],
       tip: 'Waar $f$ stijgt, is $f\'>0$. Waar $f$ daalt, is $f\'<0$. In een top is $f\'=0$.',
-      uitwerking: '$f$ stijgt tot $x=-1$ (max), daalt tot $x=3$ (min), stijgt daarna.\n$x \\,|\\, -1 \\quad 3$\n$f\'(x) \\,|\\, + \\;0\\; - \\;0\\; +$' },
+      uitwerking: '$f$ stijgt tot $x=-1$ (max), daalt tot $x=3$ (min), stijgt daarna.\n$\\begin{array}{c|ccccc} x &  & -1 &  & 3 &  \\\\[2pt] \\hline f^{\\prime}(x) & + & 0 & - & 0 & + \\end{array}$' },
     { id: 'q8', onderwerp: 'Van $f\'$ naar $f$', opgave: 'Hieronder zie je de grafiek van de **afgeleide** $f\'$ (niet van $f$!).',
       fig: { x: [-4, 3], y: [-4, 4], ynaam: "f'", krommen: [{ f: '-(x-1)(x+2)' }] },
       velden: [
