@@ -7,7 +7,7 @@ REM_REGISTREER({
         { type: 'interval', label: '$\\text{dom } f=$', ok: ']0;+inf[' },
         { type: 'getal', label: 'Nulwaarde (exact): $x=$', ok: 'e^2', check: { waarde: 'e^2' } }
       ],
-      uitwerking: '$\\ln x$ bestaat voor $x>0$: $\\text{dom } f=]0,+\\infty[$\n$2-\\ln x=0 \\iff \\ln x=2 \\iff x=e^2$' },
+      uitwerking: '$\\ln x$ bestaat voor $x>0$: $\\text{dom } f=\\mathopen{]}0\\,;\\,+\\infty\\mathclose{[}$\n$2-\\ln x=0 \\iff \\ln x=2 \\iff x=e^2$' },
     { id: 'q2', onderwerp: 'Asymptoten via limieten', opgave: 'Nog steeds $f(x)=\\dfrac{2-\\ln x}{x}$.',
       velden: [
         { type: 'getal', label: '$\\displaystyle\\lim_{x\\to 0^+} f(x)=$', ok: 'inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '(2-ln(x))/x', a: 0, kant: '+' } } },
@@ -34,7 +34,7 @@ REM_REGISTREER({
       uitwerking: '$f\'(x)=a\\,e^{bx}(1+bx)$\n$f\'(1)=0 \\iff 1+b=0 \\iff b=-1$\n$f(1)=2 \\iff a\\,e^{-1}=2 \\iff a=2e$' },
     { id: 'q6', onderwerp: 'Tekenverloop', opgave: 'Stel de tekentabel op van $f(x)=(x^2-4)e^x$.',
       velden: [{ type: 'teken', x: ['-2', '2'], ok: '+0-0+', check: { tekenVan: '(x^2-4)e^x' } }],
-      uitwerking: '$e^x>0$, dus het teken is dat van $x^2-4=(x-2)(x+2)$.\n$x \\,|\\, -2 \\quad 2$\n$f(x) \\,|\\, + \\;0\\; - \\;0\\; +$' },
+      uitwerking: '$e^x>0$, dus het teken is dat van $x^2-4=(x-2)(x+2)$.\n$\\begin{array}{c|ccccc} x &  & -2 &  & 2 &  \\\\[2pt] \\hline f(x) & + & 0 & - & 0 & + \\end{array}$' },
     { id: 'q7', onderwerp: 'Groeiconstante', opgave: 'Een bacteriecultuur groeit volgens $N\'(t)=k\\cdot N(t)$ en verdubbelt elke 3 uur. Bepaal $k$ (exact of op 0,001).',
       velden: [{ type: 'getal', label: '$k=$', ok: 'ln(2)/3', tol: 0.0006 }],
       uitwerking: '$N(t)=N_0e^{kt}$\n$N(3)=2N_0 \\iff e^{3k}=2 \\iff k=\\dfrac{\\ln 2}{3}\\approx 0{,}231$' },
@@ -49,6 +49,6 @@ REM_REGISTREER({
       uitwerking: '$f\'(x)=(1-x)e^{-x}$, $f\'\'(x)=-e^{-x}-(1-x)e^{-x}=(x-2)e^{-x}$\n$f\'\'$ wisselt van teken in $x=2$: B.P. $\\left(2,\\frac{2}{e^2}\\right)$' },
     { id: 'q10', onderwerp: 'Domein van een log-functie', opgave: 'Bepaal het domein van $f(x)=\\ln(x^2-4x+3)$.',
       velden: [{ type: 'interval', label: '$\\text{dom } f=$', ok: ']-inf;1[U]3;+inf[', check: { teken: { f: 'x^2-4x+3', rel: '>0' } } }],
-      uitwerking: '$x^2-4x+3>0 \\iff (x-1)(x-3)>0$\n$\\text{dom } f=]-\\infty,1[\\cup]3,+\\infty[$' }
+      uitwerking: '$x^2-4x+3>0 \\iff (x-1)(x-3)>0$\n$\\text{dom } f=\\mathopen{]}-\\infty\\,;\\,1\\mathclose{[}\\cup\\mathopen{]}3\\,;\\,+\\infty\\mathclose{[}$' }
   ]
 });
