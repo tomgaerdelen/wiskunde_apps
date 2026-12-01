@@ -6,21 +6,21 @@ REM_REGISTREER({
       id: 'q1', onderwerp: 'Domein en nulwaarden',
       opgave: 'Gegeven: $f(x)=\\dfrac{x^2-9}{x^2+2x}$.',
       velden: [
-        { type: 'interval', label: '$\\text{dom } f=$', ok: 'IR\\{-2;0}' },
+        { type: 'interval', label: '$\\text{dom } f=$', ok: 'IR\\{-2;0}', toon: '$\\text{IR}\\setminus\\{-2\\,;\\,0\\}$' },
         { type: 'verz', label: 'Nulwaarden:', ok: ['-3', '3'], check: { vgl: '(x^2-9)/(x^2+2x)=0', bereik: [-10, 10] } }
       ],
       tip: 'Domein: de noemer mag niet 0 zijn. Nulwaarden: de teller is 0 (en de $x$ hoort bij het domein).',
       hulp: null,
-      uitwerking: 'Noemer: $x^2+2x=x(x+2)=0 \\iff x=0$ of $x=-2$\n$\\text{dom } f=\\mathbb{R}\\setminus\\{-2,0\\}$\nTeller: $x^2-9=0 \\iff x=-3$ of $x=3$ (beide in het domein)\nNulwaarden: $-3$ en $3$'
+      uitwerking: 'Noemer: $x^2+2x=x(x+2)=0 \\iff x=0$ of $x=-2$\n$\\text{dom } f=\\text{IR}\\setminus\\{-2\\,;\\,0\\}$\nTeller: $x^2-9=0 \\iff x=-3$ of $x=3$ (beide in het domein)\nNulwaarden: $-3$ en $3$'
     },
     {
       id: 'q2', onderwerp: 'Nulwaarden met Horner',
       opgave: 'Bepaal het domein en de nulwaarden van $f(x)=\\dfrac{x^3-7x+6}{x+4}$.',
       velden: [
-        { type: 'interval', label: '$\\text{dom } f=$', ok: 'IR\\{-4}' },
+        { type: 'interval', label: '$\\text{dom } f=$', ok: 'IR\\{-4}', toon: '$\\text{IR}\\setminus\\{-4\\}$' },
         { type: 'verz', label: 'Nulwaarden:', ok: ['1', '2', '-3'], check: { vgl: 'x^3-7x+6=0', bereik: [-10, 10] } }
       ],
-      uitwerking: '$\\text{dom } f=\\mathbb{R}\\setminus\\{-4\\}$\nTeller: $1-7+6=0$, Horner met 1: $(x-1)(x^2+x-6)=(x-1)(x+3)(x-2)$\nNulwaarden: $1$, $-3$ en $2$'
+      uitwerking: '$\\text{dom } f=\\text{IR}\\setminus\\{-4\\}$\nTeller: $1-7+6=0$, Horner met 1: $(x-1)(x^2+x-6)=(x-1)(x+3)(x-2)$\nNulwaarden: $1$, $-3$ en $2$'
     },
     {
       id: 'q3', onderwerp: 'De functies $\\frac{a}{x^n}$',
