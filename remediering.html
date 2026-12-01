@@ -168,7 +168,7 @@
    Remediëring per toets (alle klassen).
    - remediering/lijst.js: welke remediëringen open staan per klas (REM_LIJST).
      Enkel wat in die lijst staat, staat online; voorbereide remediëringen blijven lokaal.
-   - remediering/<klas>_<id>.js: de 10 oefeningen van één toets (REM_REGISTREER({...})).
+   - remediering/<klas>_<id>.js: de oefeningen van één toets (REM_REGISTREER({...})), met pt = punten per oefening.
    - De leerling ziet tijdens het maken geen juist/fout (wel tips). Het resultaat verschijnt
      pas nadat het pdf-rapport gemaakt is; dat rapport stuurt de leerling door (Smartschool/Teams).
    Logs: appId 'remediering', module '<klas>_<id>', oefening-id '<klas>_<id>_<vraag-id>'.
@@ -666,7 +666,7 @@ function toonLijst() {
   const lijst = window.REM_LIJST || {};
   const pk = portaalKlas();
   if (!KLAS) KLAS = pk || (new URLSearchParams(location.search).get('klas')) || '';
-  let h = `<h1>Remediëring</h1><p class="sub">Na elke toets kan je hier tien oefeningen maken over de leerstof van die toets. Je ziet je resultaat pas als je het pdf-rapport maakt. Vraagt je leerkracht deze remediëring, dan komt het rapport automatisch bij je leerkracht. Oefen je uit jezelf, stuur het dan door via Smartschool of Teams.</p>`;
+  let h = `<h1>Remediëring</h1><p class="sub">Na elke toets kan je hier een korte reeks oefeningen maken over de leerstof van die toets. Je ziet je resultaat pas als je het pdf-rapport maakt. Vraagt je leerkracht deze remediëring, dan komt het rapport automatisch bij je leerkracht. Oefen je uit jezelf, stuur het dan door via Smartschool of Teams.</p>`;
   if (!pk) {
     h += `<div class="klaskeuze">${KLASSEN.map(k => `<button class="knop ${k === KLAS ? '' : 'licht'} klein" onclick="KLAS='${k}';toonLijst()">${k}</button>`).join('')}</div>`;
   }
@@ -677,13 +677,23 @@ function toonLijst() {
   items.forEach(it => {
     const s = statusVan(KLAS, it.id);
     let status = '<span class="badge">Nog niet begonnen</span>', knop = 'Beginnen';
-    if (s && s.ingediend) { status = `<span class="badge ok">✔ Ingediend · ${fmtPt(s.ingediend.score)}/10</span>`; knop = 'Resultaat bekijken'; }
-    else if (s && s.antw && Object.keys(s.antw).length) { const n = Object.values(s.antw).filter(a => Object.values(a).some(v => v !== '' && v != null)).length; status = `<span class="badge bezig">Bezig · ${n}/10 ingevuld</span>`; knop = 'Verdergaan'; }
-    h += `<div class="lijst-item"><div><div class="titel">${esc(it.titel)}</div><div class="info">${esc(it.leerstof || '')}</div><div style="margin-top:6px">${status}</div></div>
+    if (s && s.ingediend) { status = `<span class="badge ok">✔ Ingediend · ${fmtPt(s.ingediend.score)}/${s.ingediend.max || 10}</span>`; knop = 'Resultaat bekijken'; }
+    else if (s && s.antw && Object.keys(s.antw).length) { const n = Object.values(s.antw).filter(a => Object.values(a).some(v => v !== '' && v != null)).length; status = `<span class="badge bezig">Bezig · ${it.n ? `${Math.min(n, it.n)}/${it.n}` : n} ingevuld</span>`; knop = 'Verdergaan'; }
+    h += `<div class="lijst-item"><div><div class="titel">${esc(it.titel)}</div><div class="info">${esc(it.leerstof || '')}${it.n ? ` · ${it.n} oefeningen${it.pt ? `, ${it.pt} punten` : ''}` : ''}</div><div style="margin-top:6px">${status}</div></div>
       <button class="knop" onclick="openSet('${esc(it.id)}')">${knop} →</button></div>`;
   });
   h += `</div>`;
   scherm().innerHTML = h; window.scrollTo(0, 0);
+}
+/* ---------- punten: elke oefening telt v.pt punten ---------- */
+const maxPt = v => v.pt || 1;
+const setMax = () => SET.vragen.reduce((t, v) => t + maxPt(v), 0);
+const puntTxt = n => n === 1 ? '1 punt' : `${n} punten`;
+const op10 = () => ST.ingediend ? Math.round(ST.ingediend.score / (ST.ingediend.max || 10) * 100) / 10 : 0;
+// rapport gemaakt met een vorige (langere) versie van deze remediëring: de vragen passen niet meer bij de punten
+function isVerouderd() {
+  const g = ST && ST.ingediend; if (!g) return false;
+  return !g.ids || g.ids.join() !== SET.vragen.map(v => v.id).join() || g.max !== setMax();
 }
 /* ---------- toegewezen remediëring (via de klasapp van de leerkracht) ---------- */
 function opdrachtBalk() {
@@ -715,7 +725,7 @@ function ingediendVoorToewijzing() {
 async function verstuurRapport(blob) {
   if (!window.RemOpdrachten) return false;
   ST.teVersturen = ST.opdracht.id; ST.ingediend.opdrachtId = ST.opdracht.id; bewaar();
-  const r = await RemOpdrachten.indienen({ id: ST.opdracht.id, code: leerlingCode(), klas: SET.klas, score: ST.ingediend.score,
+  const r = await RemOpdrachten.indienen({ id: ST.opdracht.id, code: leerlingCode(), klas: SET.klas, score: op10(),
     poging: ST.poging || 1, vraag: ST.reflectie || '', pdfBlob: blob });
   if (r && r.ok) { delete ST.teVersturen; ST.verzonden = Date.now(); }
   bewaar();
@@ -742,6 +752,7 @@ async function openSet(id) {
   try { SET = await laadSet(KLAS, it); } catch (e) { scherm().innerHTML = `<div class="kaart"><p>Deze remediëring kon niet geladen worden. Controleer je internetverbinding en probeer opnieuw.</p><button class="knop" onclick="toonLijst()">← Terug</button></div>`; return; }
   laadST();
   const zeker = await koppelOpdracht();
+  if (isVerouderd()) { delete ST.teVersturen; if (ST.opdracht) delete ST.ingediend.opdrachtId; bewaar(); }
   if (zeker && ST.ingediend && ST.teVersturen && ST.opdracht) {
     scherm().innerHTML = '<div class="kaart">Je rapport wordt naar je leerkracht gestuurd… even geduld.</div>';
     try { await verstuurRapport(await maakRapportBlob()); } catch (e) { /* volgende keer opnieuw */ }
@@ -762,7 +773,7 @@ function toonIntro() {
     ${opdrachtBalk()}
     <h2>Zo werkt het</h2>
     <ol style="line-height:1.7;margin-top:0">
-      <li>Je krijgt <b>10 oefeningen</b>, elk op <b>1 punt</b>. Maak ze eerst op papier, typ dan je antwoord in.</li>
+      <li>Je krijgt <b>${SET.vragen.length} oefeningen</b>, samen op <b>${setMax()} punten</b>. Maak ze eerst op papier, typ dan je antwoord in.</li>
       <li>Duid bij elke oefening aan <b>hoe zeker</b> je bent. Zo zie je straks of je jezelf goed inschat.</li>
       <li>Vast? Bij sommige oefeningen staat een <b>💡 tip</b>. Je verliest er geen punten door, maar het rapport vermeldt het.</li>
       <li>Je ziet <b>pas je resultaat</b> als je het <b>pdf-rapport</b> maakt. In dat rapport staan ook alle uitwerkingen.</li>
@@ -838,7 +849,7 @@ function toonVraag() {
     <div class="rij" style="justify-content:space-between"><div><span class="badge">${esc(SET.klas)}</span> <b>Remediëring ${esc(SET.titel)}</b></div><button class="knop licht klein" onclick="toonOverzicht()">Klaar? Rapport maken</button></div>
     ${opdrachtBalk()}
     <div class="navbollen" id="nav"></div>
-    <div class="vraagkop"><span class="nr">Oefening ${HUIDIG + 1} van ${n} · ${tx(v.onderwerp || '')}</span><span>${ggBadge(v)} <span class="badge">1 punt</span></span></div>
+    <div class="vraagkop"><span class="nr">Oefening ${HUIDIG + 1} van ${n} · ${tx(v.onderwerp || '')}</span><span>${ggBadge(v)} <span class="badge">${puntTxt(maxPt(v))}</span></span></div>
     <div class="opgave">${tx(v.opgave)}</div>
     ${v.fig ? `<div class="figuur">${grafiek(v.fig)}</div>` : ''}
     ${v.velden.map((f, i) => veldHtml(v, f, i)).join('')}
@@ -883,7 +894,7 @@ function nakijken() {
     const a = ST.antw[v.id] || {};
     const gew = v.velden.map(f => f.pt || 1), tot = gew.reduce((x, y) => x + y, 0);
     const per = v.velden.map((f, i) => puntenVeld(f, a[i]));
-    const pt = Math.round(per.reduce((s, p, i) => s + p * gew[i], 0) / tot * 4) / 4;
+    const pt = Math.round(per.reduce((s, p, i) => s + p * gew[i], 0) / tot * maxPt(v) * 4) / 4;
     return { v, per, pt };
   });
 }
@@ -892,26 +903,26 @@ function rapportHtml(res, score) {
   const datum = new Date(ST.ingediend ? ST.ingediend.datum : Date.now()).toLocaleString('nl-BE', { dateStyle: 'long', timeStyle: 'short' });
   const duur = Math.max(1, Math.round(((ST.ingediend ? ST.ingediend.datum : Date.now()) - (ST.start || Date.now())) / 60000));
   const zekerTxt = ['—', '🤔 gok', '🙂 twijfel', '😎 zeker'];
-  const zekerFout = res.filter(r => ST.zeker[r.v.id] === 3 && r.pt < 1);
+  const zekerFout = res.filter(r => ST.zeker[r.v.id] === 3 && r.pt < maxPt(r.v));
   const tips = res.filter(r => ST.tips[r.v.id]).length;
   let h = `<div class="rapport" id="rapport">
   <div class="pdf-blok"><div class="r-kop"><h1>Remediëring ${esc(SET.titel)}</h1>
     <div class="r-meta">Klas ${esc(SET.klas)} · leerlingcode <b>${esc(code)}</b> · ${esc(datum)} · poging ${ST.poging || 1} · ±${duur} min</div></div>
     <div class="rij" style="margin-top:10px;gap:28px;align-items:flex-end">
-      <div><div class="r-meta">Score</div><div class="r-score">${fmtPt(score)} / 10</div></div>
+      <div><div class="r-meta">Score</div><div class="r-score">${fmtPt(score)} / ${setMax()}</div>${setMax() === 10 ? '' : `<div class="r-meta">= ${fmtPt(Math.round(score / setMax() * 100) / 10)} / 10</div>`}</div>
       <div class="r-meta" style="line-height:1.6">Tips gebruikt: ${tips}<br>Zeker maar fout: ${zekerFout.length ? 'oefening ' + zekerFout.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') : 'geen'}</div>
     </div>
     <p class="r-meta" style="margin:8px 0 0">${tx(SET.leerstof || '')}</p></div>
   <div class="pdf-blok"><table class="r-tabel"><tr><th>Nr</th><th>Onderwerp</th><th>Punten</th><th>Zekerheid</th><th>Tip</th></tr>
-    ${res.map((r, j) => `<tr><td>${j + 1}</td><td>${tx(r.v.onderwerp || '')}</td><td class="${r.pt >= 1 ? 'ok-kleur' : r.pt > 0 ? 'half-kleur' : 'fout-kleur'}">${fmtPt(r.pt)} / 1</td><td>${zekerTxt[ST.zeker[r.v.id] || 0]}</td><td>${ST.tips[r.v.id] ? '💡' : ''}</td></tr>`).join('')}
+    ${res.map((r, j) => `<tr><td>${j + 1}</td><td>${tx(r.v.onderwerp || '')}</td><td class="${r.pt >= maxPt(r.v) ? 'ok-kleur' : r.pt > 0 ? 'half-kleur' : 'fout-kleur'}">${fmtPt(r.pt)} / ${maxPt(r.v)}</td><td>${zekerTxt[ST.zeker[r.v.id] || 0]}</td><td>${ST.tips[r.v.id] ? '💡' : ''}</td></tr>`).join('')}
   </table>
   ${zekerFout.length ? `<p class="pen" style="margin:8px 0 0">Let op: bij ${zekerFout.length === 1 ? 'oefening ' + (SET.vragen.indexOf(zekerFout[0].v) + 1) + ' was' : 'oefeningen ' + zekerFout.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') + ' was'} je zeker, maar het was niet (helemaal) juist. Bekijk die uitwerking eerst!</p>` : ''}
   ${ST.reflectie ? `<p style="margin:8px 0 0"><b>Vraag aan de leerkracht:</b> ${esc(ST.reflectie)}</p>` : ''}</div>`;
   res.forEach((r, j) => {
-    const kl = r.pt >= 1 ? 'goed' : r.pt > 0 ? 'half' : 'fout';
+    const kl = r.pt >= maxPt(r.v) ? 'goed' : r.pt > 0 ? 'half' : 'fout';
     const a = ST.antw[r.v.id] || {};
     h += `<div class="pdf-blok"><div class="r-vraag ${kl}">
-      <div class="kopregel"><span>Oefening ${j + 1} · ${tx(r.v.onderwerp || '')} ${r.v.gg ? '<span class="badge gg">🖩 GeoGebra</span>' : ''}</span><span class="${kl === 'goed' ? 'ok-kleur' : kl === 'half' ? 'half-kleur' : 'fout-kleur'}">${kl === 'goed' ? '✔' : kl === 'half' ? '◐' : '✘'} ${fmtPt(r.pt)} / 1</span></div>
+      <div class="kopregel"><span>Oefening ${j + 1} · ${tx(r.v.onderwerp || '')} ${r.v.gg ? '<span class="badge gg">🖩 GeoGebra</span>' : ''}</span><span class="${kl === 'goed' ? 'ok-kleur' : kl === 'half' ? 'half-kleur' : 'fout-kleur'}">${kl === 'goed' ? '✔' : kl === 'half' ? '◐' : '✘'} ${fmtPt(r.pt)} / ${maxPt(r.v)}</span></div>
       <div class="r-twee"><div class="r-links">
       <div class="opgave" style="font-size:.98rem;margin-bottom:6px">${tx(r.v.opgave)}</div>
       ${r.v.velden.map((f, i) => `<div class="r-antw">${f.label ? tx(f.label) + '<br>' : ''}<span class="lbl">Jouw antwoord</span> ${r.per[i] >= 1 ? '<span class="ok-kleur">✔</span>' : r.per[i] > 0 ? '<span class="half-kleur">◐</span>' : '<span class="fout-kleur">✘</span>'} ${toonAntwoord(f, a[i])}
@@ -919,7 +930,7 @@ function rapportHtml(res, score) {
         ${r.per[i] < 1 && f.type === 'mc' && f.waarom && a[i] != null && f.waarom[a[i]] ? `<br><span class="pen">${tx(f.waarom[a[i]])}</span>` : ''}</div>`).join('')}
       </div>${r.v.fig ? `<div class="figuur r-fig">${grafiek(Object.assign({}, r.v.fig, { b: 340, h: 248 }))}</div>` : ''}</div>
       ${r.v.uitwerking ? `<div class="r-uitw"><b>Uitwerking</b><br>${tx(r.v.uitwerking)}</div>` : ''}
-      ${r.pt < 1 && r.v.les ? `<p class="pen" style="margin:6px 0 0">${tx(r.v.les)}</p>` : ''}
+      ${r.pt < maxPt(r.v) && r.v.les ? `<p class="pen" style="margin:6px 0 0">${tx(r.v.les)}</p>` : ''}
     </div></div>`;
   });
   h += `<div class="pdf-blok" style="text-align:right;color:#94a3b8;font-size:11px">© T. Gaerdelen</div></div>`;
@@ -971,7 +982,7 @@ async function dienIn() {
   const wacht = document.createElement('div'); wacht.className = 'wacht'; wacht.textContent = 'Je rapport wordt gemaakt… even geduld.'; document.body.appendChild(wacht);
   const res = nakijken(), score = res.reduce((s, r) => s + r.pt, 0);
   const datum = Date.now();
-  ST.ingediend = { score, datum, per: res.map(r => r.pt) }; // tijdelijk voor het rapport
+  ST.ingediend = { score, max: setMax(), ids: SET.vragen.map(v => v.id), datum, per: res.map(r => r.pt) }; // tijdelijk voor het rapport
   document.getElementById('rapport-buiten').innerHTML = rapportHtml(res, score);
   let blob = null;
   try {
@@ -993,24 +1004,31 @@ function logResultaat(res, score) {
   const module = `${SET.klas}_${SET.id}`;
   res.forEach(r => {
     const a = ST.antw[r.v.id] || {};
-    const det = { oef: `${module}_${r.v.id}`, pt: r.pt, max: 1, zk: ST.zeker[r.v.id] || 0, tip: ST.tips[r.v.id] ? 1 : 0, poging: ST.poging || 1 };
+    const det = { oef: `${module}_${r.v.id}`, pt: r.pt, max: maxPt(r.v), zk: ST.zeker[r.v.id] || 0, tip: ST.tips[r.v.id] ? 1 : 0, poging: ST.poging || 1 };
     det.opg = (r.v.onderwerp ? r.v.onderwerp + ': ' : '') + String(r.v.opgave).slice(0, 200);
-    if (r.pt < 1) {
+    if (r.pt < maxPt(r.v)) {
       const i = r.per.findIndex(p => p < 1), f = r.v.velden[i];
       if (f && f.type === 'matrix') det.ant = (a[i] || []).join(' ; ').slice(0, 80);
       else if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[a[i]] || '') : String(a[i] == null ? '' : a[i]).slice(0, 80);
       if (f) det.jst = f.toon || (f.type === 'mc' ? f.opties[f.ok] : (Array.isArray(f.ok) ? f.ok.join(' ; ') : String(f.ok)));
     }
-    portaalLogOpgave(r.pt >= 1, module, r.pt >= 1 ? null : (r.pt > 0 ? 'deels' : 'fout'), det);
+    portaalLogOpgave(r.pt >= maxPt(r.v), module, r.pt >= maxPt(r.v) ? null : (r.pt > 0 ? 'deels' : 'fout'), det);
   });
   const duur = Math.round((ST.ingediend.datum - (ST.start || ST.ingediend.datum)) / 1000);
-  portaalLogToets(Math.round(score * 10), Math.min(duur, 4 * 3600), module, { pt: score, max: 10, poging: ST.poging || 1, tips: Object.keys(ST.tips).length });
+  portaalLogToets(Math.round(score / setMax() * 100), Math.min(duur, 4 * 3600), module, { pt: score, max: setMax(), poging: ST.poging || 1, tips: Object.keys(ST.tips).length });
 }
 
 /* =====================================================================
    SCHERM 5: resultaat (pas na de pdf)
    ===================================================================== */
 function toonResultaat(net) {
+  if (isVerouderd()) {
+    scherm().innerHTML = `<div class="kaart accent"><h1>Remediëring ${esc(SET.titel)}</h1>${opdrachtBalk()}
+      <p>Je maakte een <b>vorige versie</b> van deze remediëring. Je score was <b>${fmtPt(ST.ingediend.score)}/${ST.ingediend.max || 10}</b>. Je pdf-rapport heb je al.</p>
+      <p>Ondertussen is deze remediëring vernieuwd en korter. Je mag ze opnieuw maken.</p>
+      <div class="knoppenrij"><button class="knop licht" onclick="toonLijst()">← Alle remediëringen</button><button class="knop" onclick="opnieuw()">↻ Opnieuw maken</button></div></div>`;
+    window.scrollTo(0, 0); return;
+  }
   const res = SET.vragen.map((v, j) => ({ v, pt: ST.ingediend.per[j], per: v.velden.map((f, i) => puntenVeld(f, (ST.antw[v.id] || {})[i])) }));
   scherm().innerHTML = `<div class="kaart accent">
     ${ingediendVoorToewijzing() ? '<p class="rem-opdracht-balk">📌 Je leerkracht vraagt je deze remediëring opnieuw te maken. Klik op <b>↻ Opnieuw maken</b>. Je nieuwe rapport gaat automatisch naar je leerkracht.</p>' : ''}
@@ -1042,7 +1060,8 @@ function opnieuw() {
    ===================================================================== */
 function zelftestSet(set) {
   const fouten = [], meld = (v, t) => fouten.push(`${set.klas} ${set.id} ${v.id}: ${t}`);
-  if (set.vragen.length !== 10) fouten.push(`${set.klas} ${set.id}: ${set.vragen.length} vragen in plaats van 10`);
+  if (set.vragen.length < 3 || set.vragen.length > 8) fouten.push(`${set.klas} ${set.id}: ${set.vragen.length} vragen (verwacht 3 t.e.m. 8)`);
+  set.vragen.forEach(v => { if (!(v.pt >= 1 && Number.isInteger(v.pt))) fouten.push(`${set.klas} ${set.id} ${v.id}: geen punten (pt)`); });
   const ids = new Set();
   set.vragen.forEach(v => {
     if (ids.has(v.id)) meld(v, 'dubbel id'); ids.add(v.id);

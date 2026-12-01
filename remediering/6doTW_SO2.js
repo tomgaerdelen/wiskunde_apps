@@ -1,39 +1,23 @@
 REM_REGISTREER({
   klas: '6doTW', id: 'SO2', titel: 'SO 2 Regel van de l\'Hôpital',
-  leerstof: 'De regel van de l\'Hôpital bij $\\frac{0}{0}$ en $\\frac{\\infty}{\\infty}$, herschrijven van $\\infty-\\infty$ en $0\\cdot\\infty$, en de vormen $1^\\infty$, $0^0$, $\\infty^0$ via $e^{\\ln\\ldots}$.',
+  leerstof: 'De regel van de l\'Hôpital bij $\\frac{0}{0}$, $\\infty-\\infty$ herschrijven en de vorm $1^\\infty$ via $e^{\\ln\\ldots}$.',
   vragen: [
-    { id: 'q1', onderwerp: '$\\frac{0}{0}$ met exp en log', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0}\\frac{e^{2x}-1}{\\ln(1+3x)}$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '2/3', check: { lim: { f: '(e^(2x)-1)/ln(1+3x)', a: 0 } } }],
-      uitwerking: '$\\frac{0}{0}$, H: $\\displaystyle\\lim_{x\\to 0}\\frac{2e^{2x}}{\\frac{3}{1+3x}}=\\frac{2}{3}$' },
-    { id: 'q2', onderwerp: '$\\frac{\\infty}{\\infty}$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to +\\infty}\\frac{x^2}{e^x}$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '0', check: { lim: { f: 'x^2/e^x', a: 'inf' } } }],
-      uitwerking: '$\\frac{\\infty}{\\infty}$, H: $\\displaystyle\\lim\\frac{2x}{e^x}$, opnieuw $\\frac{\\infty}{\\infty}$, H: $\\displaystyle\\lim\\frac{2}{e^x}=0$' },
-    { id: 'q3', onderwerp: '$0\\cdot\\infty$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0^+} x\\ln x$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '0', check: { lim: { f: 'x*ln(x)', a: 0, kant: '+' } } }],
-      tip: 'Schrijf als breuk: $x\\ln x=\\dfrac{\\ln x}{\\frac{1}{x}}$.',
-      uitwerking: '$\\displaystyle\\lim_{x\\to 0^+}\\frac{\\ln x}{\\frac{1}{x}}$ ($\\frac{-\\infty}{\\infty}$), H: $\\displaystyle\\lim\\frac{\\frac{1}{x}}{-\\frac{1}{x^2}}=\\lim(-x)=0$' },
-    { id: 'q4', onderwerp: '$\\frac{0}{0}$ in $x=1$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 1}\\frac{\\ln x}{x^3-1}$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '1/3', check: { lim: { f: 'ln(x)/(x^3-1)', a: 1 } } }],
-      uitwerking: '$\\frac{0}{0}$, H: $\\displaystyle\\lim_{x\\to 1}\\frac{\\frac{1}{x}}{3x^2}=\\frac{1}{3}$' },
-    { id: 'q5', onderwerp: '$\\infty-\\infty$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0^+}\\left(\\frac{1}{x}-\\frac{1}{e^x-1}\\right)$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '1/2', check: { lim: { f: '1/x-1/(e^x-1)', a: 0, kant: '+' } } }],
-      tip: 'Zet op gelijke noemer: $\\dfrac{e^x-1-x}{x(e^x-1)}$. Daarna (twee keer) l\'Hôpital.',
-      uitwerking: '$\\displaystyle\\lim\\frac{e^x-1-x}{x(e^x-1)}$ $\\left(\\frac{0}{0}\\right)$, H: $\\displaystyle\\lim\\frac{e^x-1}{e^x-1+xe^x}$ $\\left(\\frac{0}{0}\\right)$, H: $\\displaystyle\\lim\\frac{e^x}{2e^x+xe^x}=\\frac{1}{2}$' },
-    { id: 'q6', onderwerp: '$1^\\infty$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to +\\infty}\\left(1+\\frac{3}{x}\\right)^x$. Typ het antwoord exact (bv. e^5).',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: 'e^3', check: { lim: { f: '(1+3/x)^x', a: 'inf' } } }],
-      uitwerking: '$\\left(1+\\frac{3}{x}\\right)^x=e^{x\\ln\\left(1+\\frac{3}{x}\\right)}$\n$\\displaystyle\\lim x\\ln\\left(1+\\frac{3}{x}\\right)=\\lim\\frac{\\ln(1+\\frac{3}{x})}{\\frac{1}{x}}$ ($\\frac{0}{0}$), H: $\\displaystyle\\lim\\frac{\\frac{-3/x^2}{1+3/x}}{-1/x^2}=\\lim\\frac{3}{1+\\frac{3}{x}}=3$\nLimiet $=e^3$' },
-    { id: 'q7', onderwerp: '$0^0$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0^+} x^x$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '1', check: { lim: { f: 'x^x', a: 0, kant: '+' } } }],
-      uitwerking: '$x^x=e^{x\\ln x}$ en $\\displaystyle\\lim_{x\\to 0^+}x\\ln x=0$ (zie oefening 3)\nLimiet $=e^0=1$' },
-    { id: 'q8', onderwerp: '$1^\\infty$ met een minteken', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to +\\infty}\\left(1-\\frac{1}{x}\\right)^{2x}$. Typ exact.',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: 'e^(-2)', check: { lim: { f: '(1-1/x)^(2x)', a: 'inf' } } }],
-      uitwerking: '$e^{2x\\ln(1-\\frac{1}{x})}$ en $\\displaystyle\\lim 2x\\ln\\left(1-\\frac{1}{x}\\right)=\\lim\\frac{2\\ln(1-\\frac{1}{x})}{\\frac{1}{x}}$, H: $\\displaystyle\\lim\\frac{2\\cdot\\frac{1/x^2}{1-1/x}}{-1/x^2}=-2$\nLimiet $=e^{-2}$' },
-    { id: 'q9', onderwerp: 'Twee keer l\'Hôpital', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0}\\frac{e^{3x}-1-3x}{x^2}$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '9/2', check: { lim: { f: '(e^(3x)-1-3x)/x^2', a: 0 } } }],
-      uitwerking: '$\\frac{0}{0}$, H: $\\displaystyle\\lim\\frac{3e^{3x}-3}{2x}$ ($\\frac{0}{0}$), H: $\\displaystyle\\lim\\frac{9e^{3x}}{2}=\\frac{9}{2}$',
-      les: 'Controleer vóór elke nieuwe toepassing dat je opnieuw $\\frac{0}{0}$ of $\\frac{\\infty}{\\infty}$ hebt.' },
-    { id: 'q10', onderwerp: '$\\infty^0$', opgave: 'Bereken: $\\displaystyle\\lim_{x\\to +\\infty} x^{\\frac{1}{x}}$',
-      velden: [{ type: 'getal', label: 'Limiet $=$', ok: '1', check: { lim: { f: 'x^(1/x)', a: 'inf' } } }],
-      uitwerking: '$x^{\\frac{1}{x}}=e^{\\frac{\\ln x}{x}}$ en $\\displaystyle\\lim\\frac{\\ln x}{x}$ ($\\frac{\\infty}{\\infty}$), H: $\\displaystyle\\lim\\frac{1/x}{1}=0$\nLimiet $=e^0=1$' }
+    { id: 'q11', onderwerp: '$\\frac{0}{0}$ (twee keer l’Hôpital)', pt: 3, opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0}\\dfrac{e^{5x}-1-5x}{x^2}$',
+      velden: [
+        { type: 'getal', label: 'Limiet $=$', ok: '25/2', check: { lim: { f: '(e^(5x)-1-5x)/x^2', a: 0.001 } } }
+      ],
+      uitwerking: '$\\dfrac{0}{0}$, H: $\\displaystyle\\lim_{x\\to 0}\\dfrac{5e^{5x}-5}{2x}$\n$\\dfrac{0}{0}$, H: $\\displaystyle\\lim_{x\\to 0}\\dfrac{25e^{5x}}{2}=\\dfrac{25}{2}$' },
+    { id: 'q12', onderwerp: '$\\infty-\\infty$', pt: 3, opgave: 'Bereken: $\\displaystyle\\lim_{x\\to 0}\\left(\\dfrac{1}{x}-\\dfrac{2}{e^{2x}-1}\\right)$',
+      velden: [
+        { type: 'getal', label: 'Limiet $=$', ok: '1', check: { lim: { f: '1/x-2/(e^(2x)-1)', a: 0.001 } } }
+      ],
+      tip: 'Maak eerst gelijknamig.',
+      uitwerking: '$\\infty-\\infty$: zet op één breuk.\n$\\displaystyle\\lim_{x\\to 0}\\dfrac{e^{2x}-1-2x}{x(e^{2x}-1)}$\n$\\dfrac{0}{0}$, H: $\\displaystyle\\lim_{x\\to 0}\\dfrac{2e^{2x}-2}{e^{2x}-1+2x\\,e^{2x}}$\n$\\dfrac{0}{0}$, H: $\\displaystyle\\lim_{x\\to 0}\\dfrac{4e^{2x}}{2e^{2x}+2e^{2x}+4x\\,e^{2x}}=\\dfrac{4}{4}=1$' },
+    { id: 'q13', onderwerp: '$1^\\infty$', pt: 3, opgave: 'Bereken (exact): $\\displaystyle\\lim_{x\\to +\\infty}\\left(1-\\dfrac{5}{x}\\right)^{2x}$',
+      velden: [
+        { type: 'getal', label: 'Limiet $=$', ok: 'e^(-10)', hulp: 'Typ een macht van e met de knop ^.', tol: 1e-09 }
+      ],
+      tip: 'Schrijf $u^v=e^{v\\ln u}$ en bereken de limiet van de exponent.',
+      uitwerking: '$1^\\infty$: $\\displaystyle\\lim_{x\\to+\\infty}e^{2x\\ln\\left(1-\\frac{5}{x}\\right)}$\nExponent ($\\infty\\cdot 0$): $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{2\\ln\\left(1-\\frac{5}{x}\\right)}{\\frac{1}{x}}$\n$\\dfrac{0}{0}$, H: $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{2\\cdot\\frac{1}{1-\\frac{5}{x}}\\cdot\\frac{5}{x^2}}{-\\frac{1}{x^2}}=\\lim_{x\\to+\\infty}\\dfrac{-10}{1-\\frac{5}{x}}=-10$\nDe limiet is $e^{-10}$.' }
   ]
 });
