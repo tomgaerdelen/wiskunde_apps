@@ -22,7 +22,7 @@ REM_REGISTREER({
         { type: 'kies', label: 'In $x=-2$ heeft $f$ een', opties: ['relatief minimum', 'relatief maximum'], ok: 'relatief maximum' }
       ],
       uitwerking: '$f\'(x)=0 \\iff x=0$ of $x=-2$\n$f\'\'(0)=e^0\\cdot 2=2>0$: hol, MIN in $x=0$\n$f\'\'(-2)=e^{-2}(4-8+2)=-2e^{-2}<0$: bol, MAX in $x=-2$' },
-    { id: 'q4', onderwerp: 'Buigpunten', opgave: 'Gegeven: $f(x)=(x+1)^2e^x$. Bepaal de $x$-coördinaten van de buigpunten. Typ ze exact (bv. -3+sqrt(2)).',
+    { id: 'q4', onderwerp: 'Buigpunten', opgave: 'Gegeven: $f(x)=(x+1)^2e^x$. Bepaal de $x$-coördinaten van de buigpunten. Typ ze exact (bv. 4-√(7)).',
       velden: [{ type: 'verz', label: 'B.P. bij $x=$', ok: ['-3-sqrt(2)', '-3+sqrt(2)'], check: { vgl: 'x^2+6x+7=0', bereik: [-10, 10] } }],
       tip: '$f\'(x)=e^x(x+1)(x+3)=e^x(x^2+4x+3)$. Leid nog eens af met de productregel.',
       uitwerking: '$f\'(x)=e^x(x^2+4x+3)$\n$f\'\'(x)=e^x(x^2+4x+3)+e^x(2x+4)=e^x(x^2+6x+7)$\n$x^2+6x+7=0$: $D=36-28=8$, $x=\\dfrac{-6\\pm 2\\sqrt{2}}{2}=-3\\pm\\sqrt{2}$' },
