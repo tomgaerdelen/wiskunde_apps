@@ -57,7 +57,7 @@ REM_REGISTREER({
       fig: { x: [-4, 4], y: [-3, 5], krommen: [{ f: 'x^2-2', naam: 'f', naamX: 2.4 }, { f: 'x', naam: 'g', naamX: 3.2 }] },
       velden: [{ type: 'interval', label: '$x\\in$', ok: ']-inf;-1]U[2;+inf[', check: { teken: { f: 'x^2-2-x', rel: '>=0' } } }],
       tip: 'Zoek eerst de snijpunten. Waar ligt de blauwe grafiek boven (of op) de oranje?',
-      uitwerking: 'Snijpunten: $x=-1$ en $x=2$ (controle: $f(-1)=-1=g(-1)$ en $f(2)=2=g(2)$).\nDe grafiek van $f$ ligt boven die van $g$ links van $-1$ en rechts van $2$. Omdat er "$\\geq$" staat, horen de snijpunten erbij.\n$x\\in\\,]-\\infty,-1]\\cup[2,+\\infty[$'
+      uitwerking: 'Snijpunten: $x=-1$ en $x=2$ (controle: $f(-1)=-1=g(-1)$ en $f(2)=2=g(2)$).\nDe grafiek van $f$ ligt boven die van $g$ links van $-1$ en rechts van $2$. Omdat er "$\\geq$" staat, horen de snijpunten erbij.\n$x\\in\\,\\mathopen{]}-\\infty\\,;\\,-1]\\cup[2\\,;\\,+\\infty\\mathclose{[}$'
     },
     {
       id: 'q7', onderwerp: 'Transformatie herkennen',
