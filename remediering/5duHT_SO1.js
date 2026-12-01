@@ -38,7 +38,7 @@ REM_REGISTREER({
       opgave: 'Stel de tekentabel op van $f$.',
       fig: { x: [-5, 3], y: [-3, 5], krommen: [{ f: '-0.5(x+3)(x-1)' }] },
       velden: [{ type: 'teken', x: ['-3', '1'], ok: '-0+0-', check: { tekenVan: '-0.5(x+3)(x-1)' } }],
-      uitwerking: 'Nulwaarden: $-3$ en $1$.\nLinks van $-3$ en rechts van $1$ ligt de grafiek onder de $x$-as, daartussen erboven.\n$x \\,|\\, -3 \\quad 1$\n$f(x) \\,|\\, - \\;0\\; + \\;0\\; -$'
+      uitwerking: 'Nulwaarden: $-3$ en $1$.\nLinks van $-3$ en rechts van $1$ ligt de grafiek onder de $x$-as, daartussen erboven.\n$\\begin{array}{c|ccccc} x &  & -3 &  & 1 &  \\\\[2pt] \\hline f(x) & - & 0 & + & 0 & - \\end{array}$'
     },
     {
       id: 'q5', onderwerp: 'Domein en bereik',
@@ -49,18 +49,18 @@ REM_REGISTREER({
         { type: 'interval', label: '$\\text{ber } f=$', ok: '[-1,5;3]' }
       ],
       tip: 'Domein: van links naar rechts kijken ($x$-waarden). Bereik: van onder naar boven ($y$-waarden). Gebruik ; tussen de grenzen.',
-      uitwerking: '$\\text{dom } f=[-2,4]$\n$\\text{ber } f=[-1{,}5\\,;\\,3]$ (laagste $y$-waarde $-1{,}5$, hoogste 3)'
+      uitwerking: '$\\text{dom } f=[-2\\,;\\,4]$\n$\\text{ber } f=[-1{,}5\\,;\\,3]$ (laagste $y$-waarde $-1{,}5$, hoogste 3)'
     },
     {
       id: 'q6', onderwerp: 'Verloopschema',
       opgave: 'Bekijk de grafiek van $f$ en vul aan.',
       fig: { x: [-4, 4], y: [-3, 3], krommen: [{ f: '-x^3/8+1.5x' }] },
       velden: [
-        { type: 'getal', label: 'Het minimum ligt bij $x=$', ok: '-2' },
-        { type: 'getal', label: 'Het maximum is $y=$', ok: '2' },
-        { type: 'kies', label: 'Op $]-2, 2[$ is $f$', opties: ['stijgend', 'dalend'], ok: 'stijgend' }
+        { type: 'getal', label: 'Het relatief minimum ligt bij $x=$', ok: '-2' },
+        { type: 'getal', label: 'Het relatief maximum is $y=$', ok: '2' },
+        { type: 'kies', label: 'Op $\\mathopen{]}-2\\,;\\,2\\mathclose{[}$ is $f$', opties: ['stijgend', 'dalend'], ok: 'stijgend' }
       ],
-      uitwerking: '$x \\,|\\, \\quad -2 \\quad\\quad 2$\n$f(x) \\,|\\, \\searrow \\; -2 \\; \\nearrow \\; 2 \\; \\searrow$\n$\\phantom{f(x)|}\\quad\\;$ MIN $\\quad$ MAX'
+      uitwerking: '$\\begin{array}{c|ccccc} x &  & -2 &  & 2 &  \\\\[2pt] \\hline f(x) & \\searrow & -2 & \\nearrow & 2 & \\searrow \\\\[2pt]  &  & \\text{MIN} &  & \\text{MAX} &  \\end{array}$'
     },
     {
       id: 'q7', onderwerp: 'Symmetrieas',
@@ -100,7 +100,7 @@ REM_REGISTREER({
         { type: 'interval', label: 'Praktisch domein: $\\text{dom } V=$', ok: '[0;9]' },
         { type: 'interval', label: 'Praktisch bereik: $\\text{ber } V=$', ok: '[12;30]' }
       ],
-      uitwerking: '$30-2t=12 \\iff -2t=-18 \\iff t=9$ weken\n$\\text{dom } V=[0,9]$ (van het begin tot de balk eruit mag)\n$\\text{ber } V=[12,30]$ (het vochtgehalte daalt van 30 % naar 12 %)'
+      uitwerking: '$30-2t=12 \\iff -2t=-18 \\iff t=9$ weken\n$\\text{dom } V=[0\\,;\\,9]$ (van het begin tot de balk eruit mag)\n$\\text{ber } V=[12\\,;\\,30]$ (het vochtgehalte daalt van 30 % naar 12 %)'
     }
   ]
 });
