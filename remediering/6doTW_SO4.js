@@ -18,16 +18,16 @@ REM_REGISTREER({
     { id: 'q5', onderwerp: 'Quotiëntregel', opgave: 'Bereken en vereenvoudig: $D\\left(\\dfrac{\\sin x}{1+\\cos x}\\right)$',
       velden: [{ type: 'expr', label: '$f\'(x)=$', ok: '1/(1+cos(x))', dom: [-2.5, 2.5], check: { afgVan: 'sin(x)/(1+cos(x))' } }],
       uitwerking: '$\\dfrac{\\cos x(1+\\cos x)-\\sin x\\cdot(-\\sin x)}{(1+\\cos x)^2}=\\dfrac{\\cos x+\\cos^2x+\\sin^2x}{(1+\\cos x)^2}=\\dfrac{1+\\cos x}{(1+\\cos x)^2}=\\dfrac{1}{1+\\cos x}$' },
-    { id: 'q6', onderwerp: 'Periode (1)', opgave: 'Bepaal de periode van $f(x)=\\sin 2x+\\cos 3x$. Typ exact (bv. 2pi).',
+    { id: 'q6', onderwerp: 'Periode (1)', opgave: 'Bepaal de periode van $f(x)=\\sin 2x+\\cos 3x$. Typ exact (bv. 3pi/4).',
       velden: [{ type: 'getal', label: '$p=$', ok: '2pi', check: { waarde: '2*pi' } }],
       tip: 'Periode van $\\sin 2x$ is $\\pi$, van $\\cos 3x$ is $\\frac{2\\pi}{3}$. Zoek het kleinste gemeenschappelijke veelvoud.',
       uitwerking: '$p_1=\\frac{2\\pi}{2}=\\pi$, $p_2=\\frac{2\\pi}{3}$\nkgv van $\\pi$ en $\\frac{2\\pi}{3}$: $2\\pi$ ($=2\\cdot\\pi=3\\cdot\\frac{2\\pi}{3}$)' },
     { id: 'q7', onderwerp: 'Periode (2)', opgave: 'Bepaal de periode van $f(x)=\\sin\\frac{x}{2}\\cdot\\cos^2x$. Typ exact.',
       velden: [{ type: 'getal', label: '$p=$', ok: '4pi', check: { waarde: '4*pi' } }],
       uitwerking: '$\\sin\\frac{x}{2}$: $p=4\\pi$. $\\cos^2x$: $p=\\pi$ (want $\\cos^2(x+\\pi)=(-\\cos x)^2$).\nkgv: $4\\pi$' },
-    { id: 'q8', onderwerp: 'Extrema op een interval', opgave: 'Gegeven: $f(x)=2\\cos x+\\cos 2x$ op $[0,2\\pi]$.',
+    { id: 'q8', onderwerp: 'Extrema op een interval', opgave: 'Gegeven: $f(x)=2\\cos x+\\cos 2x$ op $[0\\,;\\,2\\pi]$.',
       velden: [
-        { type: 'verz', label: 'Alle nulwaarden van $f\'$ in $[0,2\\pi]$ (exact, bv. 2pi/3):', ok: ['0', '2pi/3', 'pi', '4pi/3', '2pi'], check: { vgl: '-2sin(x)-2sin(2x)=0', bereik: [-0.01, 6.29] } },
+        { type: 'verz', label: 'Alle nulwaarden van $f\'$ in $[0\\,;\\,2\\pi]$ (exact, bv. pi/6):', ok: ['0', '2pi/3', 'pi', '4pi/3', '2pi'], check: { vgl: '-2sin(x)-2sin(2x)=0', bereik: [-0.01, 6.29] } },
         { type: 'getal', label: 'Absoluut minimum: $y=$', ok: '-3/2', check: { waarde: '2cos(2pi/3)+cos(4pi/3)' } }
       ],
       tip: '$f\'(x)=-2\\sin x-2\\sin 2x=-2\\sin x(1+2\\cos x)$.',
@@ -36,7 +36,7 @@ REM_REGISTREER({
       velden: [{ type: 'mc', ok: 1, opties: ['$f$ heeft een maximum in elke $x=\\pi+2k\\pi$', '$f$ is overal stijgend (met horizontale raaklijnen in $x=\\pi+2k\\pi$)', '$f$ is periodiek met periode $2\\pi$', '$f$ is overal dalend'],
         waarom: ['$f\'$ wisselt daar niet van teken: geen extremum, wel een horizontale raaklijn.', '', '$f(x+2\\pi)=f(x)+2\\pi\\neq f(x)$.', '$f\'(x)=1+\\cos x\\geq 0$.'] }],
       uitwerking: '$f\'(x)=1+\\cos x\\geq 0$, en $=0$ enkel in $x=\\pi+2k\\pi$ zonder tekenwissel.\nDus overal stijgend, met horizontale raaklijnen (buigpunten) in $x=\\pi+2k\\pi$.' },
-    { id: 'q10', onderwerp: 'Optimalisatie', opgave: 'Een goot heeft een bodem en twee zijwanden, elk 10 cm breed. De zijwanden maken een hoek $\\theta$ met de horizontale. De oppervlakte van de dwarsdoorsnede is $A(\\theta)=100\\sin\\theta\\,(1+\\cos\\theta)$ met $\\theta\\in\\left]0,\\frac{\\pi}{2}\\right]$.',
+    { id: 'q10', onderwerp: 'Optimalisatie', opgave: 'Een goot heeft een bodem en twee zijwanden, elk 10 cm breed. De zijwanden maken een hoek $\\theta$ met de horizontale. De oppervlakte van de dwarsdoorsnede is $A(\\theta)=100\\sin\\theta\\,(1+\\cos\\theta)$ met $\\theta\\in\\left]0\\,;\\,\\frac{\\pi}{2}\\right]$.',
       velden: [
         { type: 'getal', label: 'Optimale hoek $\\theta=$ (exact of op 0,01 rad)', ok: 'pi/3', tol: 0.006 },
         { type: 'getal', label: 'Maximale oppervlakte (exact of op 0,1 cm²)', ok: '75sqrt(3)', tol: 0.06, check: { waarde: '100*sin(pi/3)*(1+cos(pi/3))' } }
