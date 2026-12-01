@@ -43,7 +43,7 @@ REM_REGISTREER({
         { type: 'interval', label: '$\\text{ber } f=$', ok: ']-inf;9]' }
       ],
       tip: 'Vul in met haakjes: $x=\\dfrac{-(-8)}{2\\cdot(-2)}$. Deel door $2a$, niet door $a$.',
-      uitwerking: '$s: x=\\dfrac{-(-8)}{2\\cdot(-2)}=\\dfrac{8}{-4}=-2$\n$f(-2)=-2\\cdot(-2)^2-8\\cdot(-2)+1=-8+16+1=9$\nOpl: $T(-2,9)$\n$a=-2$ dus bergparabool: $\\text{ber } f=]-\\infty,9]$'
+      uitwerking: '$s: x=\\dfrac{-(-8)}{2\\cdot(-2)}=\\dfrac{8}{-4}=-2$\n$f(-2)=-2\\cdot(-2)^2-8\\cdot(-2)+1=-8+16+1=9$\nOpl: $T(-2,9)$\n$a=-2$ dus bergparabool: $\\text{ber } f=\\mathopen{]}-\\infty\\,;\\,9]$'
     },
     {
       id: 'q5', onderwerp: 'Voorschrift opstellen (top en punt)',
