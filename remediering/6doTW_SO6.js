@@ -48,7 +48,7 @@ REM_REGISTREER({
     { id: 'q8', onderwerp: 'Differentiaalvergelijking oplossen', opgave: 'Los op: $y\'=-3y$ met $y(0)=4$.',
       velden: [{ type: 'expr', label: '$y=$', ok: '4e^(-3x)' }],
       uitwerking: '$\\dfrac{dy}{y}=-3\\,dx \\iff \\ln|y|=-3x+C \\iff y=Ae^{-3x}$\n$y(0)=4 \\iff A=4$: $y=4e^{-3x}$' },
-    { id: 'q9', onderwerp: 'Verwante snelheden (1)', opgave: 'Een bolvormige ballon wordt opgeblazen. De straal neemt toe met 2 cm/s. Hoe snel neemt het volume toe op het moment dat de straal 10 cm is? (exact, bv. 800pi)',
+    { id: 'q9', onderwerp: 'Verwante snelheden (1)', opgave: 'Een bolvormige ballon wordt opgeblazen. De straal neemt toe met 2 cm/s. Hoe snel neemt het volume toe op het moment dat de straal 10 cm is? (exact, bv. 25pi)',
       velden: [{ type: 'getal', label: '$\\dfrac{dV}{dt}=$ (cm³/s)', ok: '800pi', tol: 1 }],
       uitwerking: '$V=\\frac{4}{3}\\pi r^3 \\Rightarrow \\dfrac{dV}{dt}=4\\pi r^2\\dfrac{dr}{dt}=4\\pi\\cdot 100\\cdot 2=800\\pi$ cm³/s' },
     { id: 'q10', onderwerp: 'Verwante snelheden (2)', opgave: 'Een ladder van 5 m staat tegen een muur. De voet schuift weg met 0,5 m/s. Hoe snel verandert de hoogte van de top als de voet 3 m van de muur staat?',
