@@ -45,7 +45,7 @@ REM_REGISTREER({
       fig: { x: [-4, 3], y: [-4, 4], krommen: [{ f: '(x+2)*(x-1)^2/2' }] },
       velden: [{ type: 'teken', x: ['-2', '1'], ok: '-0+0+', check: { tekenVan: '(x+2)*(x-1)^2/2' } }],
       tip: 'Zet in de $x$-rij enkel de nulwaarden. Let op: in $x=1$ raakt de grafiek de $x$-as maar gaat ze er niet door.',
-      uitwerking: 'Nulwaarden: $x=-2$ en $x=1$.\nLinks van $-2$ ligt de grafiek onder de $x$-as: $-$. Tussen $-2$ en $1$ erboven: $+$. In $x=1$ raakt ze de $x$-as en blijft erboven: $+$.\n$x \\,|\\, -2 \\quad 1$\n$f(x) \\,|\\, - \\;\\; 0 \\;\\; + \\;\\; 0 \\;\\; +$',
+      uitwerking: 'Nulwaarden: $x=-2$ en $x=1$.\nLinks van $-2$ ligt de grafiek onder de $x$-as: $-$. Tussen $-2$ en $1$ erboven: $+$. In $x=1$ raakt ze de $x$-as en blijft erboven: $+$.\n$\\begin{array}{c|ccccc} x &  & -2 &  & 1 &  \\\\[2pt] \\hline f(x) & - & 0 & + & 0 & + \\end{array}$',
       les: 'Een raakpunt met de $x$-as is een nulwaarde zonder tekenwissel.'
     },
     {
@@ -56,7 +56,7 @@ REM_REGISTREER({
         { type: 'interval', label: '$\\text{dom } f=$', ok: '[-3;+inf[' },
         { type: 'interval', label: '$\\text{ber } f=$', ok: '[-1;+inf[' }
       ],
-      uitwerking: 'Domein: alle $x$-waarden waar de grafiek boven of onder ligt: vanaf $-3$ (inbegrepen) tot oneindig.\n$\\text{dom } f=[-3,+\\infty[$\nBereik: alle $y$-waarden: vanaf $-1$ (inbegrepen).\n$\\text{ber } f=[-1,+\\infty[$'
+      uitwerking: 'Domein: alle $x$-waarden waar de grafiek boven of onder ligt: vanaf $-3$ (inbegrepen) tot oneindig.\n$\\text{dom } f=[-3\\,;\\,+\\infty\\mathclose{[}$\nBereik: alle $y$-waarden: vanaf $-1$ (inbegrepen).\n$\\text{ber } f=[-1\\,;\\,+\\infty\\mathclose{[}$'
     },
     {
       id: 'q7', onderwerp: 'Verloopschema',
@@ -65,9 +65,9 @@ REM_REGISTREER({
       velden: [
         { type: 'getal', label: 'Het relatief maximum ligt bij $x=$', ok: '-1' },
         { type: 'getal', label: 'Het relatief maximum is $y=$', ok: '2', check: { waarde: '(-1)^3-3*(-1)' } },
-        { type: 'kies', label: 'Op het interval $]-1, 1[$ is $f$', opties: ['stijgend', 'dalend', 'constant'], ok: 'dalend' }
+        { type: 'kies', label: 'Op het interval $\\mathopen{]}-1\\,;\\,1\\mathclose{[}$ is $f$', opties: ['stijgend', 'dalend', 'constant'], ok: 'dalend' }
       ],
-      uitwerking: 'Verloopschema:\n$x \\,|\\, \\quad -1 \\quad\\quad 1$\n$f(x) \\,|\\, \\nearrow \\;\\; 2 \\;\\; \\searrow \\;\\; -2 \\;\\; \\nearrow$\n$\\phantom{f(x) |}\\quad\\;\\;$ MAX $\\quad$ MIN\nTussen $-1$ en $1$ daalt de grafiek.'
+      uitwerking: 'Verloopschema:\n$\\begin{array}{c|ccccc} x &  & -1 &  & 1 &  \\\\[2pt] \\hline f(x) & \\nearrow & 2 & \\searrow & -2 & \\nearrow \\\\[2pt]  &  & \\text{MAX} &  & \\text{MIN} &  \\end{array}$\nTussen $-1$ en $1$ daalt de grafiek.'
     },
     {
       id: 'q8', onderwerp: 'Even of oneven (algebraïsch)',
@@ -77,7 +77,7 @@ REM_REGISTREER({
         { type: 'kies', label: '$g(x)=x^3-x+1$ is', opties: ['even', 'oneven', 'geen van beide'], ok: 'geen van beide' }
       ],
       tip: 'Even: $f(-x)=f(x)$ (symmetrisch t.o.v. de $y$-as). Oneven: $f(-x)=-f(x)$ (symmetrisch t.o.v. de oorsprong).',
-      uitwerking: '$f(-x)=(-x)^4-2(-x)^2+3=x^4-2x^2+3=f(x)$ dus $f$ is even (symmetrisch t.o.v. de $y$-as).\n$g(-x)=(-x)^3-(-x)+1=-x^3+x+1$\n$\\neq g(x)$ en $-g(x)=-x^3+x-1 \\neq g(-x)$, dus geen van beide.',
+      uitwerking: '$f(-x)=(-x)^4-2(-x)^2+3=x^4-2x^2+3=f(x)$ dus $f$ is even (symmetrisch t.o.v. de $y$-as).\n$g(-x)=(-x)^3-(-x)+1=-x^3+x+1$\n$g(-x)\\neq g(x)$, dus niet even.\n$-g(x)=-x^3+x-1$ en $g(-x)\\neq -g(x)$, dus niet oneven.\nBesluit: geen van beide.',
       les: 'Let op met de constante term: $+1$ verandert niet van teken in $g(-x)$, maar wel in $-g(x)$.'
     },
     {
@@ -88,7 +88,7 @@ REM_REGISTREER({
         { type: 'interval', label: 'Praktisch domein: $\\text{dom } h=$', ok: '[0;16]' },
         { type: 'interval', label: 'Praktisch bereik: $\\text{ber } h=$', ok: '[0;24]' }
       ],
-      uitwerking: '$h(t)=0 \\iff 24-1{,}5t=0 \\iff 1{,}5t=24 \\iff t=16$ uur.\nDe tijd loopt van 0 tot 16 uur: $\\text{dom } h=[0,16]$.\nDe hoogte gaat van 24 cm naar 0 cm: $\\text{ber } h=[0,24]$.'
+      uitwerking: '$h(t)=0 \\iff 24-1{,}5t=0 \\iff 1{,}5t=24 \\iff t=16$ uur.\nDe tijd loopt van 0 tot 16 uur: $\\text{dom } h=[0\\,;\\,16]$.\nDe hoogte gaat van 24 cm naar 0 cm: $\\text{ber } h=[0\\,;\\,24]$.'
     },
     {
       id: 'q10', onderwerp: 'Tekentabel uit het voorschrift',
@@ -97,7 +97,7 @@ REM_REGISTREER({
         { type: 'getal', label: 'Nulwaarde: $x=$', ok: '3' },
         { type: 'teken', x: ['3'], ok: '+0-', check: { tekenVan: '-2x+6' } }
       ],
-      uitwerking: '$-2x+6=0 \\iff -2x=-6 \\iff x=3$\nDe rico is $-2<0$: de rechte daalt, dus eerst positief, dan negatief.\n$x \\,|\\, \\;\\; 3$\n$f(x) \\,|\\, + \\;\\; 0 \\;\\; -$'
+      uitwerking: '$-2x+6=0 \\iff -2x=-6 \\iff x=3$\nDe rico is $-2<0$: de rechte daalt, dus eerst positief, dan negatief.\n$\\begin{array}{c|ccc} x &  & 3 &  \\\\[2pt] \\hline f(x) & + & 0 & - \\end{array}$'
     }
   ]
 });
