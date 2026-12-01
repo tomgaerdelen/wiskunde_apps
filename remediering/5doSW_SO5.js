@@ -50,14 +50,14 @@ REM_REGISTREER({
         { type: 'interval', label: '$\\text{dom } f=$', ok: '[-5;+inf[' },
         { type: 'interval', label: '$\\text{ber } f=$', ok: ']-inf;2]' }
       ],
-      uitwerking: 'Even wortel: $x+5\\geq 0 \\iff x\\geq -5$, dus $\\text{dom } f=[-5,+\\infty[$\n$\\sqrt[4]{x+5}\\geq 0$, dus $-\\sqrt[4]{x+5}\\leq 0$ en $f(x)\\leq 2$: $\\text{ber } f=]-\\infty,2]$'
+      uitwerking: 'Even wortel: $x+5\\geq 0 \\iff x\\geq -5$, dus $\\text{dom } f=[-5\\,;\\,+\\infty\\mathclose{[}$\n$\\sqrt[4]{x+5}\\geq 0$, dus $-\\sqrt[4]{x+5}\\leq 0$ en $f(x)\\leq 2$: $\\text{ber } f=\\mathopen{]}-\\infty\\,;\\,2]$'
     },
     {
       id: 'q7', onderwerp: 'Tekentabel',
       opgave: 'Stel de tekentabel op van $f(x)=-3\\sqrt{x-1}$.',
       velden: [{ type: 'teken', x: ['1'], ok: '/0-', check: { tekenVan: '-3sqrt(x-1)' } }],
       tip: 'Waar bestaat de functie niet? Duid dat aan met / (de streepjes uit de les).',
-      uitwerking: 'Domein: $x\\geq 1$. Links van 1 bestaat $f$ niet.\n$f(1)=0$ en voor $x>1$ is $\\sqrt{x-1}>0$, dus $-3\\sqrt{x-1}<0$.\n$x \\,|\\, \\quad 1$\n$f(x) \\,|\\, /// \\;0\\; -$'
+      uitwerking: 'Domein: $x\\geq 1$. Links van 1 bestaat $f$ niet.\n$f(1)=0$ en voor $x>1$ is $\\sqrt{x-1}>0$, dus $-3\\sqrt{x-1}<0$.\n$\\begin{array}{c|ccc} x &  & 1 &  \\\\[2pt] \\hline f(x) & /// & 0 & - \\end{array}$'
     },
     {
       id: 'q8', onderwerp: 'Voorschrift uit een grafiek',
@@ -73,7 +73,7 @@ REM_REGISTREER({
       velden: [
         { type: 'getal', label: '$L(8)=$ (cm)', ok: '10', check: { waarde: '5*8^(1/3)' } },
         { type: 'getal', label: 'Na hoeveel uur is de ijspegel 20 cm?', ok: '64' },
-        { type: 'expr', label: 'Schrijf $t$ in functie van $L$ (zonder wortels): $t=$', ok: '(l/5)^3', vars: ['l'], dom: [1, 30] }
+        { type: 'expr', label: 'Schrijf $t$ in functie van $L$ (zonder wortels): $t=$', ok: '(l/5)^3', vars: ['l'], varnaam: { l: 'L' }, dom: [1, 30] }
       ],
       uitwerking: '$L(8)=5\\sqrt[3]{8}=5\\cdot 2=10$ cm\n$5\\sqrt[3]{t}=20 \\iff \\sqrt[3]{t}=4 \\iff t=4^3=64$ uur\n$L=5\\sqrt[3]{t} \\iff \\sqrt[3]{t}=\\dfrac{L}{5} \\iff t=\\left(\\dfrac{L}{5}\\right)^3$'
     },
