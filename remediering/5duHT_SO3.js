@@ -16,7 +16,7 @@ REM_REGISTREER({
     { id: 'q4', onderwerp: 'Type 3', opgave: 'Los op met de meest aangewezen methode: $5x^2-15x=0$',
       velden: [{ type: 'verz', label: '$V=$', ok: ['0', '3'], check: { vgl: '5x^2-15x=0', bereik: [-10, 10] } }],
       tip: 'Zet $x$ buiten haakjes. Een product is nul als één van de factoren nul is.',
-      uitwerking: '$x(5x-15)=0$\n$\\swarrow \\quad \\searrow$\n$x=0 \\quad$ of $\\quad 5x-15=0 \\iff 5x=15 \\iff x=3$\n$V=\\{0\\,;\\,3\\}$' },
+      uitwerking: '$\\begin{array}{ccc} & x(5x-15)=0 & \\\\ \\swarrow & & \\searrow \\\\ x=0 & \\text{of} & 5x-15=0 \\\\ & & 5x=15 \\\\ & & x=3 \\end{array}$\n$V=\\{0\\,;\\,3\\}$' },
     { id: 'q5', onderwerp: 'Type 3 met negatieve $a$', opgave: 'Los op met de meest aangewezen methode: $-2x^2-7x=0$',
       velden: [{ type: 'verz', label: '$V=$', ok: ['0', '-7/2'], check: { vgl: '-2x^2-7x=0', bereik: [-10, 10] } }],
       uitwerking: '$x(-2x-7)=0$\n$x=0$ of $-2x-7=0 \\iff -2x=7 \\iff x=-\\frac{7}{2}$\n$V=\\left\\{0\\,;\\,-\\frac{7}{2}\\right\\}$',
@@ -32,12 +32,12 @@ REM_REGISTREER({
     { id: 'q8', onderwerp: 'Type 4', opgave: 'Los op met de meest aangewezen methode: $(x-4)^2-25=0$',
       velden: [{ type: 'verz', label: '$V=$', ok: ['-1', '9'], check: { vgl: '(x-4)^2-25=0', bereik: [-20, 20] } }],
       tip: 'Werk de haakjes **niet** uit. Breng $-25$ naar rechts en trek de wortel: $x-4=-5$ of $x-4=5$.',
-      uitwerking: '$(x-4)^2=25$\n$\\swarrow \\quad \\searrow$\n$x-4=-5 \\quad$ of $\\quad x-4=5$\n$x=-1 \\quad$ of $\\quad x=9$\n$V=\\{-1\\,;\\,9\\}$' },
+      uitwerking: '$\\begin{array}{ccc} & (x-4)^2=25 & \\\\ \\swarrow & & \\searrow \\\\ x-4=-5 & \\text{of} & x-4=5 \\\\ x=-1 & \\text{of} & x=9 \\end{array}$\n$V=\\{-1\\,;\\,9\\}$' },
     { id: 'q9', onderwerp: 'Type 4 met negatieve $a$', opgave: 'Los op met de meest aangewezen methode: $-2(x+1)^2+32=0$',
       velden: [{ type: 'verz', label: '$V=$', ok: ['-5', '3'], check: { vgl: '-2(x+1)^2+32=0', bereik: [-20, 20] } }],
       uitwerking: '$-2(x+1)^2=-32$\n$(x+1)^2=16$\n$x+1=-4$ of $x+1=4$\n$x=-5$ of $x=3$\n$V=\\{-5\\,;\\,3\\}$',
       les: 'Een veelgemaakte fout: $x+1=0$ stellen alsof er een product staat.' },
-    { id: 'q10', onderwerp: 'Type 4 met een wortel', opgave: 'Los op met de meest aangewezen methode: $2(x-1)^2-6=0$.\nGeef de exacte oplossingen (typ bv. 1+sqrt(3)) of rond af op 0,01.',
+    { id: 'q10', onderwerp: 'Type 4 met een wortel', opgave: 'Los op met de meest aangewezen methode: $2(x-1)^2-6=0$.\nGeef de exacte oplossingen (typ bv. 2+√(5)) of rond af op 0,01.',
       velden: [{ type: 'verz', label: '$V=$', ok: ['1-sqrt(3)', '1+sqrt(3)'], tol: 0.006, check: { vgl: '2(x-1)^2-6=0', bereik: [-10, 10] } }],
       uitwerking: '$2(x-1)^2=6$\n$(x-1)^2=3$\n$x-1=-\\sqrt{3}$ of $x-1=\\sqrt{3}$\n$x=1-\\sqrt{3}$ of $x=1+\\sqrt{3}$\n$V=\\left\\{1-\\sqrt{3}\\,;\\,1+\\sqrt{3}\\right\\}\\approx\\{-0{,}73\\,;\\,2{,}73\\}$' }
   ]
