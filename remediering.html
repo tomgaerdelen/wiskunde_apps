@@ -66,6 +66,13 @@
   .optie:hover { border-color:#93c5fd; }
   .optie.gekozen { border-color: var(--blauw); background:#eff6ff; }
   select.keuze { padding:6px 8px; border:2px solid #cbd5e1; border-radius:8px; background:#fff; }
+  .mxw { position:relative; display:inline-block; padding:2px 9px; margin-top:4px; vertical-align:middle; }
+  .mxw::before, .mxw::after { content:''; position:absolute; top:0; bottom:0; width:6px; border:2px solid #334155; }
+  .mxw::before { left:0; border-right:0; } .mxw::after { right:0; border-left:0; }
+  table.mx { border-collapse:collapse; }
+  table.mx td { padding:3px 9px; text-align:center; min-width:26px; }
+  .mxvak { width:78px; padding:5px 6px; border:2px solid #cbd5e1; border-radius:8px; text-align:center; font-size:1rem; }
+  .mxvak:focus { border-color:var(--blauw); outline:none; }
   table.tt { border-collapse:collapse; margin-top:4px; }
   table.tt td { border:1px solid #cbd5e1; padding:4px 6px; text-align:center; min-width:42px; background:#fff; }
   table.tt td.kop { font-weight:700; background:#f1f5f9; }
@@ -106,6 +113,7 @@
   @media (max-width: 600px) {
     body { padding:10px; } .kaart { padding:14px; } h1 { font-size:1.4rem; }
     .navbol { width:30px; height:30px; } .opgave { font-size:1rem; }
+    .mxvak { width:56px; }
     table.tt td { min-width:30px; padding:3px; } .knoppenrij .knop { flex:1; text-align:center; }
   }
   @media print { .naam-app, .knoppenrij, .navbollen { display:none !important; } body { background:#fff; } }
@@ -277,6 +285,7 @@ const W = (() => {
         if (eat('^')) { if (eat('-')) macht = { k: 'neg', a: primary() }; else macht = primary(); }
         let arg;
         if (peek() && peek().t === '(') { p++; arg = expr(); if (!eat(')')) throw new Error('Er ontbreekt een haakje )'); }
+        else if (peek() && peek().t === '|') arg = primary();
         else { if (!startZonderFn(peek()) && !(peek() && peek().t === 'fn')) throw new Error('Na ' + tk.v + ' ontbreekt iets'); arg = power(); while (startZonderFn(peek())) arg = { k: 'mul', a: arg, b: power(), imp: true }; }
         let n = { k: 'fn', f: tk.v, a: arg, base };
         if (macht) n = { k: 'pow', a: n, b: macht, fnMacht: true };
@@ -319,7 +328,7 @@ const W = (() => {
       case 'neg': return '-' + ((n.a.k === 'add' || n.a.k === 'sub') ? '\\left(' + tex(n.a) + '\\right)' : tex(n.a));
       case 'add': return tex(n.a) + '+' + tex(n.b);
       case 'sub': return tex(n.a) + '-' + ((n.b.k === 'add' || n.b.k === 'sub') ? '\\left(' + tex(n.b) + '\\right)' : tex(n.b));
-      case 'mul': { const A = tex(n.a), B = tex(n.b); const punt = n.b.k === 'num' || n.b.k === 'neg' || (n.b.k === 'pow' && n.b.a.k === 'num' && n.b.a.s !== 'e') || !n.imp; return A + (punt ? ' \\cdot ' : '\\,') + B; }
+      case 'mul': { const A = tex(n.a), B = tex(n.b); const punt = (n.b.k === 'num' && !(n.imp && (n.b.s === '\\pi' || n.b.s === 'e'))) || n.b.k === 'neg' || (n.b.k === 'pow' && n.b.a.k === 'num' && n.b.a.s !== 'e') || !n.imp; return A + (punt ? ' \\cdot ' : '\\,') + B; }
       case 'div': return '\\dfrac{' + tex(strip(n.a)) + '}{' + tex(strip(n.b)) + '}';
       case 'pow': {
         if (n.fnMacht && n.a.k === 'fn' && TEXNAAM[n.a.f] && !n.a.base) return TEXNAAM[n.a.f] + '^{' + tex(strip(n.b)) + '}\\left(' + tex(strip(n.a.a)) + '\\right)';
@@ -331,6 +340,7 @@ const W = (() => {
         if (n.f === 'sqrt') return '\\sqrt{' + tex(strip(n.a)) + '}';
         if (n.f === 'abs') return '\\left|' + tex(strip(n.a)) + '\\right|';
         const naam = n.f === 'log' && n.base ? '\\log_{' + tex(strip(n.base)) + '}' : TEXNAAM[n.f];
+        if (strip(n.a).k === 'fn' && strip(n.a).f === 'abs') return naam + tex(strip(n.a));
         return naam + '\\left(' + tex(strip(n.a)) + '\\right)';
       }
     }
@@ -415,6 +425,7 @@ const SYMBOLEN = {
 };
 const HULP = {
   expr: 'Typ bv. 3x^2 - 2x, (x+1)/(x-2), √(x), e^(2x), ln(x), sin(x). Machten met ^, maal mag weg. Een andere wortel (zoals ³√) kies je met de knop ⁿ√.',
+  plusC: 'Typ een primitieve, bv. x^4/4 + c. Machten met ^, wortels met √( ), absolute waarde met | |, Bgtan als bgtan( ).',
   getal: 'Typ een getal of een exacte uitdrukking (bv. 50/13, -3/4, √(2), 2pi). Decimale komma mag. Een andere wortel (zoals ³√) kies je met de knop ⁿ√.',
   verz: 'Typ de oplossingen tussen accolades, gescheiden door ; (bv. {-2 ; 3}). Geen oplossingen: typ ∅ of "geen".',
   interval: 'Typ intervallen zoals in de les: ]-∞ ; -3[ ∪ ]1 ; +∞[ of IR of IR\\{2}. Geen oplossingen: ∅.'
@@ -422,7 +433,7 @@ const HULP = {
 function voorbeeldTex(veld, waarde) {
   if (!String(waarde).trim()) return '';
   try {
-    if (veld.type === 'expr') { const s = stripLinks(waarde); return kt(W.texMet(W.parse(s, veld.vars || [veld.var || 'x']), veld.varnaam)); }
+    if (veld.type === 'expr') { const s = stripLinks(waarde); return kt(W.texMet(W.parse(s, varsVan(veld)), veld.varnaam)); }
     if (veld.type === 'getal') return kt(W.tex(W.parse(waarde, [])));
     if (veld.type === 'verz') {
       const l = leesLijst(waarde)[0];
@@ -435,9 +446,10 @@ function voorbeeldTex(veld, waarde) {
   } catch (e) { return '<span class="fout-melding">⚠ ' + esc(e.message) + '</span>'; }
   return '';
 }
+const varsVan = veld => (veld.vars || [veld.var || 'x']).concat(veld.plusC ? ['c'] : []);
 function stripLinks(s) {
   // "y = ...", "f'(x) = ...", "g(x) = ..." mag ervoor staan
-  const m = String(s).match(/^\s*([a-zA-Z]('|′|’)*(\([a-z]\))?|D\s*[a-z]?\(?[a-z]?\)?)\s*=\s*(.+)$/);
+  const m = String(s).match(/^\s*([a-zA-Z]('|′|’)*(\([a-z]\))?|[a-zA-Z]_\{?[a-z0-9]\}?|D\s*[a-z]?\(?[a-z]?\)?)\s*=\s*(.+)$/);
   return m ? m[4] : s;
 }
 function puntenVeld(veld, w) {
@@ -450,13 +462,15 @@ function puntenVeld(veld, w) {
       case 'kies': return w === veld.ok ? 1 : 0;
       case 'getal': { const v = getalUit(w), ok = getalUit(veld.ok); return gelijkGetal(v, ok, veld.tol) ? 1 : 0; }
       case 'expr': {
-        const vars = veld.vars || [veld.var || 'x'];
-        const A = W.parse(stripLinks(w), vars), B = W.parse(veld.ok, vars);
-        const dom = veld.dom || [-3, 3]; let getest = 0;
+        const vars = veld.vars || [veld.var || 'x'], alle = varsVan(veld);
+        const A = W.parse(stripLinks(w), alle), B = W.parse(veld.ok, alle);
+        const dom = veld.dom || [-3, 3]; let getest = 0, versch = null;
         for (let i = 0; i < 40 && getest < 8; i++) {
           const env = {}; vars.forEach((v, j) => { const d = Array.isArray(dom[0]) ? dom[j] : dom; env[v] = d[0] + (d[1] - d[0]) * ((i * 0.6180339887 + 0.137 * (j + 1)) % 1); });
+          if (veld.plusC) env.c = 0; // onbepaalde integraal: elke primitieve is goed (constante mag verschillen)
           const b = W.ev(B, env); if (!isFinite(b)) continue;
           const a = W.ev(A, env); if (!isFinite(a)) return 0;
+          if (veld.plusC) { if (versch == null) versch = a - b; if (Math.abs(a - b - versch) > 1e-6 * Math.max(1, Math.abs(b), Math.abs(a))) return 0; getest++; continue; }
           if (Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) return 0;
           getest++;
         }
@@ -467,6 +481,7 @@ function puntenVeld(veld, w) {
         const lezingen = leesLijst(w);
         return lezingen.some(L => { const u = L.filter((x, i) => L.findIndex(y => gelijkGetal(y, x, tol)) === i); return u.length === ok.length && ok.every(o => u.some(x => gelijkGetal(x, o, tol))); }) ? 1 : 0;
       }
+      case 'matrix': { let goed = 0; veld.ok.forEach((o, i) => { try { if (gelijkGetal(getalUit(w[i]), getalUit(o), veld.tol)) goed++; } catch (e) { /* leeg of onleesbaar vakje */ } }); return goed === veld.ok.length ? 1 : Math.floor(2 * goed / veld.ok.length) / 2; }
       case 'interval': return gelijkeIntervallen(leesIntervallen(w), leesIntervallen(veld.ok), veld.tol) ? 1 : 0;
       case 'teken': { const ok = veld.ok.split(''); let goed = 0; ok.forEach((c, i) => { if ((w[i] || '') === c) goed++; }); return goed === ok.length ? 1 : (veld.deels === false ? 0 : Math.floor(2 * goed / ok.length) / 2); }
     }
@@ -479,6 +494,7 @@ function toonAntwoord(veld, w) {
   if (veld.type === 'mc') return tx(veld.opties[w]);
   if (veld.type === 'kies') return tx(w);
   if (veld.type === 'teken') return tekenTabelHtml(veld, w);
+  if (veld.type === 'matrix') return matrixToon(veld, w);
   const v = voorbeeldTex(veld, w);
   return v && !v.includes('fout-melding') ? v : esc(w);
 }
@@ -488,8 +504,9 @@ function toonJuist(veld) {
     if (veld.type === 'mc') return tx(veld.opties[veld.ok]);
     if (veld.type === 'kies') return tx(veld.ok);
     if (veld.type === 'teken') return tekenTabelHtml(veld, veld.ok.split(''));
-    if (veld.type === 'expr') return kt(W.texMet(W.parse(veld.ok, veld.vars || [veld.var || 'x']), veld.varnaam));
-    if (veld.type === 'getal') return kt(W.tex(W.parse(veld.ok, [])));
+    if (veld.type === 'matrix') return matrixToon(veld, veld.ok);
+    if (veld.type === 'expr') return kt(W.texMet(W.parse(veld.ok, varsVan(veld)), veld.varnaam) + (veld.plusC ? '+c' : ''));
+    if (veld.type === 'getal') return kt(texGetal(veld.ok));
     if (veld.type === 'verz') return kt('V=' + (veld.ok.length ? '\\left\\{' + veld.ok.map(o => W.tex(W.parse(o, []))).join('\\,;\\,') + '\\right\\}' : '\\varnothing'));
     if (veld.type === 'interval') return kt(texIntervallen(leesIntervallen(veld.ok)));
   } catch (e) { return esc(veld.ok); }
@@ -502,8 +519,27 @@ function tekenTabelHtml(veld, w) {
   return `<table class="tt"><tr>${kop}</tr><tr>${rij}</tr></table>`;
 }
 
+/* ---------------- matrix / invultabel: rijen x kol vakjes; kop (kolomlabels) en zij (rijlabels) zijn LaTeX ---------------- */
+function matrixCel(w) { if (w == null || !String(w).trim()) return '·'; try { return kt(texGetal(w)); } catch (e) { return esc(w); } }
+const texGetal = s => { const m = String(s).trim().match(/^[-−]\s*(\d+)\s*\/\s*(\d+)$/); return m ? '-\\dfrac{' + m[1] + '}{' + m[2] + '}' : W.tex(W.parse(s, [])); };
+function matrixHtml(veld, cel) {
+  const K = veld.kol, R = veld.ok.length / K, tab = veld.kop || veld.zij;
+  let h = `<table class="${tab ? 'tt' : 'mx'}">`;
+  if (veld.kop) h += `<tr>${veld.zij ? `<td class="kop">${kt(veld.hoek || '')}</td>` : ''}${veld.kop.map(k => `<td class="kop">${kt(k)}</td>`).join('')}</tr>`;
+  for (let r = 0; r < R; r++) { h += '<tr>'; if (veld.zij) h += `<td class="kop">${kt(veld.zij[r])}</td>`; for (let k = 0; k < K; k++) h += `<td>${cel(r * K + k)}</td>`; h += '</tr>'; }
+  h += '</table>'; return tab ? h : `<span class="mxw">${h}</span>`;
+}
+// ingevulde matrix: zonder labels als LaTeX-matrix, met labels als tabel
+function matrixToon(veld, w) {
+  if (veld.kop || veld.zij) return matrixHtml(veld, i => matrixCel(w[i]));
+  const tex = v => { if (v == null || !String(v).trim()) return '\\cdot'; try { return texGetal(v); } catch (e) { return '\\text{?}'; } };
+  const rijen = []; for (let i = 0; i < veld.ok.length; i += veld.kol) rijen.push(veld.ok.slice(i, i + veld.kol).map((o, j) => tex(w[i + j])).join('&'));
+  return kt('\\begin{bmatrix}' + rijen.join('\\\\') + '\\end{bmatrix}');
+}
+
 /* ---------------- grafieken (SVG) ---------------- */
 function grafiek(fig) {
+  if (fig.svg) return fig.svg;
   const B = fig.b || 440, H = fig.h || 320, m = 26;
   const [x0, x1] = fig.x, [y0, y1] = fig.y;
   const X = x => m + (x - x0) / (x1 - x0) * (B - 2 * m), Y = y => H - m - (y - y0) / (y1 - y0) * (H - 2 * m);
@@ -521,6 +557,11 @@ function grafiek(fig) {
     if (l.y != null) { s += `<line x1="${m}" y1="${Y(l.y)}" x2="${B - m}" y2="${Y(l.y)}" stroke="#64748b" stroke-dasharray="5 4" stroke-width="1.2"/>`; stuk(m, Y(l.y), B - m, Y(l.y)); }
   });
   const kleuren = ['#1e3a8a', '#c2410c', '#15803d', '#7c3aed'];
+  (fig.vlak || []).forEach(v => { // gekleurd gebied tussen f en g (g = 0 als het ontbreekt), van x = van tot x = tot
+    const f = W.parse(v.f, ['x']), g = W.parse(v.g || '0', ['x']); const op = [], neer = [];
+    for (let i = 0; i <= 160; i++) { const x = v.van + (v.tot - v.van) * i / 160; op.push(X(x).toFixed(2) + ' ' + Y(W.ev(f, { x })).toFixed(2)); neer.unshift(X(x).toFixed(2) + ' ' + Y(W.ev(g, { x })).toFixed(2)); }
+    s += `<path d="M${op.join('L')}L${neer.join('L')}Z" fill="${v.kleur || '#93c5fd'}" fill-opacity="0.45" clip-path="url(#${id})"/>`;
+  });
   let voor = ''; // krommen: op de voorgrond
   (fig.krommen || []).forEach((k, ki) => {
     const n = W.parse(k.f, ['x']), a = k.van != null ? k.van : x0 - (x1 - x0) * 0.05, b = k.tot != null ? k.tot : x1 + (x1 - x0) * 0.05;
@@ -757,11 +798,15 @@ function veldHtml(v, f, i) {
     }
     return `<div class="veld-blok">${lab}<div style="overflow-x:auto"><table class="tt"><tr>${kop}</tr><tr>${rij}</tr></table></div><div class="hulp">Kies in elk vakje: + of − (of / als f daar niet bestaat) tussen de getallen, en 0 of / (bestaat niet) bij de getallen zelf.</div></div>`;
   }
+  if (f.type === 'matrix') {
+    const cur = Array.isArray(w) ? w : [];
+    return `<div class="veld-blok">${lab}<div style="overflow-x:auto">${matrixHtml(f, c => `<input class="mxvak" autocomplete="off" inputmode="text" value="${esc(cur[c] || '')}" aria-label="vakje ${c + 1}" oninput="zetCel('${v.id}',${i},${c},this.value)">`)}</div><div class="hulp">${esc(f.hulp || 'Vul elk vakje in (een getal of een breuk, bv. 7/9).')}</div></div>`;
+  }
   const sym = (f.symbolen || SYMBOLEN[f.type] || []).map(sb => `<button type="button" onclick="voegIn('${v.id}_${i}','${sb.replace(/'/g, "\\'")}',this)">${esc(sb)}</button>`).join('');
   return `<div class="veld-blok">${lab}<input class="tekstveld" id="${v.id}_${i}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(w || '')}" placeholder="${esc(f.placeholder || '')}" oninput="zetAntw('${v.id}',${i},this.value);document.getElementById('vb_${v.id}_${i}').innerHTML=voorbeeldTex(SET.vragen[${SET.vragen.indexOf(v)}].velden[${i}],this.value);tekenNav()">
     <div class="symbolen">${sym}</div>
     <div class="voorbeeld" id="vb_${v.id}_${i}">${voorbeeldTex(f, w || '')}</div>
-    <div class="hulp">${esc(f.hulp || HULP[f.type] || '')}</div></div>`;
+    <div class="hulp">${esc(f.hulp || (f.plusC ? HULP.plusC : HULP[f.type]) || '')}</div></div>`;
 }
 function voegIn(id, sb, knop) {
   const el = document.getElementById(id); if (!el) return;
@@ -880,13 +925,21 @@ function rapportHtml(res, score) {
   h += `<div class="pdf-blok" style="text-align:right;color:#94a3b8;font-size:11px">© T. Gaerdelen</div></div>`;
   return h;
 }
+// html2canvas tekent de hoge haken van KaTeX (3 rijen of meer, grote | en haakjes) verschoven: vaste maten in px en geen absolute plaats
+function katexSvgVast(doc, el) {
+  const lijst = [...el.querySelectorAll('.katex svg')].map(s => [s, s.getBoundingClientRect(), getComputedStyle(s).color]);
+  lijst.forEach(([s, r, kleur]) => {
+    s.setAttribute('width', r.width + 'px'); s.setAttribute('height', r.height + 'px');
+    s.style.width = r.width + 'px'; s.style.height = r.height + 'px'; s.style.position = 'static'; s.style.fill = kleur; s.setAttribute('fill', kleur);
+  });
+}
 async function maakPdf(bestandsnaam, opties) {
   const buiten = document.getElementById('rapport-buiten');
   const blokken = [...buiten.querySelectorAll('.pdf-blok')];
   const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
   const marge = 12, breedte = 186, onder = 297 - 16; let y = marge;
   for (const b of blokken) {
-    const c = await html2canvas(b, { scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, windowWidth: 1000 });
+    const c = await html2canvas(b, { scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, windowWidth: 1000, onclone: katexSvgVast });
     const mmPerPx = breedte / c.width; let h = c.height * mmPerPx;
     if (h <= onder - marge) {
       if (y + h > onder) { pdf.addPage(); y = marge; }
@@ -944,7 +997,8 @@ function logResultaat(res, score) {
     det.opg = (r.v.onderwerp ? r.v.onderwerp + ': ' : '') + String(r.v.opgave).slice(0, 200);
     if (r.pt < 1) {
       const i = r.per.findIndex(p => p < 1), f = r.v.velden[i];
-      if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[a[i]] || '') : String(a[i] == null ? '' : a[i]).slice(0, 80);
+      if (f && f.type === 'matrix') det.ant = (a[i] || []).join(' ; ').slice(0, 80);
+      else if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[a[i]] || '') : String(a[i] == null ? '' : a[i]).slice(0, 80);
       if (f) det.jst = f.toon || (f.type === 'mc' ? f.opties[f.ok] : (Array.isArray(f.ok) ? f.ok.join(' ; ') : String(f.ok)));
     }
     portaalLogOpgave(r.pt >= 1, module, r.pt >= 1 ? null : (r.pt > 0 ? 'deels' : 'fout'), det);
@@ -1006,6 +1060,17 @@ function zelftestSet(set) {
           const A = W.parse(c.afgVan, ['x']), B = W.parse(f.ok, ['x']); const d = f.dom || [-3, 3]; let n = 0;
           for (let k = 1; k < 30; k++) { const x = d[0] + (d[1] - d[0]) * k / 30, h = 1e-5; const num = (W.ev(A, { x: x + h }) - W.ev(A, { x: x - h })) / (2 * h), b = W.ev(B, { x }); if (!isFinite(num) || !isFinite(b)) continue; n++; if (Math.abs(num - b) > 1e-4 * Math.max(1, Math.abs(b))) { meld(v, `veld ${i}: afgeleide klopt niet in x=${x.toFixed(3)} (${num} ≠ ${b})`); break; } }
           if (n < 5) meld(v, `veld ${i}: te weinig punten om de afgeleide te testen`);
+        }
+        if (c.primVan) { // expr = primitieve van c.primVan
+          const A = W.parse(c.primVan, ['x']), B = W.parse(f.ok, ['x']); const d = f.dom || [-3, 3]; let n = 0;
+          for (let k = 1; k < 30; k++) { const x = d[0] + (d[1] - d[0]) * k / 30, h = 1e-5; const num = (W.ev(B, { x: x + h }) - W.ev(B, { x: x - h })) / (2 * h), a = W.ev(A, { x }); if (!isFinite(num) || !isFinite(a)) continue; n++; if (Math.abs(num - a) > 1e-4 * Math.max(1, Math.abs(a))) { meld(v, `veld ${i}: geen primitieve in x=${x.toFixed(3)} (${num} ≠ ${a})`); break; } }
+          if (n < 5) meld(v, `veld ${i}: te weinig punten om de primitieve te testen`);
+        }
+        if (c.integraal) { // { f, a, b, maal }: numerieke integraal (Simpson) = sleutel
+          const A = W.parse(c.integraal.f, ['x']), a = W.waarde(String(c.integraal.a), {}, []), b = W.waarde(String(c.integraal.b), {}, []), N = 4000; let t = 0;
+          for (let k = 0; k <= N; k++) { const y = W.ev(A, { x: a + (b - a) * k / N }); t += y * (k === 0 || k === N ? 1 : k % 2 ? 4 : 2); }
+          t *= (b - a) / N / 3 * (c.integraal.maal != null ? W.waarde(String(c.integraal.maal), {}, []) : 1); const ok = getalUit(f.ok);
+          if (!(Math.abs(t - ok) <= Math.max(f.tol || 0, 1e-4 * Math.max(1, Math.abs(ok))))) meld(v, `veld ${i}: integraal numeriek ${t}, sleutel ${ok}`);
         }
         if (c.gelijk) { const A = W.parse(c.gelijk, f.vars || ['x']), B = W.parse(f.ok, f.vars || ['x']); for (let k = 1; k < 20; k++) { const x = -2.7 + 5.3 * k / 20, a = W.ev(A, { x }), b = W.ev(B, { x }); if (isFinite(a) && isFinite(b) && Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) { meld(v, `veld ${i}: niet gelijk aan ${c.gelijk}`); break; } } }
         if (c.waarde) { const a = W.waarde(c.waarde, {}, []), b = getalUit(f.ok); if (!gelijkGetal(a, b, f.tol != null ? f.tol : 1e-6)) meld(v, `veld ${i}: ${c.waarde} = ${a}, sleutel ${b}`); }
