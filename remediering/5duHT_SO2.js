@@ -1,6 +1,7 @@
 REM_REGISTREER({
   klas: '5duHT', id: 'SO2', titel: 'SO 2 Tweedegraads- en veeltermfuncties',
   leerstof: 'H2: soort parabool en top (p-k-vorm en standaardvorm), omzetten naar de standaardvorm, voorschrift opstellen, grafieken koppelen, veeltermfuncties en een vraagstuk met GeoGebra.',
+  scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
     { id: 'q1', onderwerp: 'Parabool in p-k-vorm', pt: 3, opgave: 'Gegeven: $f(x)=-3(x+2)^2+5$.',
       velden: [
@@ -8,8 +9,8 @@ REM_REGISTREER({
         { type: 'getal', label: 'Top: $x$-coördinaat', ok: '-2' },
         { type: 'getal', label: 'Top: $y$-coördinaat', ok: '5' }
       ],
-      tip: 'In $a(x-p)^2+k$ is de top $T(p,k)$. Let op: $x+2=x-(-2)$.',
-      uitwerking: '$a=-3$ dus bergparabool.\n$p=-2$ en $k=5$\nOpl: $T(-2,5)$' },
+      tip: 'In $a(x-p)^2+k$ is de top $T(p\\,;\\,k)$. Let op: $x+2=x-(-2)$.',
+      uitwerking: '$a=-3$ dus bergparabool.\n$p=-2$ en $k=5$\nOpl: $T(-2\\,;\\,5)$' },
     { id: 'q2', onderwerp: 'Van p-k-vorm naar standaardvorm', pt: 2, opgave: 'Schrijf $f(x)=2(x-3)^2-7$ in de standaardvorm $ax^2+bx+c$ en geef $a$, $b$ en $c$.',
       velden: [
         { type: 'getal', label: '$a=$', ok: '2' },
@@ -26,18 +27,18 @@ REM_REGISTREER({
         { type: 'interval', label: '$\\text{ber } f=$', ok: ']-inf;9]' }
       ],
       tip: 'Vul in met haakjes: $x=\\dfrac{-(-8)}{2\\cdot(-2)}$. Deel door $2a$, niet door $a$.',
-      uitwerking: '$s: x=\\dfrac{-(-8)}{2\\cdot(-2)}=\\dfrac{8}{-4}=-2$\n$f(-2)=-2\\cdot(-2)^2-8\\cdot(-2)+1=-8+16+1=9$\nOpl: $T(-2,9)$\n$a=-2$ dus bergparabool: $\\text{ber } f=\\mathopen{]}-\\infty\\,;\\,9]$' },
-    { id: 'q5', onderwerp: 'Voorschrift opstellen (top en punt)', pt: 3, opgave: 'Een parabool heeft top $T(1,-4)$ en gaat door $P(3,4)$. Geef het voorschrift in p-k-vorm.',
+      uitwerking: '$s: x=\\dfrac{-(-8)}{2\\cdot(-2)}=\\dfrac{8}{-4}=-2$\n$f(-2)=-2\\cdot(-2)^2-8\\cdot(-2)+1=-8+16+1=9$\nOpl: $T(-2\\,;\\,9)$\n$a=-2$ dus bergparabool: $\\text{ber } f=\\mathopen{]}-\\infty\\,;\\,9]$' },
+    { id: 'q5', onderwerp: 'Voorschrift opstellen (top en punt)', pt: 3, opgave: 'Een parabool heeft top $T(1\\,;\\,-4)$ en gaat door $P(3\\,;\\,4)$. Geef het voorschrift in p-k-vorm.',
       velden: [
         { type: 'expr', label: '$f(x)=$', ok: '2(x-1)^2-4' }
       ],
-      uitwerking: '$* \\; T(1,-4)$: $f(x)=a(x-1)^2-4$\n$* \\; P(3,4)$: $f(3)=4$\n$\\iff a\\cdot(3-1)^2-4=4$\n$\\iff 4a-4=4$\n$\\iff 4a=8$\n$\\iff a=2$\nOpl: $f(x)=2(x-1)^2-4$' },
+      uitwerking: '$* \\; T(1\\,;\\,-4)$: $f(x)=a(x-1)^2-4$\n$* \\; P(3\\,;\\,4)$: $f(3)=4$\n$\\iff a\\cdot(3-1)^2-4=4$\n$\\iff 4a-4=4$\n$\\iff 4a=8$\n$\\iff a=2$\nOpl: $f(x)=2(x-1)^2-4$' },
     { id: 'q7', onderwerp: 'Grafiek en voorschrift koppelen', pt: 1, opgave: 'Welk voorschrift hoort bij deze parabool?',
       fig: { x: [-2, 6], y: [-4, 5], krommen: [{ f: '-(x-2)^2+3' }] },
       velden: [
-        { type: 'mc', ok: 0, opties: ['$f(x)=-(x-2)^2+3$', '$f(x)=-(x+2)^2+3$', '$f(x)=(x-2)^2+3$', '$f(x)=-(x-3)^2+2$'], waarom: ['', 'Dan lag de top bij $x=-2$.', 'Dat is een dalparabool.', 'Dan was de top $(3,2)$.'] }
+        { type: 'mc', ok: 0, opties: ['$f(x)=-(x-2)^2+3$', '$f(x)=-(x+2)^2+3$', '$f(x)=(x-2)^2+3$', '$f(x)=-(x-3)^2+2$'], waarom: ['', 'Dan lag de top bij $x=-2$.', 'Dat is een dalparabool.', 'Dan was de top $(3\\,;\\,2)$.'] }
       ],
-      uitwerking: 'Bergparabool: $a<0$. Top $T(2,3)$: $p=2$, $k=3$.\nOpl: $f(x)=-(x-2)^2+3$' },
+      uitwerking: 'Bergparabool: $a<0$. Top $T(2\\,;\\,3)$: $p=2$, $k=3$.\nOpl: $f(x)=-(x-2)^2+3$' },
     { id: 'q9', onderwerp: 'Veeltermfuncties', pt: 1, opgave: 'Gegeven: $f(x)=4x-x^3+2x^5-1$.',
       velden: [
         { type: 'getal', label: 'Graad:', ok: '5' },
