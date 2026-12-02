@@ -12,7 +12,7 @@ REM_REGISTREER({
       uitwerking: '$f\'(x)=e^x+(x-7)\\,e^x=(x-6)\\,e^x=0\\iff x=6$\n$f\'\'(x)=e^x+(x-6)\\,e^x=(x-5)\\,e^x$, dus $f\'\'(6)=e^6>0$: relatief minimum\n$f(6)=-e^6$' },
     { id: 'q12', onderwerp: 'Buigpunten', pt: 3, opgave: 'Gegeven: $f(x)=(x^2-2x)\\,e^x$. Bepaal de $x$-coördinaten van de buigpunten (exact).',
       velden: [
-        { type: 'verz', label: 'B.P. bij $x=$', ok: ['-1-sqrt(3)', '-1+sqrt(3)'], hulp: 'Typ de waarden tussen accolades, gescheiden door ; met de knop √( ) voor een wortel.', check: { vgl: 'x^2+2x-2=0', bereik: [-10, 10] } }
+        { type: 'verz', label: 'B.P. bij $x=$', ok: ['-1-sqrt(3)', '-1+sqrt(3)'], hulp: 'Typ de waarden tussen accolades, gescheiden door een komma, met de knop √( ) voor een wortel.', check: { vgl: 'x^2+2x-2=0', bereik: [-10, 10] } }
       ],
       tip: 'Leid twee keer af met de productregel en zet $e^x$ voorop.',
       uitwerking: '$f\'(x)=(2x-2)\\,e^x+(x^2-2x)\\,e^x=(x^2-2)\\,e^x$\n$f\'\'(x)=2x\\,e^x+(x^2-2)\\,e^x=(x^2+2x-2)\\,e^x$\n$x^2+2x-2=0$: $D=4+8=12$, $x=\\dfrac{-2\\pm 2\\sqrt{3}}{2}=-1\\pm\\sqrt{3}$ (telkens een tekenwissel)' },
