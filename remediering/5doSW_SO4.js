@@ -14,7 +14,7 @@ REM_REGISTREER({
         { type: 'kies', label: '… $f(-2)=-f(2)$?', opties: ['E', 'O'], ok: 'O' },
         { type: 'kies', label: '… de grafiek volledig boven de $x$-as ligt?', opties: ['E', 'O'], ok: 'E' },
         { type: 'kies', label: '… de grafiek symmetrisch is t.o.v. de oorsprong?', opties: ['E', 'O'], ok: 'O' },
-        { type: 'kies', label: '… $\\displaystyle\\lim_{x\\to 0^-} f(x)=+\\infty$?', opties: ['E', 'O'], ok: 'E' }
+        { type: 'kies', label: '… $\\displaystyle\\lim_{x\\underset{<}{\\to} 0} f(x)=+\\infty$?', opties: ['E', 'O'], ok: 'E' }
       ],
       tip: 'Teken voor jezelf $\\frac{2}{x^2}$ (n even) en $\\frac{2}{x^3}$ (n oneven).',
       uitwerking: 'n even: $x^n>0$ voor $x\\neq 0$, dus $f(x)>0$ overal: grafiek boven de $x$-as, symmetrisch t.o.v. de $y$-as, links en rechts van 0 naar $+\\infty$.\nn oneven: $f(-x)=-f(x)$: symmetrisch t.o.v. de oorsprong, links van 0 naar $-\\infty$.' },
