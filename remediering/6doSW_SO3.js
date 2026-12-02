@@ -1,6 +1,7 @@
 REM_REGISTREER({
   klas: '6doSW', id: 'SO3', titel: 'SO 3 Kettingregel',
   leerstof: '9.3 en 9.4.1: kettingregel ($D f^n=n\\cdot f^{n-1}\\cdot Df$), machten van breuken, wortels als machten, snelheid en versnelling.',
+  scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
     { id: 'q1', onderwerp: 'Kettingregel met een macht', pt: 1, opgave: 'Bereken: $D(3x^2-5)^4$',
       velden: [
