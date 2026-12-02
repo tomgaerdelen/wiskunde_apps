@@ -10,11 +10,11 @@ REM_REGISTREER({
       uitwerking: '$\\ln x$ bestaat voor $x>0$: $\\text{dom } f=\\mathopen{]}0,\\,+\\infty\\mathclose{[}$\n$2-\\ln x=0 \\iff \\ln x=2 \\iff x=e^2$' },
     { id: 'q2', onderwerp: 'Asymptoten via limieten', pt: 2, opgave: 'Nog steeds $f(x)=\\dfrac{2-\\ln x}{x}$.',
       velden: [
-        { type: 'getal', label: '$\\displaystyle\\lim_{x\\to 0^+} f(x)=$', ok: 'inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '(2-ln(x))/x', a: 0, kant: '+' } } },
+        { type: 'getal', label: '$\\displaystyle\\lim_{x\\underset{>}{\\to} 0} f(x)=$', ok: 'inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '(2-ln(x))/x', a: 0, kant: '+' } } },
         { type: 'getal', label: '$\\displaystyle\\lim_{x\\to +\\infty} f(x)=$', ok: '0', check: { lim: { f: '(2-ln(x))/x', a: 'inf' } } }
       ],
-      tip: 'Voor $x\\to 0^+$: schrijf als product $(2-\\ln x)\\cdot\\frac{1}{x}$. Voor $x\\to+\\infty$: l\'Hôpital.',
-      uitwerking: '$\\displaystyle\\lim_{x\\to 0^+}(2-\\ln x)\\cdot\\frac{1}{x}=(+\\infty)\\cdot(+\\infty)=+\\infty$: V.A. $x=0$\n$\\displaystyle\\lim_{x\\to+\\infty}\\frac{2-\\ln x}{x}$ ($\\frac{-\\infty}{\\infty}$), H: $\\displaystyle\\lim\\frac{-1/x}{1}=0$: H.A. $y=0$' },
+      tip: 'Voor $x\\underset{>}{\\to} 0$: schrijf als product $(2-\\ln x)\\cdot\\frac{1}{x}$. Voor $x\\to+\\infty$: l\'Hôpital.',
+      uitwerking: '$\\displaystyle\\lim_{x\\underset{>}{\\to} 0}(2-\\ln x)\\cdot\\frac{1}{x}=(+\\infty)\\cdot(+\\infty)=+\\infty$: V.A. $x=0$\n$\\displaystyle\\lim_{x\\to+\\infty}\\frac{2-\\ln x}{x}$ ($\\frac{-\\infty}{\\infty}$), H: $\\displaystyle\\lim\\frac{-1/x}{1}=0$: H.A. $y=0$' },
     { id: 'q3', onderwerp: 'Extremum', pt: 3, opgave: 'Nog steeds $f(x)=\\dfrac{2-\\ln x}{x}$. Bepaal het extremum (exact).',
       velden: [
         { type: 'getal', label: '$x=$', ok: 'e^3', check: { waarde: 'e^3' } },
