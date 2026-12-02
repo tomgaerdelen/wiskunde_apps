@@ -1,6 +1,7 @@
 REM_REGISTREER({
   klas: '5duHT', id: 'SO1', titel: 'SO 1 Begrippen i.v.m. functies',
   leerstof: 'H1 Kenmerken van functies: functie of niet, formule uit een context, functiewaarden, tekentabel, domein en bereik, verloopschema en periodiciteit.',
+  scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
     { id: 'q1', onderwerp: 'Functie of niet', pt: 2, opgave: 'Welke tabel stelt **geen** functie voor?',
       velden: [
@@ -27,7 +28,7 @@ REM_REGISTREER({
         { type: 'teken', x: ['-3', '1'], ok: '-0+0-', check: { tekenVan: '-0.5(x+3)(x-1)' } }
       ],
       uitwerking: 'Nulwaarden: $-3$ en $1$.\nLinks van $-3$ en rechts van $1$ ligt de grafiek onder de $x$-as, daartussen erboven.\n$\\begin{array}{c|ccccc} x &  & -3 &  & 1 &  \\\\[2pt] \\hline f(x) & - & 0 & + & 0 & - \\end{array}$' },
-    { id: 'q5', onderwerp: 'Domein en bereik', pt: 2, opgave: 'De grafiek van $f$ loopt van het punt $(-2,3)$ tot het punt $(4,3)$. Het laagste punt is $(1\\,;\\,-1{,}5)$.',
+    { id: 'q5', onderwerp: 'Domein en bereik', pt: 2, opgave: 'De grafiek van $f$ loopt van het punt $(-2\\,;\\,3)$ tot het punt $(4\\,;\\,3)$. Het laagste punt is $(1\\,;\\,-1{,}5)$.',
       fig: { x: [-3, 5], y: [-2, 4], krommen: [{ f: '0.5x^2-x-1', van: -2, tot: 4 }], punten: [{ x: -2, y: 3 }, { x: 4, y: 3 }] },
       velden: [
         { type: 'interval', label: '$\\text{dom } f=$', ok: '[-2;4]' },
