@@ -1,6 +1,7 @@
 REM_REGISTREER({
   klas: '5doSW', id: 'SO2', titel: 'SO 2 Functies en transformaties',
   leerstof: 'Rest van H1: asymptoten en de limietdefinitie, periodiciteit, een vraagstuk met GeoGebra en transformaties van grafieken.',
+  scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
     { id: 'q1', onderwerp: 'Asymptoten aflezen', pt: 2, opgave: 'Hieronder zie je de grafiek van $f(x)=\\dfrac{x+2}{x-1}$. Lees de vergelijking van de verticale en de horizontale asymptoot af.',
       fig: { x: [-5, 6], y: [-5, 6], krommen: [{ f: '(x+2)/(x-1)' }] },
@@ -31,10 +32,10 @@ REM_REGISTREER({
       uitwerking: 'GeoGebra: relatief maximum in $(2{,}54\\,;\\,16{,}16)$.\nOpl: ongeveer 2,54 uur na middernacht (rond 2.32 u) is het 16,16 °C.' },
     { id: 'q8', onderwerp: 'Transformaties in woorden', pt: 2, opgave: 'Hoe ontstaat de grafiek van $h(x)=-2|x-1|+3$ uit die van $f(x)=|x|$?',
       velden: [
-        { type: 'mc', ok: 2, opties: ['spiegeling om de $y$-as, verticale uitrekking met factor 2, verschuiving volgens $\\vec{v}(1,3)$', 'spiegeling om de $x$-as, verticale uitrekking met factor 2, verschuiving volgens $\\vec{v}(-1,3)$', 'spiegeling om de $x$-as, verticale uitrekking met factor 2, verschuiving volgens $\\vec{v}(1,3)$', 'verticale uitrekking met factor $-2$ en verschuiving volgens $\\vec{v}(3,1)$'], waarom: ['Een minteken vóór de functie spiegelt om de $x$-as, niet om de $y$-as.', '$x-1$ betekent 1 naar rechts: $\\vec{v}(1,3)$.', '', 'Een factor is altijd positief: het minteken is een aparte spiegeling. En de vector is $\\vec{v}(1,3)$.'] }
+        { type: 'mc', ok: 2, opties: ['spiegeling om de $y$-as, verticale uitrekking met factor 2, verschuiving volgens $\\vec{v}(1\\,;\\,3)$', 'spiegeling om de $x$-as, verticale uitrekking met factor 2, verschuiving volgens $\\vec{v}(-1\\,;\\,3)$', 'spiegeling om de $x$-as, verticale uitrekking met factor 2, verschuiving volgens $\\vec{v}(1\\,;\\,3)$', 'verticale uitrekking met factor $-2$ en verschuiving volgens $\\vec{v}(3\\,;\\,1)$'], waarom: ['Een minteken vóór de functie spiegelt om de $x$-as, niet om de $y$-as.', '$x-1$ betekent 1 naar rechts: $\\vec{v}(1\\,;\\,3)$.', '', 'Een factor is altijd positief: het minteken is een aparte spiegeling. En de vector is $\\vec{v}(1\\,;\\,3)$.'] }
       ],
-      uitwerking: '$-$ vóór de functie: spiegeling om de $x$-as.\n$2\\cdot$: verticale uitrekking met factor 2.\n$|x-1|$ en $+3$: verschuiving volgens $\\vec{v}(1,3)$.' },
-    { id: 'q9', onderwerp: 'Voorschrift na transformaties', pt: 3, opgave: 'Start met $f(x)=x^2$ en voer **in deze volgorde** uit:\n1) verschuiving volgens $\\vec{v}(1,-2)$\n2) spiegeling om de $x$-as\n3) verticale uitrekking met factor 2.\nGeef het voorschrift van de laatste functie.',
+      uitwerking: '$-$ vóór de functie: spiegeling om de $x$-as.\n$2\\cdot$: verticale uitrekking met factor 2.\n$|x-1|$ en $+3$: verschuiving volgens $\\vec{v}(1\\,;\\,3)$.' },
+    { id: 'q9', onderwerp: 'Voorschrift na transformaties', pt: 3, opgave: 'Start met $f(x)=x^2$ en voer **in deze volgorde** uit:\n1) verschuiving volgens $\\vec{v}(1\\,;\\,-2)$\n2) spiegeling om de $x$-as\n3) verticale uitrekking met factor 2.\nGeef het voorschrift van de laatste functie.',
       velden: [
         { type: 'expr', label: '$f_3(x)=$', ok: '-2(x-1)^2+4' }
       ],
