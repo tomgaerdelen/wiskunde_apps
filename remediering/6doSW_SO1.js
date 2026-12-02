@@ -10,11 +10,11 @@ REM_REGISTREER({
       uitwerking: '$\\dfrac{0}{0}$: ontbind teller en noemer.\n$\\displaystyle\\lim_{x\\to -4}\\dfrac{(x+4)(x-3)}{x(x+4)}=\\lim_{x\\to -4}\\dfrac{x-3}{x}=\\dfrac{-7}{-4}=\\dfrac{7}{4}$' },
     { id: 'q3', onderwerp: 'Getal/0: linker- en rechterlimiet', pt: 2, opgave: 'Gegeven: $f(x)=\\dfrac{2x}{x-1}$.',
       velden: [
-        { type: 'getal', label: '$\\displaystyle\\lim_{x\\to 1^-} f(x)=$', ok: '-inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '2x/(x-1)', a: 1, kant: '-' } } },
-        { type: 'getal', label: '$\\displaystyle\\lim_{x\\to 1^+} f(x)=$', ok: 'inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '2x/(x-1)', a: 1, kant: '+' } } }
+        { type: 'getal', label: '$\\displaystyle\\lim_{x\\underset{<}{\\to} 1} f(x)=$', ok: '-inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '2x/(x-1)', a: 1, kant: '-' } } },
+        { type: 'getal', label: '$\\displaystyle\\lim_{x\\underset{>}{\\to} 1} f(x)=$', ok: 'inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '2x/(x-1)', a: 1, kant: '+' } } }
       ],
       tip: 'Invullen geeft $\\frac{2}{0}$. Bepaal het teken van de noemer net links en net rechts van 1.',
-      uitwerking: '$\\displaystyle\\lim_{x\\to 1^-}\\frac{2x}{x-1}=\\frac{2}{0^-}=-\\infty$ en $\\displaystyle\\lim_{x\\to 1^+}\\frac{2x}{x-1}=\\frac{2}{0^+}=+\\infty$\nDus $x=1$ is een V.A.' },
+      uitwerking: 'Invullen geeft $\\frac{2}{0}$: kijk naar het teken van de noemer.\nLinks van 1 is $x-1<0$, rechts van 1 is $x-1>0$ (de teller $2x$ is daar positief).\nLL: $\\displaystyle\\lim_{x\\underset{<}{\\to} 1}\\frac{2x}{x-1}=-\\infty$\nRL: $\\displaystyle\\lim_{x\\underset{>}{\\to} 1}\\frac{2x}{x-1}=+\\infty$\nDus $x=1$ is een V.A.' },
     { id: 'q6', onderwerp: 'Gemiddelde verandering', pt: 1, opgave: 'Bereken de gemiddelde verandering van $f(x)=x^2-3x$ over het interval $[1,\\,4]$.',
       velden: [
         { type: 'getal', label: '$\\dfrac{\\Delta y}{\\Delta x}=$', ok: '2', check: { waarde: '((16-12)-(1-3))/3' } }
