@@ -8,7 +8,7 @@ REM_REGISTREER({
         { type: 'verz', label: '$V=$', ok: ['-1/2', '4'], pt: 2, check: { vgl: '2x^2-7x-4=0', bereik: [-10, 10] } }
       ],
       tip: 'Zet $b$ tussen haakjes: $(-7)^2$.',
-      uitwerking: '$\\boxed{a=2,\\; b=-7,\\; c=-4}$\n$D=(-7)^2-4\\cdot 2\\cdot(-4)=49+32=81$\n$x=\\dfrac{7+9}{4}=4$ of $x=\\dfrac{7-9}{4}=-\\dfrac{1}{2}$\n$V=\\left\\{-\\dfrac{1}{2}\\,;\\,4\\right\\}$' },
+      uitwerking: '$\\boxed{a=2,\\; b=-7,\\; c=-4}$\n$D=(-7)^2-4\\cdot 2\\cdot(-4)=49+32=81$\n$x=\\dfrac{7+9}{4}=4$ of $x=\\dfrac{7-9}{4}=-\\dfrac{1}{2}$\n$V=\\left\\{-\\dfrac{1}{2},\\,4\\right\\}$' },
     { id: 'q6', onderwerp: 'Volledig, dubbele oplossing', pt: 2, opgave: 'Los op met de meest aangewezen methode: $4x^2-12x+9=0$',
       velden: [
         { type: 'verz', label: '$V=$', ok: ['3/2'], check: { vgl: '4x^2-12x+9=0', bereik: [-10, 10] } }
@@ -18,7 +18,7 @@ REM_REGISTREER({
       velden: [
         { type: 'verz', label: '$V=$', ok: ['-5', '5'], check: { vgl: '2x^2-50=0', bereik: [-10, 10] } }
       ],
-      uitwerking: '$2x^2=50$\n$x^2=25$\n$x=\\pm 5$\n$V=\\{-5\\,;\\,5\\}$' },
+      uitwerking: '$2x^2=50$\n$x^2=25$\n$x=\\pm 5$\n$V=\\{-5,\\,5\\}$' },
     { id: 'q4', onderwerp: 'Volledig, $D<0$', pt: 2, opgave: 'Los op met de meest aangewezen methode: $3x^2-x+2=0$',
       velden: [
         { type: 'verz', label: '$V=$', ok: [], check: { vgl: '3x^2-x+2=0', bereik: [-10, 10] } }
@@ -28,12 +28,12 @@ REM_REGISTREER({
       velden: [
         { type: 'verz', label: '$V=$', ok: ['-3/2', '0'], check: { vgl: '6x^2+9x=0', bereik: [-10, 10] } }
       ],
-      uitwerking: '$3x(2x+3)=0 \\iff x=0$ of $2x+3=0 \\iff x=0$ of $x=-\\dfrac{3}{2}$\n$V=\\left\\{-\\dfrac{3}{2}\\,;\\,0\\right\\}$' },
+      uitwerking: '$3x(2x+3)=0 \\iff x=0$ of $2x+3=0 \\iff x=0$ of $x=-\\dfrac{3}{2}$\n$V=\\left\\{-\\dfrac{3}{2},\\,0\\right\\}$' },
     { id: 'q13', onderwerp: 'Onvolledig (type 4)', pt: 2, opgave: 'Los op met de meest aangewezen methode: $-2(x-5)^2+32=0$',
       velden: [
         { type: 'verz', label: '$V=$', ok: ['1', '9'], check: { vgl: '-2(x-5)^2+32=0', bereik: [-20, 20] } }
       ],
       tip: 'Werk de haakjes niet uit: zonder eerst het kwadraat af.',
-      uitwerking: '$-2(x-5)^2=-32 \\iff (x-5)^2=16$\n$x-5=4$ of $x-5=-4 \\iff x=9$ of $x=1$\n$V=\\{1\\,;\\,9\\}$' }
+      uitwerking: '$-2(x-5)^2=-32 \\iff (x-5)^2=16$\n$x-5=4$ of $x-5=-4 \\iff x=9$ of $x=1$\n$V=\\{1,\\,9\\}$' }
   ]
 });
