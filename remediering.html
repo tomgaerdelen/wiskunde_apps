@@ -676,9 +676,20 @@ function vervaldatum(it) {
   return naSept ? new Date(j + 1, 8, 1) : new Date(j, 8, 1);
 }
 function isZichtbaar(it) { const v = vervaldatum(it); return !v || vandaag() < v; }
+// Testlogin (Test1234 = klas 'alle klassen'): ziet ook de remediëringen die nog niet open staan (REM_TEST_LIJST)
+function isTestLogin() { try { return (localStorage.getItem('wisk_leerling_klas') || '').trim() === 'alle klassen'; } catch (e) { return false; } }
+function remLijst() {
+  const L = window.REM_LIJST || {}, T = isTestLogin() ? (window.REM_TEST_LIJST || {}) : {}, uit = {};
+  new Set([...Object.keys(L), ...Object.keys(T)]).forEach(k => {
+    const a = (L[k] || []).slice();
+    (T[k] || []).forEach(it => { if (!a.some(x => x.id === it.id)) a.push(Object.assign({ test: true }, it)); });
+    uit[k] = a.sort((x, y) => (parseInt(String(x.id).replace(/\D/g, '')) || 0) - (parseInt(String(y.id).replace(/\D/g, '')) || 0));
+  });
+  return uit;
+}
 function toonLijst() {
   SET = null;
-  const lijst = window.REM_LIJST || {};
+  const lijst = remLijst();
   const pk = portaalKlas();
   if (!KLAS) KLAS = pk || (new URLSearchParams(location.search).get('klas')) || '';
   let h = `<h1>Remediëring</h1><p class="sub">Na elke toets kan je hier een korte reeks oefeningen maken over de leerstof van die toets. Je ziet je resultaat pas als je het pdf-rapport maakt. Vraagt je leerkracht deze remediëring, dan komt het rapport automatisch bij je leerkracht. Oefen je uit jezelf, stuur het dan door via Smartschool of Teams.</p>`;
@@ -694,7 +705,7 @@ function toonLijst() {
     let status = '<span class="badge">Nog niet begonnen</span>', knop = 'Beginnen';
     if (s && s.ingediend) { status = `<span class="badge ok">✔ Ingediend · ${fmtPt(s.ingediend.score)}/${s.ingediend.max || 10}</span>`; knop = 'Resultaat bekijken'; }
     else if (s && s.antw && Object.keys(s.antw).length) { const n = Object.values(s.antw).filter(a => Object.values(a).some(v => v !== '' && v != null)).length; status = `<span class="badge bezig">Bezig · ${it.n ? `${Math.min(n, it.n)}/${it.n}` : n} ingevuld</span>`; knop = 'Verdergaan'; }
-    h += `<div class="lijst-item"><div><div class="titel">${esc(it.titel)}</div><div class="info">${esc(it.leerstof || '')}${it.n ? ` · ${it.n} oefeningen${it.pt ? `, ${it.pt} punten` : ''}` : ''}</div><div style="margin-top:6px">${status}</div></div>
+    h += `<div class="lijst-item"><div><div class="titel">${esc(it.titel)}${it.test ? ' <span class="badge">🧪 enkel testlogin</span>' : ''}</div><div class="info">${esc(it.leerstof || '')}${it.n ? ` · ${it.n} oefeningen${it.pt ? `, ${it.pt} punten` : ''}` : ''}</div><div style="margin-top:6px">${status}</div></div>
       <button class="knop" onclick="openSet('${esc(it.id)}')">${knop} →</button></div>`;
   });
   h += `</div>`;
@@ -756,13 +767,13 @@ async function startVanuitUrl(p) {
   SET = null; toonLijst();
   const rem = (p && p.get('rem')) || '';
   if (!rem) return;
-  const it = /^[A-Za-z0-9]{1,20}$/.test(rem) ? ((window.REM_LIJST || {})[KLAS] || []).find(x => x.id === rem) : null;
+  const it = /^[A-Za-z0-9]{1,20}$/.test(rem) ? (remLijst()[KLAS] || []).find(x => x.id === rem) : null;
   if (it && isZichtbaar(it)) { await openSet(it.id); return; }
   scherm().insertAdjacentHTML('afterbegin', '<p class="waarschuwing">Deze remediëring is niet (meer) beschikbaar. Kies hieronder een andere of vraag het aan je leerkracht.</p>');
 }
 
 async function openSet(id) {
-  const it = ((window.REM_LIJST || {})[KLAS] || []).find(x => x.id === id); if (!it || !isZichtbaar(it)) { toonLijst(); return; }
+  const it = (remLijst()[KLAS] || []).find(x => x.id === id); if (!it || !isZichtbaar(it)) { toonLijst(); return; }
   scherm().innerHTML = '<div class="kaart">Laden…</div>';
   try { SET = await laadSet(KLAS, it); } catch (e) { scherm().innerHTML = `<div class="kaart"><p>Deze remediëring kon niet geladen worden. Controleer je internetverbinding en probeer opnieuw.</p><button class="knop" onclick="toonLijst()">← Terug</button></div>`; return; }
   zetNotatie(SET);
