@@ -19,9 +19,9 @@ REM_REGISTREER({
       ],
       tip: 'Periode van $\\sin 2x$ is $\\pi$, van $\\cos 3x$ is $\\frac{2\\pi}{3}$. Zoek het kleinste gemeenschappelijke veelvoud.',
       uitwerking: '$p_1=\\frac{2\\pi}{2}=\\pi$, $p_2=\\frac{2\\pi}{3}$\nkgv van $\\pi$ en $\\frac{2\\pi}{3}$: $2\\pi$ ($=2\\cdot\\pi=3\\cdot\\frac{2\\pi}{3}$)' },
-    { id: 'q8', onderwerp: 'Extrema op een interval', pt: 5, opgave: 'Gegeven: $f(x)=2\\cos x+\\cos 2x$ op $[0\\,;\\,2\\pi]$.',
+    { id: 'q8', onderwerp: 'Extrema op een interval', pt: 5, opgave: 'Gegeven: $f(x)=2\\cos x+\\cos 2x$ op $[0,\\,2\\pi]$.',
       velden: [
-        { type: 'verz', label: 'Alle nulwaarden van $f\'$ in $[0\\,;\\,2\\pi]$ (exact, bv. pi/6):', ok: ['0', '2pi/3', 'pi', '4pi/3', '2pi'], check: { vgl: '-2sin(x)-2sin(2x)=0', bereik: [-0.01, 6.29] } },
+        { type: 'verz', label: 'Alle nulwaarden van $f\'$ in $[0,\\,2\\pi]$ (exact, bv. pi/6):', ok: ['0', '2pi/3', 'pi', '4pi/3', '2pi'], check: { vgl: '-2sin(x)-2sin(2x)=0', bereik: [-0.01, 6.29] } },
         { type: 'getal', label: 'Absoluut minimum: $y=$', ok: '-3/2', check: { waarde: '2cos(2pi/3)+cos(4pi/3)' } }
       ],
       tip: '$f\'(x)=-2\\sin x-2\\sin 2x=-2\\sin x(1+2\\cos x)$.',
