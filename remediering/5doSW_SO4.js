@@ -1,6 +1,7 @@
 REM_REGISTREER({
   klas: '5doSW', id: 'SO4', titel: 'SO 4 Rationale functies',
   leerstof: 'H3: domein en nulwaarden, de functies $\\frac{a}{x^n}$, een mengvraagstuk, homografische functies (voorschrift opstellen), transformaties en grafieken koppelen.',
+  scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
     { id: 'q2', onderwerp: 'Domein en nulwaarden', pt: 3, opgave: 'Bepaal het domein en de nulwaarden van $f(x)=\\dfrac{x^3-7x+6}{x+4}$.',
       velden: [
@@ -31,9 +32,9 @@ REM_REGISTREER({
       uitwerking: 'V.A. $x=2$ → noemer $x-2$. Nulwaarde 1 → teller $a(x-1)$.\nH.A. $y=\\dfrac{a}{1}=-3$, dus $a=-3$.\n$f(x)=\\dfrac{-3(x-1)}{x-2}=\\dfrac{-3x+3}{x-2}$' },
     { id: 'q9', onderwerp: 'Transformaties', pt: 2, opgave: 'Hoe ontstaat de grafiek van $g(x)=\\dfrac{3}{(x-1)^2}+4$ uit die van $f(x)=\\dfrac{1}{x^2}$?',
       velden: [
-        { type: 'mc', ok: 2, opties: ['verticale uitrekking met factor $\\frac{1}{3}$ en verschuiving volgens $\\vec{v}(1,4)$', 'verticale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(-1,4)$', 'verticale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(1,4)$', 'horizontale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(1,4)$'], waarom: ['De teller 3 vermenigvuldigt alle functiewaarden met 3: factor 3.', '$(x-1)^2$ betekent 1 naar **rechts**.', '', 'Een factor vóór de functie is een **verticale** uitrekking.'] }
+        { type: 'mc', ok: 2, opties: ['verticale uitrekking met factor $\\frac{1}{3}$ en verschuiving volgens $\\vec{v}(1\\,;\\,4)$', 'verticale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(-1\\,;\\,4)$', 'verticale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(1\\,;\\,4)$', 'horizontale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(1\\,;\\,4)$'], waarom: ['De teller 3 vermenigvuldigt alle functiewaarden met 3: factor 3.', '$(x-1)^2$ betekent 1 naar **rechts**.', '', 'Een factor vóór de functie is een **verticale** uitrekking.'] }
       ],
-      uitwerking: '$3\\cdot\\dfrac{1}{x^2}$: verticale uitrekking met factor 3.\n$(x-1)^2$ en $+4$: verschuiving volgens $\\vec{v}(1,4)$.' },
+      uitwerking: '$3\\cdot\\dfrac{1}{x^2}$: verticale uitrekking met factor 3.\n$(x-1)^2$ en $+4$: verschuiving volgens $\\vec{v}(1\\,;\\,4)$.' },
     { id: 'q10', onderwerp: 'Grafiek en voorschrift koppelen', pt: 1, opgave: 'Welk voorschrift hoort bij deze grafiek?',
       fig: { x: [-4, 6], y: [-4, 4], krommen: [{ f: '(x-1)/((x+1)(x-3))' }], stippel: [{ x: -1 }, { x: 3 }] },
       velden: [
