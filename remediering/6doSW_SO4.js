@@ -9,7 +9,7 @@ REM_REGISTREER({
         { type: 'matrix', label: 'Relatief minimum:', kol: 2, ok: ['1', '-6'], kop: ['x', 'y'], hulp: 'Typ een geheel getal.' },
         { type: 'matrix', label: 'Buigpunt:', kol: 2, ok: ['-2', '48'], kop: ['x', 'y'], hulp: 'Typ een geheel getal.' }
       ],
-      uitwerking: '$f\'(x)=3x^2+12x-15=3(x+5)(x-1)$\n$\\begin{array}{c|ccccc} x &  & -5 &  & 1 &  \\\\[2pt] \\hline f^{\\prime}(x) & + & 0 & - & 0 & + \\end{array}$\n$f(-5)=-125+150+75+2=102$: relatief maximum in $(-5\\,;\\,102)$\n$f(1)=1+6-15+2=-6$: relatief minimum in $(1\\,;\\,-6)$\n$f\'\'(x)=6x+12=0\\iff x=-2$ (met tekenwissel) en $f(-2)=-8+24+30+2=48$: buigpunt $(-2\\,;\\,48)$' },
+      uitwerking: '$f\'(x)=3x^2+12x-15=3(x+5)(x-1)$\n$\\begin{array}{c|ccccc} x &  & -5 &  & 1 &  \\\\[2pt] \\hline f^{\\prime}(x) & + & 0 & - & 0 & + \\end{array}$\n$f(-5)=-125+150+75+2=102$: relatief maximum in $(-5,\\,102)$\n$f(1)=1+6-15+2=-6$: relatief minimum in $(1,\\,-6)$\n$f\'\'(x)=6x+12=0\\iff x=-2$ (met tekenwissel) en $f(-2)=-8+24+30+2=48$: buigpunt $(-2,\\,48)$' },
     { id: 'q12', onderwerp: 'Tweede-afgeleidetest', pt: 3, opgave: 'Gegeven: $f(x)=x^2+\\dfrac{54}{x}$. Zoek het extremum met de tweede-afgeleidetest (zonder tekenverloop).',
       velden: [
         { type: 'getal', label: '$f\'(x)=0\\iff x=$', ok: '3', hulp: 'Typ een geheel getal.' },
