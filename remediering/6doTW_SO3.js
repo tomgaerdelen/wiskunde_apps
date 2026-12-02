@@ -4,10 +4,10 @@ REM_REGISTREER({
   vragen: [
     { id: 'q1', onderwerp: 'Domein en nulwaarde', pt: 2, opgave: 'Gegeven: $f(x)=\\dfrac{2-\\ln x}{x}$.',
       velden: [
-        { type: 'interval', label: '$\\text{dom } f=$', ok: ']0;+inf[' },
+        { type: 'interval', label: '$\\text{dom } f=$', ok: ']0,+inf[' },
         { type: 'getal', label: 'Nulwaarde (exact): $x=$', ok: 'e^2', check: { waarde: 'e^2' } }
       ],
-      uitwerking: '$\\ln x$ bestaat voor $x>0$: $\\text{dom } f=\\mathopen{]}0\\,;\\,+\\infty\\mathclose{[}$\n$2-\\ln x=0 \\iff \\ln x=2 \\iff x=e^2$' },
+      uitwerking: '$\\ln x$ bestaat voor $x>0$: $\\text{dom } f=\\mathopen{]}0,\\,+\\infty\\mathclose{[}$\n$2-\\ln x=0 \\iff \\ln x=2 \\iff x=e^2$' },
     { id: 'q2', onderwerp: 'Asymptoten via limieten', pt: 2, opgave: 'Nog steeds $f(x)=\\dfrac{2-\\ln x}{x}$.',
       velden: [
         { type: 'getal', label: '$\\displaystyle\\lim_{x\\to 0^+} f(x)=$', ok: 'inf', symbolen: ['∞', '-∞'], hulp: 'Typ ∞ of -∞ (of een getal).', check: { lim: { f: '(2-ln(x))/x', a: 0, kant: '+' } } },
