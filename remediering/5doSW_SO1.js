@@ -20,14 +20,14 @@ REM_REGISTREER({
         { type: 'verz', label: 'Voor welke $x$ is $f(x)=0$?', ok: ['0', '7/4'], check: { vgl: '4x^2-7x=0', bereik: [-10, 10] } }
       ],
       tip: 'Vul een negatief getal altijd in **tussen haakjes**.',
-      uitwerking: '$f(-2)=4\\cdot(-2)^2-7\\cdot(-2)=16+14=30$\n$4x^2-7x=0 \\iff x(4x-7)=0 \\iff x=0$ of $x=\\dfrac{7}{4}$\n$V=\\left\\{0\\,;\\,\\dfrac{7}{4}\\right\\}$' },
+      uitwerking: '$f(-2)=4\\cdot(-2)^2-7\\cdot(-2)=16+14=30$\n$4x^2-7x=0 \\iff x(4x-7)=0 \\iff x=0$ of $x=\\dfrac{7}{4}$\n$V=\\left\\{0,\\,\\dfrac{7}{4}\\right\\}$' },
     { id: 'q4', onderwerp: 'Aflezen uit een grafiek', pt: 2, opgave: 'Hieronder zie je de grafiek van een functie $f$.',
       fig: { x: [-3, 5], y: [-4, 5], krommen: [{ f: '-(x-1)^2+4' }] },
       velden: [
         { type: 'getal', label: '$f(2)=$', ok: '3' },
         { type: 'verz', label: 'Voor welke $x$ is $f(x)=0$? (de nulwaarden)', ok: ['-1', '3'], check: { vgl: '-(x-1)^2+4=0', bereik: [-10, 10] } }
       ],
-      uitwerking: 'Bij $x=2$ lees je op de grafiek $y=3$, dus $f(2)=3$.\nDe grafiek snijdt de $x$-as in $x=-1$ en $x=3$.\n$V=\\{-1\\,;\\,3\\}$' },
+      uitwerking: 'Bij $x=2$ lees je op de grafiek $y=3$, dus $f(2)=3$.\nDe grafiek snijdt de $x$-as in $x=-1$ en $x=3$.\n$V=\\{-1,\\,3\\}$' },
     { id: 'q5', onderwerp: 'Tekentabel uit een grafiek', pt: 3, opgave: 'Stel de tekentabel op van de functie $f$ waarvan je de grafiek ziet.',
       fig: { x: [-4, 3], y: [-4, 4], krommen: [{ f: '(x+2)*(x-1)^2/2' }] },
       velden: [
@@ -39,16 +39,16 @@ REM_REGISTREER({
     { id: 'q6', onderwerp: 'Domein en bereik aflezen', pt: 2, opgave: 'Lees het domein en het bereik af van de functie $f$ (de grafiek begint in het punt $(-3, -1)$ en loopt verder naar rechts).',
       fig: { x: [-4, 6], y: [-2, 3], krommen: [{ f: 'sqrt(x+3)-1', van: -3 }], punten: [{ x: -3, y: -1 }] },
       velden: [
-        { type: 'interval', label: '$\\text{dom } f=$', ok: '[-3;+inf[' },
-        { type: 'interval', label: '$\\text{ber } f=$', ok: '[-1;+inf[' }
+        { type: 'interval', label: '$\\text{dom } f=$', ok: '[-3,+inf[' },
+        { type: 'interval', label: '$\\text{ber } f=$', ok: '[-1,+inf[' }
       ],
-      uitwerking: 'Domein: alle $x$-waarden waar de grafiek boven of onder ligt: vanaf $-3$ (inbegrepen) tot oneindig.\n$\\text{dom } f=[-3\\,;\\,+\\infty\\mathclose{[}$\nBereik: alle $y$-waarden: vanaf $-1$ (inbegrepen).\n$\\text{ber } f=[-1\\,;\\,+\\infty\\mathclose{[}$' },
+      uitwerking: 'Domein: alle $x$-waarden waar de grafiek boven of onder ligt: vanaf $-3$ (inbegrepen) tot oneindig.\n$\\text{dom } f=[-3,\\,+\\infty\\mathclose{[}$\nBereik: alle $y$-waarden: vanaf $-1$ (inbegrepen).\n$\\text{ber } f=[-1,\\,+\\infty\\mathclose{[}$' },
     { id: 'q7', onderwerp: 'Verloopschema', pt: 3, opgave: 'Bekijk de grafiek van $f$ en vul aan.',
       fig: { x: [-3, 3], y: [-4, 4], krommen: [{ f: 'x^3-3x' }] },
       velden: [
         { type: 'getal', label: 'Het relatief maximum ligt bij $x=$', ok: '-1' },
         { type: 'getal', label: 'Het relatief maximum is $y=$', ok: '2', check: { waarde: '(-1)^3-3*(-1)' } },
-        { type: 'kies', label: 'Op het interval $\\mathopen{]}-1\\,;\\,1\\mathclose{[}$ is $f$', opties: ['stijgend', 'dalend', 'constant'], ok: 'dalend' }
+        { type: 'kies', label: 'Op het interval $\\mathopen{]}-1,\\,1\\mathclose{[}$ is $f$', opties: ['stijgend', 'dalend', 'constant'], ok: 'dalend' }
       ],
       uitwerking: 'Verloopschema:\n$\\begin{array}{c|ccccc} x &  & -1 &  & 1 &  \\\\[2pt] \\hline f(x) & \\nearrow & 2 & \\searrow & -2 & \\nearrow \\\\[2pt]  &  & \\text{MAX} &  & \\text{MIN} &  \\end{array}$\nTussen $-1$ en $1$ daalt de grafiek.' },
     { id: 'q8', onderwerp: 'Even of oneven (algebraïsch)', pt: 3, opgave: 'Onderzoek algebraïsch of de functie even, oneven of geen van beide is. Bereken telkens eerst $f(-x)$ op papier.',
