@@ -2182,7 +2182,7 @@ regGen({ id: 'h1_asymptoten', cat: 'h1', niveau: 1, titel: 'Asymptoten en limiet
         delen: [D.getal('De verticale asymptoot:', p, { label: 'x =', code: 'va_ha', fouten: [{ w: q, msg: 'Je gaf de horizontale asymptoot. Een verticale asymptoot is een verticale rechte $x = \\ldots$ waar de grafiek naar $\\pm\\infty$ gaat.', code: 'va_ha' }] }),
             D.getal('De horizontale asymptoot:', q, { label: 'y =', code: 'va_ha', fouten: [{ w: p, msg: 'Je gaf de verticale asymptoot. Een horizontale asymptoot is een rechte $y = \\ldots$ waar de grafiek naar toe gaat voor $x \\to \\pm\\infty$.', code: 'va_ha' }] }),
             D.getal(L`$\displaystyle\lim_{x \to +\infty} f(x)$`, q, { label: L`\lim_{x \to +\infty} f(x) =`, punten: 0.5, code: 'limiet' }),
-            D.keuze(L`$\displaystyle\lim_{\substack{x \to ${p} \\ x > ${p}}} f(x) = \ldots$ (rechts van de V.A.)`, LIM, rechts, { punten: 0.5, code: 'limiet', janee: true })],
+            D.keuze(L`$\displaystyle\lim_{x \underset{>}{\to} ${p}} f(x) = \ldots$ (rechts van de V.A.)`, LIM, rechts, { punten: 0.5, code: 'limiet', janee: true })],
         hints: ['Een verticale asymptoot $x = a$: de grafiek gaat naar $+\\infty$ of $-\\infty$ als $x$ naar $a$ gaat.', 'Een horizontale asymptoot $y = b$: de grafiek komt dichter en dichter bij de rechte $y = b$ als $x \\to \\pm\\infty$.'],
         stappen: [L`De grafiek gaat naar $\pm\infty$ bij $x = ${p}$: V.A. $x = ${p}$ $\;\Leftrightarrow\; \lim_{x \to ${p}} f(x) = \pm\infty$.`,
             L`Voor $x \to \pm\infty$ nadert de grafiek de rechte $y = ${q}$: H.A. $y = ${q}$ $\;\Leftrightarrow\; \lim_{x \to \pm\infty} f(x) = ${q}$.`,
