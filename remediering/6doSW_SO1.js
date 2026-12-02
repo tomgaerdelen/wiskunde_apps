@@ -15,7 +15,7 @@ REM_REGISTREER({
       ],
       tip: 'Invullen geeft $\\frac{2}{0}$. Bepaal het teken van de noemer net links en net rechts van 1.',
       uitwerking: '$\\displaystyle\\lim_{x\\to 1^-}\\frac{2x}{x-1}=\\frac{2}{0^-}=-\\infty$ en $\\displaystyle\\lim_{x\\to 1^+}\\frac{2x}{x-1}=\\frac{2}{0^+}=+\\infty$\nDus $x=1$ is een V.A.' },
-    { id: 'q6', onderwerp: 'Gemiddelde verandering', pt: 1, opgave: 'Bereken de gemiddelde verandering van $f(x)=x^2-3x$ over het interval $[1\\,;\\,4]$.',
+    { id: 'q6', onderwerp: 'Gemiddelde verandering', pt: 1, opgave: 'Bereken de gemiddelde verandering van $f(x)=x^2-3x$ over het interval $[1,\\,4]$.',
       velden: [
         { type: 'getal', label: '$\\dfrac{\\Delta y}{\\Delta x}=$', ok: '2', check: { waarde: '((16-12)-(1-3))/3' } }
       ],
