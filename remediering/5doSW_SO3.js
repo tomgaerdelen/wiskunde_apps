@@ -33,14 +33,14 @@ REM_REGISTREER({
         { type: 'verz', label: 'Alle nulwaarden:', ok: ['-1/2', '2', '-2'], check: { vgl: '2x^3+x^2-8x-4=0', bereik: [-10, 10] } }
       ],
       tip: 'Zoek een nulwaarde tussen de delers van de constante term (±1, ±2, ±4) en gebruik Horner. Of: groepeer per twee termen.',
-      uitwerking: '$f(2)=16+4-16-4=0$, Horner met 2: $f(x)=(x-2)(2x^2+5x+2)$\n$2x^2+5x+2$: $D=25-16=9$, $x=\\dfrac{-5\\pm 3}{4}$, dus $x=-\\frac{1}{2}$ of $x=-2$\n$f(x)=(x-2)(2x+1)(x+2)$\nNulwaarden: $V=\\left\\{-\\frac{1}{2}\\,;\\,2\\,;\\,-2\\right\\}$' },
+      uitwerking: '$f(2)=16+4-16-4=0$, Horner met 2: $f(x)=(x-2)(2x^2+5x+2)$\n$2x^2+5x+2$: $D=25-16=9$, $x=\\dfrac{-5\\pm 3}{4}$, dus $x=-\\frac{1}{2}$ of $x=-2$\n$f(x)=(x-2)(2x+1)(x+2)$\nNulwaarden: $V=\\left\\{-\\frac{1}{2},\\,2,\\,-2\\right\\}$' },
     { id: 'q9', onderwerp: 'Tekentabel en ongelijkheid', pt: 3, opgave: 'Gegeven: $f(x)=(x+2)(x-1)^2(3-x)$. Stel de tekentabel op en los daarna op: $f(x)>0$.',
       velden: [
         { type: 'teken', x: ['-2', '1', '3'], ok: '-0+0+0-', check: { tekenVan: '(x+2)*(x-1)^2*(3-x)' } },
-        { type: 'interval', label: '$x\\in$', ok: ']-2;1[U]1;3[', check: { teken: { f: '(x+2)*(x-1)^2*(3-x)', rel: '>0' } } }
+        { type: 'interval', label: '$x\\in$', ok: ']-2,1[U]1,3[', check: { teken: { f: '(x+2)*(x-1)^2*(3-x)', rel: '>0' } } }
       ],
       tip: 'Kijk naar de hoogstegraadsterm: $x\\cdot x^2\\cdot(-x)=-x^4$. Een dubbele nulwaarde geeft geen tekenwissel.',
-      uitwerking: 'Nulwaarden: $-2$ (enkel), $1$ (dubbel), $3$ (enkel).\nHelemaal rechts: teken van $-x^4$ is $-$. Van rechts naar links wisselt het teken bij een enkele nulwaarde, niet bij de dubbele.\n$\\begin{array}{c|ccccccc} x &  & -2 &  & 1 &  & 3 &  \\\\[2pt] \\hline f(x) & - & 0 & + & 0 & + & 0 & - \\end{array}$\nPositief tussen $-2$ en $3$, maar in $x=1$ is $f(x)=0$ en dat voldoet niet aan "$>0$".\n$x\\in\\,\\mathopen{]}-2\\,;\\,1\\mathclose{[}\\,\\cup\\,\\mathopen{]}1\\,;\\,3\\mathclose{[}$',
+      uitwerking: 'Nulwaarden: $-2$ (enkel), $1$ (dubbel), $3$ (enkel).\nHelemaal rechts: teken van $-x^4$ is $-$. Van rechts naar links wisselt het teken bij een enkele nulwaarde, niet bij de dubbele.\n$\\begin{array}{c|ccccccc} x &  & -2 &  & 1 &  & 3 &  \\\\[2pt] \\hline f(x) & - & 0 & + & 0 & + & 0 & - \\end{array}$\nPositief tussen $-2$ en $3$, maar in $x=1$ is $f(x)=0$ en dat voldoet niet aan "$>0$".\n$x\\in\\,\\mathopen{]}-2,\\,1\\mathclose{[}\\,\\cup\\,\\mathopen{]}1,\\,3\\mathclose{[}$',
       les: 'Bij een strikte ongelijkheid vallen alle nulwaarden weg, ook de dubbele.' }
   ]
 });
