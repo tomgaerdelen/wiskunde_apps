@@ -366,8 +366,23 @@ function leesLijst(s, aantalVerwacht) {
   }
   const uit = [];
   for (const l of lezingen) { try { uit.push(l.map(x => x.trim()).filter(x => x !== '').map(getalUit)); } catch (e) { /* lezing past niet */ } }
-  if (!uit.length) throw new Error('Schrijf de getallen tussen accolades, gescheiden door ; (bv. {-2 ; 3})');
+  if (!uit.length) throw new Error(SEP === ';' ? 'Schrijf de getallen tussen accolades, gescheiden door ; (bv. {-2 ; 3})' : 'Schrijf de getallen tussen accolades, gescheiden door een komma (bv. {-2, 3})');
   return uit;
+}
+// Scheidingsteken (Tom, 2/12/2026): komma in intervallen en verzamelingen (]a, b[, {-2, 3});
+// een puntkomma alleen als de remediëring decimalen bevat (in het databestand: scheiding: ';'), dan overal.
+let SEP = ',';
+const sepTex = () => SEP === ';' ? '\\,;\\,' : ',\\,';
+const sepTxt = () => SEP === ';' ? ' ; ' : ', ';
+function zetNotatie(set) {
+  SEP = set && set.scheiding === ';' ? ';' : ',';
+  const pk = SEP === ';';
+  HULP.verz = pk ? 'Typ de oplossingen tussen accolades, gescheiden door ; (bv. {-2 ; 3}). Geen oplossingen: typ ∅ of "geen".'
+                 : 'Typ de oplossingen tussen accolades, gescheiden door een komma (bv. {-2, 3}). Geen oplossingen: typ ∅ of "geen".';
+  HULP.interval = pk ? 'Typ intervallen zoals in de les: ]-∞ ; -3[ ∪ ]1 ; +∞[ of IR of IR\\{2}. Geen oplossingen: ∅.'
+                     : 'Typ intervallen zoals in de les: ]-∞, -3[ ∪ ]1, +∞[ of IR of IR\\{2}. Geen oplossingen: ∅.';
+  SYMBOLEN.verz = SYMBOLEN.verz.map(x => x === ';' || x === ',' ? SEP : x);
+  SYMBOLEN.interval = SYMBOLEN.interval.map(x => x === ';' || x === ',' ? SEP : x);
 }
 const R_INF = 1e300;
 function leesIntervallen(s) {
@@ -393,10 +408,10 @@ function leesIntervallen(s) {
       lijst = lijst.concat(stukken); continue;
     }
     const l = d[0], r = d[d.length - 1];
-    if (!'[]('.includes(l) || !'[])'.includes(r)) throw new Error('Gebruik haken: bv. ]-∞ ; 2]');
+    if (!'[]('.includes(l) || !'[])'.includes(r)) throw new Error('Gebruik haken: bv. ]-∞' + sepTxt() + '2]');
     const binnen = d.slice(1, -1);
     let p = binnen.includes(';') ? binnen.split(';') : binnen.split(',');
-    if (p.length !== 2) throw new Error('Scheid de grenzen met ; (bv. [-1,5 ; 2])');
+    if (p.length !== 2) throw new Error(SEP === ';' ? 'Scheid de grenzen met ; (bv. [-1,5 ; 2])' : 'Scheid de grenzen met een komma (bv. [-1, 2])');
     const g = x => { x = x.replace(/^\+/, ''); if (/^-?inf$/i.test(x)) return x.startsWith('-') ? -R_INF : R_INF; return getalUit(x); };
     lijst.push({ a: g(p[0]), ac: l === '[', b: g(p[1]), bc: r === ']' });
   }
@@ -411,7 +426,7 @@ function gelijkeIntervallen(A, B, tol) {
 function texIntervallen(L) {
   if (!L.length) return '\\varnothing';
   const g = v => v <= -R_INF ? '-\\infty' : v >= R_INF ? '+\\infty' : fmt(v);
-  return L.map(i => (i.ac ? '[' : '\\mathopen{]}') + g(i.a) + '\\,;\\,' + g(i.b) + (i.bc ? ']' : '\\mathclose{[}')).join(' \\cup ');
+  return L.map(i => (i.ac ? '[' : '\\mathopen{]}') + g(i.a) + sepTex() + g(i.b) + (i.bc ? ']' : '\\mathclose{[}')).join(' \\cup ');
 }
 
 /* =====================================================================
@@ -439,8 +454,8 @@ function voorbeeldTex(veld, waarde) {
       const l = leesLijst(waarde)[0];
       // toon wat de leerling typte (bv. ∛2), niet de afgeronde waarde
       const t = String(waarde).trim().replace(/^V\s*=\s*/i, '').replace(/^\{|\}$/g, '').trim();
-      let d = null; try { const st = (t.includes(';') ? t.split(';') : [t]).map(x => x.trim()).filter(Boolean); if (st.length === l.length) d = st.map(x => W.tex(W.parse(x, []))); } catch (e) { d = null; }
-      return kt('V=' + (l.length ? '\\left\\{' + (d || l.map(fmt)).join('\\,;\\,') + '\\right\\}' : '\\varnothing'));
+      let d = null; try { const st = (t.includes(';') ? t.split(';') : SEP === ',' ? t.split(',') : [t]).map(x => x.trim()).filter(Boolean); if (st.length === l.length) d = st.map(x => W.tex(W.parse(x, []))); } catch (e) { d = null; }
+      return kt('V=' + (l.length ? '\\left\\{' + (d || l.map(fmt)).join(sepTex()) + '\\right\\}' : '\\varnothing'));
     }
     if (veld.type === 'interval') return kt(texIntervallen(leesIntervallen(waarde)));
   } catch (e) { return '<span class="fout-melding">⚠ ' + esc(e.message) + '</span>'; }
@@ -507,7 +522,7 @@ function toonJuist(veld) {
     if (veld.type === 'matrix') return matrixToon(veld, veld.ok);
     if (veld.type === 'expr') return kt(W.texMet(W.parse(veld.ok, varsVan(veld)), veld.varnaam) + (veld.plusC ? '+c' : ''));
     if (veld.type === 'getal') return kt(texGetal(veld.ok));
-    if (veld.type === 'verz') return kt('V=' + (veld.ok.length ? '\\left\\{' + veld.ok.map(o => W.tex(W.parse(o, []))).join('\\,;\\,') + '\\right\\}' : '\\varnothing'));
+    if (veld.type === 'verz') return kt('V=' + (veld.ok.length ? '\\left\\{' + veld.ok.map(o => W.tex(W.parse(o, []))).join(sepTex()) + '\\right\\}' : '\\varnothing'));
     if (veld.type === 'interval') return kt(texIntervallen(leesIntervallen(veld.ok)));
   } catch (e) { return esc(veld.ok); }
   return '';
@@ -750,6 +765,7 @@ async function openSet(id) {
   const it = ((window.REM_LIJST || {})[KLAS] || []).find(x => x.id === id); if (!it || !isZichtbaar(it)) { toonLijst(); return; }
   scherm().innerHTML = '<div class="kaart">Laden…</div>';
   try { SET = await laadSet(KLAS, it); } catch (e) { scherm().innerHTML = `<div class="kaart"><p>Deze remediëring kon niet geladen worden. Controleer je internetverbinding en probeer opnieuw.</p><button class="knop" onclick="toonLijst()">← Terug</button></div>`; return; }
+  zetNotatie(SET);
   laadST();
   const zeker = await koppelOpdracht();
   if (isVerouderd()) { delete ST.teVersturen; if (ST.opdracht) delete ST.ingediend.opdrachtId; bewaar(); }
@@ -1119,7 +1135,8 @@ function zelftestSet(set) {
 window.REM_ZELFTEST = () => SET ? zelftestSet(SET) : 'Open eerst een remediëring';
 window.REM_ZELFTEST_ALLES = async () => {
   const uit = {}; const lijst = window.REM_LIJST || {};
-  for (const k of Object.keys(lijst)) for (const it of lijst[k]) { try { const s = await laadSet(k, it); uit[k + ' ' + it.id] = zelftestSet(s); } catch (e) { uit[k + ' ' + it.id] = ['laden mislukt']; } }
+  for (const k of Object.keys(lijst)) for (const it of lijst[k]) { try { const s = await laadSet(k, it); zetNotatie(s); uit[k + ' ' + it.id] = zelftestSet(s); } catch (e) { uit[k + ' ' + it.id] = ['laden mislukt']; } }
+  zetNotatie(SET);
   return uit;
 };
 
