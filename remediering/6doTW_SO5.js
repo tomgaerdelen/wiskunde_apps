@@ -4,10 +4,10 @@ REM_REGISTREER({
   vragen: [
     { id: 'q2', onderwerp: 'Domein', pt: 3, opgave: 'Bepaal het domein van $f(x)=\\text{Bgsin}\\left(\\dfrac{x+1}{x}\\right)$.',
       velden: [
-        { type: 'interval', label: '$\\text{dom } f=$', ok: ']-inf;-1/2]', toon: '$\\left]-\\infty\\,;\\,-\\frac{1}{2}\\right]$' }
+        { type: 'interval', label: '$\\text{dom } f=$', ok: ']-inf,-1/2]', toon: '$\\left]-\\infty,\\,-\\frac{1}{2}\\right]$' }
       ],
       tip: 'Los de twee ongelijkheden $\\frac{x+1}{x}\\leq 1$ en $\\frac{x+1}{x}\\geq -1$ apart op (alles naar links, gelijke noemer, tekentabel) en neem de doorsnede.',
-      uitwerking: '$\\dfrac{x+1}{x}\\leq 1 \\iff \\dfrac{1}{x}\\leq 0 \\iff x<0$\n$\\dfrac{x+1}{x}\\geq -1 \\iff \\dfrac{2x+1}{x}\\geq 0 \\iff x\\leq -\\frac{1}{2}$ of $x>0$\nDoorsnede: $\\text{dom } f=\\left]-\\infty\\,;\\,-\\frac{1}{2}\\right]$' },
+      uitwerking: '$\\dfrac{x+1}{x}\\leq 1 \\iff \\dfrac{1}{x}\\leq 0 \\iff x<0$\n$\\dfrac{x+1}{x}\\geq -1 \\iff \\dfrac{2x+1}{x}\\geq 0 \\iff x\\leq -\\frac{1}{2}$ of $x>0$\nDoorsnede: $\\text{dom } f=\\left]-\\infty,\\,-\\frac{1}{2}\\right]$' },
     { id: 'q6', onderwerp: 'Raaklijn', pt: 3, opgave: 'Stel de vergelijking op van de raaklijn aan de grafiek van $f(x)=\\text{Bgtan}(2x)+x$ in $x=\\frac{1}{2}$.',
       velden: [
         { type: 'expr', label: '$t: y=$', ok: '2x+pi/4-1/2' }
@@ -26,7 +26,7 @@ REM_REGISTREER({
       uitwerking: '$\\infty\\cdot 0$: $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\pi-2\\,\\text{Bgtan}\\,x}{\\frac{1}{3x}}$\n$\\dfrac{0}{0}$, H: $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{\\frac{-2}{1+x^2}}{-\\frac{1}{3x^2}}=\\lim_{x\\to+\\infty}\\dfrac{6x^2}{1+x^2}=6$' },
     { id: 'q13', onderwerp: 'Extrema', pt: 3, opgave: 'Gegeven: $f(x)=5\\,\\text{Bgtan}\\,x-x$.',
       velden: [
-        { type: 'verz', label: '$x$-waarden van de extrema:', ok: ['-2', '2'], hulp: 'Typ de waarden tussen accolades, gescheiden door ; (bv. {0 ; 7}).', check: { vgl: '5/(1+x^2)-1=0', bereik: [-10, 10] } },
+        { type: 'verz', label: '$x$-waarden van de extrema:', ok: ['-2', '2'], hulp: 'Typ de waarden tussen accolades, gescheiden door een komma (bv. {0, 7}).', check: { vgl: '5/(1+x^2)-1=0', bereik: [-10, 10] } },
         { type: 'getal', label: 'Relatief maximum (exact): $y=$', ok: '5bgtan(2)-2', hulp: 'Exact. Typ Bgtan als bgtan( ).', check: { waarde: '5*bgtan(2)-2' } }
       ],
       uitwerking: '$f\'(x)=\\dfrac{5}{1+x^2}-1=\\dfrac{4-x^2}{1+x^2}$\n$\\begin{array}{c|ccccc} x &  & -2 &  & 2 &  \\\\[2pt] \\hline f^{\\prime}(x) & - & 0 & + & 0 & - \\end{array}$\nRelatief minimum in $x=-2$, relatief maximum in $x=2$: $f(2)=5\\,\\text{Bgtan}\\,2-2$' }
