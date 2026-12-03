@@ -82,6 +82,7 @@
         :is(#app-vol, #app-mix) .kladblok-numerator { border-bottom: 2px solid #333; padding-bottom: 2px; display: flex; align-items: center; }
         :is(#app-vol, #app-mix) .kladblok-denominator { padding-top: 2px; }
         :is(#app-vol, #app-mix) .sqrt-symbol { font-size: 24px; margin-right: 2px; }
+        .wortel-knop { min-width: 44px; font-size: 18px; font-weight: 700; padding-left: 10px; padding-right: 10px; margin-left: 6px; }
         :is(#app-vol, #app-mix) .sqrt-content { border-top: 2px solid #333; padding-top: 2px; display: inline-block; }
 
         /* ===== Rapport: wordt buiten beeld opgebouwd en als PDF opgeslagen ===== */
@@ -533,7 +534,7 @@
         <div class="theory-card">
             <h3>Type 2: ax² + c = 0</h3>
             <div class="formula">Vb. x² - 9 = 0</div>
-            <p><strong>Aanpak:</strong> Breng de constante term naar rechts, deel eventueel door <em>a</em> en neem de wortel (plus en min!). Als er na verhuizing een negatief getal overblijft aan de rechterkant, zijn er <em>geen reële oplossingen</em>.</p>
+            <p><strong>Aanpak:</strong> Breng de constante term naar rechts, deel eventueel door <em>a</em> en neem de wortel (plus en min!). Als er na verhuizing een negatief getal overblijft aan de rechterkant, zijn er <em>geen oplossingen</em>.</p>
         </div>
 
         <div class="theory-card">
@@ -620,8 +621,9 @@
         <div class="practice-card">
             <p>Los de vergelijking op en noteer de oplossingsverzameling <strong>V</strong>, bv. <strong>{2, 3}</strong> of <strong>{0}</strong> of <strong>geen oplossingen</strong>:</p>
             <div id="t3-eq" class="formula">x² - 16 = 0</div>
+            <p class="wortel-uitleg" style="font-size:14px;color:#555;margin:6px 0 0;">Gaat de wortel niet op? Laat hem staan en gebruik de knop <strong>√</strong>.</p>
             <br>
-            <span class="v-label">V =</span><input type="text" id="t3-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off">
+            <span class="v-label">V =</span><input type="text" id="t3-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off"><button type="button" class="btn btn-secondary wortel-knop" onclick="voegWortelIn('t3-input')" title="Vierkantswortel invoegen, bv. √5" aria-label="Vierkantswortel invoegen">√</button>
             <button class="btn" onclick="checkT3()">Controleer</button>
             <div id="t3-fb" class="feedback"></div>
 
@@ -640,7 +642,7 @@
                     <div id="t3-spec-2" class="specific-walkthrough"></div>
                 </div>
                 <div id="t3-h3" class="hint-step">
-                    <strong>Stap:</strong> Neem de wortel (zowel plus als min) of concludeer dat er geen reële oplossingen zijn.
+                    <strong>Stap:</strong> Neem de wortel (zowel plus als min) of concludeer dat er geen oplossingen zijn.
                     <div id="t3-spec-3" class="specific-walkthrough"></div>
                 </div>
             </div>
@@ -720,7 +722,7 @@
             <p style="margin-bottom: 0;">Los de vergelijking op en noteer de oplossingsverzameling <strong>V</strong>, bv. <strong>{2, 3}</strong> of <strong>{0}</strong> of <strong>geen oplossingen</strong>:</p>
             <div id="test-eq" class="formula">x² = 0</div>
             <br>
-            <span class="v-label">V =</span><input type="text" id="test-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off" onkeydown="if(event.key==='Enter') submitTestAnswer()">
+            <span class="v-label">V =</span><input type="text" id="test-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off" onkeydown="if(event.key==='Enter') submitTestAnswer()"><button type="button" class="btn btn-secondary wortel-knop" onclick="voegWortelIn('test-input')" title="Vierkantswortel invoegen, bv. √5" aria-label="Vierkantswortel invoegen">√</button>
             <button id="test-submit-btn" class="btn" onclick="submitTestAnswer()">Volgende ➔</button>
             <button class="btn btn-secondary" onclick="toggleEl('test-hints')">💡 Hulp / Tip</button>
             <div id="test-fb" class="feedback"></div>
@@ -894,10 +896,10 @@
                             </div>
                         </div>
                     </div>
-                    <p class="mix-hulptekst">Noteer de oplossingsverzameling <strong>V</strong> met de oplossingen tussen accolades, gescheiden door een komma: bv. <strong>{2, 3}</strong> of <strong>{0}</strong> of <strong>geen oplossingen</strong>. Breuken schrijf je als -2/3.</p>
+                    <p class="mix-hulptekst">Noteer de oplossingsverzameling <strong>V</strong> met de oplossingen tussen accolades, gescheiden door een komma: bv. <strong>{2, 3}</strong> of <strong>{0}</strong> of <strong>geen oplossingen</strong>. Breuken schrijf je als -2/3. Een wortel die niet opgaat laat je staan: gebruik de knop <strong>√</strong>.</p>
                     <div class="input-group">
                         <label>Nulwaardenverzameling $V =$</label>
-                        <input type="text" id="mix-v-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off">
+                        <input type="text" id="mix-v-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off"><button type="button" class="btn btn-secondary wortel-knop" onclick="voegWortelIn('mix-v-input')" title="Vierkantswortel invoegen, bv. √5" aria-label="Vierkantswortel invoegen">√</button>
                     </div>
                     <button class="btn btn-primary" onclick="mixCheckRootsVol()">Controleer Nulwaarden</button>
                     <div id="mix-v-feedback" class="feedback"></div>
@@ -907,10 +909,10 @@
             <!-- Onvolledige vergelijking: zelfde werkwijze als in de test van het onderdeel 'onvolledige vergelijkingen' -->
             <div id="mix-onv-blok" class="step-box" style="display: none;">
                 <h4><span class="step-badge">✎</span> Los de vergelijking op</h4>
-                <p class="mix-hulptekst">Noteer de oplossingsverzameling <strong>V</strong> met de oplossingen tussen accolades, gescheiden door een komma: bv. <strong>{2, 3}</strong> of <strong>{0}</strong> of <strong>geen oplossingen</strong>. Breuken schrijf je als -2/3.</p>
+                <p class="mix-hulptekst">Noteer de oplossingsverzameling <strong>V</strong> met de oplossingen tussen accolades, gescheiden door een komma: bv. <strong>{2, 3}</strong> of <strong>{0}</strong> of <strong>geen oplossingen</strong>. Breuken schrijf je als -2/3. Een wortel die niet opgaat laat je staan: gebruik de knop <strong>√</strong>.</p>
                 <div class="input-group">
                     <label>Oplossingsverzameling $V =$</label>
-                    <input type="text" id="mix-onv-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off">
+                    <input type="text" id="mix-onv-input" placeholder="bv. {2, 3} of {0} of geen oplossingen" autocomplete="off"><button type="button" class="btn btn-secondary wortel-knop" onclick="voegWortelIn('mix-onv-input')" title="Vierkantswortel invoegen, bv. √5" aria-label="Vierkantswortel invoegen">√</button>
                 </div>
                 <button class="btn btn-primary" style="margin-bottom: 10px;" onclick="mixCheckOnv()">Controleer</button>
                 <button class="btn btn-outline" style="margin-bottom: 5px;" onclick="mixToggleHint()">💡 Hulp / Tip</button>
@@ -1206,7 +1208,7 @@
                 if (triesRoots >= 2) {
                     let correctStr = "";
                     if (expectedRoots.length === 0) {
-                        correctStr = "Er waren <strong>geen reële nulwaarden</strong> omdat $D < 0$.";
+                        correctStr = "Er waren <strong>geen oplossingen</strong> omdat $D < 0$.";
                     } else if (expectedRoots.length === 1) {
                         correctStr = `De juiste nulwaarde was: $\\frac{${-currentB}}{2 \\cdot ${currentA}} = ${expectedRoots[0].toFixed(2).replace(/\.00$/,'')}$.`;
                     } else {
@@ -1292,6 +1294,7 @@
             return { n: n, d: d };
         }
         function ratTex(r, haakjes) {
+            if (r.tex) return (haakjes && r.n < 0) ? `\\left(${r.tex}\\right)` : r.tex;
             let t = r.d === 1 ? `${r.n}` : `${r.n < 0 ? '-' : ''}\\frac{${Math.abs(r.n)}}{${r.d}}`;
             return (haakjes && r.n < 0) ? `\\left(${t}\\right)` : t;
         }
@@ -1398,7 +1401,7 @@
                 groep: 'R',
                 titel: 'Nulwaarden uitgesloten terwijl ze wel bestaan',
                 kort: 'er zijn wél nulwaarden',
-                uitleg: 'Er zijn alleen geen reële nulwaarden als \\(D &lt; 0\\), want dan bestaat \\(\\sqrt{D}\\) niet. Bij \\(D \\geq 0\\) kan je de formule gewoon toepassen.',
+                uitleg: 'Er zijn alleen geen oplossingen als \\(D &lt; 0\\), want dan bestaat \\(\\sqrt{D}\\) niet. Bij \\(D \\geq 0\\) kan je de formule gewoon toepassen.',
                 tip: 'Kijk na het berekenen van \\(D\\) eerst naar het teken ervan: negatief betekent \\(V = \\varnothing\\), anders ga je door met de formule.'
             },
             R_LEEG_VERGETEN: {
@@ -1485,7 +1488,7 @@
             const gevallen = [
                 { naam: 'twee nulwaarden', tex: 'D > 0', test: it => it.D > 0 },
                 { naam: 'één nulwaarde', tex: 'D = 0', test: it => it.D === 0 },
-                { naam: 'geen reële nulwaarden', tex: 'D &lt; 0', test: it => it.D < 0 }
+                { naam: 'geen oplossingen', tex: 'D &lt; 0', test: it => it.D < 0 }
             ].map(g => {
                 const lijst = rapportData.filter(g.test);
                 return { naam: g.naam, tex: g.tex, totaal: lijst.length, mis: lijst.filter(it => it.dFouten.length + it.rootsFouten.length > 0).length };
@@ -1591,7 +1594,7 @@
             } else if (D === 0) {
                 h += stap('Stap 3 – Aantal nulwaarden bepalen', '<p>Omdat \\(D = 0\\), heeft de vergelijking <strong>precies één (dubbele) nulwaarde</strong>.</p>');
             } else {
-                h += stap('Stap 3 – Aantal nulwaarden bepalen', `<p>Omdat \\(D = ${D} &lt; 0\\), bestaat \\(\\sqrt{D}\\) niet in \\(\\mathbb{R}\\). De vergelijking heeft dus <strong>geen reële nulwaarden</strong> en we hoeven de formule niet meer toe te passen.</p>`);
+                h += stap('Stap 3 – Aantal nulwaarden bepalen', `<p>Omdat \\(D = ${D} &lt; 0\\), bestaat \\(\\sqrt{D}\\) niet in \\(\\mathbb{R}\\). De vergelijking heeft dus <strong>geen oplossingen</strong> en we hoeven de formule niet meer toe te passen.</p>`);
             }
 
             if (D >= 0) {
@@ -2030,7 +2033,7 @@
         if (t3_hasSolutions) {
             document.getElementById('t3-spec-3').innerText = `👉 Uitwerking: x = ${t3_root}  of  x = -${t3_root}`;
         } else {
-            document.getElementById('t3-spec-3').innerText = `👉 Uitwerking: Een kwadraat kan niet gelijk zijn aan een negatief getal (${dividedVal}), dus geen reële oplossingen!`;
+            document.getElementById('t3-spec-3').innerText = `👉 Uitwerking: Een kwadraat kan niet gelijk zijn aan een negatief getal (${dividedVal}), dus geen oplossingen!`;
         }
     }
     function checkT3() {
@@ -2041,11 +2044,11 @@
 
         if (t3_it.isNoSol) {
             if (b.res === 'correct') {
-                fb.innerText = 'Uitstekend! Correct gezien dat er geen reële oplossingen zijn.';
+                fb.innerText = 'Uitstekend! Correct gezien dat er geen oplossingen zijn.';
                 fb.className = 'feedback correct';
                 return;
             } else {
-                fb.innerText = 'Niet juist. Dit kwadraat wordt gelijk aan een negatief getal, dus zijn er geen reële oplossingen.';
+                fb.innerText = 'Niet juist. Dit kwadraat wordt gelijk aan een negatief getal, dus zijn er geen oplossingen.';
                 fb.className = 'feedback incorrect';
                 return;
             }
@@ -2102,7 +2105,7 @@
             document.getElementById('t4-sqrt-title').innerHTML = `<strong>Stap ${t4_a !== 1 ? '3' : '2'}:</strong> Wortel nemen.`;
             document.getElementById('t4-spec-3').innerText = `👉 Uitwerking: Een kwadraat kan niet gelijk zijn aan een negatief getal (${dividedK}).`;
             document.getElementById('t4-solve-title').innerHTML = `<strong>Stap ${t4_a !== 1 ? '4' : '3'}:</strong> Conclusie.`;
-            document.getElementById('t4-spec-4').innerText = `👉 Uitwerking: Geen reële oplossingen.`;
+            document.getElementById('t4-spec-4').innerText = `👉 Uitwerking: Geen oplossingen.`;
         }
     }
     function checkT4() {
@@ -2113,7 +2116,7 @@
 
         if (t4_it.isNoSol) {
             if (b.res === 'correct') {
-                fb.innerText = 'Geweldig! Correct gezien dat er geen reële oplossingen zijn.';
+                fb.innerText = 'Geweldig! Correct gezien dat er geen oplossingen zijn.';
                 fb.className = 'feedback correct';
                 return;
             } else {
@@ -2277,7 +2280,17 @@
             // ax² + c = 0  →  x = ±r  of geen oplossingen (± 1 op 4)
             const metOpl = Math.random() < 0.75;
             let a, c, root = '';
-            if (metOpl && Math.random() < 0.2) {
+            let irr = 0;
+            if (metOpl && Math.random() < 0.3) {
+                // uitkomst met een wortel die je laat staan, bv. x² - 5 = 0 → V = {-√5, √5} (Tom, 3/12/2026)
+                // nooit 2x² - 6 = 0 (= SO 3)
+                do {
+                    irr = gKies([2, 3, 5, 6, 7, 10, 11, 13, 14, 15]);
+                    a = gKies([1, 1, 2, 3, -1, -2]);
+                } while (Math.abs(a) === 2 && irr === 3);
+                c = -a * irr;
+                root = `√${irr}`;
+            } else if (metOpl && Math.random() < 0.2) {
                 // eenvoudige breuk als oplossing, bv. 4x² - 9 = 0 → x = ±3/2
                 const [aa, t, nm] = gKies([[4, 1, 2], [4, 3, 2], [4, 5, 2], [9, 1, 3], [9, 2, 3], [9, 4, 3], [9, 5, 3], [16, 1, 4], [16, 3, 4], [25, 2, 5], [25, 3, 5]]);
                 const teken = Math.random() < 0.3 ? -1 : 1;
@@ -2305,6 +2318,7 @@
                 return {
                     type: '3',
                     a: a, c: c,
+                    irr: irr,
                     eqStr: eqStr,
                     target1: root,
                     target2: '-' + root,
@@ -2313,7 +2327,8 @@
                     steps: [
                         `1. Breng ${gSigned(c)} naar rechts: ${lid} = ${-c}`,
                         ...stapDelen,
-                        `${nr}. Neem de vierkantswortel (plus en min): x = ${root}  of  x = -${root}`
+                        irr ? `${nr}. Neem de vierkantswortel (plus en min): x = √${irr}  of  x = -√${irr} (√${irr} gaat niet op: laat de wortel staan)`
+                            : `${nr}. Neem de vierkantswortel (plus en min): x = ${root}  of  x = -${root}`
                     ]
                 };
             } else {
@@ -2327,7 +2342,7 @@
                     steps: [
                         `1. Breng ${gSigned(c)} naar rechts: ${lid} = ${-c}`,
                         ...stapDelen,
-                        `${nr}. Een kwadraat kan niet gelijk zijn aan een negatief getal, dus geen reële oplossingen.`
+                        `${nr}. Een kwadraat kan niet gelijk zijn aan een negatief getal, dus geen oplossingen.`
                     ]
                 };
             }
@@ -2376,7 +2391,7 @@
                     steps: [
                         `1. Breng ${gSigned(k)} naar rechts: ${lid} = ${-k}`,
                         ...stapDelen,
-                        `${nr(2)}. Een kwadraat kan niet negatief zijn, dus geen reële oplossingen.`
+                        `${nr(2)}. Een kwadraat kan niet negatief zijn, dus geen oplossingen.`
                     ]
                 };
             }
@@ -2390,8 +2405,31 @@
         return parts;
     }
 
+    // Getal met een vierkantswortel: √3, -√3, √(3), 2√3, √3/2, √(3/4), sqrt3 (Tom, 3/12/2026)
+    function leesWortelWaarde(t) {
+        let s = String(t).replace(/−/g, '-').replace(/\s+/g, '').replace(/sqrt|wortel/gi, '√').replace(/[‹]/g, '(').replace(/[›]/g, ')').replace(/,/g, '.');
+        if (!/^[-+]?[0-9.\/√()*]+$/.test(s) || !s.includes('√')) return NaN;
+        s = s.replace(/√([0-9.]+)/g, 'S($1)').replace(/√\(/g, 'S(');
+        if (s.includes('√')) return NaN;
+        s = s.replace(/([0-9.)])S\(/g, '$1*S(').replace(/\)\(/g, ')*(');
+        try {
+            const v = Function('S', '"use strict"; return (' + s + ');')(Math.sqrt);
+            return (typeof v === 'number' && isFinite(v)) ? v : NaN;
+        } catch (e) { return NaN; }
+    }
+    // √-knop: zet het wortelteken op de plaats van de cursor
+    function voegWortelIn(id) {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? inp.value.length;
+        inp.value = inp.value.slice(0, a) + '√' + inp.value.slice(z);
+        inp.focus();
+        inp.setSelectionRange(a + 1, a + 1);
+    }
+
     function evalFraction(str) {
         if (!str) return null;
+        if (/√|sqrt|wortel/i.test(str)) { const w = leesWortelWaarde(str); return isNaN(w) ? null : w; }
         if (str.includes('/')) {
             let parts = str.split('/');
             return parseFloat(parts[0]) / parseFloat(parts[1]);
@@ -2745,7 +2783,10 @@
         } else if (it.type === '2') {
             r = [rat(0, 1), rat(-it.b, it.a)];
         } else if (it.type === '3') {
-            if (!it.isNoSol) {
+            if (!it.isNoSol && it.irr) {
+                const w = Math.sqrt(it.irr);
+                r = [{ n: w, d: 1, tex: `\\sqrt{${it.irr}}` }, { n: -w, d: 1, tex: `-\\sqrt{${it.irr}}` }];
+            } else if (!it.isNoSol) {
                 const q = rat(-it.c, it.a);
                 const w = rat(Math.round(Math.sqrt(q.n)), Math.round(Math.sqrt(q.d)));
                 r = [w, rat(-w.n, w.d)];
@@ -2794,6 +2835,7 @@
 
     // ---------- Antwoord van de leerling lezen (aanvaardt de notaties van beide onderdelen) ----------
     function leesGetal(t) {
+        if (/√|‹/.test(t)) return leesWortelWaarde(t);
         if (/^[+-]?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
         const m = t.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
         if (m && parseFloat(m[2]) !== 0) return parseFloat(m[1]) / parseFloat(m[2]);
@@ -2802,14 +2844,16 @@
     function leesMixAntwoord(invoer) {
         let s = invoer.toLowerCase().replace(/−/g, '-').trim();
         if (/leeg|geen|∅|ø|\{\s*\}/.test(s) || /^(\/|-|v)$/.test(s)) return { leeg: true, waarden: [] };
-        s = s.replace(/x\s*[₁₂12]?\s*=/g, ' ')
+        s = s.replace(/sqrt|wortel/g, '√')
+             .replace(/√\s*\(([^()]*)\)/g, (m, e) => '√‹' + e.replace(/\s+/g, '') + '›')
+             .replace(/x\s*[₁₂12]?\s*=/g, ' ')
              .replace(/v\s*=/g, ' ')
              .replace(/[{}\[\]()]/g, ' ')
              .replace(/of|en/g, ' ')
              .replace(/[,;]/g, ' ')
              .replace(/\+\s*\/\s*-|\+\s*-/g, '±')
              .replace(/±\s+/g, '±')
-             .replace(/-\s+(?=\d)/g, '-')
+             .replace(/-\s+(?=[\d√])/g, '-')
              .replace(/\s*\/\s*/g, '/')
              .trim();
         if (!s) return { ongeldig: true };
@@ -2979,7 +3023,7 @@
             it.rootsFouten.push({ ingevuld: ruw, type: classifyRoots(ant.waarden, ant.leeg, it.a, it.b, it.D) });
             if (it.triesRoots >= 2) {
                 const correct = verwacht.length === 0
-                    ? 'Er waren <strong>geen reële nulwaarden</strong> omdat $D < 0$.'
+                    ? 'Er waren <strong>geen oplossingen</strong> omdat $D < 0$.'
                     : `De juiste nulwaardenverzameling is: $V = ${verzamelingTex(it.a, it.b, it.D)}$.`;
                 mixMelding('mix-v-feedback', 'error', `Helaas, 2 foutieve pogingen.<br>${correct}`);
                 veld.disabled = true;
@@ -3189,14 +3233,14 @@
             groep: 'O',
             titel: 'Oplossingen gegeven terwijl er geen zijn',
             kort: 'kwadraat = negatief getal',
-            uitleg: 'Een kwadraat (\\(x^2\\) of \\((x - p)^2\\)) is nooit negatief. Staat er na het overbrengen een negatief getal aan de rechterkant, dan voldoet geen enkel reëel getal: de vergelijking heeft geen reële oplossingen.',
+            uitleg: 'Een kwadraat (\\(x^2\\) of \\((x - p)^2\\)) is nooit negatief. Staat er na het overbrengen een negatief getal aan de rechterkant, dan voldoet geen enkel reëel getal: de vergelijking heeft geen oplossingen.',
             tip: 'Kijk na het overbrengen eerst naar het teken van het rechterlid. Negatief? Dan noteer je meteen \\(V = \\varnothing\\).'
         },
         O_GEEN_TE_VROEG: {
             groep: 'O',
             titel: 'Geen oplossingen opgegeven terwijl ze wel bestaan',
             kort: 'er zijn wél oplossingen',
-            uitleg: 'Er zijn alleen geen reële oplossingen als een kwadraat gelijk moet zijn aan een negatief getal. Is het rechterlid positief, dan kan je gewoon de wortel nemen. Bij \\(ax^2 + bx = 0\\) is \\(x = 0\\) trouwens altijd een oplossing.',
+            uitleg: 'Er zijn alleen geen oplossingen als een kwadraat gelijk moet zijn aan een negatief getal. Is het rechterlid positief, dan kan je gewoon de wortel nemen. Bij \\(ax^2 + bx = 0\\) is \\(x = 0\\) trouwens altijd een oplossing.',
             tip: 'Werk de vergelijking eerst volledig uit voor je besluit dat er geen oplossingen zijn.'
         },
         O_FACTOR_FOUT: {
@@ -3406,11 +3450,13 @@
             const q = rat(rechts, a);
             h += stap(`Stap ${n++} – Constante term naar het rechterlid brengen`, `\\[ ${aS}x^2 = ${rechts} \\]`);
             if (a !== 1) h += stap(`Stap ${n++} – Beide leden delen door ${a}`, `\\[ x^2 = ${zonderDubbels([`\\frac{${rechts}}{${a}}`, ratTex(q)]).join(' = ')} \\]`);
-            if (!it.isNoSol) {
+            if (!it.isNoSol && it.irr) {
+                h += stap(`Stap ${n++} – Wortel nemen (plus én min)`, `<p>\\(${it.irr}\\) is geen kwadraat van een geheel getal: laat de wortel staan.</p>\\[ x = \\sqrt{${it.irr}} \\quad\\text{of}\\quad x = -\\sqrt{${it.irr}} \\]`);
+            } else if (!it.isNoSol) {
                 const w = rat(Math.round(Math.sqrt(q.n)), Math.round(Math.sqrt(q.d)));
                 h += stap(`Stap ${n++} – Wortel nemen (plus én min)`, `\\[ x = \\sqrt{${ratTex(q)}} = ${ratTex(w)} \\quad\\text{of}\\quad x = -\\sqrt{${ratTex(q)}} = ${ratTex(rat(-w.n, w.d))} \\]`);
             } else {
-                h += stap(`Stap ${n++} – Conclusie`, `<p>Een kwadraat is nooit negatief: \\(x^2 = ${ratTex(q)}\\) kan dus niet. De vergelijking heeft <strong>geen reële oplossingen</strong>.</p>`);
+                h += stap(`Stap ${n++} – Conclusie`, `<p>Een kwadraat is nooit negatief: \\(x^2 = ${ratTex(q)}\\) kan dus niet. De vergelijking heeft <strong>geen oplossingen</strong>.</p>`);
             }
         } else {
             const p = it.p, rechts = -it.k, q = rechts / a;
@@ -3422,7 +3468,7 @@
                 h += stap(`Stap ${n++} – Wortel nemen (plus én min)`, `\\[ ${bh} = ${w} \\quad\\text{of}\\quad ${bh} = -${w} \\]`);
                 h += stap(`Stap ${n++} – Oplossen voor \\(x\\)`, `\\[ x = ${p} + ${w} = ${p + w} \\quad\\text{of}\\quad x = ${p} - ${w} = ${p - w} \\]`);
             } else {
-                h += stap(`Stap ${n++} – Conclusie`, `<p>Een kwadraat is nooit negatief: \\((${bh})^2 = ${q}\\) kan dus niet. De vergelijking heeft <strong>geen reële oplossingen</strong>.</p>`);
+                h += stap(`Stap ${n++} – Conclusie`, `<p>Een kwadraat is nooit negatief: \\((${bh})^2 = ${q}\\) kan dus niet. De vergelijking heeft <strong>geen oplossingen</strong>.</p>`);
             }
         }
 
