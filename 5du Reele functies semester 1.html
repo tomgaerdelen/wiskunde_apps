@@ -58,6 +58,8 @@
   input.veld:focus { outline:none; border-color:#60a5fa; }
   select.veld { padding:5px 6px; border:2px solid #cbd5e1; border-radius:8px; background:#fff; }
   .veld.goed { border-color:#22c55e !important; background:#f0fdf4; } .veld.fout { border-color:#f87171 !important; background:#fef2f2; }
+  .pkleur { color:#7c3aed; font-weight:700; } .pkleur.gevuld { background:#ede9fe; border-radius:6px; padding:1px 5px; margin:0 1px; }
+  input.veld.pkleurveld { border-color:#a78bfa; background:#f5f3ff; color:#6d28d9; font-weight:700; }
   .infknop { border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; padding:1px 6px; cursor:pointer; font-size:.85rem; margin: 0 2px; }
   .opties { display:grid; gap:8px; }
   .optie { text-align:left; border:2px solid var(--rand); background:#fff; border-radius:12px; padding:10px 14px; cursor:pointer; font-size:1rem; line-height:1.45; }
@@ -431,7 +433,7 @@ function stijgSchets(i) {
    vorm: mc | invul | sorteer | koppel | orden | fout | tabel | slider | verklaar
    ===================================================================== */
 const GEN = {};
-function gen(id, titel, maak, opties = {}) { GEN[id] = { id, titel, maak, ex: opties.ex !== false }; }
+function gen(id, titel, maak, opties = {}) { GEN[id] = { id, titel, maak, ex: opties.ex !== false, max: opties.max || 2 }; }
 
 /* ---------- H1: functie of niet ---------- */
 const FIGFN = {
@@ -460,12 +462,12 @@ gen('fn_sort', 'Sorteer: functie of geen functie', () => {
     bakken: ['functie', 'geen functie'], kaarten: schud([...ja.map(f => ({ h: f(), bak: 0 })), ...nee.map(f => ({ h: f(), bak: 1 }))]),
     hint: 'Snijdt één verticale lijn de grafiek twee keer of meer? Dan is het geen functie.',
     uitleg: 'Een functie: bij elke x hoort hoogstens één y. Bij de grafieken die geen functie zijn, vind je een verticale lijn die de grafiek minstens twee keer snijdt.' };
-});
+}, { max: 1 });
 gen('fn_waarom', 'Waarom (geen) functie?', () => {
   if (Math.random() < 0.5) {
     const f = kies(FIGFN.nee.slice(0, 2));
     const fig = f().replace('</g>', '').replace('</svg>', '') + '</g></svg>';
-    return { vorm: 'mc', werkvorm: 'Redeneren', vraag: 'Is deze grafiek een functie? Kies de juiste verklaring.', figuur: f(),
+    return { vorm: 'mc', werkvorm: 'Redeneren', sleutel: 'nee' + FIGFN.nee.indexOf(f), vraag: 'Is deze grafiek een functie? Kies de juiste verklaring.', figuur: f(),
       opties: [
         { h: `Nee: bij één ${M('x')}-waarde horen meerdere ${M('y')}-waarden (een verticale lijn snijdt de grafiek meer dan één keer).`, ok: true },
         { h: `Nee: bij één ${M('y')}-waarde horen meerdere ${M('x')}-waarden.`, tip: 'Dat zie je met horizontale lijnen. Bij een functie kijk je met verticale lijnen.', code: 'horizontale_lijn' },
@@ -474,7 +476,7 @@ gen('fn_waarom', 'Waarom (geen) functie?', () => {
       uitleg: 'Bij een functie hoort bij elke x hoogstens één y. Hier vind je een verticale lijn die de grafiek twee keer snijdt.' };
   }
   const a = kies([0.5, 0.7, 1]), k = kies([-2, -1]);
-  return { vorm: 'mc', werkvorm: 'Redeneren',
+  return { vorm: 'mc', werkvorm: 'Redeneren', sleutel: 'horizontaal',
     vraag: 'Een leerling zegt: "Dit is <b>geen</b> functie, want de horizontale stippellijn snijdt de grafiek twee keer." Klopt dat?',
     figuur: grafiek({ xmin: -3, xmax: 3, ymin: -2, ymax: 4, w: 200, getallen: false, krommen: [{ f: x => a * x * x + k }], lijnen: [{ x1: -3, y1: 1, x2: 3, y2: 1, stippel: true }] }),
     opties: [
@@ -516,7 +518,7 @@ gen('db_noteer', 'Intervalnotatie kiezen', () => {
     [`van ${M(G(a))} tot ${M(G(b))}, beide getallen horen erbij`, `[${G(a)},\\ ${G(b)}]`, [`]${G(a)},\\ ${G(b)}[`, `[${G(a)},\\ ${G(b)}[`, `[${G(b)},\\ ${G(a)}]`]],
     [`groter dan ${M(G(a))} en kleiner dan of gelijk aan ${M(G(b))}`, `]${G(a)},\\ ${G(b)}]`, [`[${G(a)},\\ ${G(b)}]`, `]${G(a)},\\ ${G(b)}[`, `[${G(a)},\\ ${G(b)}[`]],
   ]);
-  return { vorm: 'mc', werkvorm: 'Notatie', vraag: `Welke notatie hoort bij: <b>${t[0]}</b>?`,
+  return { vorm: 'mc', werkvorm: 'Notatie', sleutel: t[1].replace(/[-\d]/g, ''), vraag: `Welke notatie hoort bij: <b>${t[0]}</b>?`,
     opties: [{ h: M(t[1]), ok: true }, ...t[2].map(o => ({ h: M(o), tip: 'Kijk naar de haakjes: naar binnen = het getal hoort erbij, naar buiten = het hoort er niet bij. Bij ∞ altijd naar buiten. En het kleinste getal staat eerst.', code: 'haakjes' }))],
     uitleg: `Juist is ${M(t[1])}.` };
 });
@@ -532,13 +534,13 @@ gen('db_prak', 'Praktisch domein en bereik', () => {
   else { const s = kies([10, 20]), r = kies([10, 20]), T = (100 - s) / r;
     tekst = `Een batterij staat op ${s} % en laadt ${r} % per uur op tot ze vol is (100 %): ${M('B(t) = ' + s + ' + ' + r + 't')}.`;
     dom = [0, T]; ber = [s, 100]; opts = ['de mogelijke laadtoestanden van de batterij (in %)', 'hoe lang het opladen duurt (in uur)', 'hoeveel procent er per uur bijkomt']; }
-  return { vorm: 'invul', werkvorm: 'Context vertalen', vraag: tekst + '<br>Noteer het praktische domein en bereik, en kies wat het bereik betekent.',
+  return { vorm: 'invul', werkvorm: 'Context vertalen', sleutel: c, vraag: tekst + '<br>Noteer het praktische domein en bereik, en kies wat het bereik betekent.',
     regels: [`praktisch domein: {0}`, `praktisch bereik: {1}`, `Het praktische bereik zijn {2}`],
     velden: [{ soort: 'interval', antw: { l: '[', a: dom[0], b: dom[1], r: ']' } }, { soort: 'interval', antw: { l: '[', a: ber[0], b: ber[1], r: ']' } },
       { soort: 'keuze', opties: opts, antw: 0, fout: { 1: { code: 'domein_bereik', tip: 'Dat is het domein (de tijd). Het bereik gaat over de y-waarden.' } } }],
     hint: 'Domein: van welke tijd tot welke tijd heeft het zin? Bereik: welke waarden neemt de grootheid aan, van klein naar groot?',
     uitleg: `Praktisch domein ${M('[' + G(dom[0]) + ',\\ ' + G(dom[1]) + ']')}, praktisch bereik ${M('[' + G(ber[0]) + ',\\ ' + G(ber[1]) + ']')}: ${opts[0]}.` };
-});
+}, { max: 1 });
 
 /* ---------- H1: tekentabel ---------- */
 function veeltermMetNulwaarden() {
@@ -575,7 +577,7 @@ gen('tt_terug', 'Welke grafiek hoort bij de tekentabel?', () => {
   return { vorm: 'mc', werkvorm: 'Omgekeerd denken', figs: true, vraag: 'Welke grafiek hoort bij deze tekentabel?' + statTeken(v.rts.map(r => G(r)), v.tekens),
     opties: schud([{ h: fig(v.f), ok: true }, { h: fig(g2), tip: 'Bij deze grafiek zijn alle tekens omgekeerd.', code: 'teken' }, { h: fig(g3), tip: 'Kijk goed naar de nulwaarden in de x-rij.', code: 'nulwaarden' }]),
     vast: true, uitleg: 'De nulwaarden én de tekens moeten kloppen: + waar de grafiek boven de x-as ligt.' };
-});
+}, { max: 1 });
 
 /* ---------- H1: verloopschema ---------- */
 function knopenVerloop() {
@@ -623,7 +625,7 @@ gen('ta_koppel', 'Koppel de schetsen', () => {
     links: v.map(i => stijgSchets(i)), rechts: v.map(i => SOORTEN_STIJG[i]),
     hint: 'Wordt de grafiek steeds steiler (toenemend) of steeds minder steil (afnemend)? Gaat ze omhoog (stijgen) of omlaag (dalen)?',
     uitleg: 'Toenemend = steeds steiler, afnemend = steeds minder steil.' };
-});
+}, { max: 1 });
 const CONTEXT_STIJG = [
   ['Een kop koffie koelt af: eerst snel, daarna steeds trager.', 3],
   ['Een plant groeit in het begin snel, daarna steeds trager.', 1],
@@ -640,7 +642,7 @@ const CONTEXT_STIJG = [
 ];
 gen('ta_context', 'Welke soort stijging of daling?', () => {
   const [t, j] = kies(CONTEXT_STIJG);
-  return { vorm: 'mc', werkvorm: 'Context herkennen', vraag: `<b>${t}</b><br>Welke grafiek past?`, figs: true,
+  return { vorm: 'mc', werkvorm: 'Context herkennen', sleutel: j, vraag: `<b>${t}</b><br>Welke grafiek past?`, figs: true,
     opties: [0, 1, 2, 3].map(i => ({ h: stijgSchets(i) + `<div><small>${SOORTEN_STIJG[i]}</small></div>`, ok: i === j, tip: (i % 2 !== j % 2) ? 'Gaat het steeds sneller (toenemend) of steeds trager (afnemend)?' : 'Gaat de grootheid omhoog (stijgen) of omlaag (dalen)?', code: 'toenemend_afnemend' })),
     vast: true, uitleg: `Juist: <b>${SOORTEN_STIJG[j]}</b>.` };
 });
@@ -650,22 +652,22 @@ gen('sy_lees', 'Symmetrieas of -middelpunt', () => {
   const s = kies(['as', 'as', 'mp', 'welke']);
   if (s === 'as') {
     const h = rnd(-3, 3), k = rnd(-2, 1), f = Math.random() < 0.5 ? (x => 0.5 * (x - h) * (x - h) + k) : (x => 0.08 * Math.pow(x - h, 4) - 0.9 * (x - h) * (x - h) + k + 2);
-    return { vorm: 'invul', werkvorm: 'Aflezen', vraag: 'Deze grafiek heeft een symmetrieas. Noteer de vergelijking.',
+    return { vorm: 'invul', werkvorm: 'Aflezen', sleutel: 'as', vraag: 'Deze grafiek heeft een symmetrieas. Noteer de vergelijking.',
       figuur: grafiek({ xmin: -6, xmax: 6, ymin: -3, ymax: 5, w: 300, krommen: [{ f, kleur: '#38873c' }] }),
       regels: [`${M('s\\colon x =')} {0}`], velden: [{ soort: 'getal', antw: h }], hint: 'Zoek de verticale lijn waarover de grafiek gespiegeld wordt.', uitleg: `${M('s\\colon x = ' + G(h))}` };
   }
   if (s === 'mp') {
     const h = rnd(-3, 3), k = rnd(-2, 2), c = kies([0.3, 0.5]), f = x => c * Math.pow(x - h, 3) - 1.5 * (x - h) + k;
-    return { vorm: 'invul', werkvorm: 'Aflezen', vraag: 'Deze grafiek heeft een symmetriemiddelpunt. Noteer de coördinaat.',
+    return { vorm: 'invul', werkvorm: 'Aflezen', sleutel: 'mp', vraag: 'Deze grafiek heeft een symmetriemiddelpunt. Noteer de coördinaat.',
       figuur: grafiek({ xmin: -6, xmax: 6, ymin: -4, ymax: 5, w: 300, krommen: [{ f, kleur: '#38873c' }] }),
       regels: ['( {0} , {1} )'], velden: [{ soort: 'getal', antw: h }, { soort: 'getal', antw: k }], hint: 'Het middelpunt ligt precies in het midden van de grafiek: draai je de grafiek 180° rond dat punt, dan valt ze op zichzelf.', uitleg: `Symmetriemiddelpunt ${M('(' + G(h) + ',\\ ' + G(k) + ')')}.` };
   }
   const opt = kies([0, 1, 2]);
   const f = [x => 0.5 * (x - 1) * (x - 1) - 1, x => 0.4 * Math.pow(x - 1, 3) - 1.5 * (x - 1) + 1, knoopFunctie([[-7, 3], [-3, -2], [0, 3], [2, 0], [7, 4]])][opt];
-  return { vorm: 'mc', werkvorm: 'Herkennen', vraag: 'Wat heeft deze grafiek?', figuur: grafiek({ xmin: -5, xmax: 5, ymin: -3, ymax: 4, w: 280, krommen: [{ f, kleur: '#38873c' }] }),
+  return { vorm: 'mc', werkvorm: 'Herkennen', sleutel: 'welke', vraag: 'Wat heeft deze grafiek?', figuur: grafiek({ xmin: -5, xmax: 5, ymin: -3, ymax: 4, w: 280, krommen: [{ f, kleur: '#38873c' }] }),
     opties: [{ h: 'een symmetrieas', ok: opt === 0, code: 'symmetrie', tip: 'Een as: spiegelen over een verticale lijn.' }, { h: 'een symmetriemiddelpunt', ok: opt === 1, code: 'symmetrie', tip: 'Een middelpunt: 180° draaien rond een punt.' }, { h: 'geen van beide', ok: opt === 2, code: 'symmetrie', tip: 'Probeer te spiegelen of te draaien.' }],
     vast: true, uitleg: ['Spiegel je over de verticale lijn door de top, dan valt de grafiek op zichzelf: symmetrieas.', 'Draai je de grafiek 180° rond het middelste punt, dan valt ze op zichzelf: symmetriemiddelpunt.', 'Spiegelen of draaien lukt nergens: geen symmetrie.'][opt] };
-});
+}, { max: 3 });
 
 /* ---------- H1: periodiciteit ---------- */
 gen('pe_lees', 'Periode en functiewaarden', () => {
@@ -673,9 +675,9 @@ gen('pe_lees', 'Periode en functiewaarden', () => {
   if (patroon[p - 1] === patroon[0]) patroon[p - 1] = (patroon[0] + 2) % 4;
   const kn = []; for (let x = -2; x <= 18; x++) kn.push([x, patroon[((x % p) + p) % p]]);
   const f = knoopFunctie(kn), N = rnd(23, 61), r = N % p, n = (N - r) / p, xmaxG = Math.min(14, 3 * p);
-  return { vorm: 'invul', werkvorm: 'Stappen invullen', vraag: `De grafiek herhaalt zich. Bepaal de periode en bereken ${M('f(' + N + ')')}.`,
+  return { vorm: 'invul', werkvorm: 'Stappen invullen', sleutel: p, vraag: `De grafiek herhaalt zich. Bepaal de periode en bereken ${M('f(' + N + ')')}.`,
     figuur: grafiek({ xmin: -1, xmax: xmaxG, ymin: -1, ymax: 4, w: 460, krommen: [{ f, kleur: '#38873c' }] }),
-    regels: [`${M('p =')} {0}`, `${M('f(' + N + ') = f(' + N + ' -')} {1} ${M('\\cdot\\, p) = f(')}{2}${M(')=')} {3}`],
+    regels: [`<span class="pkleur">${M('p')}</span> ${M('=')} {0}`, `${M('f(' + N + ') = f(' + N + ' -')} {1} ${M('\\cdot')}<span class="pkleur" data-spiegel="0" title="de periode die je hierboven invulde">${M('p')}</span>${M(') = f(')}{2}${M(')=')} {3}`],
     velden: [{ soort: 'getal', antw: p }, { soort: 'getal', antw: n }, { soort: 'getal', antw: r }, { soort: 'getal', antw: patroon[r] }],
     controle(w) { // elk ander juist aantal keer p aftrekken mag ook, zolang je op de grafiek uitkomt
       const okp = gelijk(w[0], p), nn = w[1], xx = w[2]; const okx = Number.isInteger(nn) && gelijk(xx, N - nn * p) && xx >= 0 && xx <= xmaxG; const okn = okx; const okv = okx && gelijk(w[3], patroon[((Math.round(xx) % p) + p) % p]);
@@ -693,7 +695,7 @@ gen('hk_sort', 'Tweedegraadsfunctie of niet?', () => {
   return { vorm: 'sorteer', werkvorm: 'Sorteren', vraag: 'Sorteer de voorschriften. Werk in gedachten de haakjes uit.',
     bakken: ['tweedegraadsfunctie', 'geen tweedegraadsfunctie'], kaarten: schud([...ja.map(t => ({ h: M('f(x) = ' + t), bak: 0 })), ...nee.map(t => ({ h: M('f(x) = ' + t), bak: 1 }))]),
     hint: 'De hoogste macht van x moet precies 2 zijn. Werk haakjes eerst uit: x²·x = x³.', uitleg: 'Een tweedegraadsfunctie heeft als hoogste macht x², met een getal verschillend van 0 ervoor.' };
-});
+}, { max: 1 });
 gen('hk_abc', 'Coëfficiënten a, b en c', () => {
   const s = kies(['volgorde', 'product', 'haakje']);
   let tex, a, b, c;
@@ -701,7 +703,7 @@ gen('hk_abc', 'Coëfficiënten a, b en c', () => {
     tex = `${tc} ${tb < 0 ? '-' : '+'} ${Math.abs(tb) === 1 ? '' : Math.abs(tb)}x ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}x^2`; }
   else if (s === 'product') { const m = rndNZ(-5, 5), n = rndNZ(-5, 5); a = 1; b = m + n; c = m * n; tex = `(x ${m < 0 ? '-' : '+'} ${Math.abs(m)})(x ${n < 0 ? '-' : '+'} ${Math.abs(n)})`; }
   else { const m = rndNZ(-6, 6), n = rndNZ(-6, 6); a = 1; b = m; c = n; tex = `x(x ${m < 0 ? '-' : '+'} ${Math.abs(m)}) ${n < 0 ? '-' : '+'} ${Math.abs(n)}`; }
-  return { vorm: 'invul', werkvorm: 'Herleiden', vraag: `Noteer ${M('a')}, ${M('b')} en ${M('c')} van ${M('f(x) = ' + tex)}.` + (s !== 'volgorde' ? ' Werk eerst de haakjes uit.' : ''),
+  return { vorm: 'invul', werkvorm: 'Herleiden', sleutel: s, vraag: `Noteer ${M('a')}, ${M('b')} en ${M('c')} van ${M('f(x) = ' + tex)}.` + (s !== 'volgorde' ? ' Werk eerst de haakjes uit.' : ''),
     regels: [`${M('a =')} {0} &nbsp; ${M('b =')} {1} &nbsp; ${M('c =')} {2}`],
     velden: [{ soort: 'getal', antw: a, fouten: [{ w: c, code: 'volgorde_abc', tip: 'a hoort bij x², niet bij het losse getal.' }] }, { soort: 'getal', antw: b, fouten: [{ w: -b, code: 'teken', tip: 'Let op het teken voor de term met x.' }] }, { soort: 'getal', antw: c, fouten: [{ w: a, code: 'volgorde_abc', tip: 'c is het getal zonder x.' }, { w: -c, code: 'teken', tip: 'Let op het teken.' }] }],
     hint: 'a staat bij x², b bij x en c is het getal zonder x. Het teken hoort erbij!', uitleg: `${M('f(x) = ' + pol(a, b, c))}, dus ${M('a = ' + G(a) + ',\\ b = ' + G(b) + ',\\ c = ' + G(c))}.` };
@@ -728,14 +730,14 @@ gen('pk_top', 'Valkuil: de top', () => {
   return { vorm: 'mc', werkvorm: 'Snel ophalen', vraag: `Wat is de top van ${M('f(x) = ' + pk(a, p, k))}?`,
     opties: [{ h: T(p, k), ok: true }, { h: T(-p, k), tip: 'Het teken van p is omgekeerd: (x + 3)² betekent p = −3.', code: 'teken_p' }, { h: T(p, -k), tip: 'k neem je over met zijn eigen teken.', code: 'teken_k' }, { h: T(-p, -k), tip: 'Alleen het teken van p draait om, niet dat van k.', code: 'teken_p' }],
     uitleg: `${M('f(x) = a(x - p)^2 + k')} heeft top ${M('T(p, k)')}, hier ${T(p, k)}.` };
-});
+}, { max: 1 });
 
 /* ---------- H2: a, p en k ---------- */
 gen('apk_doel', 'Raak de doelparabool', () => {
   let a, p, k; do { a = kies([-2, -1, -0.5, 0.5, 2]); p = rnd(-3, 3); k = rnd(-3, 3); } while (a === 1 && p === 0 && k === 0);
   return { vorm: 'slider', werkvorm: 'Ontdekken', vraag: 'Schuif met a, p en k tot jouw parabool (blauw) precies op de doelparabool (rode stippellijn) ligt. Let op wat elke schuif doet!',
     doelPar: { a, p, k }, uitleg: `Het voorschrift van de doelparabool is ${M('f(x) = ' + pk(a, p, k))}: top ${M('T(' + G(p) + ',\\ ' + G(k) + ')')}.` };
-}, { ex: false });
+}, { ex: false, max: 1 });
 gen('apk_voorspel', 'Voorspel: wat doet a, p of k?', () => {
   const a = kies([-2, -1, 1, 2]), p = rnd(-2, 2), k = rnd(-2, 2), wat = kies(['k', 'p', 'a']);
   let a2 = a, p2 = p, k2 = k, juist, opts;
@@ -747,7 +749,7 @@ gen('apk_voorspel', 'Voorspel: wat doet a, p of k?', () => {
     juist = a2 === -a ? 'De parabool keert om (berg wordt dal of omgekeerd).' : Math.abs(a2) > Math.abs(a) ? 'De parabool wordt smaller (steiler).' : 'De parabool wordt breder.';
     opts = ['De parabool keert om (berg wordt dal of omgekeerd).', 'De parabool wordt smaller (steiler).', 'De parabool wordt breder.', 'De parabool schuift naar boven.'].filter(o => o !== juist).slice(0, 3); }
   const van = M('f(x) = ' + pk(a, p, k)), naar = M('g(x) = ' + pk(a2, p2, k2));
-  return { vorm: 'mc', werkvorm: 'Voorspellen', vraag: `Je vertrekt van ${van} (zie grafiek). Je verandert het voorschrift in ${naar}. Wat gebeurt er met de parabool?`,
+  return { vorm: 'mc', werkvorm: 'Voorspellen', sleutel: wat, vraag: `Je vertrekt van ${van} (zie grafiek). Je verandert het voorschrift in ${naar}. Wat gebeurt er met de parabool?`,
     figuur: grafiek({ xmin: -6, xmax: 6, ymin: -6, ymax: 6, w: 260, krommen: [{ f: x => a * (x - p) * (x - p) + k }] }),
     opties: [{ h: juist, ok: true }, ...opts.map(o => ({ h: o, tip: wat === 'p' ? 'p > 0 schuift naar rechts, p < 0 naar links. Let op het teken tussen de haakjes!' : wat === 'k' ? 'k verschuift naar boven of onder.' : 'a bepaalt de opening: groter (in absolute waarde) = smaller, negatief = omgekeerd.', code: 'invloed_' + wat }))],
     uitleg: 'Zo ziet het eruit (stippellijn = nieuw):' + `<div class="figuur">${grafiek({ xmin: -6, xmax: 6, ymin: -6, ymax: 6, w: 240, krommen: [{ f: x => a * (x - p) * (x - p) + k }, { f: x => a2 * (x - p2) * (x - p2) + k2, kleur: '#be123c', stippel: true }] })}</div>` };
@@ -759,7 +761,7 @@ gen('apk_koppel', 'Koppel grafiek en voorschrift', () => {
   return { vorm: 'koppel', werkvorm: 'Koppelen', vraag: 'Koppel elke grafiek aan het juiste voorschrift.',
     links: fs.map(f => grafiek({ xmin: -5, xmax: 5, ymin: -5, ymax: 5, w: 120, fs: 8, krommen: [{ f: x => f.a * (x - f.p) * (x - f.p) + f.k }] })), rechts: fs.map(f => M('f(x) = ' + pk(f.a, f.p, f.k))),
     hint: 'Zoek eerst de top T(p, k) op elke grafiek. Kijk dan of het een berg- of dalparabool is.', uitleg: 'De top van a(x − p)² + k is T(p, k); a < 0 geeft een bergparabool.' };
-});
+}, { max: 1 });
 gen('apk_teken', 'Tekens van a, p en k aflezen', () => {
   const a = kies([-2, -1, -0.5, 0.5, 1, 2]), p = kies([-3, -2, -1, 0, 1, 2, 3]), k = kies([-3, -2, -1, 0, 1, 2, 3]);
   const opt = ['> 0', '< 0', '= 0'], idx = v => v > 0 ? 0 : v < 0 ? 1 : 2;
@@ -769,7 +771,7 @@ gen('apk_teken', 'Tekens van a, p en k aflezen', () => {
     velden: [{ soort: 'keuze', opties: opt.slice(0, 2), antw: idx(a) }, { soort: 'keuze', opties: opt, antw: idx(p), fout: { [idx(-p)]: { code: 'teken_p', tip: 'p is de x van de top: rechts van de y-as is p positief.' } } }, { soort: 'keuze', opties: opt, antw: idx(k) }],
     hint: 'a: open naar boven of onder? p: ligt de top links of rechts van de y-as (of erop)? k: boven of onder de x-as (of erop)?',
     uitleg: `De top ligt in ${M('(' + G(p) + ',\\ ' + G(k) + ')')} en het is een ${a > 0 ? 'dal' : 'berg'}parabool.` };
-});
+}, { max: 1 });
 
 /* ---------- H2: schetsen ---------- */
 gen('sk_punten', 'Punten voor een schets', () => {
@@ -789,7 +791,7 @@ gen('sk_kies', 'Welke schets klopt?', () => {
   return { vorm: 'mc', werkvorm: 'Herkennen', figs: true, vraag: `Welke grafiek hoort bij ${M('f(x) = ' + pk(a, p, k))}?`,
     opties: schud([{ h: fig(a, p, k), ok: true }, { h: fig(a, -p, k), tip: 'Kijk naar het teken van p: de top ligt aan de andere kant van de y-as.', code: 'teken_p' }, { h: fig(-a, p, k), tip: 'Kijk naar het teken van a: berg of dal?', code: 'teken_a' }, { h: fig(a, p, -k), tip: 'Kijk naar k: ligt de top boven of onder de x-as?', code: 'teken_k' }]), vast: true,
     uitleg: `Top ${M('T(' + G(p) + ',\\ ' + G(k) + ')')} en een ${a > 0 ? 'dal' : 'berg'}parabool.` };
-});
+}, { max: 1 });
 
 /* ---------- H2: naar de standaardvorm ---------- */
 function stdStappen(a, p, k) {
@@ -808,7 +810,7 @@ gen('st_orden', 'Zet de stappen in volgorde', () => {
   return { vorm: 'orden', werkvorm: 'Stappen ordenen', vraag: `Zet de stappen om ${M('f(x) = ' + pk(s.a, s.p, s.k))} naar de standaardvorm te schrijven in de juiste volgorde. De eerste stap staat al goed.`,
     stappen: s.regels.map(r => M(r)), vast: 1, hint: 'Eerst het merkwaardig product uitschrijven, dan vereenvoudigen, dan a vermenigvuldigen, dan k erbij.',
     uitleg: `Standaardvorm: ${M('f(x) = ' + pol(s.a, s.b, s.c))}.` };
-});
+}, { max: 1 });
 gen('st_fout', 'Zoek de fout', () => {
   const s = pkStd(); const r = s.regels.slice(); const B = Math.abs(s.p), tm = s.p > 0 ? '-' : '+', ks = `${s.k < 0 ? '-' : '+'} ${Math.abs(s.k)}`;
   const soort = rnd(0, 3); let lijn, reden;
@@ -817,10 +819,10 @@ gen('st_fout', 'Zoek de fout', () => {
   else if (soort === 2) { lijn = 2; const tm2 = tm === '-' ? '+' : '-'; r[2] = `= ${G(s.a)}(x^2 ${tm2} ${2 * B}x + ${B * B}) ${ks}`; r[3] = `= ${pol(s.a, -s.b, s.a * B * B)} ${ks}`; r[4] = `= ${pol(s.a, -s.b, s.c)}`; reden = 2; }
   else { lijn = 4; r[4] = `= ${pol(s.a, s.b, s.a * s.p * s.p)}`; reden = 3; }
   const REDENEN = ['Het dubbel product 2AB is vergeten.', `Niet elke term binnen de haakjes is met ${M('a')} vermenigvuldigd.`, 'Het teken van de middelste term is fout.', `${M('k')} is vergeten bij het optellen.`];
-  return { vorm: 'fout', werkvorm: 'Fout zoeken', vraag: `Een leerling schreef ${M('f(x) = ' + pk(s.a, s.p, s.k))} in de standaardvorm. In één regel staat de <b>eerste</b> fout. Tik die regel aan en kies wat er misloopt.`,
+  return { vorm: 'fout', werkvorm: 'Fout zoeken', sleutel: soort, vraag: `Een leerling schreef ${M('f(x) = ' + pk(s.a, s.p, s.k))} in de standaardvorm. In één regel staat de <b>eerste</b> fout. Tik die regel aan en kies wat er misloopt.`,
     regels: r.map(x => M(x)), foutRegel: lijn, redenen: REDENEN, juisteReden: reden,
     uitleg: 'Juist is:<br>' + s.regels.map(x => `<span class="opl">${M(x)}</span>`).join('<br>') };
-});
+}, { max: 1 });
 gen('st_abc', 'Naar de standaardvorm', () => {
   const s = pkStd();
   return { vorm: 'invul', werkvorm: 'Uitwerken', vraag: `Schrijf ${M('f(x) = ' + pk(s.a, s.p, s.k))} in de standaardvorm ${M('ax^2 + bx + c')}. Werk op papier en vul ${M('a')}, ${M('b')} en ${M('c')} in.`,
@@ -854,7 +856,7 @@ gen('tp_fout', 'Zoek de fout bij de top', () => {
   return { vorm: 'fout', werkvorm: 'Fout zoeken', vraag: `Een leerling berekende de top van ${M('f(x) = ' + pol(t.a, t.b, t.c))}. Tik de regel met de <b>eerste</b> fout aan en kies wat er misloopt.`,
     regels: r.map(x => M(x)), foutRegel: lijn, redenen: ['Het tegengestelde van b is fout genomen (haakjes!).', 'Er is gedeeld door a in plaats van door 2a.', 'Rekenfout: het kwadraat van een negatief getal is positief.'], juisteReden: reden,
     uitleg: 'Juist is:<br>' + goed.map(x => `<span class="opl">${M(x)}</span>`).join('<br>') };
-});
+}, { max: 1 });
 
 /* ---------- H2: voorschrift opstellen ---------- */
 function topEnPunt() { for (;;) { const a = kies([-3, -2, -1, -0.5, 0.5, 1, 2, 3]), p = rnd(-3, 3), k = rnd(-4, 4); const d = (Math.abs(a) === 0.5) ? kies([-2, 2]) : kies([-2, -1, 1, 2]); const xP = p + d, yP = a * d * d + k;
@@ -877,7 +879,7 @@ gen('vk_voorschrift', 'Kijk en verklaar: voorschrift opstellen', () => {
   ];
   return { vorm: 'verklaar', werkvorm: 'Kijk en verklaar', vraag: `Stel het voorschrift op van de parabool met top ${M('T(' + G(t.p) + ',\\ ' + G(t.k) + ')')} door het punt ${M('P(' + G(t.xP) + ',\\ ' + G(t.yP) + ')')}. Bekijk de uitwerking stap voor stap en verklaar elke stap.`, stappen: st,
     uitleg: 'Zo stel je een voorschrift op: top invullen, punt invullen, a berekenen, voorschrift noteren.' };
-}, { ex: false });
+}, { ex: false, max: 1 });
 gen('vo_stappen', 'Voorschrift met top en punt', () => {
   const t = topEnPunt();
   return { vorm: 'invul', werkvorm: 'Stappen invullen', vraag: `Stel het voorschrift op van de parabool met top ${M('T(' + G(t.p) + ',\\ ' + G(t.k) + ')')} door ${M('P(' + G(t.xP) + ',\\ ' + G(t.yP) + ')')}.`,
@@ -896,7 +898,7 @@ gen('vo_orden', 'Stappen voorschrift ordenen', () => {
     `\\Leftrightarrow ${t.d * t.d === 1 ? '' : t.d * t.d}a = ${G(t.yP - t.k)}`, `\\Leftrightarrow a = ${F(t.a)}`, `\\text{Opl: } f(x) = ${pk(t.a, t.p, t.k)}`];
   return { vorm: 'orden', werkvorm: 'Stappen ordenen', vraag: `Zet de stappen in de juiste volgorde (top ${M('T(' + G(t.p) + ',\\ ' + G(t.k) + ')')}, punt ${M('P(' + G(t.xP) + ',\\ ' + G(t.yP) + ')')}).`,
     stappen: r.map(x => M(x)), vast: 1, hint: 'Top invullen, punt invullen, oplossen naar a, voorschrift noteren.', uitleg: 'Eerst de top, dan het punt, dan a berekenen.' };
-});
+}, { max: 1 });
 gen('vo_ax2', 'f(x) = ax² door een punt', () => {
   let a, x0; do { a = kies([-3, -2, -1, -0.5, 0.5, 1, 2, 3, 0.25, -0.25]); x0 = kies([-3, -2, -1, 1, 2, 3]); } while (!Number.isInteger(a * x0 * x0));
   const y0 = a * x0 * x0;
@@ -904,7 +906,7 @@ gen('vo_ax2', 'f(x) = ax² door een punt', () => {
     regels: [`${M('a\\cdot ' + haak(x0) + '^2 = ' + G(y0) + '\\ \\Leftrightarrow\\ a =')} {0}`],
     velden: [{ soort: 'getal', antw: a, fouten: [{ w: y0 / x0, code: 'kwadraat', tip: 'Vergeet het kwadraat niet: deel door x².' }, { w: -a, code: 'kwadraat', tip: 'Een kwadraat is positief: (−2)² = 4.' }] }],
     hint: 'Vul het punt in: a · x² = y, en deel door x².', uitleg: `${M('a\\cdot ' + (x0 * x0) + ' = ' + G(y0))}, dus ${M('a = ' + F(a))} en ${M('f(x) = ' + pk(a, 0, 0))}.` };
-});
+}, { max: 1 });
 
 /* ---------- H3: vergelijkingen herkennen ---------- */
 const TYPES = [`ax^2 = 0`, `ax^2 + c = 0`, `ax^2 + bx = 0`, `a(x - p)^2 + k = 0`, `\\text{volledig}`];
@@ -917,11 +919,11 @@ gen('vh_sort', 'Welk type vergelijking?', () => {
   return { vorm: 'sorteer', werkvorm: 'Sorteren', vraag: 'Sorteer de vergelijkingen volgens hun type. Zo weet je meteen welke methode je kiest.',
     bakken: TYPES.map(t => M(t)), kaarten: ts.map(t => ({ h: M(vglVanType(t)), bak: t })),
     hint: 'Kijk welke termen er zijn: x², x, een getal? Staat er een kwadraat van een haakje, dan is het de p-k-vorm.', uitleg: 'Geen b → ax² + c = 0; geen c → ax² + bx = 0; alles aanwezig → volledig (discriminant).' };
-});
+}, { max: 1 });
 gen('vh_herleid', 'Herleiden naar de standaardvorm', () => {
   if (Math.random() < 0.25) {
     const m = rndNZ(-5, 5), n = rndNZ(-9, 9);
-    return { vorm: 'mc', werkvorm: 'Herkennen', vraag: `Is ${M('x^2 ' + (m < 0 ? '- ' + (-m) : '+ ' + m) + 'x = x^2 ' + (n < 0 ? '- ' + (-n) : '+ ' + n))} een tweedegraadsvergelijking?`,
+    return { vorm: 'mc', werkvorm: 'Herkennen', sleutel: 'mc', vraag: `Is ${M('x^2 ' + (m < 0 ? '- ' + (-m) : '+ ' + m) + 'x = x^2 ' + (n < 0 ? '- ' + (-n) : '+ ' + n))} een tweedegraadsvergelijking?`,
       opties: [{ h: `Nee: de ${M('x^2')} vallen weg, het is een eerstegraadsvergelijking.`, ok: true }, { h: `Ja: er staat ${M('x^2')} in.`, tip: 'Breng alles naar links: x² − x² = 0. Er blijft geen x² over.', code: 'herleiden' }, { h: 'Ja, een volledige.', tip: 'Breng eerst alles naar links.', code: 'herleiden' }],
       uitleg: `Alles naar links: ${M((m) + 'x ' + (n < 0 ? '+ ' + (-n) : '- ' + n) + ' = 0')}. Er is geen ${M('x^2')} meer.` };
   }
@@ -944,7 +946,7 @@ gen('ov_type1', 'Los op: ax² = 0', () => {
   const a = rndNZ(-7, 7);
   return { vorm: 'invul', werkvorm: 'Oplossen', vraag: `Los op: ${M((a === 1 ? '' : a === -1 ? '-' : a) + 'x^2 = 0')}`, regels: ['{0}'], velden: [{ soort: 'opl', antw: [0] }],
     hint: 'Deel door a: x² = 0. Welk getal in het kwadraat geeft 0?', uitleg: `<span class="opl">${M('x^2 = 0')}, ${M('x = 0')}, ${M('V = \\{0\\}')}</span>` };
-});
+}, { max: 1 });
 gen('ov_type2', 'Los op: ax² + c = 0', () => {
   let a, c, opl, tex, uit;
   for (;;) { a = rndNZ(-4, 4); const s = Math.random();
@@ -986,9 +988,9 @@ gen('ov_fout', 'Zoek de fout (onvolledig)', () => {
   else if (s === 2) { const a = rnd(2, 4), q = rnd(2, 5); vgl = `${a}x^2 + ${a * q * q} = 0`; r = [`${a}x^2 = -${a * q * q}`, `x^2 = -${q * q}`, `x = \\pm ${q}`, `V = \\{-${q},\\ ${q}\\}`]; lijn = 2; reden = 2; }
   else if (s === 3) { const p = rnd(1, 5), q = rnd(1, 4), a = rnd(2, 3); vgl = `${a}(x + ${p})^2 - ${a * q * q} = 0`; r = [`${a}(x + ${p})^2 = ${a * q * q}`, `(x + ${p})^2 = ${q * q}`, `x + ${p} = -${q}\\ \\text{ of }\\ x + ${p} = ${q}`, `x = ${p - q}\\ \\text{ of }\\ x = ${p + q}`, `V = \\{${Math.min(p - q, p + q)},\\ ${Math.max(p - q, p + q)}\\}`]; lijn = 3; reden = 3; }
   else { const a = rnd(2, 3), q = rnd(2, 4); vgl = `${a}x^2 - ${a * q * q} = 0`; r = [`${a}x^2 = ${a * q * q}`, `x = \\pm\\sqrt{${a * q * q}}`, `V = \\{-\\sqrt{${a * q * q}},\\ \\sqrt{${a * q * q}}\\}`]; lijn = 1; reden = 4; }
-  return { vorm: 'fout', werkvorm: 'Fout zoeken', vraag: `Een leerling loste ${M(vgl)} op. Tik de regel met de <b>eerste</b> fout aan en kies wat er misloopt.`,
+  return { vorm: 'fout', werkvorm: 'Fout zoeken', sleutel: s, vraag: `Een leerling loste ${M(vgl)} op. Tik de regel met de <b>eerste</b> fout aan en kies wat er misloopt.`,
     regels: r.map(x => M(x)), foutRegel: lijn, redenen: R, juisteReden: reden, uitleg: R[reden] };
-});
+}, { max: 1 });
 
 /* ---------- H3: discriminant ---------- */
 function volledigeVgl() {
@@ -1015,7 +1017,7 @@ gen('vk_discriminant', 'Kijk en verklaar: de discriminant', () => {
     { h: M(oplTeX(v.opl)) },
   ];
   return { vorm: 'verklaar', werkvorm: 'Kijk en verklaar', vraag: `Los op: ${M(pol(v.a, v.b, v.c) + ' = 0')}. Bekijk de uitwerking stap voor stap en verklaar.`, stappen: st, uitleg: 'Stappenplan: a, b, c → D → aantal oplossingen → x₁ en x₂ → V.' };
-}, { ex: false });
+}, { ex: false, max: 1 });
 gen('di_los', 'Los op met de discriminant', () => {
   const v = volledigeVgl();
   return { vorm: 'invul', werkvorm: 'Oplossen', vraag: `Los op: ${M(pol(v.a, v.b, v.c) + ' = 0')}`,
@@ -1032,7 +1034,7 @@ gen('di_orden', 'Stappenplan discriminant', () => {
     `x_1 = \\dfrac{${G(-v.b)} + ${Math.sqrt(v.D)}}{${2 * v.a}} = ${F(x1)}`, `x_2 = \\dfrac{${G(-v.b)} - ${Math.sqrt(v.D)}}{${2 * v.a}} = ${F(x2)}`, oplTeX(v.opl)];
   return { vorm: 'orden', werkvorm: 'Stappen ordenen', vraag: `Zet de oplossing van ${M(pol(v.a, v.b, v.c) + ' = 0')} in de juiste volgorde.`, stappen: r.map(x => M(x)), vast: 0,
     hint: 'a, b, c → D → aantal → x₁ → x₂ → V.', uitleg: 'Zo ziet een volledige oplossing eruit.' };
-});
+}, { max: 1 });
 gen('di_fout', 'Zoek de fout (discriminant)', () => {
   let v; do { v = volledigeVgl(); } while (v.opl.length !== 2 || (v.b > 0 && v.c > 0 && v.a > 0));
   const s = rnd(0, 2); const R = [`${M('b^2')} is fout berekend: het kwadraat van een negatief getal is positief.`, `Het teken bij ${M('-4ac')} is fout.`, `Er is gedeeld door ${M('a')} in plaats van door ${M('2a')}.`];
@@ -1043,7 +1045,7 @@ gen('di_fout', 'Zoek de fout (discriminant)', () => {
   else { const sq = Math.sqrt(v.D); r = [`a = ${G(v.a)},\\ b = ${G(v.b)},\\ c = ${G(v.c)}`, goedD, `D = ${v.D}`, `x_1 = \\dfrac{${G(-v.b)} + ${sq}}{${G(v.a)}} = ${F((-v.b + sq) / v.a)}`, `x_2 = \\dfrac{${G(-v.b)} - ${sq}}{${G(v.a)}} = ${F((-v.b - sq) / v.a)}`]; lijn = 3; reden = 2; }
   return { vorm: 'fout', werkvorm: 'Fout zoeken', vraag: `Een leerling loste ${M(pol(v.a, v.b, v.c) + ' = 0')} op. Tik de regel met de <b>eerste</b> fout aan en kies wat er misloopt.`,
     regels: r.map(x => M(x)), foutRegel: lijn, redenen: R, juisteReden: reden, uitleg: `Juist: ${M('D = ' + v.D)} en ${M(oplTeX(v.opl))}.` };
-});
+}, { max: 1 });
 
 /* ---------- H3: aantal nulwaarden zonder rekenen ---------- */
 gen('an_redeneer', 'Aantal nulwaarden zonder rekenen', () => {
@@ -1051,7 +1053,7 @@ gen('an_redeneer', 'Aantal nulwaarden zonder rekenen', () => {
   const n = k === 0 ? 1 : (a > 0) === (k < 0) ? 2 : 0;
   const redenen = ['dalparabool met de top onder de x-as', 'dalparabool met de top boven de x-as', 'bergparabool met de top boven de x-as', 'bergparabool met de top onder de x-as', 'de top ligt op de x-as'];
   const juist = k === 0 ? 4 : a > 0 ? (k < 0 ? 0 : 1) : (k > 0 ? 2 : 3);
-  return { vorm: 'invul', werkvorm: 'Redeneren', vraag: `Hoeveel nulwaarden heeft ${M('f(x) = ' + pk(a, p, k))}? Reken niet: redeneer met de top en het soort parabool.`,
+  return { vorm: 'invul', werkvorm: 'Redeneren', sleutel: juist, vraag: `Hoeveel nulwaarden heeft ${M('f(x) = ' + pk(a, p, k))}? Reken niet: redeneer met de top en het soort parabool.`,
     regels: ['aantal nulwaarden: {0}', 'want het is een {1}'], velden: [{ soort: 'keuze', opties: ['0', '1', '2'], antw: n }, { soort: 'keuze', opties: redenen, antw: juist }],
     hint: 'Teken een kleine schets: waar ligt de top T(p, k)? Gaat de parabool naar boven of naar onder open?',
     uitleg: `Top ${M('T(' + G(p) + ',\\ ' + G(k) + ')')}, ${redenen[juist]}: ${n} nulwaarde${n === 1 ? '' : 'n'}.<div class="figuur">${grafiek({ xmin: -6, xmax: 6, ymin: -6, ymax: 6, w: 200, krommen: [{ f: x => a * (x - p) * (x - p) + k }] })}</div>` };
@@ -1062,12 +1064,12 @@ gen('an_koppel', 'Koppel parabool en tekentabel', () => {
   const tab = t => t.length === 5 ? statTeken(['x_1', 'x_2'], t) : t.length === 3 ? statTeken(['x_1'], t) : statTeken([], t);
   return { vorm: 'koppel', werkvorm: 'Koppelen', vraag: 'Koppel elke parabool aan de juiste tekentabel.', links: g.map(c => schetsParabool(c[0], c[1], 110)), rechts: g.map(c => tab(c[2])),
     hint: 'Tel eerst de snijpunten met de x-as (nulwaarden). Ligt de grafiek daarbuiten boven (+) of onder (−) de x-as?', uitleg: 'Dalparabool: + buiten de nulwaarden. Bergparabool: − buiten de nulwaarden.' };
-});
+}, { max: 1 });
 
 /* ---------- H3: snijpunten met de assen ---------- */
 gen('sn_assen', 'Snijpunten met de assen', () => {
   const v = volledigeVgl();
-  return { vorm: 'invul', werkvorm: 'Berekenen', vraag: `Bereken de snijpunten van de grafiek van ${M('f(x) = ' + pol(v.a, v.b, v.c))} met de assen.`,
+  return { vorm: 'invul', werkvorm: 'Berekenen', sleutel: v.opl.length, vraag: `Bereken de snijpunten van de grafiek van ${M('f(x) = ' + pol(v.a, v.b, v.c))} met de assen.`,
     regels: [`met de ${M('x')}-as: los ${M('f(x) = 0')} op. De ${M('x')}-waarden van de snijpunten: {0}`, `met de ${M('y')}-as: ${M('S_y(0,')} {1}${M(')')}`],
     velden: [{ soort: 'opl', antw: v.opl, geenTekst: 'geen snijpunten met de x-as' }, { soort: 'getal', antw: v.c, fouten: [{ w: 0, code: 'sy', tip: 'Vul x = 0 in: f(0) = c.' }] }],
     hint: 'x-as: y = 0, dus f(x) = 0 oplossen (discriminant). y-as: x = 0, dus f(0) = c.',
@@ -1079,14 +1081,14 @@ gen('tb_teken', 'Tekentabel van een parabool', () => {
   const v = volledigeVgl(); const opl = v.opl.slice().sort((x, y) => x - y);
   const buiten = v.a > 0 ? '+' : '−', binnen = v.a > 0 ? '−' : '+';
   const tekens = opl.length === 2 ? [buiten, '0', binnen, '0', buiten] : opl.length === 1 ? [buiten, '0', buiten] : [buiten];
-  return { vorm: 'tabel', werkvorm: 'Tabel invullen', vraag: `Stel de tekentabel op van ${M('f(x) = ' + pol(v.a, v.b, v.c))}. Bereken eerst de nulwaarden (op papier), tik ze in en klik de tekens aan.` + (opl.length ? '' : ''),
+  return { vorm: 'tabel', werkvorm: 'Tabel invullen', sleutel: opl.length, vraag: `Stel de tekentabel op van ${M('f(x) = ' + pol(v.a, v.b, v.c))}. Bereken eerst de nulwaarden (op papier), tik ze in en klik de tekens aan.` + (opl.length ? '' : ''),
     soort: 'teken', xs: opl, xsInvul: true, tekens, nulKeuze: true,
     hint: 'Nulwaarden: los f(x) = 0 op. Dalparabool (a > 0): + buiten de nulwaarden. Bergparabool: − buiten de nulwaarden.',
     uitleg: `Nulwaarden: ${opl.length ? opl.map(F).map(M).join(' en ') : 'geen'} (${M('D = ' + v.D)}). ` + statTeken(opl.map(F), tekens) };
 });
 gen('tb_verloop', 'Verloopschema van een parabool', () => {
   const t = stdMetTop();
-  return { vorm: 'tabel', werkvorm: 'Tabel invullen', vraag: `Stel het verloopschema op van ${M('f(x) = ' + pol(t.a, t.b, t.c))}. Bereken de top op papier.`,
+  return { vorm: 'tabel', werkvorm: 'Tabel invullen', sleutel: t.a > 0, vraag: `Stel het verloopschema op van ${M('f(x) = ' + pol(t.a, t.b, t.c))}. Bereken de top op papier.`,
     soort: 'verloop', kolommen: [{ t: 'i', pijl: t.a > 0 ? '↘' : '↗' }, { t: 'p', x: t.p, y: t.k, lab: t.a > 0 ? 'MIN' : 'MAX', xInvul: true }, { t: 'i', pijl: t.a > 0 ? '↗' : '↘' }],
     hint: 'x_T = −b/(2a), y_T = f(x_T). Dalparabool: eerst dalen, dan stijgen (MIN).',
     uitleg: `${M('x_T = \\frac{-' + haak(t.b) + '}{2\\cdot ' + haak(t.a) + '} = ' + G(t.p))}, ${M('y_T = ' + G(t.k))}, ${t.a > 0 ? 'dalparabool: ↘ MIN ↗' : 'bergparabool: ↗ MAX ↘'}.` };
@@ -1105,13 +1107,13 @@ gen('vr_vertaal', 'Vertaal de vraag', () => {
   const v = schud(VERTAAL).slice(0, 5);
   return { vorm: 'koppel', werkvorm: 'Koppelen', vraag: `Een bal volgt de baan ${M('h(x) = ax^2 + bx + c')}. Koppel elke vraag aan wat je wiskundig moet doen.`,
     links: v.map(x => x[0]), rechts: v.map(x => x[1]), hint: 'Hoogte = y, afstand = x. Grond = hoogte 0.', uitleg: 'Vertaal eerst de vraag, reken daarna.' };
-});
+}, { max: 1 });
 gen('vr_context', 'Vraagstuk met een parabool', () => {
   const s = kies(['straal', 'boog']);
   if (s === 'straal') {
     let r1, r2, a; for (;;) { a = kies([-1, -0.5]); r1 = -rnd(1, 4); r2 = rnd(4, 9); if ((r1 + r2) % 2 !== 0) continue; const h = (r2 - r1) / 2; if (a === -0.5 && h % 2 !== 0) continue; if (verboden(a, -a * (r1 + r2), a * r1 * r2)) continue; break; }
     const b = -a * (r1 + r2), c = a * r1 * r2, xT = (r1 + r2) / 2, yT = a * (xT - r1) * (xT - r2);
-    return { vorm: 'invul', werkvorm: 'Vraagstuk', vraag: `Een waterstraal van een sproeier in een houtzagerij volgt de baan ${M('h(x) = ' + pol(a, b, c))} (${M('x')} = horizontale afstand in m, ${M('h')} = hoogte in m).`,
+    return { vorm: 'invul', werkvorm: 'Vraagstuk', sleutel: 'straal', vraag: `Een waterstraal van een sproeier in een houtzagerij volgt de baan ${M('h(x) = ' + pol(a, b, c))} (${M('x')} = horizontale afstand in m, ${M('h')} = hoogte in m).`,
       figuur: grafiek({ xmin: -1, xmax: r2 + 1, ymin: -1, ymax: Math.ceil(yT) + 1, w: 300, krommen: [{ f: x => a * (x - r1) * (x - r2), van: 0, tot: r2 }] }),
       regels: [`Op welke hoogte vertrekt de straal? {0} m`, `Hoe ver van de sproeier is de straal het hoogst? {1} m`, `Wat is de grootste hoogte? {2} m`, `Op welke afstand komt de straal op de grond? {3} m`, `praktisch domein: {4}`],
       velden: [{ soort: 'getal', antw: c }, { soort: 'getal', antw: xT, fouten: [{ w: -xT, code: 'min_b', tip: '−b: het tegengestelde van b.' }] }, { soort: 'getal', antw: yT }, { soort: 'getal', antw: r2, fouten: [{ w: r1, code: 'praktisch', tip: 'Die nulwaarde ligt achter de sproeier: die heeft geen zin.' }] }, { soort: 'interval', antw: { l: '[', a: 0, b: r2, r: ']' } }],
@@ -1120,7 +1122,7 @@ gen('vr_context', 'Vraagstuk met een parabool', () => {
   }
   let w, a; for (;;) { w = kies([4, 6, 8]); a = kies([-0.5, -1, -0.25]); const yT = -a * (w / 2) * (w / 2); if (!Number.isInteger(yT) || yT > 9 || yT < 2) continue; if (verboden(a, a * -w, 0)) continue; break; }
   const b = -a * w, xT = w / 2, yT = a * xT * (xT - w), x1 = 1, y1 = a * x1 * (x1 - w);
-  return { vorm: 'invul', werkvorm: 'Vraagstuk', vraag: `Een schrijnwerker maakt een houten boog voor een poort. De boog volgt ${M('h(x) = ' + pol(a, b, 0))} (${M('x')} en ${M('h')} in dm). De boog staat met beide voeten op de grond.`,
+  return { vorm: 'invul', werkvorm: 'Vraagstuk', sleutel: 'boog', vraag: `Een schrijnwerker maakt een houten boog voor een poort. De boog volgt ${M('h(x) = ' + pol(a, b, 0))} (${M('x')} en ${M('h')} in dm). De boog staat met beide voeten op de grond.`,
     figuur: grafiek({ xmin: -1, xmax: w + 1, ymin: -1, ymax: yT + 1, w: 280, krommen: [{ f: x => a * x * (x - w), van: 0, tot: w, kleur: '#92400e' }] }),
     regels: [`Hoe breed is de boog? {0} dm`, `Hoe hoog is de boog in het midden? {1} dm`, `Hoe hoog is de boog op 1 dm van de linkervoet? {2} dm`, `praktisch bereik: {3}`],
     velden: [{ soort: 'getal', antw: w }, { soort: 'getal', antw: yT }, { soort: 'getal', antw: y1 }, { soort: 'interval', antw: { l: '[', a: 0, b: yT, r: ']' } }],
@@ -1182,15 +1184,39 @@ function toonLeerkaart(id) {
 }
 
 /* ---------------- sessies ---------------- */
-function maakItem(genId) { for (let i = 0; i < 20; i++) { try { const it = GEN[genId].maak(); if (it) { it.gen = genId; it.doel = doelVanGen(genId).id; return it; } } catch (e) { console.error('Generator', genId, e); } } return null; }
+// Elke opgave krijgt een vingerafdruk (wat de leerling ziet, volgorde van kaarten/opties niet meegeteld).
+// In één reeks: nooit twee keer dezelfde opgave en nooit twee opgaven met dezelfde 'sleutel' (= hetzelfde soort vraag).
+// Over reeksen heen: liefst geen opgave die de leerling in de laatste reeksen al zag.
+function vingerafdruk(it) {
+  const srt = a => a ? a.slice().sort() : null;
+  const t = JSON.stringify([it.vraag, it.figuur || null, it.regels || null, srt(it.opties && it.opties.map(o => o.h)), srt(it.kaarten && it.kaarten.map(k => k.h)), srt(it.links), srt(it.rechts), it.stappen ? (it.stappen.map ? it.stappen.map(x => typeof x === 'string' ? x : x.h) : null) : null, it.doelPar || null, it.xs || null, it.kolommen || null]);
+  let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + t.length;
+}
+const RECENT = {};
+function maakItem(genId, gezien = new Set()) {
+  for (let i = 0; i < 40; i++) { try { const it = GEN[genId].maak(); if (!it) continue;
+    const fp = genId + '|' + vingerafdruk(it), sl = it.sleutel !== undefined ? genId + '#' + it.sleutel : null;
+    if (gezien.has(fp) || (sl && gezien.has(sl))) continue;
+    if (i < 25 && (RECENT[genId] || []).includes(fp)) continue;
+    gezien.add(fp); if (sl) gezien.add(sl); const r = RECENT[genId] = RECENT[genId] || []; r.push(fp); if (r.length > 8) r.shift();
+    it.gen = genId; it.doel = doelVanGen(genId).id; return it; } catch (e) { console.error('Generator', genId, e); } }
+  return null;
+}
+// Een leerdoel: elke oefensoort hoogstens 'max' keer, samen hoogstens 5 opgaven (dus soms maar 2 of 3).
+function gensVoorDoel(d) {
+  const g = d.gens, n = Math.min(5, g.reduce((t, x) => t + GEN[x].max, 0)), gens = [];
+  for (let ronde = 0; gens.length < n; ronde++) { const r = schud(g.filter(x => GEN[x].max > ronde)); if (!r.length) break; if (gens.length && r[0] === gens[gens.length - 1] && r.length > 1) r.push(r.shift()); gens.push(...r); }
+  return gens.slice(0, n);
+}
 function startSessie(modus, id) {
   let gens = [], n = 6, titel = '', kleur = 'h2';
-  if (modus === 'doel') { const d = doelVan(id); titel = d.naam; kleur = d.h; const g = d.gens; n = Math.max(5, g.length + 2); for (let i = 0; gens.length < n; i++) { if (i % g.length === 0) gens.push(...schud(g)); } gens = gens.slice(0, n); }
+  if (modus === 'doel') { const d = doelVan(id); titel = d.naam; kleur = d.h; gens = gensVoorDoel(d); }
   else if (modus === 'hoofdstuk') { const hs = HOOFDSTUKKEN.find(x => x.id === id); titel = 'Gemengd: ' + hs.naam; kleur = id; n = 8; const pool = DOELEN.filter(d => d.h === id).map(d => d.gens.filter(g => GEN[g].ex)); gens = schud(pool).slice(0, n).map(p => kies(p)); while (gens.length < n) gens.push(kies(kies(pool))); gens = schud(gens); }
   else if (modus === 'examen') { titel = 'Examentraining'; kleur = 'ex'; n = 12; const per = HOOFDSTUKKEN.map(hs => schud(DOELEN.filter(d => d.h === hs.id)));
     const verdeling = [4, 4, 4]; per.forEach((ds, i) => { for (let j = 0; j < verdeling[i]; j++) { const d = ds[j % ds.length]; gens.push(kies(d.gens.filter(g => GEN[g].ex))); } }); gens = schud(gens); }
   else if (modus === 'fouten') { titel = 'Herhaal mijn fouten'; kleur = 'h3'; gens = schud(Object.keys(ST.v.fouten).filter(g => GEN[g])).slice(0, 8); n = gens.length; if (!n) { toonStart(); return; } }
-  const items = gens.map(maakItem).filter(Boolean);
+  const gezien = new Set(); const items = gens.map(g => maakItem(g, gezien)).filter(Boolean);
+  if (!items.length) { toonStart(); return; }
   ST.sessie = { modus, id, titel, kleur, items, i: 0, start: Date.now() }; ST.scherm = 'oefenen';
   toonItem();
 }
@@ -1291,6 +1317,9 @@ function veldHtml(v, i) {
 RENDER.invul = (it, el) => {
   el.innerHTML = it.regels.map(r => `<div class="regel">${r.replace(/\{(\d+)\}/g, (m, i) => veldHtml(it.velden[+i], +i))}</div>`).join('') +
     `<div class="sub" style="font-size:.85rem;margin-top:6px">Breuk: 1/2 · decimaal: 0,5 · wortel: √3 of v3 · oneindig: knop of oo</div>`;
+  el.querySelectorAll('[data-spiegel]').forEach(sp => { const bron = el.querySelector(`input[data-v="${sp.dataset.spiegel}"]`); if (!bron) return; bron.classList.add('pkleurveld');
+    const leeg = sp.innerHTML; const toon = () => { const x = leesGetal(bron.value); const ok = bron.value.trim() !== '' && isFinite(x); sp.innerHTML = ok ? M(G(x)) : leeg; sp.classList.toggle('gevuld', ok); };
+    bron.addEventListener('input', toon); toon(); });
   el.querySelectorAll('[data-zet]').forEach(b => b.onclick = () => { const [i, d] = [b.dataset.zet.slice(0, -1), b.dataset.zet.slice(-1)]; el.querySelector(`input[data-v="${i}"][data-d="${d}"]`).value = b.dataset.w; });
   el.querySelectorAll('select[data-d="n"]').forEach(sel => sel.onchange = () => {
     const box = sel.parentElement.querySelector('.oplx'); const n = +sel.value || 0;
