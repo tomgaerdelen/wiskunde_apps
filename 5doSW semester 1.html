@@ -1244,7 +1244,7 @@ const FOUTSOORTEN = {
     volgorde: { label: 'volgorde van de transformaties', tip: 'Voer de transformaties uit in de gegeven volgorde: schrijf telkens $f_1(x)$, $f_2(x)$, … op. Verschuiven en daarna spiegelen geeft iets anders dan eerst spiegelen!' },
     symmetrie: { label: 'symmetrie', tip: 'Bereken $f(-x)$ door elke $x$ te vervangen door $(-x)$. Is $f(-x) = f(x)$: even (symmetrie t.o.v. de $y$-as); is $f(-x) = -f(x)$: oneven (symmetrie t.o.v. de oorsprong).' },
     va_ha: { label: 'asymptoten', tip: 'V.A.: de nulwaarde van de noemer ($x = -\\frac{d}{c}$). H.A.: het quotiënt van de hoogstegraadscoëfficiënten ($y = \\frac{a}{c}$). Een V.A. is een rechte $x = \\ldots$, een H.A. een rechte $y = \\ldots$.' },
-    limiet: { label: 'limiet', tip: 'Een verticale asymptoot $x = a$ hoort bij $\\lim_{x \\to a} f(x) = \\pm\\infty$; een horizontale asymptoot $y = b$ bij $\\lim_{x \\to \\pm\\infty} f(x) = b$.' },
+    limiet: { label: 'limiet', tip: 'Een verticale asymptoot $x = a$ hoort bij $\\lim_{x \\to a} f(x) = \\pm\\infty$.' },
     aflezen: { label: 'afleesfout', tip: 'Lees nauwkeurig af: de $x$-waarden staan horizontaal, de $y$-waarden (functiewaarden) verticaal. Een vol bolletje hoort erbij, een open bolletje niet.' },
     dom_ber: { label: 'domein en bereik verwisseld', tip: 'Het domein zijn de $x$-waarden waarvoor de functie bestaat (horizontaal aflezen), het bereik de $y$-waarden die ze aanneemt (verticaal aflezen).' },
     functiebegrip: { label: 'functiebegrip', tip: 'Verticale lijntest: een verband is een functie als elke verticale rechte de grafiek hoogstens één keer snijdt (bij elke $x$ hoogstens één $y$).' },
@@ -2180,12 +2180,11 @@ regGen({ id: 'h1_asymptoten', cat: 'h1', niveau: 1, titel: 'Asymptoten en limiet
         opgave: L`Gegeven is de grafiek van een functie $f$. Bepaal de asymptoten en de gevraagde limieten.`,
         figuur: svg,
         delen: [D.getal('De verticale asymptoot:', p, { label: 'x =', code: 'va_ha', fouten: [{ w: q, msg: 'Je gaf de horizontale asymptoot. Een verticale asymptoot is een verticale rechte $x = \\ldots$ waar de grafiek naar $\\pm\\infty$ gaat.', code: 'va_ha' }] }),
-            D.getal('De horizontale asymptoot:', q, { label: 'y =', code: 'va_ha', fouten: [{ w: p, msg: 'Je gaf de verticale asymptoot. Een horizontale asymptoot is een rechte $y = \\ldots$ waar de grafiek naar toe gaat voor $x \\to \\pm\\infty$.', code: 'va_ha' }] }),
-            D.getal(L`$\displaystyle\lim_{x \to +\infty} f(x)$`, q, { label: L`\lim_{x \to +\infty} f(x) =`, punten: 0.5, code: 'limiet' }),
+            D.getal('De horizontale asymptoot:', q, { label: 'y =', code: 'va_ha', fouten: [{ w: p, msg: 'Je gaf de verticale asymptoot. Een horizontale asymptoot is een rechte $y = \\ldots$ waar de grafiek naar toe gaat voor heel grote en heel kleine $x$.', code: 'va_ha' }] }),
             D.keuze(L`$\displaystyle\lim_{x \underset{>}{\to} ${p}} f(x) = \ldots$ (rechts van de V.A.)`, LIM, rechts, { punten: 0.5, code: 'limiet', janee: true })],
-        hints: ['Een verticale asymptoot $x = a$: de grafiek gaat naar $+\\infty$ of $-\\infty$ als $x$ naar $a$ gaat.', 'Een horizontale asymptoot $y = b$: de grafiek komt dichter en dichter bij de rechte $y = b$ als $x \\to \\pm\\infty$.'],
+        hints: ['Een verticale asymptoot $x = a$: de grafiek gaat naar $+\\infty$ of $-\\infty$ als $x$ naar $a$ gaat.', 'Een horizontale asymptoot $y = b$: de grafiek komt dichter en dichter bij de rechte $y = b$ voor heel grote en heel kleine $x$.'],
         stappen: [L`De grafiek gaat naar $\pm\infty$ bij $x = ${p}$: V.A. $x = ${p}$ $\;\Leftrightarrow\; \lim_{x \to ${p}} f(x) = \pm\infty$.`,
-            L`Voor $x \to \pm\infty$ nadert de grafiek de rechte $y = ${q}$: H.A. $y = ${q}$ $\;\Leftrightarrow\; \lim_{x \to \pm\infty} f(x) = ${q}$.`,
+            L`Voor heel grote en heel kleine $x$ komt de grafiek dichter en dichter bij de rechte $y = ${q}$: H.A. $y = ${q}$.`,
             L`!Rechts van de V.A. gaat de grafiek naar $${k > 0 ? '+' : '-'}\infty$: $\;\lim_{x \to ${p},\, x > ${p}} f(x) = ${k > 0 ? '+' : '-'}\infty$`],
     };
 } });
@@ -2963,7 +2962,8 @@ function homografisch(r, { nulOK = true } = {}) {
 
 // ===================== 3.1 DOMEIN, NULWAARDEN, TEKENTABEL =====================
 regGen({ id: 'h3_dom_nulw', cat: 'h3', niveau: 1, titel: 'Domein en nulwaarden van een rationale functie', par: '3.1 Rationale functies', maak(r) {
-    const v = r.int(0, 5);
+    // geen gemeenschappelijke nulwaarde van teller en noemer (perforatie = 6de jaar; Tom, 3/12/2026): varianten 1 en 5 niet meer
+    const v = r.pick([0, 2, 3, 4]);
     let T, N, dom, nulw, verboden = [], st = [], uitT, fTexEigen = null;
     if (v === 0) {
         const [p, q] = r.verschillend(2, 1, 6);
@@ -2977,7 +2977,7 @@ regGen({ id: 'h3_dom_nulw', cat: 'h3', niveau: 1, titel: 'Domein en nulwaarden v
         st = [L`N: $${N.tex()} = 0 \Leftrightarrow x = ${s}$`, L`T: $${T.tex()} = 0 \Leftrightarrow x = ${s}$, maar $${s}$ ligt niet in het domein: geen nulwaarden.`];
     } else if (v === 2) {
         const [s1, s2] = r.verschillend(2, -5, 5).sort((a, b) => a - b);
-        const gemeen = r.bool(0.3), p = gemeen ? s1 : r.pick([-6, -4, -1, 1, 4, 6].filter(x => x !== s1 && x !== s2));
+        const gemeen = false, p = gemeen ? s1 : r.pick([-6, -4, -1, 1, 4, 6].filter(x => x !== s1 && x !== s2));
         T = Poly.xMin(p); N = factPoly(1, [{ r: F(s1), m: 1 }, { r: F(s2), m: 1 }]);
         dom = `R \\ {${s1} ; ${s2}}`; nulw = gemeen ? [] : [F(p)]; verboden = gemeen ? [F(p)] : []; uitT = [p];
         st = [nulwKw(N, 'N: ').st, gemeen ? L`T: $x = ${p}$, maar die ligt niet in het domein: geen nulwaarden.` : L`T: $${T.tex()} = 0 \Leftrightarrow x = ${p}$`];
@@ -3004,7 +3004,7 @@ regGen({ id: 'h3_dom_nulw', cat: 'h3', niveau: 1, titel: 'Domein en nulwaarden v
         opgave: L`Bepaal het domein en de nulwaarden van $$f(x) = ${fTex}$$`,
         delen: [D.verz('Het domein:', dom, { label: L`\text{dom } f =`, fouten: domFout, code: 'nulw_noemer' }),
             D.getallen('De nulwaarden (typ "geen" als er geen zijn):', nulw, { label: 'x =', wat: 'nulwaarden', verboden, code: 'gemeensch_nulw', geenMsg: 'Deze functie heeft geen nulwaarden: controleer of de nulwaarden van de teller wel in het domein liggen.' })],
-        hints: ['Domein: alle reële getallen behalve de nulwaarden van de noemer (N).', 'Nulwaarden: de nulwaarden van de teller (T) die géén nulwaarde van de noemer zijn.'],
+        hints: ['Domein: alle reële getallen behalve de nulwaarden van de noemer (N).', 'Nulwaarden: de nulwaarden van de teller (T).'],
         stappen: [...st, L`!$\text{dom } f = ${vzTex(leesVerz(dom))}$; nulwaarden: $${nulw.length ? nulw.map(x => x.tex()).join(';\\ ') : L`\text{geen}`}$`],
     };
 } });
@@ -4341,8 +4341,8 @@ function bouwTheorie() {
             { titel: 'Symmetrie: even en oneven functies', gens: ['h1_symmetrie'], html:
                 KADER(L`$f$ is <b>even</b> $\Leftrightarrow f(-x) = f(x)$: de grafiek is symmetrisch t.o.v. de $y$-as. <br>$f$ is <b>oneven</b> $\Leftrightarrow f(-x) = -f(x)$: de grafiek is symmetrisch t.o.v. de oorsprong.`)
                 + L`<p>Algebraïsch onderzoeken: vervang $x$ door $(-x)$ en werk uit.</p><p>Voorbeeld: $f(x) = x^3 + 3x$: $\;f(-x) = (-x)^3 + 3(-x) = -x^3 - 3x = -f(x)$: oneven, symmetrie t.o.v. de oorsprong.<br>$f(x) = -x^2 + x - 1$: $\;f(-x) = -x^2 - x - 1 \neq f(x)$ en $\neq -f(x)$: geen van beide.</p>` },
-            { titel: 'Asymptoten en limieten', gens: ['h1_asymptoten', 'h1_asymptoot_def'], html:
-                KADER(L`$x = a$ is een <b>verticale asymptoot</b> (V.A.) van de grafiek van $f$ $\;\Leftrightarrow\; \lim_{x \to a} f(x) = \pm\infty$ <br>$y = b$ is een <b>horizontale asymptoot</b> (H.A.) van de grafiek van $f$ $\;\Leftrightarrow\; \lim_{x \to \pm\infty} f(x) = b$`)
+            { titel: 'Asymptoten en limieten', gens: ['h1_asymptoten'], html:
+                KADER(L`$x = a$ is een <b>verticale asymptoot</b> (V.A.) van de grafiek van $f$ $\;\Leftrightarrow\; \lim_{x \to a} f(x) = \pm\infty$ <br>$y = b$ is een <b>horizontale asymptoot</b> (H.A.) van de grafiek van $f$: voor heel grote en heel kleine $x$ komt de grafiek dichter en dichter bij de rechte $y = b$.`)
                 + L`<p>Een V.A. is een verticale rechte ($x = \ldots$), een H.A. een horizontale rechte ($y = \ldots$).</p>` },
             { titel: 'Periodieke functies', gens: ['h1_periode'], html:
                 KADER(L`$f$ is <b>periodiek</b> met periode $p$ als $f(x + p) = f(x)$ voor alle $x$ (en $p$ is de kleinste zo'n positieve waarde). Dan is ook $f(x + k \cdot p) = f(x)$ voor elk geheel getal $k$.`)
@@ -4381,8 +4381,8 @@ function bouwTheorie() {
         h3: [
             { titel: 'Rationale functies: domein, nulwaarden, tekentabel', gens: ['h3_dom_nulw', 'h3_dom_nulw_horner', 'h3_tekentabel', 'h3_koppel_grafiek'], html:
                 L`<p>Een <b>rationale functie</b> heeft een voorschrift $f(x) = \frac{t(x)}{n(x)}$ met $t$ en $n$ veeltermen ($n$ niet de nulveelterm).</p>`
-                + KADER(L`• $\text{dom } f = \mathbb{R} \setminus \{\text{nulwaarden van de noemer}\}$ <br>• De nulwaarden van $f$ zijn de nulwaarden van de teller die <b>geen</b> nulwaarde van de noemer zijn. <br>• Tekentabel: rijen voor T en N; onder een nulwaarde van N een streep $|$ (daar bestaat $f$ niet).`)
-                + L`<p>Voorbeeld: $h(x) = \frac{5x - 10}{x - 2}$: $\text{dom } h = \mathbb{R} \setminus \{2\}$; de teller is $0$ voor $x = 2$, maar dat ligt niet in het domein: geen nulwaarden.</p>` },
+                + KADER(L`• $\text{dom } f = \mathbb{R} \setminus \{\text{nulwaarden van de noemer}\}$ <br>• De nulwaarden van $f$ zijn de nulwaarden van de teller. <br>• Tekentabel: rijen voor T en N; onder een nulwaarde van N een streep $|$ (daar bestaat $f$ niet).`)
+                + L`<p>Voorbeeld: $h(x) = \frac{5x - 10}{x + 3}$: $\text{dom } h = \mathbb{R} \setminus \{-3\}$; de teller is $0$ voor $x = 2$: nulwaarde $2$.</p>` },
             { titel: 'Homografische functies', gens: ['h3_is_homografisch', 'h3_homografisch', 'h3_homografisch2', 'h3_asym_koppel'], html:
                 L`<p>Een <b>homografische functie</b>: $f(x) = \frac{ax + b}{cx + d}$ met $c \neq 0$ en $ad - bc \neq 0$. De grafiek is een hyperbool.</p>`
                 + KADER(L`<table class="samenvatting-tabel"><tr><td>Domein</td><td>$\mathbb{R} \setminus \{-\frac{d}{c}\}$</td></tr><tr><td>V.A.</td><td>$x = -\frac{d}{c}$</td></tr><tr><td>Nulwaarde</td><td>$x = -\frac{b}{a}$</td></tr><tr><td>H.A.</td><td>$y = \frac{a}{c}$</td></tr><tr><td>Bereik</td><td>$\mathbb{R} \setminus \{\frac{a}{c}\}$</td></tr><tr><td>Symmetrie</td><td>t.o.v. het snijpunt $(-\frac{d}{c}, \frac{a}{c})$ van de asymptoten</td></tr></table>`)
@@ -4496,7 +4496,9 @@ const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 // Leerstof die pas na het kerstexamen komt (H5 vanaf 5.1.2: groeifactoren omvormen, halveringstijd, grafieken b·aˣ + c,
 // exponentiële vergelijkingen). Standaard verborgen, nooit gewist: de id's blijven bestaan voor het dashboard.
 const NA_KERST = new Set(['h5_omvormen', 'h5_tijdseenheid', 'h5_halvering', 'h5_kenmerken', 'h5_koppel_grafiek', 'h5_vs_grafiek', 'h5_vs_grafiek_c', 'h5_vgl1', 'h5_vgl2', 'h5_vgl3']);
-const inLeerstof = g => ST.naKerst || !NA_KERST.has(g.id);
+// Leerstof die vanaf 2026-27 pas in het 6de jaar komt (H.A. via een limiet; Tom, 3/12/2026). Verborgen, nooit gewist.
+const ZESDE_JAAR = new Set(['h1_asymptoot_def']);
+const inLeerstof = g => !ZESDE_JAAR.has(g.id) && (ST.naKerst || !NA_KERST.has(g.id));
 // In het leerlingenportaal staat vóór de app het blok PORTAAL-KOPPELING (leerlingCode, portaalKlas, portaalLogOpgave, ...).
 const IN_PORTAAL = typeof leerlingCode === 'function';
 function portaalZelf(details) { try { if (IN_PORTAAL && window.WiskundeTracker && WiskundeTracker.logModuleVoltooid) WiskundeTracker.logModuleVoltooid('ikkan', details); } catch (e) { /* loggen mag de app nooit storen */ } }
