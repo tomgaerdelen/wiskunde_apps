@@ -547,7 +547,7 @@ const APPS = [
     "titel": "Remediëring",
     "beschrijving": "Na elke toets: een korte reeks oefeningen over de leerstof van die toets. Je resultaat zie je pas in je pdf-rapport. Vraagt je leerkracht deze remediëring, dan komt het rapport automatisch bij je leerkracht. Oefen je uit jezelf, stuur het dan door via Smartschool of Teams.",
     "bestand": "remediering.html",
-    "versie": "2.3",
+    "versie": "2.4",
     "nieuw": false,
     "onderdeel": "Remediëring",
     "klassen": [
@@ -555,6 +555,18 @@ const APPS = [
       "5doSW",
       "6doSW",
       "6doTW"
+    ]
+  }
+,
+  {
+    "titel": "Toetsvoorbereiding",
+    "beschrijving": "Vóór de toets: een oefentoets met meteen feedback per oefening. Fout? Dan krijg je een tip en een tweede kans, daarna de uitwerking. Je mag zo vaak oefenen als je wil. Je rapport komt automatisch bij je leerkracht.",
+    "bestand": "remediering.html?soort=voorbereiding",
+    "versie": "1.0",
+    "nieuw": false,
+    "onderdeel": "Remediëring",
+    "klassen": [
+      "6doSW"
     ]
   }
 ];
@@ -871,7 +883,7 @@ function renderApps() {
   }
 
   container.innerHTML = gefilterd.map(app => {
-    const urlMetVersie = `${app.bestand}?v=${encodeURIComponent(app.versie || "1.0")}`;
+    const urlMetVersie = `${app.bestand}${app.bestand.includes("?") ? "&" : "?"}v=${encodeURIComponent(app.versie || "1.0")}`;
     const klasBadges = toonAlleKlassen && Array.isArray(app.klassen)
       ? app.klassen.map(k => `<span class="badge badge-klas">${k}</span>`).join("")
       : "";
