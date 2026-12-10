@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO12', titel: 'SO 12 Toepassingen op matrices',
+  klas: '5doSW', id: 'SO12', titel: 'SO 7 Toepassingen op matrices',
   leerstof: 'Matrixproducten in een context, wegenmatrices, Lesliematrices en overgangsmatrices (met GeoGebra).', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
