@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO14', titel: 'SO 14 Inhoud, booglengte en manteloppervlakte',
+  klas: '6doTW', id: 'SO14', titel: 'SO 6 Inhoud, booglengte en manteloppervlakte',
   leerstof: 'Inhoud van omwentelingslichamen, booglengte en manteloppervlakte.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
