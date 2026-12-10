@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO11', titel: 'SO 11 Bewerkingen met matrices',
+  klas: '5doSW', id: 'SO11', titel: 'SO 6 Bewerkingen met matrices',
   leerstof: 'Som, getal keer matrix, matrixproduct, machten, transponeren en de eigenschap $(A\\cdot B)^T=B^T\\cdot A^T$ (zonder ICT).', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Som en transponeren', pt: 2, opgave: 'Gegeven: $A=\\begin{bmatrix}1&2\\\\0&-1\\\\3&1\\end{bmatrix}$ en $B=\\begin{bmatrix}2&0&1\\\\1&4&-1\\end{bmatrix}$. Bereken $A+2B^T$.',
