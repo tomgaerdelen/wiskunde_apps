@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO9', titel: 'SO 9 Ware oppervlakte en oppervlakte tussen krommen',
+  klas: '6doSW', id: 'SO9', titel: 'SO 3 Ware oppervlakte en oppervlakte tussen krommen',
   leerstof: 'Ware oppervlakte met een tekentabel, oppervlakte tussen twee krommen en de verschilfunctie.', sem: 2,
   vragen: [
     { id: 'q2', onderwerp: 'Ware oppervlakte', pt: 3, opgave: 'Bereken de ware oppervlakte tussen de grafiek van $f(x)=x^2-x-2$ en de $x$-as op $[0,\\,3]$.',
