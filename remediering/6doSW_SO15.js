@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO15', titel: 'SO 15 De normale verdeling',
+  klas: '6doSW', id: 'SO15', titel: 'SO 9 De normale verdeling',
   leerstof: 'Normaliteit nagaan, kansen en grenzen met GeoGebra en met de tabel, symmetrisch interval en een nieuw gemiddelde.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
