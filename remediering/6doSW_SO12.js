@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO12', titel: 'SO 12 Telproblemen',
+  klas: '6doSW', id: 'SO12', titel: 'SO 6 Telproblemen',
   leerstof: 'Permutaties, variaties en combinaties (met en zonder herhaling) herkennen en berekenen.', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Soort telprobleem', pt: 2, opgave: 'Welk soort telprobleem is het?',
