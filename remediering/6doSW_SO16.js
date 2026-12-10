@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO16', titel: 'SO 16 Hypothesetoetsen en betrouwbaarheidsintervallen',
+  klas: '6doSW', id: 'SO16', titel: 'SO 10 Hypothesetoetsen en betrouwbaarheidsintervallen',
   leerstof: 'Verdeling van het steekproefgemiddelde, voorwaarden voor een proportie, hypothesen opstellen, een hypothesetoets en een betrouwbaarheidsinterval voor een proportie.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
