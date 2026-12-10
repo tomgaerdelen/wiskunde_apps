@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO17', titel: 'SO 17 Binomiale verdeling, hypothesetoetsen en betrouwbaarheidsintervallen',
+  klas: '6doTW', id: 'SO17', titel: 'SO 9 Binomiale verdeling, hypothesetoetsen en betrouwbaarheidsintervallen',
   leerstof: 'Binomiale verdeling, verwachtingswaarde en variantie, een hypothesetoets en een betrouwbaarheidsinterval voor een proportie.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
