@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO20', titel: 'SO 20 Parabool en ellips',
+  klas: '6doTW', id: 'SO20', titel: 'SO 12 Parabool en ellips',
   leerstof: 'Parabool en ellips: raaklijn, normaal en subnormaal, ellips uit een raaklijn en een ingeschreven vierkant.', sem: 2,
   vragen: [
     { id: 'q11', onderwerp: 'Raaklijn aan een parabool', pt: 2, opgave: 'Bepaal de raaklijn aan de parabool $y^2=10x$ in het punt $D(10,10)$.',
