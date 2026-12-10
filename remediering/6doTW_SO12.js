@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO12', titel: 'SO 12 Partiële integratie',
+  klas: '6doTW', id: 'SO12', titel: 'SO 4 Partiële integratie',
   leerstof: 'Partiële integratie: oppervlakte, een cyclometrische functie en een cyclische integraal.', sem: 2,
   vragen: [
     { id: 'q11', onderwerp: 'Oppervlakte', pt: 3, opgave: 'Bereken de oppervlakte van het gekleurde gebied onder $y=3x\\,e^{-3x}$ op $[0,\\,1]$ (exact).',
