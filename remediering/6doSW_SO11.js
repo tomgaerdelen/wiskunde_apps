@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO11', titel: 'SO 11 Partiële integratie',
+  klas: '6doSW', id: 'SO11', titel: 'SO 5 Partiële integratie',
   leerstof: 'Partiële integratie: veelterm maal ln, herhaalde partiële integratie, oppervlakte en een cyclische integraal (laatste stap).', sem: 2,
   vragen: [
     { id: 'q11', onderwerp: 'Veelterm maal ln', pt: 3, opgave: 'Bereken: $\\displaystyle\\int(3x^2+1)\\ln x\\,\\mathrm{d}x$',
