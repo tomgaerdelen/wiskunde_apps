@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO14', titel: 'SO 14 Rekenen met complexe getallen',
+  klas: '5doSW', id: 'SO14', titel: 'SO 9 Rekenen met complexe getallen',
   leerstof: 'Som, verschil, product, toegevoegde, macht en quotiënt van complexe getallen en tweedegraadsvergelijkingen in C (zonder ICT).', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Som en product', pt: 2, opgave: 'Gegeven: $z_1=2+i$, $z_2=1-3i$ en $z_3=-4+2i$. Bereken in de vorm $a+bi$.',
