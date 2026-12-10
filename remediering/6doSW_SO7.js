@@ -17,9 +17,9 @@ REM_REGISTREER({
       ],
       tip: 'De functie stijgt op dit interval: voor de ondersom neem je de linkergrenzen.',
       uitwerking: '$\\Delta x=\\dfrac{8-0}{4}=2$\n$\\begin{array}{c|c|c|c|c}x&0&2&4&6\\\\ \\hline f(x)&1&5&17&37\\end{array}$\n$A\\approx 2\\cdot(1+5+17+37)=120$' },
-    { id: 'q5', onderwerp: 'Herleiden tot één integraal', pt: 2, opgave: 'Schrijf met één integraal $\\displaystyle\\int_0^2(\\ldots)\\,\\mathrm{d}x$: $\\displaystyle 2\\int_0^2\\left(x^2-3\\right)\\,\\mathrm{d}x+\\int_2^0 5x\\,\\mathrm{d}x$',
+    { id: 'q5', onderwerp: 'Herleiden tot één integraal', pt: 2, opgave: 'Schrijf met één integraal: $\\displaystyle 2\\int_0^2\\left(x^2-3\\right)\\,\\mathrm{d}x+\\int_2^0 5x\\,\\mathrm{d}x$',
       velden: [
-        { type: 'expr', label: 'De functie in de integraal:', ok: '2x^2-5x-6' }
+        { type: 'integraal', label: 'Eén integraal:', ok: ['0', '2', '2x^2-5x-6'] }
       ],
       uitwerking: '$\\displaystyle 2\\int_0^2(x^2-3)\\,\\mathrm{d}x+\\int_2^0 5x\\,\\mathrm{d}x=\\int_0^2(2x^2-6)\\,\\mathrm{d}x-\\int_0^2 5x\\,\\mathrm{d}x=\\int_0^2(2x^2-5x-6)\\,\\mathrm{d}x$' },
     { id: 'q6', onderwerp: 'Gegeven oppervlakte gebruiken', pt: 1, opgave: 'De rechte is $y=2x$, de andere kromme is de grafiek van $f$. De gekleurde oppervlakte is $\\dfrac{4}{3}$. Bereken $\\displaystyle\\int_0^2 f(x)\\,\\mathrm{d}x$.',
