@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO7', titel: 'SO 7 Georiënteerde oppervlakte',
+  klas: '6doSW', id: 'SO7', titel: 'SO 1 Georiënteerde oppervlakte',
   leerstof: 'Bepaalde integraal als georiënteerde oppervlakte, ondersom, eigenschappen, gemiddelde waarde en een primitieve met een beginvoorwaarde (zonder laptop).', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Integraal grafisch berekenen', pt: 2, opgave: 'Bereken grafisch (met driehoeken): $\\displaystyle\\int_0^3 (x-1)\\,\\mathrm{d}x$',
