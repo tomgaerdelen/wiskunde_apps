@@ -36,7 +36,7 @@ REM_REGISTREER({
     { id: 'q5', onderwerp: 'Eerst samenvoegen', pt: 2,
       opgave: 'Voeg eerst samen tot één integraal en bereken dan: $\\displaystyle\\int_0^{\\ln 2}\\left(e^x+1\\right)\\mathrm{d}x-\\int_{\\ln 3}^{\\ln 2}\\left(e^x+1\\right)\\mathrm{d}x$',
       velden: [
-        { type: 'getal', label: 'Bovengrens van de samengevoegde integraal $\\displaystyle\\int_0^{\\ldots}\\left(e^x+1\\right)\\mathrm{d}x$:', ok: 'ln(3)', check: { waarde: 'ln(3)' }, hulp: 'Exact: ln met ln( ).' },
+        { type: 'integraal', label: 'Samengevoegd tot één integraal:', ok: ['0', 'ln(3)', 'e^x+1'] },
         { type: 'getal', label: 'De integraal is', ok: '2+ln(3)', check: { waarde: '2+ln(3)' }, hulp: 'Exact: ln met ln( ).' }
       ],
       tip: 'Draai de grenzen van de tweede integraal om: $-\\displaystyle\\int_{\\ln 3}^{\\ln 2}=+\\int_{\\ln 2}^{\\ln 3}$. Dan sluiten de intervallen aan. Gebruik $e^{\\ln 3}=3$.',
