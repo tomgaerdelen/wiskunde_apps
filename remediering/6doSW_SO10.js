@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO10', titel: 'SO 10 Integratie door splitsing en substitutie',
+  klas: '6doSW', id: 'SO10', titel: 'SO 4 Integratie door splitsing en substitutie',
   leerstof: 'Onbepaalde integralen door splitsing en substitutie, en bepaalde integralen met het aanpassen van de grenzen.', sem: 2,
   vragen: [
     { id: 'q2', onderwerp: 'Splitsen', pt: 2, opgave: 'Bereken.',
