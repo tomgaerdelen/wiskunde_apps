@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO21', titel: 'SO 21 Differentiaalvergelijkingen',
+  klas: '6doTW', id: 'SO21', titel: 'SO 13 Differentiaalvergelijkingen',
   leerstof: 'Scheiden van veranderlijken, een lineaire DV, Bernoulli en een toepassing.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
