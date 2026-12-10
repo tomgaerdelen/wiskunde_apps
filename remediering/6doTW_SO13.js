@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO13', titel: 'SO 13 Rationale en irrationale functies integreren',
+  klas: '6doTW', id: 'SO13', titel: 'SO 5 Rationale en irrationale functies integreren',
   leerstof: 'Partieelbreuken, een noemer met $D<0$, een irrationale functie en een goniometrische substitutie.', sem: 2,
   vragen: [
     { id: 'q3', onderwerp: 'Partieelbreuken', pt: 3, opgave: 'Bereken: $\\displaystyle\\int\\dfrac{x+7}{x^2-x-6}\\,\\mathrm{d}x$',
