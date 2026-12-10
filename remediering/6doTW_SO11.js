@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO11', titel: 'SO 11 Splitsen en substitutie',
+  klas: '6doTW', id: 'SO11', titel: 'SO 3 Splitsen en substitutie',
   leerstof: 'Standaardintegralen, splitsen, substitutie en grenzen aanpassen.', sem: 2,
   vragen: [
     { id: 'q11', onderwerp: 'Standaardintegralen', pt: 2, opgave: 'Bereken.',
