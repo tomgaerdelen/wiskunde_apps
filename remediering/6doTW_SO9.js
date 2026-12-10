@@ -10,9 +10,9 @@ REM_REGISTREER({
       ],
       tip: 'Bepaal eerst de integraal van 0 tot 6 en keer dan het teken om.',
       uitwerking: 'Onder de $x$-as: driehoek met basis 2 en hoogte 1. Boven de $x$-as: driehoek met basis 4 en hoogte 2.\n$\\displaystyle\\int_6^0\\left(\\dfrac{x}{2}-1\\right)\\,\\mathrm{d}x=-\\left[\\dfrac{4\\cdot 2}{2}-\\dfrac{2\\cdot 1}{2}\\right]=-[4-1]=-3$\nNegatief: meer oppervlakte boven de $x$-as, maar grenzen van groot naar klein.' },
-    { id: 'q3', onderwerp: 'Herleiden tot één integraal', pt: 2, opgave: 'Schrijf met één integraal $\\displaystyle\\int_1^4(\\ldots)\\,\\mathrm{d}x$: $\\displaystyle 3\\int_1^4\\left(x^2+2x\\right)\\,\\mathrm{d}x+\\int_4^1\\left(x^2-5\\right)\\,\\mathrm{d}x$',
+    { id: 'q3', onderwerp: 'Herleiden tot één integraal', pt: 2, opgave: 'Schrijf met één integraal: $\\displaystyle 3\\int_1^4\\left(x^2+2x\\right)\\,\\mathrm{d}x+\\int_4^1\\left(x^2-5\\right)\\,\\mathrm{d}x$',
       velden: [
-        { type: 'expr', label: 'De functie in de integraal:', ok: '2x^2+6x+5' }
+        { type: 'integraal', label: 'Eén integraal:', ok: ['1', '4', '2x^2+6x+5'] }
       ],
       uitwerking: '$\\displaystyle\\int_1^4(3x^2+6x)\\,\\mathrm{d}x-\\int_1^4(x^2-5)\\,\\mathrm{d}x=\\int_1^4(2x^2+6x+5)\\,\\mathrm{d}x$',
       les: 'Let op het minteken voor de haakjes: $-(x^2-5)=-x^2+5$.' },
