@@ -23,9 +23,7 @@ REM_REGISTREER({
     { id: 'q3', onderwerp: 'Herleiden tot één integraal', pt: 2,
       opgave: 'Schrijf met één integraal: $\\displaystyle\\int_{-1}^{2}\\left(x^2+4\\right)\\,\\mathrm{d}x-\\int_{3}^{2}\\left(x^2+4\\right)\\,\\mathrm{d}x$. Je moet de integraal niet uitrekenen.',
       velden: [
-        { type: 'getal', label: 'Ondergrens:', ok: '-1', hulp: 'Typ een getal.' },
-        { type: 'getal', label: 'Bovengrens:', ok: '3', hulp: 'Typ een getal.' },
-        { type: 'expr', label: 'De functie in de integraal:', ok: 'x^2+4' }
+        { type: 'integraal', label: 'Eén integraal:', ok: ['-1', '3', 'x^2+4'] }
       ],
       tip: 'Draai eerst de grenzen van de tweede integraal om: $-\\displaystyle\\int_3^2=+\\displaystyle\\int_2^3$.',
       uitwerking: '$\\displaystyle\\int_{-1}^{2}(x^2+4)\\,\\mathrm{d}x-\\int_{3}^{2}(x^2+4)\\,\\mathrm{d}x$\n$\\displaystyle=\\int_{-1}^{2}(x^2+4)\\,\\mathrm{d}x+\\int_{2}^{3}(x^2+4)\\,\\mathrm{d}x$\n$\\displaystyle=\\int_{-1}^{3}(x^2+4)\\,\\mathrm{d}x$' },
