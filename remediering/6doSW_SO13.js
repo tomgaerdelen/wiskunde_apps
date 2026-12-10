@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO13', titel: 'SO 13 Kansrekenen',
+  klas: '6doSW', id: 'SO13', titel: 'SO 7 Kansrekenen',
   leerstof: 'Kansboom, complement, kruistabel, voorwaardelijke kans, onafhankelijkheid en de regel van Bayes.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
