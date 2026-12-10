@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO18', titel: 'SO 18 Rijen en limieten van rijen',
+  klas: '6doTW', id: 'SO18', titel: 'SO 10 Rijen en limieten van rijen',
   leerstof: 'Rekenkundige en meetkundige rijen, recursieve rij met limiet, inductie, Newton-Raphson en de definitie van limiet.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
