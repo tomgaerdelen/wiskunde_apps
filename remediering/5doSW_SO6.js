@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO6', titel: 'SO 6 Exponentiële functies en logaritmen',
+  klas: '5doSW', id: 'SO6', titel: 'SO 1 Exponentiële functies en logaritmen',
   leerstof: 'Groeifactoren omvormen, vraagstukken met exponentiële groei, grafieken van $b\\cdot a^x+c$ en logaritmen berekenen.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
