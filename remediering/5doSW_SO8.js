@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO8', titel: 'SO 8 Rijen',
+  klas: '5doSW', id: 'SO8', titel: 'SO 3 Rijen',
   leerstof: 'Rekenkundige en meetkundige rijen: herkennen, voorschriften, sommen, somteken, vraagstukken en een lening met annuïteiten.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
