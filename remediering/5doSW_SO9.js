@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO9', titel: 'SO 9 Herhaling goniometrie en radialen',
+  klas: '5doSW', id: 'SO9', titel: 'SO 4 Herhaling goniometrie en radialen',
   leerstof: 'Goniometrische formules, verwante hoeken, bijzondere hoeken, graden en radialen en aflezen op de goniometrische cirkel.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
