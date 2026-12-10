@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO7', titel: 'SO 7 Rekenregels logaritmen en exponentiële vergelijkingen',
+  klas: '5doSW', id: 'SO7', titel: 'SO 2 Rekenregels logaritmen en exponentiële vergelijkingen',
   leerstof: 'Rekenregels van logaritmen, logaritmische functies en exponentiële vergelijkingen.', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Rekenregels (1)', pt: 2, opgave: 'Bereken. Gebruik telkens minstens 1 rekenregel.',
