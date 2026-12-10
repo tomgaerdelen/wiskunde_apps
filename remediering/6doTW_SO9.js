@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO9', titel: 'SO 9 Georiënteerde oppervlakte en bepaalde integralen',
+  klas: '6doTW', id: 'SO9', titel: 'SO 1 Georiënteerde oppervlakte en bepaalde integralen',
   leerstof: 'Bepaalde integraal als georiënteerde oppervlakte, eigenschappen, ondersom en gemiddelde waarde (zonder laptop).', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Integraal grafisch berekenen', pt: 2, opgave: 'Bereken grafisch (met driehoeken): $\\displaystyle\\int_6^0\\left(\\dfrac{x}{2}-1\\right)\\,\\mathrm{d}x$',
