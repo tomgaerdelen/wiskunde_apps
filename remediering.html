@@ -524,6 +524,7 @@ function puntenVeld(veld, w) {
         return lezingen.some(L => { const u = L.filter((x, i) => L.findIndex(y => gelijkGetal(y, x, tol)) === i); return u.length === ok.length && ok.every(o => u.some(x => gelijkGetal(x, o, tol))); }) ? 1 : 0;
       }
       case 'integraal': {
+        if (!Array.isArray(w)) return 0; // oud bewaard antwoord (vroeger losse vakken)
         // [ondergrens, bovengrens, functie]; omgekeerde grenzen met de tegengestelde functie is ook juist
         const gr = (x, o) => { try { return gelijkGetal(getalUit(x), getalUit(o), veld.tol); } catch (e) { return false; } };
         const fu = (x, o) => puntenVeld({ type: 'expr', ok: o, dom: veld.dom }, x) === 1;
@@ -546,7 +547,7 @@ function toonAntwoord(veld, w) {
   if (veld.type === 'kies') return tx(w);
   if (veld.type === 'teken') return tekenTabelHtml(veld, w);
   if (veld.type === 'matrix') return matrixToon(veld, w);
-  if (veld.type === 'integraal') return kt(intTex(w));
+  if (veld.type === 'integraal') return Array.isArray(w) ? kt(intTex(w)) : '<i style="color:#94a3b8">niet ingevuld</i>';
   const v = voorbeeldTex(veld, w);
   return v && !v.includes('fout-melding') ? v : esc(w);
 }
@@ -855,7 +856,7 @@ function toonIntro() {
 /* =====================================================================
    SCHERM 3: één vraag
    ===================================================================== */
-const isIngevuld = v => { const a = ST.antw[v.id] || {}; return v.velden.some((f, i) => { const w = a[i]; return Array.isArray(w) ? w.some(x => x) : (w != null && String(w).trim() !== ''); }); };
+const isIngevuld = v => { const a = ST.antw[v.id] || {}; return v.velden.some((f, i) => { const w = a[i]; if (f.type === 'integraal' && !Array.isArray(w)) return false; return Array.isArray(w) ? w.some(x => x) : (w != null && String(w).trim() !== ''); }); };
 function veldHtml(v, f, i) {
   const w = (ST.antw[v.id] || {})[i];
   const lab = f.label ? `<div class="veld-label">${tx(f.label)}</div>` : '';
@@ -1087,7 +1088,7 @@ function logResultaat(res, score) {
     det.opg = (r.v.onderwerp ? r.v.onderwerp + ': ' : '') + String(r.v.opgave).slice(0, 200);
     if (r.pt < maxPt(r.v)) {
       const i = r.per.findIndex(p => p < 1), f = r.v.velden[i];
-      if (f && (f.type === 'matrix' || f.type === 'integraal')) det.ant = (a[i] || []).join(' ; ').slice(0, 80);
+      if (f && (f.type === 'matrix' || f.type === 'integraal')) det.ant = (Array.isArray(a[i]) ? a[i] : []).join(' ; ').slice(0, 80);
       else if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[a[i]] || '') : String(a[i] == null ? '' : a[i]).slice(0, 80);
       if (f) det.jst = f.toon || (f.type === 'mc' ? f.opties[f.ok] : (Array.isArray(f.ok) ? f.ok.join(' ; ') : String(f.ok)));
     }
@@ -1385,7 +1386,7 @@ function tvLogVraag(v) {
   det.opg = (v.onderwerp ? v.onderwerp + ': ' : '') + String(v.opgave).slice(0, 200);
   if (!juist) {
     const i = c.p1.findIndex(p => p < 1), f = v.velden[i], w = (c.a1 || {})[i];
-    if (f && (f.type === 'matrix' || f.type === 'integraal')) det.ant = (w || []).join(' ; ').slice(0, 80);
+    if (f && (f.type === 'matrix' || f.type === 'integraal')) det.ant = (Array.isArray(w) ? w : []).join(' ; ').slice(0, 80);
     else if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[w] || '') : String(w == null ? '' : w).slice(0, 80);
     if (f) det.jst = f.toon || (f.type === 'mc' ? f.opties[f.ok] : (Array.isArray(f.ok) ? f.ok.join(' ; ') : String(f.ok)));
   }
