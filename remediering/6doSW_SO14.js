@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO14', titel: 'SO 14 Basisbegrippen statistiek',
+  klas: '6doSW', id: 'SO14', titel: 'SO 8 Basisbegrippen statistiek',
   leerstof: 'Steekproef, variabelen, soorten data, steekproefvariabiliteit, betrouwbaarheid, misleidende grafieken, samenhang en causaliteit.', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Populatie en steekproef', pt: 2, opgave: 'Een sportfederatie heeft 12 000 leden. Ze vraagt aan 850 willekeurig gekozen leden hoeveel uur ze per week trainen.',
