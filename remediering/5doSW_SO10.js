@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO10', titel: 'SO 10 Goniometrische functies en vergelijkingen',
+  klas: '5doSW', id: 'SO10', titel: 'SO 5 Goniometrische functies en vergelijkingen',
   leerstof: 'Periode en amplitude, standaardvorm, voorschrift uit een grafiek, sinusmodel en goniometrische vergelijkingen (zonder laptop).', sem: 2,
   vragen: [
     { id: 'q2', onderwerp: 'Periode en amplitude uit een voorschrift', pt: 2, opgave: 'Bepaal de periode en de amplitude.',
