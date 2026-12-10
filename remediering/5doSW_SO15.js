@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO15', titel: 'SO 15 Goniometrische vorm van complexe getallen',
+  klas: '5doSW', id: 'SO15', titel: 'SO 10 Goniometrische vorm van complexe getallen',
   leerstof: 'Modulus en argument, goniometrische vorm, en producten, quotiënten en machten via de goniometrische vorm (zonder ICT, hoeken in graden).', sem: 2,
   vragen: [
     { id: 'q2', onderwerp: 'Modulus en argument', pt: 2, opgave: 'Gegeven: $z=3-3i$. Bepaal de modulus en het argument (tussen $-180^\\circ$ en $180^\\circ$).',
