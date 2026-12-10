@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO15', titel: 'SO 15 Basisbegrippen statistiek',
+  klas: '6doTW', id: 'SO15', titel: 'SO 7 Basisbegrippen statistiek',
   leerstof: 'Steekproef en populatie, variabelen en data, steekproefvariabiliteit, betrouwbaarheid, misleiding, samenhang en causaliteit.', sem: 2,
   vragen: [
     { id: 'q1', onderwerp: 'Steekproef en populatie', pt: 1, opgave: 'Een energieleverancier heeft 80 000 klanten. Bij 1200 willekeurig gekozen klanten wordt het jaarverbruik (in kWh) opgevraagd.',
