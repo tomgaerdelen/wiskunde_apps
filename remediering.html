@@ -59,6 +59,15 @@
   .voorbeeld .fout-melding { color:#b45309; font-size:.88rem; }
   .hulp { color:var(--grijs); font-size:.85rem; margin-top:4px; }
   .symbolen { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
+  /* integraal-invulvak (10/12/2026): grenzen bij het integraalteken, functie tussen haakjes */
+  .int-vak { display:flex; align-items:center; gap:4px; max-width:520px; margin:16px 0 4px; }
+  .int-teken { font-family:KaTeX_Size4,KaTeX_Size3,'Times New Roman',serif; font-size:4.6rem; line-height:.9; color:#1e293b; margin-right:-6px; }
+  .int-grenzen { display:flex; flex-direction:column; justify-content:space-between; gap:40px; }
+  input.int-gr { width:62px; padding:3px 6px; border:2px solid #cbd5e1; border-radius:6px; font-size:.95rem; }
+  .int-haak { font-size:3rem; line-height:1; color:#334155; font-family:'Times New Roman',serif; }
+  input.int-f { flex:1; min-width:0; padding:8px 10px; border:2px solid #cbd5e1; border-radius:8px; font-size:1.05rem; }
+  .int-dx { font-family:KaTeX_Main,'Times New Roman',serif; font-size:1.25rem; white-space:nowrap; }
+  input.int-gr:focus, input.int-f:focus { outline:none; border-color:#60a5fa; }
   .symbolen button { border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:3px 9px; cursor:pointer; font-size:.95rem; }
   .symbolen button:hover { background:#eff6ff; }
   .opties { display:grid; gap:8px; }
@@ -444,18 +453,26 @@ function texIntervallen(L) {
    ===================================================================== */
 const SYMBOLEN = {
   expr: ['^', '√( )', 'ⁿ√', 'π', 'e', 'ln( )', '( )'],
+  integraal: ['^', '√( )', 'ⁿ√', '/', 'π', 'e', 'ln( )', '( )'],
   getal: ['√( )', 'ⁿ√', '/', 'π', '^'],
   verz: ['{ }', ';', '∅', '√( )', 'ⁿ√', '/'],
   interval: [']', '[', ';', '∞', '-∞', '∪', 'IR'],
 };
 const HULP = {
+  integraal: 'Vul de ondergrens (onderaan), de bovengrens (bovenaan) en de functie tussen de haakjes in. Machten met ^, maal mag weg.',
   expr: 'Typ bv. 3x^2 - 2x, (x+1)/(x-2), √(x), e^(2x), ln(x), sin(x). Machten met ^, maal mag weg. Een andere wortel (zoals ³√) kies je met de knop ⁿ√.',
   plusC: 'Typ een primitieve, bv. x^4/4 + c. Machten met ^, wortels met √( ), absolute waarde met | |, Bgtan als bgtan( ).',
   getal: 'Typ een getal of een exacte uitdrukking (bv. 50/13, -3/4, √(2), 2pi). Decimale komma mag. Een andere wortel (zoals ³√) kies je met de knop ⁿ√.',
   verz: 'Typ de oplossingen tussen accolades, gescheiden door ; (bv. {-2 ; 3}). Geen oplossingen: typ ∅ of "geen".',
   interval: 'Typ intervallen zoals in de les: ]-∞ ; -3[ ∪ ]1 ; +∞[ of IR of IR\\{2}. Geen oplossingen: ∅.'
 };
+function intDeelTex(s, expr) {
+  s = String(s == null ? '' : s).trim(); if (!s) return '\\square';
+  try { return expr ? W.texMet(W.parse(stripLinks(s), ['x'])) : W.tex(W.parse(s, [])); } catch (e) { return '\\text{?}'; }
+}
+const intTex = w => { w = Array.isArray(w) ? w : []; return `\\displaystyle\\int_{${intDeelTex(w[0])}}^{${intDeelTex(w[1])}}\\left(${intDeelTex(w[2], true)}\\right)\\mathrm{d}x`; };
 function voorbeeldTex(veld, waarde) {
+  if (veld.type === 'integraal') return Array.isArray(waarde) && waarde.some(x => x && String(x).trim()) ? kt(intTex(waarde)) : '';
   if (!String(waarde).trim()) return '';
   try {
     if (veld.type === 'expr') { const s = stripLinks(waarde); return kt(W.texMet(W.parse(s, varsVan(veld)), veld.varnaam)); }
@@ -506,6 +523,15 @@ function puntenVeld(veld, w) {
         const lezingen = leesLijst(w);
         return lezingen.some(L => { const u = L.filter((x, i) => L.findIndex(y => gelijkGetal(y, x, tol)) === i); return u.length === ok.length && ok.every(o => u.some(x => gelijkGetal(x, o, tol))); }) ? 1 : 0;
       }
+      case 'integraal': {
+        // [ondergrens, bovengrens, functie]; omgekeerde grenzen met de tegengestelde functie is ook juist
+        const gr = (x, o) => { try { return gelijkGetal(getalUit(x), getalUit(o), veld.tol); } catch (e) { return false; } };
+        const fu = (x, o) => puntenVeld({ type: 'expr', ok: o, dom: veld.dom }, x) === 1;
+        const [a, b, f] = veld.ok;
+        if (gr(w[0], b) && gr(w[1], a) && !gr(a, b) && fu(w[2], `-(${f})`)) return 1;
+        const goed = [gr(w[0], a), gr(w[1], b), fu(w[2], f)].filter(Boolean).length;
+        return goed === 3 ? 1 : Math.floor(2 * goed / 3) / 2;
+      }
       case 'matrix': { let goed = 0; veld.ok.forEach((o, i) => { try { if (gelijkGetal(getalUit(w[i]), getalUit(o), veld.tol)) goed++; } catch (e) { /* leeg of onleesbaar vakje */ } }); return goed === veld.ok.length ? 1 : Math.floor(2 * goed / veld.ok.length) / 2; }
       case 'interval': return gelijkeIntervallen(leesIntervallen(w), leesIntervallen(veld.ok), veld.tol) ? 1 : 0;
       case 'teken': { const ok = veld.ok.split(''); let goed = 0; ok.forEach((c, i) => { if ((w[i] || '') === c) goed++; }); return goed === ok.length ? 1 : (veld.deels === false ? 0 : Math.floor(2 * goed / ok.length) / 2); }
@@ -520,6 +546,7 @@ function toonAntwoord(veld, w) {
   if (veld.type === 'kies') return tx(w);
   if (veld.type === 'teken') return tekenTabelHtml(veld, w);
   if (veld.type === 'matrix') return matrixToon(veld, w);
+  if (veld.type === 'integraal') return kt(intTex(w));
   const v = voorbeeldTex(veld, w);
   return v && !v.includes('fout-melding') ? v : esc(w);
 }
@@ -530,6 +557,7 @@ function toonJuist(veld) {
     if (veld.type === 'kies') return tx(veld.ok);
     if (veld.type === 'teken') return tekenTabelHtml(veld, veld.ok.split(''));
     if (veld.type === 'matrix') return matrixToon(veld, veld.ok);
+    if (veld.type === 'integraal') return kt(intTex(veld.ok));
     if (veld.type === 'expr') return kt(W.texMet(W.parse(veld.ok, varsVan(veld)), veld.varnaam) + (veld.plusC ? '+c' : ''));
     if (veld.type === 'getal') return kt(texGetal(veld.ok));
     if (veld.type === 'verz') return kt('V=' + (veld.ok.length ? '\\left\\{' + veld.ok.map(o => W.tex(W.parse(o, []))).join(sepTex()) + '\\right\\}' : '\\varnothing'));
@@ -851,6 +879,15 @@ function veldHtml(v, f, i) {
     const cur = Array.isArray(w) ? w : [];
     return `<div class="veld-blok">${lab}<div style="overflow-x:auto">${matrixHtml(f, c => `<input class="mxvak" autocomplete="off" inputmode="text" value="${esc(cur[c] || '')}" aria-label="vakje ${c + 1}" oninput="zetCel('${v.id}',${i},${c},this.value)">`)}</div><div class="hulp">${esc(f.hulp || 'Vul elk vakje in (een getal of een breuk, bv. 7/9).')}</div></div>`;
   }
+  if (f.type === 'integraal') {
+    const cur = Array.isArray(w) ? w : [], id = `${v.id}_${i}`, vi = SET.vragen.indexOf(v);
+    const vak = (c, kl, lab, ph) => `<input class="${kl}" id="${id}_${c}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${lab}" placeholder="${ph}" value="${esc(cur[c] || '')}" onfocus="INT_FOCUS['${id}']=${c}" oninput="zetCel('${v.id}',${i},${c},this.value);intVoorbeeld('${v.id}',${i},${vi})">`;
+    const sym = (f.symbolen || SYMBOLEN.integraal).map(sb => `<button type="button" onclick="voegIn('${id}_'+(INT_FOCUS['${id}'] ?? 2),'${sb.replace(/'/g, "\\'")}',this)">${esc(sb)}</button>`).join('');
+    return `<div class="veld-blok">${lab}<div class="int-vak"><span class="int-teken" aria-hidden="true">∫</span><span class="int-grenzen">${vak(1, 'int-gr', 'bovengrens', 'boven')}${vak(0, 'int-gr', 'ondergrens', 'onder')}</span><span class="int-haak" aria-hidden="true">(</span>${vak(2, 'int-f', 'functie', 'functie')}<span class="int-haak" aria-hidden="true">)</span><span class="int-dx">d<i>x</i></span></div>
+    <div class="symbolen">${sym}</div>
+    <div class="voorbeeld" id="vb_${id}">${voorbeeldTex(f, cur)}</div>
+    <div class="hulp">${esc(f.hulp || HULP.integraal)}</div></div>`;
+  }
   const sym = (f.symbolen || SYMBOLEN[f.type] || []).map(sb => `<button type="button" onclick="voegIn('${v.id}_${i}','${sb.replace(/'/g, "\\'")}',this)">${esc(sb)}</button>`).join('');
   return `<div class="veld-blok">${lab}<input class="tekstveld" id="${v.id}_${i}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(w || '')}" placeholder="${esc(f.placeholder || '')}" oninput="zetAntw('${v.id}',${i},this.value);document.getElementById('vb_${v.id}_${i}').innerHTML=voorbeeldTex(SET.vragen[${SET.vragen.indexOf(v)}].velden[${i}],this.value);tekenNav()">
     <div class="symbolen">${sym}</div>
@@ -870,11 +907,14 @@ function voegIn(id, sb, knop) {
   el.focus(); el.setSelectionRange(a + cur, a + cur);
   el.dispatchEvent(new Event('input'));
 }
+const INT_FOCUS = {};
+function intVoorbeeld(vid, i, vi) { const el = document.getElementById(`vb_${vid}_${i}`); if (el) el.innerHTML = voorbeeldTex(SET.vragen[vi].velden[i], (ST.antw[vid] || {})[i]); }
 function zetAntw(vid, i, w) { if (!ST.antw[vid]) ST.antw[vid] = {}; ST.antw[vid][i] = w; bewaar(); }
 function zetCel(vid, i, c, w) { if (!ST.antw[vid]) ST.antw[vid] = {}; const a = Array.isArray(ST.antw[vid][i]) ? ST.antw[vid][i] : []; a[c] = w; ST.antw[vid][i] = a; bewaar(); tekenNav(); }
 function zetZeker(vid, z) { ST.zeker[vid] = z; bewaar(); toonVraag(); }
 function toonTip(vid) { ST.tips[vid] = true; bewaar(); toonVraag(); }
 function tekenNav() {
+  if (SOORT === 'tv') return tvTekenNav();
   const el = document.getElementById('nav'); if (!el) return;
   el.innerHTML = SET.vragen.map((v, j) => `<button class="navbol ${isIngevuld(v) ? 'ingevuld' : ''} ${j === HUIDIG ? 'actief' : ''}" onclick="HUIDIG=${j};toonVraag()" title="Oefening ${j + 1}">${j + 1}</button>`).join('');
 }
@@ -1047,7 +1087,7 @@ function logResultaat(res, score) {
     det.opg = (r.v.onderwerp ? r.v.onderwerp + ': ' : '') + String(r.v.opgave).slice(0, 200);
     if (r.pt < maxPt(r.v)) {
       const i = r.per.findIndex(p => p < 1), f = r.v.velden[i];
-      if (f && f.type === 'matrix') det.ant = (a[i] || []).join(' ; ').slice(0, 80);
+      if (f && (f.type === 'matrix' || f.type === 'integraal')) det.ant = (a[i] || []).join(' ; ').slice(0, 80);
       else if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[a[i]] || '') : String(a[i] == null ? '' : a[i]).slice(0, 80);
       if (f) det.jst = f.toon || (f.type === 'mc' ? f.opties[f.ok] : (Array.isArray(f.ok) ? f.ok.join(' ; ') : String(f.ok)));
     }
@@ -1345,7 +1385,7 @@ function tvLogVraag(v) {
   det.opg = (v.onderwerp ? v.onderwerp + ': ' : '') + String(v.opgave).slice(0, 200);
   if (!juist) {
     const i = c.p1.findIndex(p => p < 1), f = v.velden[i], w = (c.a1 || {})[i];
-    if (f && f.type === 'matrix') det.ant = (w || []).join(' ; ').slice(0, 80);
+    if (f && (f.type === 'matrix' || f.type === 'integraal')) det.ant = (w || []).join(' ; ').slice(0, 80);
     else if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[w] || '') : String(w == null ? '' : w).slice(0, 80);
     if (f) det.jst = f.toon || (f.type === 'mc' ? f.opties[f.ok] : (Array.isArray(f.ok) ? f.ok.join(' ; ') : String(f.ok)));
   }
