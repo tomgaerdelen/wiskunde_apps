@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doSW', id: 'SO8', titel: 'SO 8 Bepaalde integralen',
+  klas: '6doSW', id: 'SO8', titel: 'SO 2 Bepaalde integralen',
   leerstof: 'Bepaalde integralen berekenen met primitieven en een gemiddelde waarde met een onbekende (zonder GeoGebra).', sem: 2,
   vragen: [
     { id: 'q2', onderwerp: 'Wortel', pt: 2, opgave: 'Bereken: $\\displaystyle\\int_1^4\\left(\\sqrt{x}+1\\right)\\,\\mathrm{d}x$',
