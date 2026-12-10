@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO10', titel: 'SO 10 Ware oppervlakte en differentialen',
+  klas: '6doTW', id: 'SO10', titel: 'SO 2 Ware oppervlakte en differentialen',
   leerstof: 'Oppervlakte tussen krommen (verschilfunctie, volgens de x-as en de y-as), parameter bepalen en benaderen met differentialen.', sem: 2,
   vragen: [
     { id: 'q11', onderwerp: 'Oppervlakte zonder schets', pt: 4, opgave: 'Bereken de oppervlakte ingesloten door $f(x)=x^3-2x$ en $g(x)=2x^2+x$ (met het tekenverloop van de verschilfunctie).',
