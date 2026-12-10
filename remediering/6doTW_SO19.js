@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '6doTW', id: 'SO19', titel: 'SO 19 Reeksen en convergentie',
+  klas: '6doTW', id: 'SO19', titel: 'SO 11 Reeksen en convergentie',
   leerstof: 'Meetkundige reeks in een context, convergentiecriteria (Cauchy en d\'Alembert), Maclaurinreeks en convergentiestraal.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
