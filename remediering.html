@@ -65,7 +65,7 @@
   .optie { text-align:left; background:#fff; border:2px solid #cbd5e1; border-radius:10px; padding:9px 12px; cursor:pointer; line-height:1.5; color:var(--tekst); }
   .optie:hover { border-color:#93c5fd; }
   .optie.gekozen { border-color: var(--blauw); background:#eff6ff; }
-  select.keuze { padding:6px 8px; border:2px solid #cbd5e1; border-radius:8px; background:#fff; }
+  select.keuze { padding:6px 8px; border:2px solid #cbd5e1; border-radius:8px; background:#fff; max-width:100%; }
   .mxw { position:relative; display:inline-block; padding:2px 9px; margin-top:4px; vertical-align:middle; }
   .mxw::before, .mxw::after { content:''; position:absolute; top:0; bottom:0; width:6px; border:2px solid #334155; }
   .mxw::before { left:0; border-right:0; } .mxw::after { right:0; border-left:0; }
@@ -80,7 +80,7 @@
   .zeker { margin-top:12px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:.92rem; color:var(--grijs); }
   .zeker button { border:1px solid var(--rand); background:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; }
   .zeker button.aan { border-color:#93c5fd; background:#eff6ff; color:var(--blauw); font-weight:700; }
-  .tipvak { margin-top:10px; background:#fefce8; border:1px solid #fde68a; color:#713f12; border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .tipvak { margin-top:10px; background:#fefce8; border:1px solid #fde68a; color:#713f12; border-radius:10px; padding:10px 12px; line-height:1.5; overflow-x:auto; overflow-y:hidden; }
   .knoppenrij { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:16px; }
   textarea.reflectie { width:100%; min-height:70px; padding:8px 10px; border:2px solid #cbd5e1; border-radius:8px; }
   .waarschuwing { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:10px; padding:10px 12px; margin:10px 0; }
@@ -116,6 +116,15 @@
     .mxvak { width:56px; }
     table.tt td { min-width:30px; padding:3px; } .knoppenrij .knop { flex:1; text-align:center; }
   }
+  /* toetsvoorbereiding */
+  .tv-fb { margin-top:12px; border-radius:10px; padding:10px 12px; line-height:1.5; border:1px solid; }
+  .tv-fb.goed { background:#ecfdf3; border-color:#bbf7d0; color:#166534; } .tv-fb.half { background:#fffbeb; border-color:#fde68a; color:#92400e; } .tv-fb.fout { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+  .tv-uitw { margin-top:10px; } .tv-uitw summary { cursor:pointer; color:var(--blauw); }
+  .veld-blok.tv-slot { opacity:.85; } .tv-veldmerk { float:right; font-size:1.1rem; }
+  .navbol.tv-goed { background:#dcfce7; border-color:#22c55e; } .navbol.tv-fout { background:#fee2e2; border-color:#ef4444; } .navbol.tv-bezig { background:#fef3c7; border-color:#f59e0b; }
+  .zeker button:disabled { opacity:.6; cursor:default; }
+  body.tv .katex { white-space:nowrap; }  /* controlelijst: geen formule over twee regels */
+  .tv-z { padding:4px 0; overflow-x:auto; overflow-y:hidden; }  /* één regel van de uitwerking; lange formule schuift op een gsm */
   @media print { .naam-app, .knoppenrij, .navbollen { display:none !important; } body { background:#fff; } }
 </style>
 </head>
@@ -173,7 +182,8 @@
      pas nadat het pdf-rapport gemaakt is; dat rapport stuurt de leerling door (Smartschool/Teams).
    Logs: appId 'remediering', module '<klas>_<id>', oefening-id '<klas>_<id>_<vraag-id>'.
    ===================================================================== */
-const APP_ID = 'remediering';
+const SOORT = new URLSearchParams(location.search).get('soort') === 'voorbereiding' ? 'tv' : 'rem';
+const APP_ID = SOORT === 'tv' ? 'toetsvoorbereiding' : 'remediering';
 const scherm = () => document.getElementById('scherm');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KLASSEN = ['5duHT', '5doSW', '6doSW', '6doTW'];
@@ -637,7 +647,7 @@ let SET = null;          // de geladen remediëring
 let ST = null;           // toestand van de leerling voor die remediëring
 let HUIDIG = 0;          // vraagnummer
 let KLAS = '';
-const sleutel = () => `rem_v1|${leerlingCode() || 'zonder-code'}|${SET.klas}|${SET.id}`;
+const sleutel = () => `${SOORT === 'tv' ? 'tv_v1' : 'rem_v1'}|${leerlingCode() || 'zonder-code'}|${SET.klas}|${SET.id}`;
 function laadST() {
   try { ST = JSON.parse(localStorage.getItem(sleutel()) || 'null'); } catch (e) { ST = null; }
   if (!ST || !ST.antw) ST = { antw: {}, zeker: {}, tips: {}, poging: 1, start: Date.now(), actief: 0, reflectie: '' };
@@ -688,6 +698,7 @@ function remLijst() {
   return uit;
 }
 function toonLijst() {
+  if (SOORT === 'tv') return tvToonLijst();
   SET = null;
   const lijst = remLijst();
   const pk = portaalKlas();
@@ -869,6 +880,7 @@ function tekenNav() {
 }
 function ggBadge(v) { return v.gg ? `<span class="badge gg">🖩 GeoGebra · ${esc(v.gg)}</span>` : ''; }
 function toonVraag() {
+  if (SOORT === 'tv') return tvToonVraag();
   const v = SET.vragen[HUIDIG], n = SET.vragen.length;
   const zeker = ST.zeker[v.id];
   const actiefVeld = document.activeElement && document.activeElement.id;
@@ -996,7 +1008,7 @@ async function maakPdf(bestandsnaam, opties) {
   const n = pdf.getNumberOfPages(), code = leerlingCode() || 'zonder code';
   for (let i = 1; i <= n; i++) {
     pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(148, 163, 184);
-    pdf.text(`Remediëring ${SET.klas} ${SET.titel} · code ${code} · blz. ${i}/${n}`, marge, 291);
+    pdf.text(`${SOORT === 'tv' ? 'Toetsvoorbereiding' : 'Remediëring'} ${SET.klas} ${SET.titel} · code ${code} · blz. ${i}/${n}`, marge, 291);
     pdf.text('© T. Gaerdelen', 210 - marge, 291, { align: 'right' });
   }
   if (opties && opties.alleenBlob) return pdf.output('blob');
@@ -1151,11 +1163,365 @@ window.REM_ZELFTEST_ALLES = async () => {
   return uit;
 };
 
-startVanuitUrl(new URLSearchParams(location.search));
+/* =====================================================================
+   TOETSVOORBEREIDING (remediering.html?soort=voorbereiding) — 10/12/2026
+   Ontwerp: portaal-tools\ontwerp-toetsvoorbereiding-2026-12-10.md.
+   - Oefentoets vóór de toets: na Controleer meteen juist/fout; fout → tip + tweede poging, daarna juist antwoord + uitwerking.
+   - Score = eerste pogingen. Elke afgewerkte poging gaat automatisch naar de leerkracht (TvInzendingen, geen toewijzing).
+   - Zonder portaalcode: geen toegang.
+   - Lijst: toetsvoorbereiding/lijst.js (TV_LIJST), data: toetsvoorbereiding/<klas>_<id>.js (zelfde formaat als de remediëring).
+   - Toestand per code: localStorage 'tv_v1|code|klas|id'; nog te versturen rapporten: IndexedDB 'tv_wachtrij' (pdf's zijn te groot voor localStorage).
+   Logs: appId 'toetsvoorbereiding', module '<klas>_TV_<id>', oefening '<klas>_TV_<id>_<vraag-id>'.
+   ===================================================================== */
+const TV_ALG_TIP = {
+  getal: 'Kijk je rekenwerk na: tekens, haakjes en de volgorde van de bewerkingen.',
+  expr: 'Kijk je rekenwerk na, ook de tekens. Vereenvoudig zo ver als je kan.',
+  verz: 'Controleer elke oplossing door ze in te vullen. Vergeet er geen?',
+  interval: 'Kijk de grenzen na: horen ze erbij of niet? En het teken in elk deel?',
+  teken: 'Bereken de nulwaarden opnieuw en kijk het teken na tussen twee nulwaarden.',
+  matrix: 'Reken de vakjes die fout zijn nog eens na, rij per rij.',
+  mc: 'Lees de opgave nog eens goed en sluit de foute keuzes één voor één uit.',
+  kies: 'Lees de opgave nog eens goed.'
+};
+// uitwerking: elke regel een eigen blokje, zodat breuken van opeenvolgende regels niet tegen elkaar plakken
+const tvRegels = t => tx(t).split('<br>').map(z => `<div class="tv-z">${z}</div>`).join('');
+let TV_ITEM = null; // het lijst-item van de geopende voorbereiding
+window.TV_ST = () => ST;
+const tvSleutel = (klas, id) => `tv_v1|${leerlingCode() || 'zonder-code'}|${klas}|${id}`;
+function tvStatus(klas, id) { try { return JSON.parse(localStorage.getItem(tvSleutel(klas, id)) || 'null'); } catch (e) { return null; } }
+function tvNieuweST(oud) {
+  return { poging: oud ? (oud.poging || 1) + 1 : 1, start: Date.now(), antw: {}, zeker: {}, tips: {}, ctl: {}, reflectie: '', gemaakt: oud ? (oud.gemaakt || []) : [] };
+}
+function tvLaadScript(src) {
+  return new Promise((ok, nok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => nok(new Error('niet gevonden: ' + src)); document.head.appendChild(sc); });
+}
+function tvLijst() {
+  const L = window.TV_LIJST || {}, uit = {};
+  Object.keys(L).forEach(k => { uit[k] = (L[k] || []).slice().sort((x, y) => (parseInt(String(x.id).replace(/\D/g, '')) || 0) - (parseInt(String(y.id).replace(/\D/g, '')) || 0)); });
+  return uit;
+}
+function tvLaadSet(klas, item) {
+  return new Promise((ok, nok) => {
+    window.__REM_GELADEN = null;
+    const sc = document.createElement('script');
+    sc.src = `toetsvoorbereiding/${klas}_${item.id}.js?v=${encodeURIComponent(item.v || '1')}`;
+    sc.onload = () => window.__REM_GELADEN ? ok(window.__REM_GELADEN) : nok(new Error('leeg'));
+    sc.onerror = () => nok(new Error('niet gevonden'));
+    document.head.appendChild(sc);
+  });
+}
+// ---------- wachtrij (IndexedDB) ----------
+function tvDb() {
+  return new Promise((ok, nok) => {
+    const r = indexedDB.open('tv_wachtrij', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result); r.onerror = () => nok(r.error);
+  });
+}
+async function tvDbDoe(modus, f) {
+  const db = await tvDb();
+  return new Promise((ok, nok) => {
+    const t = db.transaction('items', modus), o = t.objectStore('items'); let uit;
+    const r = f(o); if (r) r.onsuccess = () => { uit = r.result; };
+    t.oncomplete = () => { db.close(); ok(uit); }; t.onerror = () => { db.close(); nok(t.error); };
+  });
+}
+async function tvWachtrij() { try { return (await tvDbDoe('readonly', o => o.getAll())) || []; } catch (e) { return []; } }
+async function tvWachtrijAantal() { return (await tvWachtrij()).filter(x => x.code === leerlingCode()).length; }
+async function tvWachtrijLeeg() { try { await tvDbDoe('readwrite', o => o.clear()); } catch (e) { /* geen IndexedDB */ } }
+let tvBezigMetVersturen = false;
+async function tvVerstuurWachtrij() {
+  if (tvBezigMetVersturen || !window.TvInzendingen) return;
+  tvBezigMetVersturen = true;
+  try {
+    for (const it of await tvWachtrij()) {
+      if (it.code !== leerlingCode()) continue;
+      let r = null;
+      try { r = await TvInzendingen.indienen({ id: it.id, code: it.code, klas: it.klas, tvId: it.tvId, poging: it.poging, score: it.score, maxPt: it.maxPt, nTweede: it.nTweede, vraag: it.vraag, pdfBlob: it.blob }); } catch (e) { r = null; }
+      if (r && r.ok) await tvDbDoe('readwrite', o => o.delete(it.id));
+    }
+  } finally { tvBezigMetVersturen = false; }
+}
+// ---------- schermen ----------
+async function tvStart() {
+  document.title = 'Toetsvoorbereiding'; document.body.classList.add('tv');
+  if (!window.TV_LIJST) { try { await tvLaadScript('toetsvoorbereiding/lijst.js?t=' + Date.now()); } catch (e) { /* hieronder gemeld */ } }
+  if (!window.TvInzendingen) { try { await tvLaadScript('tv-inzendingen.js'); } catch (e) { /* versturen later opnieuw */ } }
+  tvToonLijst();
+  if (leerlingCode()) tvVerstuurWachtrij().catch(() => {});
+}
+function tvGeenCode() {
+  scherm().innerHTML = `<h1>Toetsvoorbereiding</h1><div class="kaart accent"><p><b>Meld je aan via het portaal</b> met je persoonlijke leerlingcode om de toetsvoorbereidingen te maken.</p>
+    <div class="knoppenrij"><a class="knop" href="index.html">Naar het portaal →</a><button class="knop licht" onclick="tvToonLijst()">Ik heb me aangemeld</button></div></div>`;
+}
+function tvToonLijst() {
+  SET = null; TV_ITEM = null;
+  if (!leerlingCode()) { tvGeenCode(); return; }
+  const lijst = tvLijst(), pk = portaalKlas();
+  if (!KLAS) KLAS = pk || '';
+  let h = `<h1>Toetsvoorbereiding</h1><p class="sub">Oefen vóór de toets. Je krijgt meteen feedback per oefening. Je leerkracht krijgt je rapport automatisch.</p>`;
+  const klassen = Object.keys(lijst);
+  if (!pk) h += `<div class="klaskeuze">${klassen.map(k => `<button class="knop ${k === KLAS ? '' : 'licht'} klein" onclick="KLAS='${k}';tvToonLijst()">${k}</button>`).join('')}</div>`;
+  if (!window.TV_LIJST) { scherm().innerHTML = h + `<div class="kaart"><p class="leeg">De lijst kon niet geladen worden. Controleer je internetverbinding en probeer opnieuw.</p></div>`; return; }
+  if (!KLAS) { scherm().innerHTML = h + `<div class="kaart"><p class="leeg">Kies eerst je klas.</p></div>`; return; }
+  const items = (lijst[KLAS] || []).filter(isZichtbaar);
+  h += `<div class="kaart accent"><h2>Toetsvoorbereidingen voor ${esc(KLAS)}</h2>`;
+  if (!items.length) h += `<p class="leeg">Er staat nog geen toetsvoorbereiding klaar voor jouw klas.</p>`;
+  items.forEach(it => {
+    const s = tvStatus(KLAS, it.id), g = (s && s.gemaakt) || [];
+    let status = '<span class="badge">Nog niet gemaakt</span>', knop = 'Beginnen';
+    if (g.length) status = `<span class="badge ok">✔ ${g.length} keer gemaakt, eerste keer ${fmtPt(g[0].op10)}/10</span>`;
+    const bezig = s && s.ctl && Object.keys(s.ctl).length;
+    if (bezig) { status = (g.length ? status + ' ' : '') + `<span class="badge bezig">Bezig · ${Object.values(s.ctl).filter(c => c.klaar).length}/${it.n || '?'} nagekeken</span>`; knop = 'Verdergaan'; }
+    else if (g.length) knop = 'Opnieuw oefenen';
+    h += `<div class="lijst-item"><div><div class="titel">${esc(it.titel)}</div><div class="info">${esc(it.leerstof || '')}${it.n ? ` · ${it.n} oefeningen${it.pt ? `, ${it.pt} punten` : ''}` : ''}</div><div style="margin-top:6px">${status}</div></div>
+      <button class="knop" onclick="tvOpenSet('${esc(it.id)}')">${knop} →</button></div>`;
+  });
+  h += `</div>`;
+  scherm().innerHTML = h; window.scrollTo(0, 0);
+}
+async function tvOpenSet(id) {
+  if (!leerlingCode()) { tvGeenCode(); return; }
+  const it = (tvLijst()[KLAS] || []).find(x => x.id === id); if (!it || !isZichtbaar(it)) { tvToonLijst(); return; }
+  scherm().innerHTML = '<div class="kaart">Laden…</div>';
+  try { SET = await tvLaadSet(KLAS, it); } catch (e) { scherm().innerHTML = `<div class="kaart"><p>Deze toetsvoorbereiding kon niet geladen worden. Controleer je internetverbinding en probeer opnieuw.</p><button class="knop" onclick="tvToonLijst()">← Terug</button></div>`; return; }
+  TV_ITEM = it; zetNotatie(SET);
+  ST = tvStatus(SET.klas, SET.id);
+  if (!ST || !ST.antw || !ST.ctl) ST = tvNieuweST(ST && ST.gemaakt ? ST : null);
+  if (ST.klaarVoorPoging) { // laatste poging is ingediend: resultaat tonen
+    tvToonResultaat(); return;
+  }
+  if (!Object.keys(ST.antw).length && !Object.keys(ST.ctl).length) tvToonIntro(); else { HUIDIG = 0; toonVraag(); }
+}
+function tvToonIntro() {
+  const gg = SET.vragen.some(v => v.gg);
+  scherm().innerHTML = `<div class="kaart accent">
+    <span class="badge">${esc(SET.klas)}</span>
+    <h1 style="margin-top:8px">Toetsvoorbereiding ${esc(SET.titel)}</h1>
+    <p class="sub">${tx(SET.leerstof || '')}</p>
+    <h2>Zo werkt het</h2>
+    <ol style="line-height:1.7;margin-top:0">
+      <li>Je krijgt <b>${SET.vragen.length} oefeningen</b>, samen op <b>${setMax()} punten</b>${SET.minuten ? `, ongeveer <b>${SET.minuten} minuten</b>` : ''}. Werk zoals op een toets: eerst op papier, dan je antwoord intypen.</li>
+      <li>Duid aan <b>hoe zeker</b> je bent en klik op <b>Controleer</b>. Je ziet meteen of het juist is.</li>
+      <li>Fout? Dan krijg je een <b>💡 tip</b> en een <b>tweede kans</b>. Daarna zie je het juiste antwoord en de uitwerking.</li>
+      <li>Je score is die van je <b>eerste poging</b>. Op het einde gaat je rapport <b>automatisch</b> naar je leerkracht.</li>
+      <li>Je mag de toetsvoorbereiding <b>zo vaak opnieuw maken</b> als je wil.</li>
+    </ol>
+    ${gg ? '<p class="waarschuwing">Bij oefeningen met het label <span class="badge gg">🖩 GeoGebra</span> mag (en moet) je GeoGebra gebruiken. Al de rest los je zonder hulpmiddel op.</p>' : '<p class="sub">Alles los je op zonder rekenmachine of GeoGebra, zoals op de toets.</p>'}
+    <p class="sub">Je antwoorden worden bewaard op dit toestel. Je kan dus stoppen en later verdergaan.</p>
+    <div class="knoppenrij"><button class="knop licht" onclick="tvToonLijst()">← Terug</button><button class="knop" onclick="tvBegin()">Start →</button></div>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+function tvBegin() { ST.start = Date.now(); bewaar(); HUIDIG = 0; toonVraag(); }
+// punten van één vraag uit de scores per veld (0..1), zoals nakijken()
+function tvPunten(v, per) {
+  const gew = v.velden.map(f => f.pt || 1), tot = gew.reduce((x, y) => x + y, 0);
+  return Math.round(per.reduce((s, p, i) => s + p * gew[i], 0) / tot * maxPt(v) * 4) / 4;
+}
+const tvVolledig = per => per.every(p => p >= 1);
+function tvControleer(vid) {
+  const v = SET.vragen.find(x => x.id === vid); if (!v) return;
+  const c = ST.ctl[vid];
+  if (c && c.klaar) return;
+  ST.tvMelding = null;
+  if (!ST.zeker[vid]) { ST.tvMelding = { vid, t: 'Duid eerst aan hoe zeker je bent van je antwoord.' }; toonVraag(); return; }
+  if (!c && !isIngevuld(v)) { ST.tvMelding = { vid, t: 'Vul eerst je antwoord in.' }; toonVraag(); return; }
+  const a = ST.antw[vid] || {}, per = v.velden.map((f, i) => puntenVeld(f, a[i]));
+  if (!c) {
+    ST.ctl[vid] = { p1: per, a1: JSON.parse(JSON.stringify(a)), p2: null, klaar: tvVolledig(per) };
+  } else {
+    // tweede poging: enkel de velden die bij de eerste poging fout waren, tellen opnieuw
+    c.p2 = per.map((p, i) => c.p1[i] >= 1 ? c.p1[i] : p); c.klaar = true;
+  }
+  bewaar();
+  if (ST.ctl[vid].klaar) tvLogVraag(v);
+  toonVraag();
+}
+function tvLogVraag(v) {
+  const c = ST.ctl[v.id], module = `${SET.klas}_TV_${SET.id}`, pt = tvPunten(v, c.p1), juist = pt >= maxPt(v);
+  const tweede = !juist && c.p2 && tvVolledig(c.p2) ? 1 : 0;
+  const det = { oef: `${module}_${v.id}`, pt, max: maxPt(v), zk: ST.zeker[v.id] || 0, tip: ST.tips[v.id] ? 1 : 0, poging: ST.poging || 1, poging2: tweede };
+  det.opg = (v.onderwerp ? v.onderwerp + ': ' : '') + String(v.opgave).slice(0, 200);
+  if (!juist) {
+    const i = c.p1.findIndex(p => p < 1), f = v.velden[i], w = (c.a1 || {})[i];
+    if (f && f.type === 'matrix') det.ant = (w || []).join(' ; ').slice(0, 80);
+    else if (f && f.type !== 'teken') det.ant = f.type === 'mc' ? (f.opties[w] || '') : String(w == null ? '' : w).slice(0, 80);
+    if (f) det.jst = f.toon || (f.type === 'mc' ? f.opties[f.ok] : (Array.isArray(f.ok) ? f.ok.join(' ; ') : String(f.ok)));
+  }
+  portaalLogOpgave(juist, module, juist ? null : (pt > 0 ? 'deels' : 'fout'), det);
+}
+function tvTekenNav() {
+  const el = document.getElementById('nav'); if (!el) return;
+  el.innerHTML = SET.vragen.map((v, j) => {
+    const c = ST.ctl[v.id], kl = c && c.klaar ? (tvVolledig(c.p1) ? 'tv-goed' : 'tv-fout') : c ? 'tv-bezig' : isIngevuld(v) ? 'ingevuld' : '';
+    return `<button class="navbol ${kl} ${j === HUIDIG ? 'actief' : ''}" onclick="HUIDIG=${j};toonVraag()" title="Oefening ${j + 1}">${j + 1}</button>`;
+  }).join('');
+}
+function tvToonVraag() {
+  const v = SET.vragen[HUIDIG], n = SET.vragen.length, c = ST.ctl[v.id], zeker = ST.zeker[v.id];
+  const actiefVeld = document.activeElement && document.activeElement.id;
+  const klaar = !!(c && c.klaar), tweedeKans = !!(c && !c.klaar);
+  const melding = ST.tvMelding && ST.tvMelding.vid === v.id ? `<p class="waarschuwing">${esc(ST.tvMelding.t)}</p>` : '';
+  let feedback = '';
+  if (tweedeKans) {
+    feedback = `<div class="tv-fb fout"><b>✘ Nog niet juist.</b> ${v.velden.length > 1 ? 'De velden met een groen vinkje zijn juist; verbeter de andere. ' : ''}Je krijgt een tweede kans.</div>
+      <div class="tipvak">💡 ${tx(v.tip || TV_ALG_TIP[(v.velden.find((f, i) => c.p1[i] < 1) || {}).type] || 'Kijk je werk nog eens na.')}</div>`;
+  } else if (klaar) {
+    const eerst = tvVolledig(c.p1), tweede = !eerst && tvVolledig(c.p2 || []);
+    feedback = `<div class="tv-fb ${eerst ? 'goed' : tweede ? 'half' : 'fout'}"><b>${eerst ? '✔ Juist!' : tweede ? '✔ 2de poging juist.' : '✘ Ook bij de tweede poging niet (helemaal) juist.'}</b> ${eerst ? '' : 'Voor je score telt je eerste poging.'} <span class="badge">${fmtPt(tvPunten(v, c.p1))} / ${maxPt(v)}</span></div>`;
+    if (!eerst) feedback += v.velden.map((f, i) => (c.p2 || c.p1)[i] >= 1 ? '' : `<div class="r-antw">${f.label ? tx(f.label) + ' ' : ''}<span class="lbl">Juist antwoord</span> ${toonJuist(f)}${f.type === 'mc' && f.waarom && f.waarom[(ST.antw[v.id] || {})[i]] ? `<br><span class="pen">${tx(f.waarom[(ST.antw[v.id] || {})[i]])}</span>` : ''}</div>`).join('');
+    if (v.uitwerking) feedback += `<details class="tv-uitw" ${eerst ? '' : 'open'}><summary><b>Uitwerking</b></summary><div class="r-uitw">${tvRegels(v.uitwerking)}</div></details>`;
+    if (!eerst && v.les) feedback += `<p class="pen" style="margin:6px 0 0">${tx(v.les)}</p>`;
+  }
+  const tipKnop = !c && v.tip ? (ST.tips[v.id] ? `<div class="tipvak">💡 ${tx(v.tip)}</div>` : `<div style="margin-top:10px"><button class="knop licht klein" onclick="toonTip('${v.id}')">💡 Toon een tip</button></div>`) : '';
+  scherm().innerHTML = `<div class="kaart accent">
+    <div class="rij" style="justify-content:space-between"><div><span class="badge">${esc(SET.klas)}</span> <b>Toetsvoorbereiding ${esc(SET.titel)}</b></div><button class="knop licht klein" onclick="tvToonEinde()">Klaar? Naar het einde</button></div>
+    <div class="navbollen" id="nav"></div>
+    <div class="vraagkop"><span class="nr">Oefening ${HUIDIG + 1} van ${n} · ${tx(v.onderwerp || '')}</span><span>${ggBadge(v)} <span class="badge">${puntTxt(maxPt(v))}</span></span></div>
+    <div class="opgave">${tx(v.opgave)}</div>
+    ${v.fig ? `<div class="figuur">${grafiek(v.fig)}</div>` : ''}
+    ${v.velden.map((f, i) => veldHtml(v, f, i)).join('')}
+    <div class="zeker">Hoe zeker ben je van je antwoord?
+      ${['🤔 Gok', '🙂 Twijfel', '😎 Zeker'].map((t, z) => `<button class="${zeker === z + 1 ? 'aan' : ''}" ${c ? 'disabled' : ''} onclick="zetZeker('${v.id}',${z + 1})">${t}</button>`).join('')}</div>
+    ${tipKnop}${melding}${feedback}
+    ${klaar ? '' : `<div style="margin-top:12px"><button class="knop groen" onclick="tvControleer('${v.id}')">${tweedeKans ? 'Controleer opnieuw' : 'Controleer'}</button></div>`}
+    <div class="knoppenrij">
+      <button class="knop licht" ${HUIDIG === 0 ? 'disabled' : ''} onclick="HUIDIG--;toonVraag()">← Vorige</button>
+      ${HUIDIG < n - 1 ? `<button class="knop" onclick="HUIDIG++;toonVraag()">Volgende →</button>` : `<button class="knop groen" onclick="tvToonEinde()">Naar het einde →</button>`}
+    </div>
+  </div>`;
+  // velden vergrendelen: alles als de vraag klaar is, anders de velden die bij de eerste poging juist waren
+  const blokken = [...scherm().querySelectorAll('.veld-blok')];
+  v.velden.forEach((f, i) => {
+    const slot = klaar || (tweedeKans && c.p1[i] >= 1), b = blokken[i]; if (!b) return;
+    if (slot) { b.querySelectorAll('input, select, button, textarea').forEach(e => { e.disabled = true; }); b.classList.add('tv-slot'); }
+    if (c) { const ok = (klaar ? (c.p2 || c.p1) : c.p1)[i] >= 1; b.insertAdjacentHTML('afterbegin', `<div class="tv-veldmerk ${ok ? 'ok-kleur' : 'fout-kleur'}">${ok ? '✔' : '✘'}</div>`); }
+  });
+  tvTekenNav();
+  if (actiefVeld && document.getElementById(actiefVeld) && !document.getElementById(actiefVeld).disabled) document.getElementById(actiefVeld).focus();
+}
+function tvToonEinde() {
+  const niet = SET.vragen.map((v, j) => ST.ctl[v.id] && ST.ctl[v.id].klaar ? null : j + 1).filter(Boolean);
+  scherm().innerHTML = `<div class="kaart accent">
+    <h1>Klaar met de toetsvoorbereiding?</h1>
+    ${niet.length ? `<p class="waarschuwing">Nog niet (helemaal) nagekeken: oefening ${niet.join(', ')}. Bij het versturen worden ze één keer nagekeken, zonder tweede kans. Een lege oefening telt als 0.</p>` : '<p>Je hebt alle oefeningen nagekeken. 👍</p>'}
+    <div class="veld-blok"><div class="veld-label">Wat wil je nog vragen aan je leerkracht? (niet verplicht, komt in je rapport)</div>
+      <textarea class="reflectie" maxlength="500" oninput="ST.reflectie=this.value;bewaar()">${esc(ST.reflectie || '')}</textarea>
+      <p class="rem-privacy">Je leerkracht leest dit. Schrijf hier geen persoonlijke gegevens (geen namen, adres, gezondheid …).</p></div>
+    <p>Na het versturen kan je deze poging niet meer wijzigen. Je mag de toetsvoorbereiding daarna wel opnieuw maken.</p>
+    <div class="knoppenrij"><button class="knop licht" onclick="toonVraag()">← Terug naar de oefeningen</button>
+      <button class="knop groen" onclick="tvDienIn()">📤 Klaar: stuur naar mijn leerkracht</button></div>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+function tvResultaten() {
+  return SET.vragen.map(v => {
+    const c = ST.ctl[v.id] || { p1: v.velden.map(() => 0), p2: null, a1: {} };
+    const pt = tvPunten(v, c.p1), eerst = tvVolledig(c.p1);
+    return { v, c, pt, eerst, tweede: !eerst && !!c.p2 && tvVolledig(c.p2) };
+  });
+}
+const tvNr = () => { const m = /^SO\s*(\d+)/i.exec(SET.titel || ''); return m ? m[1] : SET.id.replace(/\D/g, ''); };
+const tvBestandsnaam = p => `Toetsvoorbereiding ${SET.klas} S${SET.sem || (TV_ITEM && TV_ITEM.sem) || 2} SO ${tvNr()} ${leerlingCode() || 'zonder-code'} poging ${p}.pdf`.replace(/[\\/:*?"<>|]/g, '');
+function tvRapportHtml(res, score) {
+  const code = leerlingCode() || 'zonder code', ing = ST.ingediend || {};
+  const datum = new Date(ing.datum || Date.now()).toLocaleString('nl-BE', { dateStyle: 'long', timeStyle: 'short' });
+  const duur = Math.max(1, Math.round(((ing.datum || Date.now()) - (ST.start || Date.now())) / 60000));
+  const zekerTxt = ['—', '🤔 gok', '🙂 twijfel', '😎 zeker'];
+  const zekerFout = res.filter(r => ST.zeker[r.v.id] === 3 && !r.eerst), tweede = res.filter(r => r.tweede);
+  let h = `<div class="rapport" id="rapport">
+  <div class="pdf-blok"><div class="r-kop"><h1>Toetsvoorbereiding ${esc(SET.titel)}</h1>
+    <div class="r-meta">Klas ${esc(SET.klas)} · leerlingcode <b>${esc(code)}</b> · ${esc(datum)} · poging ${ST.poging || 1} · ±${duur} min</div></div>
+    <div class="rij" style="margin-top:10px;gap:28px;align-items:flex-end">
+      <div><div class="r-meta">Score (eerste poging)</div><div class="r-score">${fmtPt(score)} / ${setMax()}</div>${setMax() === 10 ? '' : `<div class="r-meta">= ${fmtPt(Math.round(score / setMax() * 100) / 10)} / 10</div>`}</div>
+      <div class="r-meta" style="line-height:1.6">Pas bij de tweede poging juist: ${tweede.length ? 'oefening ' + tweede.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') : 'geen'}<br>Zeker maar fout: ${zekerFout.length ? 'oefening ' + zekerFout.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') : 'geen'}<br>Tips vooraf gevraagd: ${res.filter(r => ST.tips[r.v.id]).length}</div>
+    </div>
+    <p class="r-meta" style="margin:8px 0 0">${tx(SET.leerstof || '')}</p></div>
+  <div class="pdf-blok"><table class="r-tabel"><tr><th>Nr</th><th>Onderwerp</th><th>Punten</th><th>2de poging</th><th>Zekerheid</th><th>Tip</th></tr>
+    ${res.map((r, j) => `<tr><td>${j + 1}</td><td>${tx(r.v.onderwerp || '')}</td><td class="${r.pt >= maxPt(r.v) ? 'ok-kleur' : r.pt > 0 ? 'half-kleur' : 'fout-kleur'}">${fmtPt(r.pt)} / ${maxPt(r.v)}</td><td>${r.eerst ? '—' : r.tweede ? '✔ juist' : r.c.p2 ? '✘' : 'niet gebruikt'}</td><td>${zekerTxt[ST.zeker[r.v.id] || 0]}</td><td>${ST.tips[r.v.id] ? '💡' : ''}</td></tr>`).join('')}
+  </table>
+  ${ST.reflectie ? `<p style="margin:8px 0 0"><b>Vraag aan de leerkracht:</b> ${esc(ST.reflectie)}</p>` : ''}</div>`;
+  res.forEach((r, j) => {
+    const kl = r.pt >= maxPt(r.v) ? 'goed' : r.pt > 0 ? 'half' : 'fout', a1 = r.c.a1 || {}, a2 = ST.antw[r.v.id] || {};
+    h += `<div class="pdf-blok"><div class="r-vraag ${kl}">
+      <div class="kopregel"><span>Oefening ${j + 1} · ${tx(r.v.onderwerp || '')} ${r.v.gg ? '<span class="badge gg">🖩 GeoGebra</span>' : ''}</span><span class="${kl === 'goed' ? 'ok-kleur' : kl === 'half' ? 'half-kleur' : 'fout-kleur'}">${kl === 'goed' ? '✔' : kl === 'half' ? '◐' : '✘'} ${fmtPt(r.pt)} / ${maxPt(r.v)}</span></div>
+      <div class="r-twee"><div class="r-links">
+      <div class="opgave" style="font-size:.98rem;margin-bottom:6px">${tx(r.v.opgave)}</div>
+      ${r.v.velden.map((f, i) => {
+        const ok1 = r.c.p1[i] >= 1, ok2 = r.c.p2 ? r.c.p2[i] >= 1 : null;
+        return `<div class="r-antw">${f.label ? tx(f.label) + '<br>' : ''}<span class="lbl">Eerste poging</span> ${ok1 ? '<span class="ok-kleur">✔</span>' : '<span class="fout-kleur">✘</span>'} ${toonAntwoord(f, a1[i])}
+          ${!ok1 && r.c.p2 ? `<br><span class="lbl">Tweede poging</span> ${ok2 ? '<span class="ok-kleur">✔</span>' : '<span class="fout-kleur">✘</span>'} ${toonAntwoord(f, a2[i])}` : ''}
+          ${!(ok1 || ok2) ? `<br><span class="lbl">Juist</span> ${toonJuist(f)}` : ''}</div>`;
+      }).join('')}
+      </div>${r.v.fig ? `<div class="figuur r-fig">${grafiek(Object.assign({}, r.v.fig, { b: 340, h: 248 }))}</div>` : ''}</div>
+      ${r.v.uitwerking ? `<div class="r-uitw"><b>Uitwerking</b>${tvRegels(r.v.uitwerking)}</div>` : ''}
+      ${!r.eerst && r.v.les ? `<p class="pen" style="margin:6px 0 0">${tx(r.v.les)}</p>` : ''}
+    </div></div>`;
+  });
+  h += `<div class="pdf-blok" style="text-align:right;color:#94a3b8;font-size:11px">© T. Gaerdelen</div></div>`;
+  return h;
+}
+async function tvDienIn() {
+  if (!leerlingCode()) { tvGeenCode(); return; }
+  const wacht = document.createElement('div'); wacht.className = 'wacht'; wacht.textContent = 'Je rapport wordt gemaakt… even geduld.'; document.body.appendChild(wacht);
+  // niet-nagekeken vragen: één keer nakijken, zonder tweede kans
+  SET.vragen.forEach(v => {
+    const c = ST.ctl[v.id]; if (c && c.klaar) return;
+    const per = v.velden.map((f, i) => puntenVeld(f, (ST.antw[v.id] || {})[i]));
+    if (!c) ST.ctl[v.id] = { p1: per, a1: JSON.parse(JSON.stringify(ST.antw[v.id] || {})), p2: null, klaar: true, laat: true };
+    else { c.p2 = per.map((p, i) => c.p1[i] >= 1 ? c.p1[i] : p); c.klaar = true; }
+    tvLogVraag(v);
+  });
+  const res = tvResultaten(), score = res.reduce((s, r) => s + r.pt, 0), max = setMax();
+  const op10 = Math.round(score / max * 100) / 10, nTweede = res.filter(r => r.tweede).length, datum = Date.now();
+  ST.ingediend = { score, max, datum, op10, nTweede };
+  document.getElementById('rapport-buiten').innerHTML = tvRapportHtml(res, score);
+  let blob = null;
+  try { blob = await maakPdf(tvBestandsnaam(ST.poging || 1), { alleenBlob: true }); }
+  catch (e) { delete ST.ingediend; document.getElementById('rapport-buiten').innerHTML = ''; wacht.remove(); alert('Er liep iets mis bij het maken van het rapport. Probeer opnieuw.'); console.error(e); return; }
+  const id = crypto.randomUUID();
+  try {
+    await tvDbDoe('readwrite', o => o.put({ id, code: leerlingCode(), klas: SET.klas, tvId: SET.id, poging: ST.poging || 1, score: op10, maxPt: max, nTweede, vraag: ST.reflectie || '', blob, datum }));
+  } catch (e) { console.error(e); }
+  ST.gemaakt = (ST.gemaakt || []).concat([{ poging: ST.poging || 1, score, max, op10, nTweede, datum, id }]);
+  ST.klaarVoorPoging = true; ST.laatsteBlobId = id; ST.tvMelding = null;
+  bewaar();
+  const duur = Math.round((datum - (ST.start || datum)) / 1000);
+  portaalLogToets(Math.round(score / max * 100), Math.min(duur, 4 * 3600), `${SET.klas}_TV_${SET.id}`, { pt: score, max, poging: ST.poging || 1, tweede: nTweede, tips: Object.keys(ST.tips).length });
+  wacht.textContent = 'Je rapport wordt naar je leerkracht gestuurd…';
+  try { await tvVerstuurWachtrij(); } catch (e) { /* blijft in de wachtrij */ }
+  wacht.remove();
+  ST.tvLaatstePdf = null; TV_LAATSTE_BLOB = blob;
+  await tvToonResultaat(true);
+}
+let TV_LAATSTE_BLOB = null;
+async function tvToonResultaat(net) {
+  const res = tvResultaten(), score = ST.ingediend ? ST.ingediend.score : res.reduce((s, r) => s + r.pt, 0);
+  const wachtNog = (await tvWachtrij()).some(x => x.id === ST.laatsteBlobId);
+  scherm().innerHTML = `<div class="kaart accent">
+    ${wachtNog ? '<p class="waarschuwing">⏳ Je rapport is nog niet verstuurd naar je leerkracht (geen internet?). We proberen opnieuw zodra je de toetsvoorbereidingen weer opent.</p>'
+      : `<p class="waarschuwing" style="background:#ecfdf3;border-color:#bbf7d0;color:#166534">✔ Je rapport is ${net ? 'verstuurd en ' : ''}<b>bij je leerkracht</b>. Je hoeft het niet door te sturen.</p>`}
+    <div class="rij" style="justify-content:space-between"><button class="knop licht klein" onclick="tvToonLijst()">← Alle toetsvoorbereidingen</button>
+      <div class="rij"><button class="knop klein" onclick="tvDownload()">📄 Rapport downloaden</button><button class="knop licht klein" onclick="tvOpnieuw()">↻ Opnieuw maken</button></div></div>
+  </div><div class="kaart">${tvRapportHtml(res, score).replace('id="rapport"', '')}</div>`;
+  window.scrollTo(0, 0);
+}
+async function tvDownload() {
+  const res = tvResultaten();
+  document.getElementById('rapport-buiten').innerHTML = tvRapportHtml(res, ST.ingediend ? ST.ingediend.score : 0);
+  try { await maakPdf(tvBestandsnaam(ST.poging || 1)); } catch (e) { alert('Er liep iets mis bij het maken van het rapport.'); }
+}
+function tvOpnieuw() {
+  if (ST && !ST.klaarVoorPoging && Object.keys(ST.ctl || {}).length && !confirm('Opnieuw beginnen? Deze poging is nog niet verstuurd en wordt gewist.')) return;
+  ST = tvNieuweST(ST); bewaar(); HUIDIG = 0; toonVraag();
+}
+
+if (SOORT === 'tv') tvStart(); else startVanuitUrl(new URLSearchParams(location.search));
 </script>
 <script src="tracker.js"></script>
 <script>
-  WiskundeTracker.init({ appId: "remediering" });
+  WiskundeTracker.init({ appId: new URLSearchParams(location.search).get('soort') === 'voorbereiding' ? 'toetsvoorbereiding' : 'remediering' });
 </script>
 </body>
 </html>
