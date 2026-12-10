@@ -1,5 +1,5 @@
 REM_REGISTREER({
-  klas: '5doSW', id: 'SO13', titel: 'SO 13 Stelsels',
+  klas: '5doSW', id: 'SO13', titel: 'SO 8 Stelsels',
   leerstof: 'Stelsels oplossen met matrices (echelonvorm), stelsels met GeoGebra (geen of oneindig veel oplossingen), inzichtsvragen en een vraagstuk.', sem: 2,
   vragen: [
     { id: 'q3', onderwerp: 'Volledig stelsel zonder GeoGebra', pt: 4, opgave: 'Los op met matrices: $\\begin{cases}3x+4y-z=12\\\\x+2y+z=4\\\\2x+y+3z=1\\end{cases}$',
