@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5du Herhaling 2de graad: rekenregels machten</title>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script src="lib/katex/katex.min.js"></script>
+<link rel="stylesheet" href="lib/patrick-hand/patrick-hand.css">
+<script defer src="lib/html2canvas-1.4.1.min.js"></script>
+<script defer src="lib/jspdf-2.5.1.umd.min.js"></script>
+<style>
+  :root { --blauw:#1e3a8a; --blauw2:#172554; --tekst:#1e293b; --grijs:#64748b; --rand:#e2e8f0; --achter:#f1f5f9;
+          --h1:#38873c; --h2:#1e5aaa; --h3:#c85f14; --ex:#e11d48; --opl:#10309e; --goed:#15803d; --fout:#b91c1c; --pen:#be123c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:18px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--achter); color: var(--tekst); }
+  button, input, select { font-family: inherit; font-size: 1rem; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 1.8rem; margin: .2rem 0 .3rem; font-weight: 800; }
+  h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+  .sub { color: var(--grijs); margin: 0 0 1rem; }
+  .kaart { background:#fff; border:1px solid var(--rand); border-radius:16px; box-shadow:0 4px 18px rgba(15,23,42,.06); padding:18px 20px; margin-bottom:16px; }
+  .kaart.h1 { border-top:6px solid var(--h1); } .kaart.h2 { border-top:6px solid var(--h2); } .kaart.h3 { border-top:6px solid var(--h3); } .kaart.ex { border-top:6px solid var(--ex); }
+  .rij { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .knop { background: var(--blauw); color:#fff; border:none; border-radius:10px; padding:10px 18px; font-weight:700; cursor:pointer; }
+  .knop:hover { background: var(--blauw2); }
+  .knop.licht { background:#fff; color: var(--blauw); border:1px solid #bfdbfe; }
+  .knop.licht:hover { background:#eff6ff; }
+  .knop.klein { padding:6px 12px; font-size:.9rem; }
+  .knop.rood { background: var(--ex); } .knop.rood:hover { background:#be123c; }
+  .knop:disabled { opacity:.45; cursor:default; }
+  .start-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap:16px; }
+  .doel { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--rand); }
+  .doel:first-of-type { border-top:none; }
+  .doel .tekst { flex:1; }
+  .doel .naam { font-weight:700; }
+  .doel .kan { color: var(--grijs); font-size:.9rem; margin-top:2px; }
+  .bolletjes { display:inline-flex; gap:3px; margin-top:6px; }
+  .bol { width:12px; height:12px; border-radius:50%; background:#e2e8f0; display:inline-block; }
+  .bol.j { background:#22c55e; } .bol.f { background:#f87171; }
+  .beheerst { color: var(--goed); font-weight:700; font-size:.85rem; margin-left:6px; }
+  .zelf { display:inline-flex; gap:2px; margin-top:6px; }
+  .zelf button { border:1px solid var(--rand); background:#fff; border-radius:8px; padding:1px 6px; cursor:pointer; font-size:1rem; filter:grayscale(1); opacity:.55; }
+  .zelf button.aan { filter:none; opacity:1; border-color:#93c5fd; background:#eff6ff; }
+  .zelf .lbl { font-size:.78rem; color:var(--grijs); margin-right:4px; align-self:center; }
+  .doel .knoppen { display:flex; flex-direction:column; gap:6px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:700; background:#eff6ff; color:var(--blauw); border:1px solid #bfdbfe; }
+  .badge.h1 { background:#ecfdf3; color:var(--h1); border-color:#bbf7d0; } .badge.h2 { background:#eff6ff; color:var(--h2); border-color:#bfdbfe; } .badge.h3 { background:#fff7ed; color:var(--h3); border-color:#fed7aa; } .badge.ex { background:#fff1f2; color:var(--ex); border-color:#fecdd3; }
+  .topbalk { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .voortgang { height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin:8px 0 14px; }
+  .voortgang > div { height:100%; background: var(--blauw); transition: width .3s; }
+  .vraag { font-size:1.08rem; line-height:1.55; margin-bottom:12px; }
+  .figuur { text-align:center; margin: 6px 0 12px; }
+  .figuur svg { max-width:100%; height:auto; }
+  .werkvorm { font-size:.8rem; font-weight:700; color:var(--grijs); text-transform:uppercase; letter-spacing:.04em; }
+  .regel { margin: 8px 0; line-height: 2.2; font-size:1.05rem; }
+  input.veld { width:5.2em; padding:5px 8px; border:2px solid #cbd5e1; border-radius:8px; text-align:center; font-size:1rem; }
+  input.veld:focus { outline:none; border-color:#60a5fa; }
+  select.veld { padding:5px 6px; border:2px solid #cbd5e1; border-radius:8px; background:#fff; }
+  .veld.goed { border-color:#22c55e !important; background:#f0fdf4; } .veld.fout { border-color:#f87171 !important; background:#fef2f2; }
+  .pkleur { color:#7c3aed; font-weight:700; } .pkleur.gevuld { background:#ede9fe; border-radius:6px; padding:1px 5px; margin:0 1px; }
+  input.veld.pkleurveld { border-color:#a78bfa; background:#f5f3ff; color:#6d28d9; font-weight:700; }
+  .infknop { border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; padding:1px 6px; cursor:pointer; font-size:.85rem; margin: 0 2px; }
+  .opties { display:grid; gap:8px; }
+  .optie { text-align:left; border:2px solid var(--rand); background:#fff; border-radius:12px; padding:10px 14px; cursor:pointer; font-size:1rem; line-height:1.45; }
+  .optie:hover { border-color:#93c5fd; }
+  .optie.gekozen { border-color: var(--blauw); background:#eff6ff; }
+  .optie.goed { border-color:#22c55e; background:#f0fdf4; } .optie.fout { border-color:#f87171; background:#fef2f2; }
+  .opties.figs { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .opties.figs .optie { text-align:center; }
+  .feedback { border-radius:12px; padding:12px 16px; margin-top:14px; line-height:1.5; }
+  .feedback.ok { background:#f0fdf4; border:1px solid #bbf7d0; }
+  .feedback.nok { background:#fef2f2; border:1px solid #fecaca; }
+  .feedback.info { background:#f8fafc; border:1px solid var(--rand); }
+  .pen { font-family:'Patrick Hand', 'Comic Sans MS', cursive; color: var(--pen); font-size:1.25rem; line-height:1.3; }
+  .uitleg { margin-top:8px; color:#334155; }
+  .uitleg .opl { color: var(--opl); }
+  .acties { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  /* sorteren en koppelen */
+  .pool { display:flex; flex-wrap:wrap; gap:8px; min-height:56px; padding:10px; border:2px dashed #cbd5e1; border-radius:12px; margin-bottom:12px; background:#f8fafc; }
+  .bakken { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+  .bak { border:2px solid var(--rand); border-radius:12px; min-height:90px; padding:8px; background:#fff; cursor:pointer; }
+  .bak:hover { border-color:#93c5fd; }
+  .bak .bnaam { font-weight:700; font-size:.92rem; margin-bottom:6px; color:var(--blauw); }
+  .bak .inhoud { display:flex; flex-wrap:wrap; gap:6px; }
+  .kaartje { border:2px solid #cbd5e1; background:#fff; border-radius:10px; padding:6px 10px; cursor:pointer; user-select:none; }
+  .kaartje.gekozen { border-color: var(--blauw); box-shadow:0 0 0 3px #bfdbfe; }
+  .kaartje.goed { border-color:#22c55e; } .kaartje.fout { border-color:#f87171; background:#fef2f2; }
+  .match { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  .match .kol { display:grid; gap:8px; align-content:start; }
+  .mitem { border:2px solid var(--rand); background:#fff; border-radius:12px; padding:8px 10px; cursor:pointer; text-align:center; position:relative; min-height:44px; display:flex; align-items:center; justify-content:center; }
+  .mitem.gekozen { border-color: var(--blauw); box-shadow:0 0 0 3px #bfdbfe; }
+  .mitem .nr { position:absolute; top:4px; left:6px; width:22px; height:22px; border-radius:50%; color:#fff; font-size:.8rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .mitem.goed { border-color:#22c55e; } .mitem.fout { border-color:#f87171; background:#fef2f2; }
+  /* ordenen */
+  .orden { display:grid; gap:8px; }
+  .stap { display:flex; align-items:center; gap:8px; border:2px solid var(--rand); border-radius:10px; padding:6px 10px; background:#fff; }
+  .stap.vast { background:#f8fafc; }
+  .stap .inh { flex:1; }
+  .stap .pk { display:flex; flex-direction:column; gap:2px; }
+  .stap .pk button { border:1px solid #cbd5e1; background:#fff; border-radius:6px; cursor:pointer; padding:0 8px; line-height:1.3; }
+  .stap.goed { border-color:#22c55e; } .stap.fout { border-color:#f87171; background:#fef2f2; }
+  /* fout zoeken */
+  .uitwerking { display:grid; gap:6px; }
+  .lijn { border:2px solid var(--rand); border-radius:10px; padding:6px 12px; cursor:pointer; background:#fff; }
+  .lijn:hover { border-color:#93c5fd; }
+  .lijn.gekozen { border-color: var(--pen); background:#fff1f2; }
+  .lijn.goed { border-color:#22c55e; } .lijn.fout { border-color:#f87171; }
+  /* tabellen */
+  table.schema { border-collapse:collapse; margin: 6px auto; }
+  table.schema td { padding:4px 6px; text-align:center; min-width:44px; height:38px; }
+  table.schema td.kop { border-right:2px solid var(--tekst); font-style:italic; font-weight:600; min-width:46px; }
+  table.schema tr.r1 td { border-bottom:2px solid var(--tekst); }
+  .cel { min-width:40px; height:34px; border:2px dashed #94a3b8; border-radius:8px; background:#fff; cursor:pointer; font-size:1.15rem; font-weight:700; color: var(--opl); }
+  .cel:hover { border-color:#60a5fa; }
+  .cel.goed { border:2px solid #22c55e; background:#f0fdf4; } .cel.fout { border:2px solid #f87171; background:#fef2f2; }
+  table.schema input.veld { width:3.6em; padding:3px 4px; }
+  table.statisch td { min-width:30px; height:28px; padding:2px 6px; }
+  /* schuifregelaars */
+  .sliders { display:grid; gap:10px; max-width:460px; margin: 0 auto; }
+  .sliders label { display:flex; align-items:center; gap:10px; font-weight:700; }
+  .sliders input[type=range] { flex:1; }
+  .sliders .w { min-width:3em; text-align:right; font-variant-numeric: tabular-nums; }
+  /* verklaren */
+  .vstap { border-left:4px solid #bfdbfe; padding:6px 12px; margin:8px 0; background:#f8fafc; border-radius:0 10px 10px 0; }
+  .vstap .wv { margin-top:8px; }
+  /* leerkaart */
+  .leerkaart p { line-height:1.6; }
+  .leerkaart .vb { background:#f8fafc; border:1px solid var(--rand); border-radius:12px; padding:10px 14px; margin:10px 0; }
+  .leerkaart .vb .opl { color: var(--opl); }
+  .leerkaart .tip { background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:8px 12px; }
+  .naam-app { position:fixed; right:12px; bottom:8px; font-size:11px; color:#94a3b8; pointer-events:none; }
+  .resultaat td, .resultaat th { padding:6px 10px; border-bottom:1px solid var(--rand); text-align:left; }
+  .resultaat { border-collapse:collapse; width:100%; }
+  .grote-score { font-size:2.4rem; font-weight:800; color: var(--blauw); }
+  .advies { background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:10px 14px; }
+  .katex { white-space: nowrap; } /* een formule nooit over twee regels */
+  .tabelwrap { overflow-x:auto; max-width:100%; }
+  body { padding-bottom: 40px; overflow-x: hidden; }
+  @media (max-width: 640px) { body { padding:10px 10px 40px; } .match { grid-template-columns: 1fr 1fr; gap:8px; } h1 { font-size:1.45rem; } .kaart { padding:14px; }
+    .mitem { font-size:.8rem; padding:6px 4px; overflow-x:auto; } .mitem svg { width:100%; height:auto; }
+    table.schema td { min-width:28px; padding:2px 3px; } .cel { min-width:30px; } table.schema input.veld { width:2.8em; } .vraag { font-size:1rem; } }
+  /* herhaling machten */
+  .opgave { text-align:center; font-size:1.35rem; margin:10px 0 14px; overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+  .invoer { margin:8px 0; }
+  input.antw { flex:1; min-width:180px; max-width:420px; padding:10px 12px; border:2px solid #cbd5e1; border-radius:10px; font-size:1.1rem; }
+  input.antw:focus { outline:none; border-color:#60a5fa; }
+  .tools { display:inline-flex; gap:6px; }
+  .vb { min-height:1.8em; margin-top:6px; color:var(--grijs); font-size:.92rem; }
+  .lees { display:inline-block; padding:2px 10px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; color:var(--tekst); font-size:1.05rem; }
+  .lees-nok { color:#b45309; }
+  .hulpje { font-size:.85rem; color:var(--grijs); margin:4px 0 6px; }
+  .bol.o { background:#fb923c; }
+  .tegels { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .tegel { position:relative; border:2px solid var(--rand); background:#fff; border-radius:12px; padding:22px 8px 10px; cursor:pointer; min-height:78px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .tegel:hover { border-color:#93c5fd; }
+  .tegel .nr { position:absolute; top:4px; left:8px; font-weight:800; color:var(--blauw); font-size:.85rem; }
+  .tegel .tm { font-size:.95rem; }
+  .tegel.g1 { border-color:#22c55e; background:#f0fdf4; } .tegel.g2 { border-color:#fb923c; background:#fff7ed; } .tegel.f { border-color:#f87171; background:#fef2f2; }
+  .tegel.g1 .nr::after { content:' ✓'; color:#15803d; } .tegel.g2 .nr::after { content:' ✓'; color:#c2410c; } .tegel.f .nr::after { content:' ✗'; color:#b91c1c; }
+  table.regeltabel { border-collapse:collapse; width:100%; }
+  table.regeltabel th { background:#dce5f8; color:var(--blauw); text-align:left; padding:8px 12px; border:1px solid #8fa0c8; }
+  table.regeltabel td { padding:10px 12px; border:1px solid #8fa0c8; vertical-align:middle; }
+  table.regeltabel td.rg { white-space:nowrap; }
+  ul.lijst, ol.lijst { margin:6px 0 6px 18px; padding:0; line-height:1.7; }
+  .uitw { background:#f8fafc; border:1px solid var(--rand); border-radius:12px; padding:12px 14px; margin-top:14px; }
+  .uwkop { font-weight:800; color:var(--blauw); margin-bottom:6px; }
+  .uwr { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:6px 16px; align-items:center; padding:4px 0; border-top:1px dashed #e2e8f0; }
+  .uwr:first-of-type { border-top:none; }
+  .uwl { color:var(--opl); overflow-x:auto; overflow-y:hidden; padding:2px 0; }
+  .uwt { font-size:1.05rem; }
+  .eindantw { margin-top:10px; padding:8px 12px; border:2px solid var(--opl); border-radius:10px; background:#eef2ff; color:var(--opl); font-weight:700; display:inline-block; }
+  .eindantw > span { margin-left:6px; }
+  .gidsregel { color:var(--opl); padding:2px 0; font-size:1.1rem; }
+  details > summary { cursor:pointer; font-weight:700; color:var(--blauw); margin:8px 0; }
+  .bol { margin-right:2px; }
+  @media (max-width: 640px) { .uwr { grid-template-columns:1fr; } input.antw { min-width:0; width:100%; max-width:none; } .tegels { grid-template-columns:repeat(2, 1fr); } table.regeltabel td.rg { white-space:normal; } }
+</style>
+</head>
+<body>
+<!-- PORTAAL-KOPPELING (zelfde blok in elke app): terug naar het portaal en de leerlingcode.
+     De apps vragen of bewaren geen naam; enkel de anonieme code van het portaal wordt getoond. -->
+<style>
+    .portaal-terug { display: inline-block; margin: 0 0 12px; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #475569; font: 600 .85rem system-ui, -apple-system, 'Segoe UI', sans-serif; text-decoration: none; }
+    .portaal-terug:hover { background: #f1f5f9; color: #1e293b; }
+    .portaal-terug-rij { text-align: left; }
+    .leerling-code { position: fixed; left: 14px; bottom: 10px; font: 11px system-ui, -apple-system, 'Segoe UI', sans-serif; color: #94a3b8; background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 6px; pointer-events: none; z-index: 50; }
+    @media print { .portaal-terug-rij, .leerling-code { display: none !important; } }
+</style>
+<script>
+    // Anonieme leerlingcode en klas, zoals ingesteld in het portaal (index.html)
+    function leerlingCode() {
+        try { return (localStorage.getItem('wisk_leerling_code') || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20); } catch (e) { return ''; }
+    }
+    function portaalKlas() {
+        try { const k = (localStorage.getItem('wisk_leerling_klas') || '').trim(); return k === 'alle klassen' ? '' : k.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 20); } catch (e) { return ''; }
+    }
+    // Resultaten doorgeven aan het dashboard (via tracker.js). Bewaart nooit wat de leerling intypte:
+    // enkel welke oefening, juist of fout, en de soort fout.
+    function portaalLogOpgave(juist, module, fout, details) {
+        try { if (window.WiskundeTracker) WiskundeTracker.logOpgave({ isCorrect: !!juist, moduleId: module, foutCategorie: fout || null, details: details || {} }); } catch (e) { /* loggen mag de app nooit storen */ }
+    }
+    function portaalLogToets(procent, duur, module, details) {
+        try { if (window.WiskundeTracker) WiskundeTracker.logToets({ scoreProcent: procent, duurSeconden: duur || 0, moduleId: module, details: details || {} }); } catch (e) { /* loggen mag de app nooit storen */ }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+        const code = leerlingCode();
+        if (!code || window.WiskundeTracker) return; // de tracker toont de code al zelf
+        const el = document.createElement('div');
+        el.className = 'leerling-code';
+        el.setAttribute('data-html2canvas-ignore', '');
+        el.textContent = code;
+        document.body.appendChild(el);
+    });
+</script>
+<div class="wrap">
+  <div class="portaal-terug-rij" data-html2canvas-ignore><a class="portaal-terug" href="index.html">← Alle apps</a></div>
+  <div id="scherm"></div>
+</div>
+<div class="naam-app">© T. Gaerdelen</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Herhaling 2de graad: rekenregels machten (5duHT)
+   Kern: formule-lezer (ASCII -> boom), rekenen met monomen (BigInt-breuken),
+   TeX-weergave, nakijken in elke gelijkwaardige vorm.
+   Id's van oefeningen (ox01...), activiteiten (ontdek_...) en toetsvragen (tg_...)
+   nooit hernoemen: het dashboard koppelt de logs eraan.
+   ===================================================================== */
+const APP_ID = '5du_herhaling_machten';
+const R = String.raw;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const kies = arr => arr[Math.floor(Math.random() * arr.length)];
+const schud = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function M(t, groot) { try { return katex.renderToString(t, { throwOnError: false, displayMode: !!groot }); } catch (e) { return esc(t); } }
+function rich(s) { return String(s).split('$').map((seg, i) => i % 2 ? M(seg) : esc(seg).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')).join(''); }
+
+/* ---------- rekenen met monomen: coefficient (breuk, BigInt) x letters met gehele exponenten ---------- */
+const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { [a, b] = [b, a % b]; } return a; };
+function nfN(n, d, v) {
+  if (d < 0n) { n = -n; d = -d; }
+  if (n === 0n) return { n: 0n, d: 1n, v: {} };
+  const g = gcd(n, d); n /= g; d /= g;
+  const w = {}; for (const k in v) if (v[k] !== 0) w[k] = v[k];
+  return { n, d, v: w };
+}
+const vAdd = (a, b, s) => { const r = { ...a }; for (const k in b) r[k] = (r[k] || 0) + s * b[k]; return r; };
+const sameV = (a, b) => { const ka = Object.keys(a).filter(k => a[k] !== 0), kb = Object.keys(b).filter(k => b[k] !== 0); return ka.length === kb.length && ka.every(k => a[k] === b[k]); };
+const nEq = (a, b) => a.n === b.n && a.d === b.d && sameV(a.v, b.v);
+const nMul = (a, b) => nfN(a.n * b.n, a.d * b.d, vAdd(a.v, b.v, 1));
+const nDiv = (a, b) => { if (b.n === 0n) throw new Error('deling door 0'); return nfN(a.n * b.d, a.d * b.n, vAdd(a.v, b.v, -1)); };
+function nPow(a, k) {
+  if (a.n === 0n) { if (k > 0n) return a; throw new Error('0 tot een niet-positieve macht'); }
+  const kk = Number(k); if (Math.abs(kk) > 400) throw new Error('te groot');
+  let n = a.n, d = a.d, e = k; if (e < 0n) { [n, d] = [d, n]; e = -e; }
+  const v = {}; for (const x in a.v) v[x] = a.v[x] * kk;
+  return nfN(n ** e, d ** e, v);
+}
+function nAdd(a, b) { if (a.n === 0n) return b; if (b.n === 0n) return a; if (!sameV(a.v, b.v)) throw new Error('som'); return nfN(a.n * b.d + b.n * a.d, a.d * b.d, a.v); }
+const nNeg = a => nfN(-a.n, a.d, a.v);
+
+/* ---------- formule-lezer ---------- */
+function normInvoer(s) {
+  s = String(s).replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^(' + m.replace(/⁻/g, '-').replace(/⁰/g, '0').replace(/¹/g, '1').replace(/²/g, '2').replace(/³/g, '3').replace(/⁴/g, '4').replace(/⁵/g, '5').replace(/⁶/g, '6').replace(/⁷/g, '7').replace(/⁸/g, '8').replace(/⁹/g, '9') + ')');
+  return s.replace(/[−–—]/g, '-').replace(/[×·⋅•∙]/g, '*').replace(/[÷:]/g, '/').replace(/[\[{]/g, '(').replace(/[\]}]/g, ')').replace(/\s+/g, '');
+}
+function tokens(s) {
+  const t = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    let m = /^\d+(?:[.,]\d+)?/.exec(s.slice(i));
+    if (m) { t.push({ k: 'n', v: m[0] }); i += m[0].length; continue; }
+    if (/[a-zA-Z]/.test(c)) { t.push({ k: 'v', v: c.toLowerCase() }); i++; continue; }
+    if ('+-*/^()'.includes(c)) { t.push({ k: c }); i++; continue; }
+    throw new Error('Het teken "' + c + '" ken ik niet');
+  }
+  return t;
+}
+function parse(inv) {
+  const tk = tokens(normInvoer(inv)); let p = 0;
+  if (!tk.length) throw new Error('leeg');
+  const kind = () => (p < tk.length ? tk[p].k : null);
+  const begintAtoom = () => ['n', 'v', '('].includes(kind());
+  function expr() {
+    let l = term();
+    while (kind() === '+' || kind() === '-') { const op = kind(); p++; const r = term(); l = { t: op === '+' ? 'add' : 'sub', a: l, b: r }; }
+    return l;
+  }
+  function term() {
+    let l = prod();
+    while (kind() === '*' || kind() === '/') { const op = kind(); p++; const r = prod(); l = op === '*' ? { t: 'mul', a: l, b: r, op: '*' } : { t: 'div', a: l, b: r }; }
+    return l;
+  }
+  function prod() {
+    if (kind() === '-') { p++; return { t: 'neg', a: prod() }; }
+    if (kind() === '+') { p++; return prod(); }
+    let l = macht();
+    while (begintAtoom()) { const r = macht(); l = { t: 'mul', a: l, b: r, op: 'imp' }; }
+    return l;
+  }
+  function macht() { const b = atoom(); if (kind() === '^') { p++; return { t: 'pow', a: b, b: exponent() }; } return b; }
+  function exponent() {
+    if (kind() === '-') { p++; return { t: 'neg', a: exponent() }; }
+    if (kind() === '+') { p++; return exponent(); }
+    const a = atoom(); if (kind() === '^') { p++; return { t: 'pow', a, b: exponent() }; } return a;
+  }
+  function atoom() {
+    const k = kind();
+    if (k === 'n') {
+      const raw = tk[p++].v.replace('.', ','); const [h, f] = raw.split(',');
+      const n = BigInt(h + (f || '')), d = 10n ** BigInt((f || '').length);
+      return { t: 'num', n, d, raw };
+    }
+    if (k === 'v') return { t: 'var', name: tk[p++].v };
+    if (k === '(') {
+      p++; let e = expr();
+      if (kind() !== ')') throw new Error('Er ontbreekt een haakje )');
+      p++; if (e.t === 'neg') e = { ...e, g: true };
+      return e;
+    }
+    throw new Error('Hier verwacht ik een getal, een letter of een haakje');
+  }
+  const boom = expr();
+  if (p < tk.length) throw new Error('Ik begrijp het einde van je antwoord niet');
+  return boom;
+}
+function ev(t) {
+  switch (t.t) {
+    case 'num': return nfN(t.n, t.d, {});
+    case 'var': return nfN(1n, 1n, { [t.name]: 1 });
+    case 'neg': return nNeg(ev(t.a));
+    case 'add': return nAdd(ev(t.a), ev(t.b));
+    case 'sub': return nAdd(ev(t.a), nNeg(ev(t.b)));
+    case 'mul': return nMul(ev(t.a), ev(t.b));
+    case 'div': return nDiv(ev(t.a), ev(t.b));
+    case 'pow': {
+      const b = ev(t.a), e = ev(t.b);
+      if (Object.keys(e.v).length || e.d !== 1n) throw new Error('De exponent moet een geheel getal zijn');
+      return nPow(b, e.n);
+    }
+  }
+  throw new Error('onbekend');
+}
+const V = s => ev(parse(s));
+
+/* ---------- boom -> TeX ---------- */
+const par = s => '\\left(' + s + '\\right)';
+function letterLinks(t) { return t.t === 'var' || (t.t === 'pow' && letterLinks(t.a)) || (t.t === 'mul' && letterLinks(t.a)); }
+function tex(t) {
+  switch (t.t) {
+    case 'num': return t.raw.replace(',', '{,}');
+    case 'var': return t.name;
+    case 'neg': { const x = tex(t.a); return '-' + ((t.a.t === 'add' || t.a.t === 'sub') ? par(x) : x); }
+    case 'add': { const r = tex(t.b); return tex(t.a) + '+' + (t.b.t === 'neg' ? par(r) : r); }
+    case 'sub': { const r = tex(t.b); return tex(t.a) + '-' + ((t.b.t === 'add' || t.b.t === 'sub' || t.b.t === 'neg') ? par(r) : r); }
+    case 'mul': {
+      let l = tex(t.a), r = tex(t.b);
+      if (t.a.t === 'add' || t.a.t === 'sub' || (t.a.t === 'neg' && t.a.g)) l = par(l);
+      if (t.b.t === 'add' || t.b.t === 'sub' || t.b.t === 'neg') r = par(r);
+      const impliciet = t.op !== '*' && (letterLinks(t.b) || t.b.t === 'add' || t.b.t === 'sub');
+      return l + (impliciet ? '' : '\\cdot ') + r;
+    }
+    case 'div': return '\\frac{' + tex(t.a) + '}{' + tex(t.b) + '}';
+    case 'pow': { const b = tex(t.a); const atoom = t.a.t === 'var' || t.a.t === 'num'; return (atoom ? b : par(b)) + '^{' + tex(t.b) + '}'; }
+  }
+  return '?';
+}
+const T = s => tex(parse(s));
+const MQ = s => M(T(s));            // ASCII -> gerenderde formule
+
+/* ---------- uitkomst als ASCII met positieve exponenten ---------- */
+function nfAscii(a) {
+  const num = [], den = [];
+  Object.keys(a.v).sort().forEach(k => { const e = a.v[k]; const x = Math.abs(e) === 1 ? k : k + '^' + Math.abs(e); (e > 0 ? num : den).push(x); });
+  const neg = a.n < 0n, an = neg ? -a.n : a.n;
+  let nu = (an === 1n && num.length) ? num.join('') : an.toString() + num.join('');
+  let de = (a.d === 1n && den.length) ? den.join('') : (a.d === 1n ? '' : a.d.toString() + den.join(''));
+  if (!de) return (neg ? '-' : '') + nu;
+  if (!Object.keys(a.v).length) return (neg ? '-' : '') + nu + '/' + de;
+  return '(' + (neg ? '-' : '') + nu + ')/(' + de + ')';
+}
+
+/* ---------- analyse van de vorm van een antwoord ---------- */
+function ana(root) {
+  const r = { add: false, badBase: false, compBase: false, negExp: false, expExpr: false, divs: 0, divDeep: false, vars: {}, pow: false, litN: [], litD: [] };
+  const w = (t, side, top) => {
+    switch (t.t) {
+      case 'num': (side === 'd' ? r.litD : r.litN).push(t.d === 1n ? t.n : null); break;
+      case 'var': r.vars[t.name] = (r.vars[t.name] || 0) + 1; break;
+      case 'neg': w(t.a, side, top); break;
+      case 'add': case 'sub': r.add = true; w(t.a, side); w(t.b, side); break;
+      case 'mul': w(t.a, side); w(t.b, side); break;
+      case 'div': r.divs++; if (!top || side === 'd') r.divDeep = true; w(t.a, 'n'); w(t.b, 'd'); break;
+      case 'pow': {
+        r.pow = true; const b = t.a;
+        if (b.t === 'var') r.vars[b.name] = (r.vars[b.name] || 0) + 1;
+        else { r.badBase = true; if (b.t !== 'num') r.compBase = true; w(b, side); }
+        const e = t.b;
+        if (e.t === 'num') { /* oke */ } else if (e.t === 'neg' && e.a.t === 'num') r.negExp = true; else r.expExpr = true;
+        break;
+      }
+    }
+  };
+  w(root, 'n', true);
+  r.rep = Object.values(r.vars).some(c => c > 1);
+  r.hasVar = Object.keys(r.vars).length > 0;
+  return r;
+}
+function nietVereenvoudigd(an) {
+  if (an.litN.length === 1 && an.litD.length === 1 && an.litN[0] && an.litD[0] && gcd(an.litN[0], an.litD[0]) > 1n) return true;
+  return false;
+}
+/* oordeel over de vorm: geeft een melding of null */
+function vormFout(soort, an) {
+  if (soort === 'getal') {
+    if (an.pow || an.hasVar) return 'Reken het resultaat ook uit: schrijf een getal of een breuk (bv. 1/8).';
+    if (an.add) return 'Reken de som helemaal uit: schrijf één getal of één breuk.';
+    if (an.divDeep || an.divs > 1) return 'Schrijf één breuk (teller / noemer).';
+    if (an.litN.length > 1 || an.litD.length > 1) return 'Reken de getallen helemaal uit.';
+    if (nietVereenvoudigd(an)) return 'Vereenvoudig de breuk nog.';
+    return null;
+  }
+  if (an.add) return 'Dit is een som. Schrijf je antwoord als één term.';
+  if (an.negExp) return 'Schrijf je antwoord met positieve exponenten: zet de macht in de noemer.';
+  if (an.expExpr) return 'Werk de exponent ook uit: schrijf één getal als exponent.';
+  if (an.badBase) return 'Er staat nog een macht met haakjes of een macht van een getal. Werk die uit.';
+  if (an.rep) return 'Voeg gelijke letters samen tot één macht.';
+  if (an.litN.length > 1 || an.litD.length > 1) return 'Reken de getallen samen uit.';
+  if (an.divDeep || an.divs > 1) return 'Schrijf je antwoord als één breuk met haakjes, bv. (3q)/(p^2).';
+  if (nietVereenvoudigd(an)) return 'Vereenvoudig de breuk nog.';
+  return null;
+}
+/* beoordeel een ingetypt antwoord t.o.v. het juiste antwoord (ASCII) */
+function beoordeel(inv, soort, juist) {
+  const s = String(inv || '').trim();
+  if (!s) return { st: 'leeg', msg: 'Typ eerst een antwoord.' };
+  let boom, nv;
+  try { boom = parse(s); nv = ev(boom); }
+  catch (e) {
+    if (e.message === 'som') return { st: 'vorm', msg: 'Dit is een som van verschillende termen: schrijf je antwoord als één term.' };
+    return { st: 'onleesbaar', msg: 'Ik kan je antwoord nog niet lezen: ' + e.message + '. Gebruik ^ voor een macht (x^3), / voor een breuk en haakjes waar nodig.' };
+  }
+  const goed = V(juist);
+  if (!nEq(nv, goed)) return { st: 'fout', msg: diagnose(nv, goed, soort), ant: s };
+  const vm = vormFout(soort, ana(boom));
+  if (vm) return { st: 'vorm', msg: vm, ant: s };
+  return { st: 'juist', ant: s };
+}
+function diagnose(nv, goed, soort) {
+  if (soort === 'getal') {
+    if (nv.n === -goed.n && nv.d === goed.d) return 'Niet juist. Controleer het teken van je antwoord.';
+    return 'Niet juist. Ga de rekenregel en je rekenwerk nog eens na.';
+  }
+  const m = [];
+  if (nv.n === -goed.n && nv.d === goed.d) m.push('Controleer het teken van je antwoord.');
+  else if (nv.n !== goed.n || nv.d !== goed.d) m.push('Het getal vóór de letters klopt niet: controleer je rekenwerk met de getallen.');
+  else m.push('Het getal vóór de letters klopt.');
+  const namen = [...new Set([...Object.keys(nv.v), ...Object.keys(goed.v)])].sort();
+  namen.forEach(k => { if ((nv.v[k] || 0) !== (goed.v[k] || 0)) m.push('De exponent van ' + k + ' klopt niet.'); });
+  return 'Niet juist. ' + m.join(' ');
+}
+
+/* =====================================================================
+   INHOUD: 20 vaste oefeningen met uitwerking, generatoren voor de toets,
+   en de gegevens van de interactieve onderdelen.
+   Elke stap in een uitwerking is ASCII en wordt in de zelftest op gelijkwaardigheid
+   met de opgave gecontroleerd (de uitwerkingen kunnen dus niet fout rekenen).
+   ===================================================================== */
+const OEF = [];
+function oef(id, titel, soort, q, a, regels, tip, st) { OEF.push({ id, titel, soort, q, a, regels, tip, st }); }
+
+/* ----- met getallen ----- */
+oef('ox01', 'Zelfde grondtal vermenigvuldigen', 'getal', '3^2*3^4', '729', 'Zelfde grondtal én vermenigvuldigen: wat doe je met de exponenten? Reken het resultaat daarna uit.', '', [
+  ['3^(2+4)', R`Zelfde grondtal, **vermenigvuldigen**: exponenten optellen. $a^{p}\cdot a^{m}=a^{p+m}$`],
+  ['3^6', 'Tel de exponenten op.'],
+  ['729', R`Reken uit: $3^{6}=3\cdot3\cdot3\cdot3\cdot3\cdot3=729$.`]]);
+oef('ox02', 'Zelfde grondtal delen', 'getal', '6^9/6^7', '36', 'Zelfde grondtal én delen: wat doe je met de exponenten?', '', [
+  ['6^(9-7)', R`Zelfde grondtal, **delen**: exponenten aftrekken. $\dfrac{a^{p}}{a^{m}}=a^{p-m}$`],
+  ['6^2', 'Trek de exponenten af.'],
+  ['36', R`Reken uit: $6^{2}=36$.`]]);
+oef('ox03', 'Macht van een macht', 'getal', '(3^2)^2', '81', 'Een macht van een macht: wat doe je met de twee exponenten?', '', [
+  ['3^(2*2)', R`**Macht van een macht**: exponenten vermenigvuldigen. $\left(a^{p}\right)^{m}=a^{p\cdot m}$`],
+  ['3^4', ''],
+  ['81', R`Reken uit: $3^{4}=81$.`]]);
+oef('ox04', 'Negatief grondtal en het teken', 'getal', '(-3)^3+(-3)^2', '-18', 'Reken eerst elke macht apart uit. Een negatief grondtal met een oneven exponent geeft een …?', '', [
+  ['-27+9', R`Negatief grondtal: **oneven** exponent geeft een negatief resultaat, $(-3)^{3}=-27$. **Even** exponent geeft een positief resultaat, $(-3)^{2}=9$.`],
+  ['-18', 'Tel op.']]);
+oef('ox05', 'Haakjes en het min-teken', 'getal', '-2^4-(-2)^4', '-32', R`Let op de haakjes: $-2^{4}$ en $(-2)^{4}$ zijn niet hetzelfde. Reken ze apart uit.`, '', [
+  ['-16-16', R`Zonder haakjes geldt de macht alleen voor 2: $-2^{4}=-(2\cdot2\cdot2\cdot2)=-16$. Met haakjes: $(-2)^{4}=+16$, dus $-(-2)^{4}=-16$.`],
+  ['-32', 'Tel op.']]);
+oef('ox06', 'Negatieve exponent en exponent 0', 'getal', '2^(-3)+2^0', '9/8', R`Een negatieve exponent betekent: het omgekeerde nemen. En wat is $2^{0}$?`, '', [
+  ['1/2^3+1', R`**Negatieve exponent**: $a^{-p}=\dfrac{1}{a^{p}}$. En exponent 0 geeft 1: $2^{0}=1$.`],
+  ['1/8+1', R`Reken uit: $2^{3}=8$.`],
+  ['1/8+8/8', 'Schrijf met dezelfde noemer.'],
+  ['9/8', 'Tel de tellers op.']]);
+oef('ox07', 'Negatieve exponent bij een breuk', 'getal', '(2/3)^(-3)', '27/8', 'Werk eerst de negatieve exponent weg: neem het omgekeerde van de breuk.', '', [
+  ['(3/2)^3', R`**Negatieve exponent**: neem het omgekeerde, de exponent wordt positief. $\left(\dfrac{a}{b}\right)^{-p}=\left(\dfrac{b}{a}\right)^{p}$`],
+  ['3^3/2^3', R`**Macht van een breuk**: teller en noemer tot de macht 3.`],
+  ['27/8', R`Reken uit: $3^{3}=27$ en $2^{3}=8$.`]]);
+oef('ox08', 'Optellen, dan aftrekken van exponenten', 'getal', '(2^5*2^(-2))/2^6', '1/8', 'Werk eerst de teller uit (let op het negatieve getal), deel dan.', '', [
+  ['2^(5+(-2))/2^6', R`Teller: zelfde grondtal, vermenigvuldigen → exponenten **optellen**.`],
+  ['2^3/2^6', R`$5+(-2)=3$`],
+  ['2^(3-6)', 'Delen: exponenten **aftrekken**.'],
+  ['2^(-3)', ''],
+  ['1/2^3', 'Negatieve exponent: het omgekeerde.'],
+  ['1/8', R`Reken uit: $2^{3}=8$.`]]);
+oef('ox09', 'Teller en noemer gelijk', 'getal', '(3^4*3^2)/(3^3)^2', '1', 'Werk teller en noemer apart uit. Wat gebeurt er als ze gelijk zijn?', '', [
+  ['3^(4+2)/3^(3*2)', R`Teller: exponenten **optellen**. Noemer: macht van een macht, exponenten **vermenigvuldigen**.`],
+  ['3^6/3^6', ''],
+  ['3^(6-6)', 'Delen: exponenten aftrekken.'],
+  ['3^0', ''],
+  ['1', R`Exponent 0: $a^{0}=1$. (Teller en noemer zijn gelijk, dus de breuk is 1.)`]]);
+oef('ox10', 'Verschillende grondtallen', 'getal', '4^(-1)+2^(-2)', '1/2', 'De grondtallen zijn verschillend: schrijf elke macht eerst als een breuk.', '', [
+  ['1/4+1/2^2', R`**Negatieve exponent**: $a^{-p}=\dfrac{1}{a^{p}}$.`],
+  ['1/4+1/4', R`Reken uit: $2^{2}=4$.`],
+  ['2/4', 'Tel de breuken op.'],
+  ['1/2', 'Vereenvoudig de breuk.']]);
+
+/* ----- met letters ----- */
+oef('ox11', 'Product van drie machten', 'letters', 'y^3*y^6*y', 'y^10', R`Een letter zonder exponent heeft exponent 1: $y=y^{1}$.`, '', [
+  ['y^(3+6+1)', R`Zelfde grondtal, vermenigvuldigen: exponenten **optellen**. Let op: $y=y^{1}$.`],
+  ['y^10', '']]);
+oef('ox12', 'Quotiënt met negatief resultaat', 'letters', 'm^5/m^8', '1/m^3', 'Trek de exponenten af. Is de exponent negatief? Dan hoort de macht in de noemer.', '', [
+  ['m^(5-8)', 'Delen: exponenten **aftrekken**.'],
+  ['m^(-3)', 'Nog niet klaar: je moet met een positieve exponent schrijven.'],
+  ['1/m^3', R`**Negatieve exponent**: $m^{-3}=\dfrac{1}{m^{3}}$.`]]);
+oef('ox13', 'Macht van een macht en een product', 'letters', '(c^2)^3*c^4', 'c^10', 'Werk eerst de macht van een macht uit, dan het product.', '', [
+  ['c^(2*3)*c^4', R`**Macht van een macht**: exponenten vermenigvuldigen.`],
+  ['c^6*c^4', ''],
+  ['c^(6+4)', R`**Product**, zelfde grondtal: exponenten optellen.`],
+  ['c^10', '']]);
+oef('ox14', 'Macht van een product', 'letters', '(2xy)^4', '16x^4y^4', 'Elke factor tussen de haakjes gaat tot de macht 4, ook het getal 2.', '', [
+  ['2^4*x^4*y^4', R`**Macht van een product**: elke factor tot de macht 4. $(a\cdot b)^{p}=a^{p}\cdot b^{p}$`],
+  ['16x^4y^4', R`Reken uit: $2^{4}=16$.`]]);
+oef('ox15', 'Macht van een breuk met letters', 'letters', '(2p/q^2)^3', '(8p^3)/(q^6)', 'Teller én noemer gaan tot de macht 3. In de noemer is dat een macht van een macht.', '', [
+  ['(2p)^3/(q^2)^3', R`**Macht van een breuk**: teller en noemer tot de macht 3.`],
+  ['2^3p^3/q^(2*3)', R`Teller: macht van een product. Noemer: macht van een macht, dus **vermenigvuldigen**.`],
+  ['8p^3/q^6', R`Reken uit: $2^{3}=8$ en $2\cdot3=6$.`]]);
+oef('ox16', 'Producten met coëfficiënten', 'letters', '3a^2b*4ab^3', '12a^3b^4', 'Vermenigvuldig de getallen, en werk daarna per letter apart.', '', [
+  ['(3*4)*a^(2+1)*b^(1+3)', R`Getallen **vermenigvuldigen**. Per letter de exponenten **optellen**; let op: $a=a^{1}$ en $b=b^{1}$.`],
+  ['12a^3b^4', '']]);
+oef('ox17', 'Negatief grondtal met oneven exponent', 'letters', '(-2m^2)^5', '-32m^10', R`Ook het getal $-2$ en het min-teken gaan tot de macht 5. Oneven exponent: het resultaat is negatief.`, '', [
+  ['(-2)^5*(m^2)^5', R`**Macht van een product**: elke factor tot de macht 5, dus ook $-2$.`],
+  ['-32*m^(2*5)', R`**Oneven** exponent: $(-2)^{5}=-32$. Macht van een macht: exponenten vermenigvuldigen.`],
+  ['-32m^10', '']]);
+oef('ox18', 'Quotiënt van twee monomen', 'letters', '(18p^5q^2)/(6p^7q)', '(3q)/(p^2)', 'Deel de getallen en trek per letter de exponenten af. Schrijf negatieve exponenten daarna om.', '', [
+  ['(18/6)*p^(5-7)*q^(2-1)', R`Getallen **delen**. Per letter de exponenten **aftrekken**; let op: $q=q^{1}$.`],
+  ['3p^(-2)q', R`$18:6=3$, $5-7=-2$ en $2-1=1$.`],
+  ['(3q)/(p^2)', R`**Negatieve exponent** omzetten: $p^{-2}=\dfrac{1}{p^{2}}$, dus $p^{2}$ komt in de noemer.`]]);
+oef('ox19', 'Dubbele negatieve exponent', 'letters', '(x^2y^(-3))^(-2)', '(y^6)/(x^4)', 'Vermenigvuldig elke exponent met −2. Let op: min maal min is plus.', '', [
+  ['x^(2*(-2))*y^((-3)*(-2))', R`**Macht van een product** en **macht van een macht**: exponenten vermenigvuldigen.`],
+  ['x^(-4)y^6', R`Let op de tekens: $(-3)\cdot(-2)=+6$.`],
+  ['y^6/x^4', R`Negatieve exponent omzetten: $x^{-4}=\dfrac{1}{x^{4}}$, dus $x^{4}$ komt in de noemer.`]]);
+oef('ox20', 'Alles samen', 'letters', '((3a^2b)^3*b^(-2))/(9ab^(-1))', '3a^5b^2', 'Werk eerst de macht van een product uit, voeg dan de machten van b in de teller samen, en deel pas daarna.', '', [
+  ['(3^3*a^6*b^3*b^(-2))/(9ab^(-1))', R`**Macht van een product** en **macht van een macht**: $(3a^{2}b)^{3}=3^{3}\cdot a^{6}\cdot b^{3}$.`],
+  ['(27a^6b^(3+(-2)))/(9ab^(-1))', R`Teller: dezelfde letter $b$, vermenigvuldigen → exponenten **optellen**. $3^{3}=27$.`],
+  ['(27a^6b)/(9ab^(-1))', R`$3+(-2)=1$`],
+  ['(27/9)*a^(6-1)*b^(1-(-1))', R`**Delen**: getallen delen, exponenten aftrekken. Let op: $1-(-1)=2$.`],
+  ['3a^5b^2', R`$27:9=3$, $6-1=5$ en $1-(-1)=2$.`]]);
+
+/* =====================================================================
+   GENERATOREN voor de toetsruimte (telkens nieuwe getallen)
+   ===================================================================== */
+const LET = ['a', 'b', 'c', 'm', 'n', 'p', 't', 'x', 'y', 'z'];
+const pw = (v, e) => (e === 1 ? v : v + '^' + e);
+const ex = e => (e < 0 ? '(' + e + ')' : '' + e);
+const P1 = (g, e) => BigInt(g) ** BigInt(e);
+const GENS = [
+  { id: 'tg_product', soort: 'getal', maak() {
+    let g, p, q; do { g = kies([2, 3, 4, 5, 6, 7, 10]); p = rnd(2, 5); q = rnd(2, 5); } while (g ** (p + q) > 2e5);
+    return { q: `${g}^${p}*${g}^${q}`, st: [[`${g}^(${p}+${q})`, 'Zelfde grondtal, **vermenigvuldigen**: exponenten optellen.'], [`${g}^${p + q}`, ''], [`${P1(g, p + q)}`, 'Reken uit.']] };
+  } },
+  { id: 'tg_quotient', soort: 'getal', maak() {
+    const g = kies([2, 3, 4, 5, 6, 7]); let p, q;
+    if (Math.random() < 0.7) { q = rnd(1, 4); p = q + rnd(2, 4); } else { p = rnd(2, 3); q = p + rnd(1, 3); }
+    const e = p - q;
+    if (e > 0) return { q: `${g}^${p}/${g}^${q}`, st: [[`${g}^(${p}-${q})`, 'Zelfde grondtal, **delen**: exponenten aftrekken.'], [`${g}^${e}`, ''], [`${P1(g, e)}`, 'Reken uit.']] };
+    return { q: `${g}^${p}/${g}^${q}`, st: [[`${g}^(${p}-${q})`, 'Zelfde grondtal, **delen**: exponenten aftrekken.'], [`${g}^(${e})`, ''], [`1/${g}^${-e}`, R`**Negatieve exponent**: $a^{-p}=\dfrac{1}{a^{p}}$.`], [`1/${P1(g, -e)}`, 'Reken uit.']] };
+  } },
+  { id: 'tg_machtmacht', soort: 'getal', maak() {
+    let g, p, q; do { g = kies([2, 3, 4, 5]); p = rnd(2, 4); q = rnd(2, 3); } while (g ** (p * q) > 1e5);
+    return { q: `(${g}^${p})^${q}`, st: [[`${g}^(${p}*${q})`, '**Macht van een macht**: exponenten vermenigvuldigen.'], [`${g}^${p * q}`, ''], [`${P1(g, p * q)}`, 'Reken uit.']] };
+  } },
+  { id: 'tg_negexp', soort: 'getal', maak() {
+    if (Math.random() < 0.5) { const g = kies([2, 3, 4, 5, 6]), n = rnd(1, 3);
+      return { q: `${g}^(-${n})`, st: [[`1/${g}^${n}`, R`**Negatieve exponent**: neem het omgekeerde. $a^{-p}=\dfrac{1}{a^{p}}$`], [`1/${P1(g, n)}`, 'Reken uit.']] }; }
+    const [a, b] = kies([[2, 3], [3, 2], [2, 5], [5, 2], [3, 4], [4, 3], [3, 5], [5, 3]]), n = rnd(2, 3);
+    return { q: `(${a}/${b})^(-${n})`, st: [[`(${b}/${a})^${n}`, '**Negatieve exponent**: neem het omgekeerde van de breuk, de exponent wordt positief.'], [`${b}^${n}/${a}^${n}`, '**Macht van een breuk**: teller en noemer tot dezelfde macht.'], [`${P1(b, n)}/${P1(a, n)}`, 'Reken uit.']] };
+  } },
+  { id: 'tg_combi_getal', soort: 'getal', maak() {
+    const g = kies([2, 3]); let p, q, r, e, qs;
+    if (Math.random() < 0.55) { p = rnd(2, 4); q = kies([-3, -2, 2, 3]); r = rnd(1, 5); e = p + q - r;
+      const s = p + q; const eerste = `${g}^(${p}+${ex(q)})/${g}^${r}`;
+      const st = [[eerste, 'Teller: zelfde grondtal, vermenigvuldigen → exponenten **optellen**.'], [`${g}^${s}/${g}^${r}`, ''], [`${g}^(${s}-${r})`, 'Delen: exponenten **aftrekken**.']];
+      if (e < 0) { st.push([`${g}^(${e})`, ''], [`1/${g}^${-e}`, 'Negatieve exponent: het omgekeerde.']); } else st.push([`${g}^${e}`, '']);
+      return { q: `(${g}^${p}*${g}^${ex(q)})/${g}^${r}`, st };
+    }
+    p = rnd(2, 3); q = rnd(2, 3); r = rnd(1, p * q + 1); e = p * q - r;
+    const st = [[`${g}^(${p}*${q})/${g}^${r}`, '**Macht van een macht**: exponenten vermenigvuldigen.'], [`${g}^${p * q}/${g}^${r}`, ''], [`${g}^(${p * q}-${r})`, 'Delen: exponenten **aftrekken**.']];
+    if (e < 0) { st.push([`${g}^(${e})`, ''], [`1/${g}^${-e}`, 'Negatieve exponent: het omgekeerde.']); } else st.push([`${g}^${e}`, '']);
+    return { q: `(${g}^${p})^${q}/${g}^${r}`, st };
+  } },
+  { id: 'tg_product_letters', soort: 'letters', maak() {
+    const x = kies(LET); let k, l; do { k = rnd(2, 7); l = rnd(2, 7); } while (k === l);
+    const p = rnd(1, 6), q = rnd(1, 6);
+    return { q: `${k}${pw(x, p)}*${l}${pw(x, q)}`, st: [[`(${k}*${l})${x}^(${p}+${q})`, 'Getallen **vermenigvuldigen**; bij dezelfde letter de exponenten **optellen**.'], [`${k * l}${x}^${p + q}`, '']] };
+  } },
+  { id: 'tg_quotient_letters', soort: 'letters', maak() {
+    const [x, y] = schud(LET).slice(0, 2); const d = rnd(2, 6), m = rnd(1, 5), c = d * m;
+    let p, r, q, s; do { p = rnd(1, 8); r = rnd(1, 8); } while (p === r); do { q = rnd(1, 8); s = rnd(1, 8); } while (q === s);
+    const e1 = p - r, e2 = q - s;
+    const qq = `(${c}${pw(x, p)}${pw(y, q)})/(${d}${pw(x, r)}${pw(y, s)})`;
+    const mid = `${m === 1 ? '' : m + '*'}${x}^${ex(e1)}*${y}^${ex(e2)}`;
+    return { q: qq, st: [[`(${c}/${d})*${x}^(${p}-${r})*${y}^(${q}-${s})`, 'Getallen **delen**; per letter de exponenten **aftrekken**.'], [mid, ''], ['@', R`Zet negatieve exponenten om: $a^{-p}=\dfrac{1}{a^{p}}$.`]] };
+  } },
+  { id: 'tg_machtproduct_letters', soort: 'letters', maak() {
+    const [x, y] = schud(LET).slice(0, 2); const k = kies([-4, -3, -2, 2, 3, 4]), r = rnd(2, 4), p = rnd(1, 4), q = rnd(1, 4);
+    const kk = k < 0 ? `(${k})` : `${k}`; const K = k ** r;
+    return { q: `(${k}${pw(x, p)}${pw(y, q)})^${r}`, st: [[`${kk}^${r}*(${x}^${p})^${r}*(${y}^${q})^${r}`, '**Macht van een product**: elke factor tot de macht ' + r + (k < 0 ? ', ook het min-teken' : '') + '.'], [`${K}*${x}^(${p}*${r})*${y}^(${q}*${r})`, (k < 0 && r % 2 === 1 ? '**Oneven** exponent: het resultaat is negatief. ' : '') + '**Macht van een macht**: exponenten vermenigvuldigen.'], ['@', '']] };
+  } },
+  { id: 'tg_negexp_breuk_letters', soort: 'letters', maak() {
+    const [x, y] = schud(LET).slice(0, 2); const c = rnd(2, 4), p = rnd(1, 3), q = rnd(1, 3), r = rnd(2, 3);
+    return { q: `(${c}${pw(x, p)}/${pw(y, q)})^(-${r})`, st: [[`(${pw(y, q)}/(${c}${pw(x, p)}))^${r}`, '**Negatieve exponent**: neem het omgekeerde, de exponent wordt positief.'], [`(${y}^${q})^${r}/(${c}^${r}*(${x}^${p})^${r})`, '**Macht van een breuk**, dan macht van een product.'], [`${y}^(${q}*${r})/(${c ** r}*${x}^(${p}*${r}))`, R`Reken uit en werk de machten van machten uit: exponenten vermenigvuldigen.`], ['@', '']] };
+  } },
+  { id: 'tg_combi_letters', soort: 'letters', maak() {
+    const [x, y] = schud(LET).slice(0, 2); const [k, r, mm] = kies([[2, 2, [2, 4]], [2, 3, [2, 4, 8]], [2, 4, [2, 4, 8, 16]], [3, 2, [3, 9]]]); const m = kies(mm);
+    const p = rnd(1, 3), q = rnd(1, 3); let s; do { s = rnd(1, 5); } while (s === p * r); const t = rnd(1, 3);
+    const K = k ** r, P = p * r, Q = -q * r;
+    return { q: `((${k}${pw(x, p)}${y}^(-${q}))^${r})/(${m}${pw(x, s)}${pw(y, t)})`, st: [
+      [`(${k}^${r}*${x}^(${p}*${r})*${y}^((-${q})*${r}))/(${m}*${pw(x, s)}*${pw(y, t)})`, '**Macht van een product** en **macht van een macht**: exponenten vermenigvuldigen.'],
+      [`(${K}/${m})*${x}^(${P}-${s})*${y}^(${ex(Q)}-${t})`, 'Getallen **delen**; per letter de exponenten **aftrekken**.'], ['@', R`Zet negatieve exponenten om: $a^{-p}=\dfrac{1}{a^{p}}$.`]] };
+  } },
+];
+function maakVraag(g) {
+  const o = g.maak(); const a = nfAscii(V(o.q));
+  const st = o.st.map(s => (s[0] === '@' ? [a, s[1]] : s));
+  if (st[st.length - 1][0] !== a) st.push([a, 'Antwoord.']);
+  return { gid: g.id, soort: g.soort, q: o.q, a, st };
+}
+
+/* =====================================================================
+   INTERACTIEF LEREN: gegevens
+   ===================================================================== */
+const VOORSPEL = [
+  { id: 'vs1', type: 'invul', vraag: R`Voorspel: $2^{3}\cdot 2^{4}=2^{\square}$`, antw: 7, uitleg: R`$2^{3}\cdot2^{4}=(2\cdot2\cdot2)\cdot(2\cdot2\cdot2\cdot2)=2^{7}$: je telt 3 + 4 = 7 factoren 2. Regel: bij vermenigvuldigen van machten met hetzelfde grondtal **tel je de exponenten op**.` },
+  { id: 'vs2', type: 'invul', vraag: R`Voorspel: $\dfrac{5^{6}}{5^{2}}=5^{\square}$`, antw: 4, uitleg: R`$\dfrac{5\cdot5\cdot5\cdot5\cdot\cancel{5}\cdot\cancel{5}}{\cancel{5}\cdot\cancel{5}}=5^{4}$: twee factoren 5 vallen weg, 6 − 2 = 4. Regel: bij delen **trek je de exponenten af**.` },
+  { id: 'vs3', type: 'invul', vraag: R`Voorspel: $\left(3^{2}\right)^{4}=3^{\square}$`, antw: 8, uitleg: R`$(3^{2})^{4}=3^{2}\cdot3^{2}\cdot3^{2}\cdot3^{2}=3^{2+2+2+2}=3^{8}$. Regel: bij een macht van een macht **vermenigvuldig je de exponenten**: $2\cdot4=8$.` },
+  { id: 'vs4', type: 'mc', vraag: R`Voorspel: $(2x)^{3}=\;?$`, opties: [R`8x^{3}`, R`6x^{3}`, R`2x^{3}`, R`8x`], antw: 0, uitleg: R`$(2x)^{3}=2x\cdot2x\cdot2x=2\cdot2\cdot2\cdot x\cdot x\cdot x=8x^{3}$. Bij een macht van een product gaat **elke factor** tot de macht, ook het getal 2.` },
+  { id: 'vs5', type: 'invul', vraag: R`Voorspel: $\dfrac{2^{3}}{2^{5}}=2^{\square}$`, antw: -2, uitleg: R`$\dfrac{2\cdot2\cdot2}{2\cdot2\cdot2\cdot2\cdot2}=\dfrac{1}{2\cdot2}=\dfrac{1}{2^{2}}$. Met de regel: $2^{3-5}=2^{-2}$. Dus $2^{-2}=\dfrac{1}{2^{2}}$: een **negatieve exponent** betekent het omgekeerde nemen.` },
+  { id: 'vs6', type: 'mc', vraag: R`Voorspel: $7^{0}=\;?$`, opties: ['0', '1', '7'], antw: 1, uitleg: R`$\dfrac{7^{3}}{7^{3}}=1$ (teller en noemer zijn gelijk), en met de regel $\dfrac{7^{3}}{7^{3}}=7^{3-3}=7^{0}$. Dus $7^{0}=1$, voor elk grondtal verschillend van 0.` },
+  { id: 'vs7', type: 'mc', vraag: R`Voorspel: $-3^{2}=\;?$`, opties: ['9', '-9', '6', '-6'], antw: 1, uitleg: R`Zonder haakjes geldt de macht alleen voor 3: $-3^{2}=-(3\cdot3)=-9$. Met haakjes: $(-3)^{2}=(-3)\cdot(-3)=9$.` },
+  { id: 'vs8', type: 'mc', vraag: R`Voorspel: $(-2)^{5}=\;?$`, opties: ['32', '-32', '10', '-10'], antw: 1, uitleg: R`Een negatief getal met een **oneven** exponent geeft een negatief resultaat: $(-2)^{5}=-32$. Bij een even exponent is het resultaat positief.` },
+  { id: 'vs9', type: 'mc', vraag: R`Voorspel: $2^{-3}=\;?$`, opties: ['-8', '-6', R`\dfrac{1}{8}`, R`\dfrac{1}{6}`], antw: 2, uitleg: R`$2^{-3}=\dfrac{1}{2^{3}}=\dfrac{1}{8}$. Een negatieve exponent maakt het getal **niet** negatief: je neemt het omgekeerde.` },
+];
+const REGELS = [
+  { id: 'r1', naam: 'Vermenigvuldigen, zelfde grondtal', tip: 'Er staat een product van machten met hetzelfde grondtal.' },
+  { id: 'r2', naam: 'Delen, zelfde grondtal', tip: 'Er staat een quotiënt van machten met hetzelfde grondtal.' },
+  { id: 'r3', naam: 'Macht van een macht', tip: 'De macht staat zelf al tussen haakjes met een exponent.' },
+  { id: 'r4', naam: 'Macht van een product of breuk', tip: 'Een product of breuk tussen haakjes gaat tot een macht.' },
+  { id: 'r5', naam: 'Exponent 0 of 1', tip: 'De exponent is 0 of 1.' },
+  { id: 'r6', naam: 'Negatieve exponent', tip: 'De exponent is negatief.' },
+];
+const KAARTEN = [['5^3*5^4', 'r1'], ['x^2*x^6', 'r1'], ['7^8/7^3', 'r2'], ['(a^9)/(a^4)', 'r2'], ['(3^2)^4', 'r3'], ['(b^3)^5', 'r3'],
+  ['(2x)^3', 'r4'], ['(x/5)^2', 'r4'], ['13^0', 'r5'], ['k^1', 'r5'], ['4^(-3)', 'r6'], ['x^(-2)', 'r6']];
+const FOUTEN = [
+  { id: 'fz1', opgave: R`\dfrac{3^{5}\cdot 3^{2}}{3^{4}}`, lijnen: [R`=\dfrac{3^{5+2}}{3^{4}}`, R`=3^{7+4}`, R`=3^{11}`], fout: 1,
+    redenen: ['Bij delen moet je de exponenten aftrekken, niet optellen.', 'Bij vermenigvuldigen moet je de grondtallen vermenigvuldigen.', 'Het grondtal moet 9 worden.'], goed: R`=3^{7-4}=3^{3}=27` },
+  { id: 'fz2', opgave: R`\left(2x^{2}\right)^{3}`, lijnen: [R`=2^{3}\cdot\left(x^{2}\right)^{3}`, R`=8\cdot x^{2\cdot 3}`, R`=8x^{5}`], fout: 2,
+    redenen: ['Bij een macht van een macht moet je de exponenten vermenigvuldigen: 2 · 3 = 6.', 'Het getal 2 mag niet tot de macht 3 gaan.', 'De letter x moet in de noemer komen.'], goed: R`=8x^{2\cdot 3}=8x^{6}` },
+  { id: 'fz3', opgave: R`\dfrac{20a^{6}b^{2}}{4a^{2}b^{5}}`, lijnen: [R`=\dfrac{20}{4}\cdot a^{6-2}\cdot b^{2-5}`, R`=5\cdot a^{4}\cdot b^{3}`, R`=5a^{4}b^{3}`], fout: 1,
+    redenen: ['2 − 5 is −3, niet 3: de exponent van b is negatief.', 'De getallen 20 en 4 mogen hier niet gedeeld worden.', 'De exponent van a moet 8 zijn.'], goed: R`=5a^{4}b^{-3}=\dfrac{5a^{4}}{b^{3}}` },
+  { id: 'fz4', opgave: R`-3^{2}`, lijnen: [R`-3^{2}=(-3)^{2}`, R`=9`], fout: 0,
+    redenen: ['Zonder haakjes geldt de macht alleen voor 3; het min-teken blijft ervoor staan.', 'De exponent moet 3 zijn.', 'De macht 2 moet je vermenigvuldigen met −3.'], goed: R`-3^{2}=-(3\cdot 3)=-9` },
+  { id: 'fz5', opgave: R`2^{-3}`, lijnen: [R`2^{-3}=\dfrac{1}{2^{3}}`, R`=\dfrac{1}{6}`], fout: 1,
+    redenen: ['2³ = 2 · 2 · 2 = 8 en niet 2 · 3 = 6.', 'Het teken van de exponent was fout.', 'De breuk moet omgekeerd worden.'], goed: R`=\dfrac{1}{8}` },
+  { id: 'fz6', opgave: R`\left(\dfrac{2}{3}\right)^{3}`, lijnen: [R`=\dfrac{2^{3}}{3}`, R`=\dfrac{8}{3}`], fout: 0,
+    redenen: ['Bij een macht van een breuk gaan teller én noemer tot de macht 3.', 'Je moet 2 met 3 vermenigvuldigen in plaats van tot de macht 3 te verheffen.', 'De breuk moet omgekeerd worden.'], goed: R`=\dfrac{2^{3}}{3^{3}}=\dfrac{8}{27}` },
+];
+const ORDEN = [
+  { id: 'or1', opgave: '((3^2)^3*3^(-4))/3^4', st: [['(3^6*3^(-4))/3^4', R`Macht van een macht: $2\cdot3=6$.`], ['3^2/3^4', R`Teller: exponenten optellen, $6+(-4)=2$.`], ['3^(-2)', R`Delen: exponenten aftrekken, $2-4=-2$.`], ['1/9', R`Negatieve exponent: $3^{-2}=\dfrac{1}{3^{2}}=\dfrac{1}{9}$.`]] },
+  { id: 'or2', opgave: '(2a^3/b)^(-2)', st: [['(b/(2a^3))^2', 'Negatieve exponent: neem het omgekeerde van de breuk.'], ['b^2/(2a^3)^2', 'Macht van een breuk: teller en noemer tot de macht 2.'], ['b^2/(2^2*(a^3)^2)', 'Macht van een product: elke factor tot de macht 2.'], ['b^2/(4a^6)', 'Reken uit; macht van een macht: exponenten vermenigvuldigen.']] },
+  { id: 'or3', opgave: '(2a^3b)^4/(8a^5b^2)', st: [['(2^4*a^12*b^4)/(8a^5b^2)', 'Macht van een product en macht van een macht.'], ['(16/8)*a^(12-5)*b^(4-2)', 'Getallen delen, per letter de exponenten aftrekken.'], ['2a^7b^2', 'Reken uit.']] },
+];
+const GIDS = [
+  { id: 'gd1', opgave: '(2x^3)^4/(8x^5)', stappen: [
+    { vraag: 'Stap 1: werk eerst de macht met de haakjes uit.', eis: a => !a.compBase, fout: 'Er staat nog een macht van een product of een macht van een macht.', tip: 'Elke factor tussen de haakjes gaat tot de macht 4; bij x^3 vermenigvuldig je de exponenten.', voorbeeld: '(2^4*x^12)/(8x^5)' },
+    { vraag: 'Stap 2: werk volledig uit tot een eindantwoord.', eis: 'eind', tip: 'Deel de getallen en trek de exponenten van x af.', voorbeeld: '2x^7' }] },
+  { id: 'gd2', opgave: '(2m/n^2)^(-3)', stappen: [
+    { vraag: 'Stap 1: werk de negatieve exponent weg.', eis: a => !a.negExp, fout: 'Er staat nog een negatieve exponent.', tip: 'Neem het omgekeerde van de breuk; de exponent wordt dan 3.', voorbeeld: '(n^2/(2m))^3' },
+    { vraag: 'Stap 2: werk de macht van de breuk uit tot een eindantwoord.', eis: 'eind', tip: 'Teller en noemer gaan tot de macht 3, in de teller is dat een macht van een macht.', voorbeeld: '(n^6)/(8m^3)' }] },
+  { id: 'gd3', opgave: '(3a^2b^(-2))^3/(9a^4b)', stappen: [
+    { vraag: 'Stap 1: werk de macht met de haakjes uit.', eis: a => !a.compBase, fout: 'Er staat nog een macht van een product of een macht van een macht.', tip: 'Elke factor (ook 3) gaat tot de macht 3; bij a^2 en b^(-2) vermenigvuldig je de exponenten.', voorbeeld: '(3^3*a^6*b^(-6))/(9a^4b)' },
+    { vraag: 'Stap 2: schrijf het als één term met één macht per letter (negatieve exponenten mogen nog).', eis: a => !a.compBase && !a.rep && !a.add && a.divs === 0 && a.litN.length <= 1, fout: 'Nog niet: gebruik per letter één macht en één getal, zonder breukstreep.', tip: 'Deel 27 door 9 en trek bij elke letter de exponenten af.', voorbeeld: '3a^2b^(-7)' },
+    { vraag: 'Stap 3: schrijf het eindantwoord met positieve exponenten.', eis: 'eind', tip: 'De macht met een negatieve exponent komt in de noemer.', voorbeeld: '(3a^2)/(b^7)' }] },
+];
+
+/* =====================================================================
+   SCHERMEN
+   ===================================================================== */
+const ST = { scherm: 'start' };
+const scherm = () => document.getElementById('scherm');
+function codeNu() { try { return (typeof leerlingCode === 'function' && leerlingCode()) || 'ANON'; } catch (e) { return 'ANON'; } }
+const sleutel = () => 'hm5du_v1_' + codeNu();
+function laadV() { try { const v = JSON.parse(localStorage.getItem(sleutel()) || 'null'); if (v && v.ox) return v; } catch (e) { } return { ox: {}, act: {}, toets: [] }; }
+function bewaarV() { try { localStorage.setItem(sleutel(), JSON.stringify(ST.v)); } catch (e) { } }
+ST.v = laadV();
+function nieuwScherm(naam) { ST.scherm = naam; clearInterval(ST.timer); ST.enter = null; window.scrollTo(0, 0); try { if (window.WiskundeTracker) WiskundeTracker.resetOpgaveTimer(); } catch (e) { } }
+function logO(module, juist, fout, details) { try { if (typeof portaalLogOpgave === 'function') portaalLogOpgave(!!juist, module, fout || null, details || {}); } catch (e) { } }
+function logModuul(id, details) { try { if (window.WiskundeTracker && WiskundeTracker.logModuleVoltooid) WiskundeTracker.logModuleVoltooid(id, details || {}); } catch (e) { } }
+const opgTex = s => '$' + s + '$';
+
+/* ---------- invoervak met voorbeeld ---------- */
+function invoerBlok(id, ph) {
+  return `<div class="invoer"><div class="rij"><input id="${id}" class="antw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(ph || '')}" oninput="voorbeeld('${id}')" onkeydown="if(event.key==='Enter'&&ST.enter){event.preventDefault();ST.enter('${id}')}">
+    <span class="tools">${['^', '/', '(', ')'].map(c => `<button type="button" class="knop licht klein" onclick="voegIn('${id}','${c}')">${c}</button>`).join('')}</span></div>
+    <div class="vb" id="${id}_vb"></div></div>`;
+}
+function voorbeeld(id) {
+  const el = document.getElementById(id), vb = document.getElementById(id + '_vb'); if (!el || !vb) return;
+  const s = el.value.trim(); if (!s) { vb.innerHTML = ''; return; }
+  try { vb.innerHTML = 'Zo lees ik je antwoord: <span class="lees">' + MQ(s) + '</span>'; } catch (e) { vb.innerHTML = '<span class="lees-nok">…nog niet leesbaar</span>'; }
+}
+function voegIn(id, c) {
+  const el = document.getElementById(id); if (!el) return; const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+  el.value = el.value.slice(0, a) + c + el.value.slice(b); const pos = a + c.length; el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) { } voorbeeld(id);
+}
+function topbalk(terug, tekst, badge) { return `<div class="topbalk"><button class="knop licht" onclick="${terug}">${tekst}</button>${badge ? `<span class="badge">${badge}</span>` : ''}</div>`; }
+function balk(i, n) { return `<div class="voortgang"><div style="width:${Math.round(100 * i / n)}%"></div></div>`; }
+
+/* ---------- uitwerking ---------- */
+function uitwerkingHtml(q, st, a) {
+  let h = `<div class="uitw"><div class="uwkop">Uitwerking</div><div class="uwr"><div class="uwl">${M('\\displaystyle '+T(q))}</div><div class="uwt"></div></div>`;
+  st.forEach(([e, u]) => { h += `<div class="uwr"><div class="uwl">${M('\\displaystyle =' + T(e))}</div><div class="uwt pen">${rich(u)}</div></div>`; });
+  return h + `<div class="eindantw">Antwoord: <span>${MQ(a)}</span></div></div>`;
+}
+
+/* ---------- start ---------- */
+const ACTS = [
+  { id: 'ontdek_voorspel', icon: '🔮', naam: 'Voorspel en ontdek', uitleg: 'Eerst zelf voorspellen, dan zie je waarom de regel werkt (9 vragen).', start: () => startVoorspel() },
+  { id: 'ontdek_regel', icon: '🧩', naam: 'Welke regel hoort hier?', uitleg: 'Sorteer 12 machten bij de juiste rekenregel.', start: () => startRegel() },
+  { id: 'ontdek_fout', icon: '🔎', naam: 'Foutenjager', uitleg: 'Zoek de fout in een uitwerking en leg uit wat er misliep (6 uitwerkingen).', start: () => startFout() },
+  { id: 'ontdek_stappen', icon: '🪜', naam: 'Zet de stappen in volgorde', uitleg: 'Een uitwerking zit door elkaar: breng orde (3 oefeningen).', start: () => startOrden() },
+  { id: 'ontdek_gids', icon: '🧭', naam: 'Stap voor stap oplossen', uitleg: 'Werk samen met de app een oefening uit, met tips (3 oefeningen).', start: () => startGids() },
+];
+function oefStatus(o) { const r = ST.v.ox[o.id]; if (!r) return ''; if (r.ok1) return 'g1'; if (r.ok) return 'g2'; if (r.pog || r.uw) return 'f'; return ''; }
+function toonStart() {
+  nieuwScherm('start'); ST.v = laadV();
+  const klaar = OEF.filter(o => ST.v.ox[o.id] && ST.v.ox[o.id].ok).length;
+  const beste = (ST.v.toets || []).reduce((m, t) => Math.max(m, t.pct), -1);
+  let h = `<h1>Herhaling 2de graad: rekenregels machten</h1><p class="sub">Voor je start met exponentiële en logaritmische functies frissen we de rekenregels voor machten op. Eerst proberen, dan pas hulp vragen: zo leer je het best.</p>`;
+  h += `<div class="kaart h1"><div class="rij" style="justify-content:space-between"><div><h2 style="margin:0">📖 Theorie</h2><div class="sub" style="margin:4px 0 0">De zeven rekenregels met voorbeelden, en waar je op moet letten.</div></div><button class="knop" onclick="toonTheorie()">Lees de theorie</button></div></div>`;
+  h += `<div class="kaart h2"><h2>🧠 Interactief leren</h2>`;
+  ACTS.forEach(a => { const r = ST.v.act[a.id]; h += `<div class="doel"><div class="tekst"><div class="naam">${a.icon} ${a.naam}${r && r.klaar ? `<span class="beheerst">✓ gedaan (${r.score})</span>` : ''}</div><div class="kan">${a.uitleg}</div></div><div class="knoppen"><button class="knop klein" onclick="ACTS.find(x=>x.id==='${a.id}').start()">${r && r.klaar ? 'Opnieuw' : 'Start'}</button></div></div>`; });
+  h += `</div>`;
+  h += `<div class="kaart h3"><div class="rij" style="justify-content:space-between"><div><h2 style="margin:0">✏️ Oefeningen</h2><div class="sub" style="margin:4px 0 6px">20 oefeningen (10 met getallen, 10 met letters), elk met een uitgewerkte oplossing. Kies zelf welke je maakt.</div>
+    <div class="bolletjes">${OEF.map(o => `<span class="bol ${oefStatus(o) === 'g1' ? 'j' : oefStatus(o) === 'g2' ? 'o' : oefStatus(o) === 'f' ? 'f' : ''}"></span>`).join('')}</div> <span class="sub">${klaar} van 20 opgelost</span></div>
+    <button class="knop" onclick="toonOefLijst()">Naar de oefeningen</button></div></div>`;
+  h += `<div class="kaart ex"><div class="rij" style="justify-content:space-between"><div><h2 style="margin:0">📝 Toetsruimte</h2><div class="sub" style="margin:4px 0 0">10 vragen met telkens nieuwe getallen, zonder hulp. Het resultaat en de uitwerkingen zie je pas na het indienen.${beste >= 0 ? ` Beste score: ${beste} %.` : ''}</div></div><button class="knop rood" onclick="startToets()">Start de toets</button></div></div>`;
+  scherm().innerHTML = h;
+}
+
+/* ---------- theorie ---------- */
+const THEORIE = [
+  [R`a^{p}\cdot a^{m}=a^{p+m}`, 'Machten met hetzelfde grondtal **vermenigvuldigen**: exponenten optellen.', R`2^{3}\cdot 2^{4}=2^{7}`],
+  [R`\dfrac{a^{p}}{a^{m}}=a^{p-m}`, 'Machten met hetzelfde grondtal **delen**: exponenten aftrekken.', R`\dfrac{5^{6}}{5^{2}}=5^{4}`],
+  [R`\left(a^{p}\right)^{m}=a^{p\cdot m}`, '**Macht van een macht**: exponenten vermenigvuldigen.', R`\left(3^{2}\right)^{4}=3^{8}`],
+  [R`(a\cdot b)^{p}=a^{p}\cdot b^{p}`, '**Macht van een product**: elke factor tot die macht verheffen.', R`(2x)^{3}=8x^{3}`],
+  [R`\left(\dfrac{a}{b}\right)^{p}=\dfrac{a^{p}}{b^{p}}`, '**Macht van een breuk**: teller en noemer tot die macht verheffen.', R`\left(\dfrac{2}{3}\right)^{2}=\dfrac{4}{9}`],
+  [R`a^{1}=a \qquad a^{0}=1`, 'Exponent 1 geeft het grondtal zelf, exponent 0 geeft 1.', R`7^{1}=7 \qquad 7^{0}=1`],
+  [R`a^{-p}=\dfrac{1}{a^{p}}`, '**Negatieve exponent**: neem het omgekeerde, de exponent wordt positief.', R`4^{-2}=\dfrac{1}{4^{2}}=\dfrac{1}{16}`],
+];
+function toonTheorie() {
+  nieuwScherm('theorie');
+  let h = topbalk('toonStart()', '← Overzicht', 'Theorie') + `<h1>Rekenregels voor machten</h1>`;
+  h += `<div class="kaart h1 leerkaart"><p>${rich(R`In de macht $a^{p}$ is $a$ het **grondtal** en $p$ de **exponent**: $a^{p}=\underbrace{a\cdot a\cdot\ldots\cdot a}_{p\text{ factoren}}$.`)}</p><p class="sub">${rich(R`In de regels hieronder zijn $p$ en $m$ gehele getallen, en $a$ en $b$ verschillend van $0$.`)}</p></div>`;
+  h += `<div class="kaart h1"><div class="tabelwrap"><table class="regeltabel"><tr><th>Regel</th><th>In woorden</th><th>Voorbeeld</th></tr>`;
+  THEORIE.forEach(([r, w, v]) => { h += `<tr><td class="rg">${M(r)}</td><td>${rich(w)}</td><td class="rg">${M(v)}</td></tr>`; });
+  h += `</table></div></div>`;
+  h += `<div class="kaart h2 leerkaart"><h2>Waarom werken die regels?</h2>
+    <div class="vb">${rich('**Vermenigvuldigen**: $2^{3}\\cdot 2^{4}=(2\\cdot2\\cdot2)\\cdot(2\\cdot2\\cdot2\\cdot2)=2^{7}$. Je telt 3 + 4 factoren.')}</div>
+    <div class="vb">${rich('**Delen**: $\\dfrac{5^{6}}{5^{2}}=\\dfrac{5\\cdot5\\cdot5\\cdot5\\cdot\\cancel{5}\\cdot\\cancel{5}}{\\cancel{5}\\cdot\\cancel{5}}=5^{4}$. Je schrapt 2 factoren.')}</div>
+    <div class="vb">${rich('**Macht van een macht**: $(3^{2})^{4}=3^{2}\\cdot3^{2}\\cdot3^{2}\\cdot3^{2}=3^{8}$.')}</div>
+    <div class="vb">${rich('**Exponent 0**: $\\dfrac{7^{3}}{7^{3}}=1$ en ook $=7^{3-3}=7^{0}$. Dus $7^{0}=1$.')}</div>
+    <div class="vb">${rich('**Negatieve exponent**: $\\dfrac{2^{3}}{2^{5}}=\\dfrac{1}{2^{2}}$ en ook $=2^{3-5}=2^{-2}$. Dus $2^{-2}=\\dfrac{1}{2^{2}}$.')}</div></div>`;
+  h += `<div class="kaart ex leerkaart"><h2>Let op!</h2><ul class="lijst">
+    <li>${rich('Negatief grondtal: een **even** exponent geeft een positief resultaat, een **oneven** exponent een negatief resultaat: $(-2)^{4}=16$ en $(-2)^{3}=-8$.')}</li>
+    <li>${rich('Haakjes zijn belangrijk: $(-3)^{2}=9$, maar $-3^{2}=-9$.')}</li>
+    <li>${rich('Bij een som of verschil bestaat er **geen** regel: $(a+b)^{2}\\neq a^{2}+b^{2}$ en $a^{p}+a^{m}\\neq a^{p+m}$.')}</li>
+    <li>${rich('Een letter zonder exponent heeft exponent 1: $x=x^{1}$.')}</li></ul></div>`;
+  h += `<div class="kaart leerkaart"><h2>Zo pak je een oefening aan</h2><ol class="lijst"><li>Werk haakjes met een exponent uit (macht van een product, breuk of macht).</li><li>Voeg machten met hetzelfde grondtal samen (optellen of aftrekken).</li><li>Zet negatieve exponenten om.</li><li>Reken getallen uit en controleer: positieve exponenten?</li></ol>
+    <div class="acties"><button class="knop" onclick="startVoorspel()">Nu eerst zelf ontdekken ›</button><button class="knop licht" onclick="toonOefLijst()">Naar de oefeningen</button></div></div>`;
+  scherm().innerHTML = h;
+}
+
+/* ---------- de 20 oefeningen ---------- */
+function toonOefLijst() {
+  nieuwScherm('oeflijst'); ST.v = laadV();
+  let h = topbalk('toonStart()', '← Overzicht', 'Oefeningen') + `<h1>Oefeningen</h1><p class="sub">Kies zelf een oefening. Probeer eerst alleen; je mag altijd een tip vragen of de uitwerking bekijken. Groen = meteen juist, oranje = juist met hulp of na een nieuwe poging, rood = nog niet gelukt.</p>`;
+  [['Met getallen', 0, 10, 'h1'], ['Met letters', 10, 20, 'h3']].forEach(([naam, a, b, kl]) => {
+    h += `<div class="kaart ${kl}"><h2>${naam}</h2><div class="tegels">`;
+    for (let i = a; i < b; i++) { const o = OEF[i], s = oefStatus(o); h += `<button class="tegel ${s}" onclick="toonOef(${i})"><span class="nr">${i + 1}</span><span class="tm">${MQ(o.q)}</span></button>`; }
+    h += `</div></div>`;
+  });
+  scherm().innerHTML = h;
+}
+function toonOef(i) {
+  nieuwScherm('oef'); const o = OEF[i]; ST.oi = i; ST.cur = { pog: 0, hints: 0, gelogd: false, f1: null, uitw: false, klaar: false, tip: false };
+  scherm().innerHTML = `<div class="topbalk"><button class="knop licht" onclick="toonOefLijst()">← Oefeningen</button><div class="rij"><button class="knop licht klein" ${i ? '' : 'disabled'} onclick="toonOef(${i - 1})">‹ Vorige</button><button class="knop licht klein" ${i < OEF.length - 1 ? '' : 'disabled'} onclick="toonOef(${i + 1})">Volgende ›</button></div></div>
+  <div class="kaart ${o.soort === 'getal' ? 'h1' : 'h3'}"><div class="rij" style="justify-content:space-between"><span class="badge ${o.soort === 'getal' ? 'h1' : 'h3'}">Oefening ${i + 1} van ${OEF.length}</span><span class="werkvorm">${o.soort === 'getal' ? 'Met getallen' : 'Met letters'}</span></div>
+  <p class="vraag">Werk uit met de rekenregels. ${o.soort === 'getal' ? 'Reken het resultaat ook uit.' : 'Schrijf je resultaat met <b>positieve exponenten</b>.'}</p>
+  <div class="opgave">${M(T(o.q) + '=\\;?', true)}</div>
+  ${invoerBlok('antw', o.soort === 'getal' ? 'bv. 1/8' : 'bv. (3q)/(p^2)')}
+  <div class="hulpje">Typ een macht met <b>^</b> (x^3), een breuk met <b>/</b> en gebruik haakjes waar nodig.</div>
+  <div class="acties"><button class="knop" onclick="controleerOef()">Controleer</button><button class="knop licht" onclick="toonTip()">💡 Tip</button><button class="knop licht" onclick="toonUitw()">📖 Uitwerking</button></div>
+  <div id="fb"></div><div id="uw"></div></div>`;
+  ST.enter = () => controleerOef(); const el = document.getElementById('antw'); if (el) el.focus();
+}
+function oefDetails(o, c, eerst) {
+  const d = { oef: o.id, pog: c.pog, hints: c.hints, m: 'oef', opg: opgTex(T(o.q)) };
+  if (!eerst) { if (c.f1) { d.ant = c.f1.ant; d.fb = c.f1.fb; } d.jst = opgTex(T(o.a)); if (c.uitw) d.uw = 1; }
+  return d;
+}
+function controleerOef() {
+  const o = OEF[ST.oi], c = ST.cur, fb = document.getElementById('fb'); if (c.klaar) return;
+  const r = beoordeel(document.getElementById('antw').value, o.soort, o.a);
+  if (r.st === 'leeg' || r.st === 'onleesbaar') { fb.innerHTML = `<div class="feedback info">${esc(r.msg)}</div>`; return; }
+  if (r.st === 'vorm') { fb.innerHTML = `<div class="feedback info"><b>Bijna!</b> Je antwoord is wiskundig juist, maar nog niet in de gevraagde vorm. ${esc(r.msg)}</div>`; return; }
+  const rec = ST.v.ox[o.id] = ST.v.ox[o.id] || { pog: 0, ok: false, ok1: false };
+  if (r.st === 'fout') {
+    c.pog++; rec.pog = (rec.pog || 0) + 1; if (!c.f1) c.f1 = { ant: r.ant, fb: r.msg }; bewaarV();
+    fb.innerHTML = `<div class="feedback nok">${esc(r.msg)}<div style="margin-top:6px">Probeer opnieuw, of vraag een 💡 tip.${c.pog >= 2 ? ' Je kan ook de 📖 uitwerking bekijken.' : ''}</div></div>`; return;
+  }
+  c.klaar = true; const eerst = !c.pog && !c.hints && !c.uitw; rec.ok = true; rec.ok1 = rec.ok1 || eerst; bewaarV();
+  if (!c.gelogd) { c.gelogd = true; logO('oefeningen', eerst, eerst ? null : (c.f1 ? 'fout_antwoord' : c.uitw ? 'uitwerking' : 'tip'), oefDetails(o, c, eerst)); }
+  fb.innerHTML = `<div class="feedback ok">✅ <b>Juist!</b>${eerst ? ' Meteen goed.' : ''} Vergelijk met de uitwerking hieronder.</div><div class="acties">${ST.oi < OEF.length - 1 ? `<button class="knop" onclick="toonOef(${ST.oi + 1})">Volgende oefening ›</button>` : ''}<button class="knop licht" onclick="toonOefLijst()">Alle oefeningen</button></div>`;
+  document.getElementById('uw').innerHTML = uitwerkingHtml(o.q, o.st, o.a);
+}
+function toonTip() {
+  const o = OEF[ST.oi], c = ST.cur; if (!c.tip) { c.tip = true; c.hints++; }
+  document.getElementById('fb').insertAdjacentHTML('beforeend', `<div class="feedback info">💡 ${rich(o.tip)}</div>`);
+}
+function toonUitw() {
+  const o = OEF[ST.oi], c = ST.cur;
+  if (!c.klaar && !c.uitw) { if (!c.pog && !confirm('Je hebt nog geen antwoord gecontroleerd. Wil je toch al de uitwerking zien? Probeer het eerst zelf: dat leert het meest.')) return; }
+  if (!c.klaar) {
+    c.uitw = true; const rec = ST.v.ox[o.id] = ST.v.ox[o.id] || { pog: 0, ok: false, ok1: false }; rec.uw = true; bewaarV();
+    if (!c.gelogd) { c.gelogd = true; logO('oefeningen', false, 'uitwerking', oefDetails(o, c, false)); }
+  }
+  document.getElementById('uw').innerHTML = uitwerkingHtml(o.q, o.st, o.a);
+}
+
+/* ---------- afsluiting van een interactief onderdeel ---------- */
+function actKlaar(id, tekst, score, n, extra) {
+  ST.v.act[id] = { klaar: true, score: score + '/' + n }; bewaarV(); logModuul(id, { n, ok: score, ...(extra || {}) });
+  const a = ACTS.find(x => x.id === id);
+  scherm().innerHTML = topbalk('toonStart()', '← Overzicht', a.naam) + `<div class="kaart h2" style="text-align:center"><div class="grote-score">${score} / ${n}</div><p>${tekst}</p><div class="acties" style="justify-content:center"><button class="knop" onclick="ACTS.find(x=>x.id==='${id}').start()">Opnieuw</button><button class="knop licht" onclick="toonStart()">← Overzicht</button></div></div>`;
+}
+
+/* ---------- 1. voorspel en ontdek ---------- */
+function startVoorspel() { nieuwScherm('act'); ST.act = { id: 'ontdek_voorspel', i: 0, ok: 0, items: VOORSPEL, klaar: false, gekozen: null }; toonVoorspel(); }
+function toonVoorspel() {
+  const A = ST.act, it = A.items[A.i]; A.klaar = false; A.gekozen = null; try { WiskundeTracker.resetOpgaveTimer(); } catch (e) { }
+  let inv = '';
+  if (it.type === 'invul') inv = `<div class="rij"><span>Exponent:</span><input id="vsin" class="veld" type="text" autocomplete="off" inputmode="text" style="width:5em"></div>`;
+  else inv = `<div class="opties figs">${it.opties.map((o, k) => `<button class="optie" id="vo${k}" onclick="kiesVoorspel(${k})">${M(o)}</button>`).join('')}</div>`;
+  scherm().innerHTML = topbalk('toonStart()', '← Overzicht', 'Voorspel en ontdek') + balk(A.i, A.items.length) + `<div class="kaart h2"><div class="werkvorm">Vraag ${A.i + 1} van ${A.items.length}</div><p class="vraag">${rich(it.vraag)}</p>${inv}
+    <div class="acties"><button class="knop" id="vsok" onclick="controleerVoorspel()">Controleer mijn voorspelling</button></div><div id="vsfb"></div></div>`;
+  ST.enter = () => controleerVoorspel(); const el = document.getElementById('vsin'); if (el) el.focus();
+}
+function kiesVoorspel(k) { const A = ST.act; if (A.klaar) return; A.gekozen = k; A.items[A.i].opties.forEach((_, j) => document.getElementById('vo' + j).classList.toggle('gekozen', j === k)); }
+function controleerVoorspel() {
+  const A = ST.act, it = A.items[A.i]; if (A.klaar) return; let juist = false;
+  if (it.type === 'invul') {
+    const s = document.getElementById('vsin').value.trim(); if (!s) { document.getElementById('vsfb').innerHTML = '<div class="feedback info">Typ eerst je voorspelling.</div>'; return; }
+    try { const v = V(s); juist = v.n === BigInt(it.antw) && v.d === 1n; } catch (e) { document.getElementById('vsfb').innerHTML = '<div class="feedback info">Typ een getal.</div>'; return; }
+  } else {
+    if (A.gekozen === null) { document.getElementById('vsfb').innerHTML = '<div class="feedback info">Kies eerst een antwoord.</div>'; return; }
+    juist = A.gekozen === it.antw;
+    it.opties.forEach((_, j) => { const b = document.getElementById('vo' + j); b.classList.remove('gekozen'); if (j === it.antw) b.classList.add('goed'); else if (j === A.gekozen) b.classList.add('fout'); b.disabled = true; });
+  }
+  A.klaar = true; if (juist) A.ok++;
+  logO('ontdek_voorspel', juist, juist ? null : 'voorspelling', { oef: it.id, m: 'ont', opg: it.vraag });
+  document.getElementById('vsok').style.display = 'none';
+  const antwTxt = it.type === 'invul' ? M(String(it.antw)) : M(it.opties[it.antw]);
+  document.getElementById('vsfb').innerHTML = `<div class="feedback ${juist ? 'ok' : 'nok'}">${juist ? '✅ <b>Goed voorspeld!</b>' : '❌ <b>Niet helemaal.</b> Het juiste antwoord is ' + antwTxt + '.'}<div class="uitleg" style="margin-top:8px">${rich(it.uitleg)}</div></div>
+    <div class="acties"><button class="knop" onclick="volgendVoorspel()">${A.i < A.items.length - 1 ? 'Volgende ›' : 'Klaar'}</button></div>`;
+  ST.enter = () => volgendVoorspel();
+}
+function volgendVoorspel() { const A = ST.act; if (A.i < A.items.length - 1) { A.i++; toonVoorspel(); } else actKlaar('ontdek_voorspel', 'Je voorspelde ' + A.ok + ' van de ' + A.items.length + ' meteen juist. Kijk de uitleg nog eens na bij wat niet lukte.', A.ok, A.items.length); }
+
+/* ---------- 2. welke regel hoort hier (sorteren) ---------- */
+function startRegel() { nieuwScherm('act'); ST.act = { id: 'ontdek_regel', pool: schud(KAARTEN.map(([q, r], i) => ({ i, q, r }))), sel: null, fouten: 0, geplaatst: {}, melding: '' }; toonRegel(); }
+function toonRegel() {
+  const A = ST.act; const n = KAARTEN.length, klaar = n - A.pool.length;
+  let h = topbalk('toonStart()', '← Overzicht', 'Welke regel hoort hier?') + balk(klaar, n) + `<div class="kaart h2"><p class="vraag">Klik een macht aan en daarna het vak met de rekenregel die je als eerste toepast.</p>
+    <div class="pool">${A.pool.map(k => `<div class="kaartje ${A.sel === k.i ? 'gekozen' : ''} ${A.fout === k.i ? 'fout' : ''}" onclick="kiesKaart(${k.i})">${MQ(k.q)}</div>`).join('') || '<span class="sub">Alles gesorteerd!</span>'}</div>
+    <div class="bakken">${REGELS.map(r => `<div class="bak" onclick="zetKaart('${r.id}')"><div class="bnaam">${r.naam}</div><div class="inhoud">${(A.geplaatst[r.id] || []).map(i => `<span class="kaartje goed">${MQ(KAARTEN[i][0])}</span>`).join('')}</div></div>`).join('')}</div>
+    <div id="rgfb">${A.melding ? `<div class="feedback nok">${A.melding}</div>` : ''}</div></div>`;
+  scherm().innerHTML = h; A.fout = null;
+}
+function kiesKaart(i) { const A = ST.act; A.sel = A.sel === i ? null : i; A.melding = ''; toonRegel(); }
+function zetKaart(rid) {
+  const A = ST.act; if (A.sel === null) { A.melding = 'Kies eerst een macht.'; toonRegel(); return; }
+  const k = A.pool.find(x => x.i === A.sel);
+  if (k.r === rid) { (A.geplaatst[rid] = A.geplaatst[rid] || []).push(k.i); A.pool = A.pool.filter(x => x.i !== k.i); A.sel = null; A.melding = ''; }
+  else { A.fouten++; A.fout = k.i; A.melding = 'Niet in dit vak. Tip: kijk naar wat er staat, een product, een quotiënt, haakjes met een exponent of een speciale exponent.'; }
+  if (!A.pool.length) { logO('ontdek_regel', A.fouten === 0, A.fouten ? 'verkeerde_regel' : null, { oef: 'ontdek_regel', m: 'ont', fouten: A.fouten, n: KAARTEN.length }); actKlaar('ontdek_regel', A.fouten ? 'Alles juist gesorteerd, met ' + A.fouten + ' vergissing' + (A.fouten > 1 ? 'en' : '') + '. Probeer opnieuw voor een foutloze ronde.' : 'Foutloos gesorteerd!', KAARTEN.length - Math.min(A.fouten, KAARTEN.length), KAARTEN.length, { fouten: A.fouten }); return; }
+  toonRegel();
+}
+
+/* ---------- 3. foutenjager ---------- */
+function startFout() { nieuwScherm('act'); ST.act = { id: 'ontdek_fout', items: schud(FOUTEN), i: 0, ok: 0 }; toonFout(); }
+function toonFout() {
+  const A = ST.act, it = A.items[A.i]; A.fase = 1; A.keuze = null; A.mist = 0; A.redenen = schud(it.redenen.map((t, k) => ({ t, goed: k === 0 }))); try { WiskundeTracker.resetOpgaveTimer(); } catch (e) { }
+  scherm().innerHTML = topbalk('toonStart()', '← Overzicht', 'Foutenjager') + balk(A.i, A.items.length) + `<div class="kaart h3"><div class="werkvorm">Uitwerking ${A.i + 1} van ${A.items.length}</div>
+    <p class="vraag">Een leerling werkt <b>${M(it.opgave)}</b> uit, maar er sluipt een fout in. Klik op de <b>eerste regel</b> met een fout.</p>
+    <div class="uitwerking">${it.lijnen.map((l, k) => `<div class="lijn" id="ln${k}" onclick="kiesLijn(${k})">${M(l)}</div>`).join('')}</div>
+    <div id="fzfb"></div></div>`;
+}
+function kiesLijn(k) {
+  const A = ST.act, it = A.items[A.i]; if (A.fase !== 1) return;
+  if (k === it.fout) { A.fase = 2; document.getElementById('ln' + k).classList.add('goed'); fzReden(); }
+  else { A.mist++; document.getElementById('ln' + k).classList.add('fout'); document.getElementById('fzfb').innerHTML = `<div class="feedback nok">${k < it.fout ? 'Die regel is nog juist.' : 'Hier zit al een fout in een vorige regel: zoek de eerste fout.'} Probeer nog eens.</div>`; }
+}
+function fzReden() {
+  const A = ST.act;
+  document.getElementById('fzfb').innerHTML = `<div class="feedback info"><b>Juist, daar zit de fout.</b> Wat ging er mis?</div><div class="opties" style="margin-top:10px">${A.redenen.map((r, k) => `<button class="optie" id="rd${k}" onclick="kiesReden(${k})">${esc(r.t)}</button>`).join('')}</div>`;
+}
+function kiesReden(k) {
+  const A = ST.act, it = A.items[A.i]; if (A.fase !== 2) return; const r = A.redenen[k], b = document.getElementById('rd' + k);
+  if (!r.goed) { A.mist++; b.classList.add('fout'); b.disabled = true; return; }
+  A.fase = 3; b.classList.add('goed'); const ok = A.mist === 0; if (ok) A.ok++;
+  logO('ontdek_fout', ok, ok ? null : 'fout_niet_gevonden', { oef: it.id, m: 'ont', pog: A.mist, opg: opgTex(it.opgave) });
+  document.getElementById('fzfb').insertAdjacentHTML('beforeend', `<div class="feedback ok" style="margin-top:10px">✅ Zo hoort het: <div style="margin-top:6px;font-size:1.1rem">${M(it.goed)}</div></div><div class="acties"><button class="knop" onclick="volgendFout()">${A.i < A.items.length - 1 ? 'Volgende ›' : 'Klaar'}</button></div>`);
+  document.querySelectorAll('#fzfb .optie').forEach(x => x.disabled = true);
+}
+function volgendFout() { const A = ST.act; if (A.i < A.items.length - 1) { A.i++; toonFout(); } else actKlaar('ontdek_fout', 'Je vond de fout en de reden meteen bij ' + A.ok + ' van de ' + A.items.length + ' uitwerkingen.', A.ok, A.items.length); }
+
+/* ---------- 4. stappen in volgorde ---------- */
+function startOrden() { nieuwScherm('act'); ST.act = { id: 'ontdek_stappen', items: schud(ORDEN), i: 0, ok: 0 }; toonOrden(); }
+function toonOrden() {
+  const A = ST.act, it = A.items[A.i]; A.volg = []; const n = it.st.length;
+  do { A.volg = schud([...Array(n).keys()]); } while (A.volg.every((v, k) => v === k)); A.pog = 0; A.klaar = false; try { WiskundeTracker.resetOpgaveTimer(); } catch (e) { }
+  tekenOrden();
+}
+function tekenOrden(res) {
+  const A = ST.act, it = A.items[A.i];
+  scherm().innerHTML = topbalk('toonStart()', '← Overzicht', 'Stappen in volgorde') + balk(A.i, A.items.length) + `<div class="kaart h1"><div class="werkvorm">Oefening ${A.i + 1} van ${A.items.length}</div>
+    <p class="vraag">Werk uit: <b>${MQ(it.opgave)}</b>. De stappen staan door elkaar. Verschuif ze met de pijltjes tot ze in de juiste volgorde staan.</p>
+    <div class="orden">${A.volg.map((s, k) => `<div class="stap ${res ? (res[k] ? 'goed' : 'fout') : ''}"><div class="inh">${M('=' + T(it.st[s][0]))}${A.klaar ? `<div class="pen" style="font-size:1.05rem">${rich(it.st[s][1])}</div>` : ''}</div>${A.klaar ? '' : `<div class="pk"><button onclick="schuif(${k},-1)" ${k ? '' : 'disabled'}>▲</button><button onclick="schuif(${k},1)" ${k < A.volg.length - 1 ? '' : 'disabled'}>▼</button></div>`}</div>`).join('')}</div>
+    <div id="orfb"></div><div class="acties">${A.klaar ? `<button class="knop" onclick="volgendOrden()">${A.i < A.items.length - 1 ? 'Volgende ›' : 'Klaar'}</button>` : `<button class="knop" onclick="controleerOrden()">Controleer de volgorde</button>`}</div></div>`;
+  if (A.klaar) document.getElementById('orfb').innerHTML = '<div class="feedback ok">✅ <b>Juist!</b> Lees bij elke stap welke regel gebruikt wordt.</div>';
+}
+function schuif(k, d) { const A = ST.act; [A.volg[k], A.volg[k + d]] = [A.volg[k + d], A.volg[k]]; tekenOrden(); }
+function controleerOrden() {
+  const A = ST.act, it = A.items[A.i]; A.pog++; const res = A.volg.map((s, k) => s === k), goed = res.filter(Boolean).length;
+  if (goed === A.volg.length) {
+    A.klaar = true; const ok = A.pog === 1; if (ok) A.ok++;
+    logO('ontdek_stappen', ok, ok ? null : 'volgorde', { oef: it.id, m: 'ont', pog: A.pog - 1, opg: opgTex(T(it.opgave)) }); tekenOrden();
+  } else { tekenOrden(res); document.getElementById('orfb').innerHTML = `<div class="feedback nok">${goed} van de ${A.volg.length} stappen staan op de juiste plaats. Elke stap volgt uit de vorige: welke regel pas je als eerste toe?</div>`; }
+}
+function volgendOrden() { const A = ST.act; if (A.i < A.items.length - 1) { A.i++; toonOrden(); } else actKlaar('ontdek_stappen', 'Je zette de stappen meteen goed bij ' + A.ok + ' van de ' + A.items.length + ' oefeningen.', A.ok, A.items.length); }
+
+/* ---------- 5. stap voor stap oplossen ---------- */
+function startGids() { nieuwScherm('act'); ST.act = { id: 'ontdek_gids', items: GIDS, i: 0, ok: 0 }; toonGids(); }
+function toonGids() { const A = ST.act; A.s = 0; A.klaarRegels = []; A.fouten = 0; A.tips = 0; try { WiskundeTracker.resetOpgaveTimer(); } catch (e) { } tekenGids(); }
+function tekenGids() {
+  const A = ST.act, it = A.items[A.i], st = it.stappen[A.s];
+  let h = topbalk('toonStart()', '← Overzicht', 'Stap voor stap') + balk(A.i, A.items.length) + `<div class="kaart h2"><div class="werkvorm">Oefening ${A.i + 1} van ${A.items.length}</div><p class="vraag">Werk uit: <b>${MQ(it.opgave)}</b></p>`;
+  A.klaarRegels.forEach(r => { h += `<div class="gidsregel">${M('=' + r)}</div>`; });
+  if (st) {
+    h += `<p class="vraag" style="margin-top:12px"><b>${esc(st.vraag)}</b></p>${invoerBlok('gdin', 'typ hier je volgende regel')}<div class="hulpje">Elke regel moet nog altijd gelijk zijn aan de opgave.</div>
+      <div class="acties"><button class="knop" onclick="controleerGids()">Controleer</button><button class="knop licht" onclick="tipGids()">💡 Tip</button><button class="knop licht" onclick="toonVoorbeeldGids()">Toon deze stap</button></div><div id="gdfb"></div>`;
+  } else h += `<div class="feedback ok">✅ <b>Klaar!</b> ${A.fouten || A.tips ? 'Je had af en toe hulp nodig, dat is normaal.' : 'Zonder fouten en zonder tips.'}</div><div class="acties"><button class="knop" onclick="volgendGids()">${A.i < A.items.length - 1 ? 'Volgende oefening ›' : 'Klaar'}</button></div>`;
+  scherm().innerHTML = h + '</div>';
+  if (st) { ST.enter = () => controleerGids(); const el = document.getElementById('gdin'); if (el) el.focus(); } else ST.enter = null;
+}
+function eisOk(st, an) { return st.eis === 'eind' ? vormFout('letters', an) === null : st.eis(an); }
+function controleerGids() {
+  const A = ST.act, it = A.items[A.i], st = it.stappen[A.s], s = document.getElementById('gdin').value, fb = document.getElementById('gdfb');
+  if (!s.trim()) { fb.innerHTML = '<div class="feedback info">Typ eerst je regel.</div>'; return; }
+  let boom, nv; try { boom = parse(s); nv = ev(boom); } catch (e) { fb.innerHTML = `<div class="feedback info">Ik kan dit nog niet lezen: ${esc(e.message === 'som' ? 'een som van verschillende termen' : e.message)}.</div>`; return; }
+  if (!nEq(nv, V(it.opgave))) { A.fouten++; fb.innerHTML = '<div class="feedback nok">Deze regel is niet gelijk aan de opgave. Elke stap moet hetzelfde blijven betekenen: controleer je rekenwerk.</div>'; return; }
+  const an = ana(boom);
+  if (!eisOk(st, an)) { A.fouten++; fb.innerHTML = `<div class="feedback info">Wiskundig juist, maar dit is nog niet wat deze stap vraagt. ${esc(st.fout || vormFout('letters', an) || '')}</div>`; return; }
+  A.klaarRegels.push(tex(boom)); A.s++; tekenGids();
+  if (A.s >= it.stappen.length) { const ok = !A.fouten && !A.tips; if (ok) A.ok++; logO('ontdek_gids', ok, ok ? null : 'hulp_nodig', { oef: it.id, m: 'ont', pog: A.fouten, hints: A.tips, opg: opgTex(T(it.opgave)) }); }
+}
+function tipGids() { const A = ST.act, st = A.items[A.i].stappen[A.s]; A.tips++; document.getElementById('gdfb').innerHTML = `<div class="feedback info">💡 ${esc(st.tip)}</div>`; }
+function toonVoorbeeldGids() { const A = ST.act, st = A.items[A.i].stappen[A.s]; A.tips++; A.fouten++; document.getElementById('gdfb').innerHTML = `<div class="feedback info">Een mogelijke regel voor deze stap: <div style="font-size:1.1rem;margin-top:4px">${M('=' + T(st.voorbeeld))}</div>Typ hem zelf in om verder te gaan.</div>`; }
+function volgendGids() { const A = ST.act; if (A.i < A.items.length - 1) { A.i++; toonGids(); } else actKlaar('ontdek_gids', 'Je werkte ' + A.ok + ' van de ' + A.items.length + ' oefeningen zonder hulp of fouten uit.', A.ok, A.items.length); }
+
+/* ---------- toetsruimte ---------- */
+function startToets() {
+  if (ST.scherm === 'toets' && ST.toets && !ST.toets.klaar && !confirm('Je bent al aan een toets bezig. Opnieuw beginnen?')) return;
+  nieuwScherm('toets');
+  const gets = schud(GENS.filter(g => g.soort === 'getal')), let_ = schud(GENS.filter(g => g.soort === 'letters'));
+  ST.toets = { vragen: [...gets, ...let_].map(maakVraag), start: Date.now(), klaar: false };
+  let h = `<div class="topbalk"><button class="knop licht" onclick="stopToets()">← Stoppen</button><span class="badge ex">Toetsruimte · <span id="tijd">0:00</span></span></div><h1>Toets: rekenregels machten</h1>
+    <p class="sub">10 vragen. Geen hulp en geen feedback tot je indient. Reken getallen ook uit; bij letters schrijf je met positieve exponenten. Typ een macht met ^ en een breuk met /.</p>`;
+  ST.toets.vragen.forEach((q, i) => {
+    h += `<div class="kaart ${q.soort === 'getal' ? 'h1' : 'h3'}"><div class="werkvorm">Vraag ${i + 1} · ${q.soort === 'getal' ? 'met getallen' : 'met letters'}</div><div class="opgave">${M(T(q.q) + '=\\;?', true)}</div>${invoerBlok('tq' + i, q.soort === 'getal' ? 'bv. 1/8' : 'bv. (3q)/(p^2)')}</div>`;
+  });
+  h += `<div class="acties"><button class="knop rood" onclick="leverToetsIn()">Toets indienen</button></div>`;
+  scherm().innerHTML = h;
+  ST.timer = setInterval(() => { const e = document.getElementById('tijd'); if (!e) return; const s = Math.floor((Date.now() - ST.toets.start) / 1000); e.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
+}
+function stopToets() { if (ST.toets && !ST.toets.klaar && !confirm('Je toets stopt en je antwoorden gaan verloren. Zeker?')) return; toonStart(); }
+function leverToetsIn() {
+  const T0 = ST.toets; const leeg = T0.vragen.filter((q, i) => !document.getElementById('tq' + i).value.trim()).length;
+  if (!confirm(leeg ? `Je liet ${leeg} vra${leeg > 1 ? 'gen' : 'ag'} leeg. Toch indienen?` : 'Toets indienen? Daarna kan je niets meer wijzigen.')) return;
+  clearInterval(ST.timer); T0.klaar = true; const duur = Math.round((Date.now() - T0.start) / 1000); let juist = 0;
+  T0.vragen.forEach((q, i) => {
+    q.ant = document.getElementById('tq' + i).value; q.res = beoordeel(q.ant, q.soort, q.a); q.ok = q.res.st === 'juist'; if (q.ok) juist++;
+    logO('toets', q.ok, q.ok ? null : (q.res.st === 'vorm' ? 'vorm' : 'fout_antwoord'), { oef: q.gid, m: 'toe', opg: opgTex(T(q.q)), ...(q.ok ? {} : { ant: q.ant.slice(0, 60), jst: opgTex(T(q.a)) }) });
+  });
+  const pct = Math.round(100 * juist / T0.vragen.length); (ST.v.toets = ST.v.toets || []).push({ pct, datum: new Date().toISOString().slice(0, 10) }); bewaarV();
+  try { if (typeof portaalLogToets === 'function') portaalLogToets(pct, duur, 'toets', { vragen: T0.vragen.length, juist }); } catch (e) { }
+  toonToetsResultaat(juist, duur);
+}
+function toonToetsResultaat(juist, duur) {
+  nieuwScherm('toetsres'); const T0 = ST.toets, n = T0.vragen.length;
+  let h = topbalk('toonStart()', '← Overzicht', 'Resultaat toets') + `<div class="kaart ex" style="text-align:center"><div class="grote-score">${juist} / ${n}</div><p>${Math.round(100 * juist / n)} % · tijd ${Math.floor(duur / 60)}:${String(duur % 60).padStart(2, '0')}</p><div class="advies">${juist >= 8 ? 'Sterk! Je beheerst de rekenregels.' : juist >= 5 ? 'Op weg. Bekijk de uitwerkingen van wat misliep en oefen die regels nog.' : 'Herhaal eerst de theorie en de oefeningen, en probeer de toets daarna opnieuw.'}</div>
+    <div class="acties" style="justify-content:center"><button class="knop rood" onclick="startToets()">Nieuwe toets</button><button class="knop licht" onclick="toonStart()">← Overzicht</button></div></div>`;
+  T0.vragen.forEach((q, i) => {
+    let jouw; try { jouw = q.ant.trim() ? MQ(q.ant) : '<i>niet ingevuld</i>'; } catch (e) { jouw = esc(q.ant); }
+    h += `<div class="kaart ${q.ok ? 'h1' : 'ex'}"><div class="rij" style="justify-content:space-between"><b>Vraag ${i + 1}</b><span class="badge ${q.ok ? 'h1' : 'ex'}">${q.ok ? '✓ juist' : '✗ niet juist'}</span></div>
+      <div class="opgave">${M(T(q.q), true)}</div><div>Jouw antwoord: ${jouw}</div>${q.ok ? '' : `<div class="sub">${esc(q.res.msg || 'Niet ingevuld.')}</div>`}
+      <details ${q.ok ? '' : 'open'}><summary>Uitwerking</summary>${uitwerkingHtml(q.q, q.st, q.a)}</details></div>`;
+  });
+  scherm().innerHTML = h;
+}
+
+/* =====================================================================
+   ZELFTEST (console): draait alle controles. Moet [] geven.
+   ===================================================================== */
+function zelftest() {
+  const pr = []; const eq = (a, b) => { try { return nEq(V(a), V(b)); } catch (e) { return false; } };
+  const controleerItem = (naam, o) => {
+    try {
+      const vq = V(o.q); T(o.q);
+      if (!nEq(V(o.a), vq)) pr.push(naam + ': antwoord ≠ opgave');
+      o.st.forEach(([e, u], k) => { if (!eq(e, o.q)) pr.push(naam + ': stap ' + (k + 1) + ' (' + e + ') ≠ opgave'); if (/\?/.test(T(e))) pr.push(naam + ': tex'); });
+      if (o.st[o.st.length - 1][0] !== o.a && !eq(o.st[o.st.length - 1][0], o.a)) pr.push(naam + ': laatste stap ≠ antwoord');
+      const r = beoordeel(o.a, o.soort, o.a); if (r.st !== 'juist') pr.push(naam + ': eigen antwoord "' + o.a + '" → ' + r.st + ' ' + (r.msg || ''));
+      if (o.soort === 'letters' && !Object.keys(vq.v).length) pr.push(naam + ': letters-oefening zonder letters');
+    } catch (e) { pr.push(naam + ': ' + e.message); }
+  };
+  OEF.forEach(o => controleerItem(o.id, o));
+  GENS.forEach(g => { for (let k = 0; k < 150; k++) { try { const q = maakVraag(g); q.soort = g.soort; controleerItem(g.id + '#' + k + ' ' + q.q, q); } catch (e) { pr.push(g.id + ': ' + e.message); } } });
+  ORDEN.forEach(o => o.st.forEach(([e], k) => { if (!eq(e, o.opgave)) pr.push(o.id + ': stap ' + k); }));
+  GIDS.forEach(g => g.stappen.forEach((s, k) => { try { const b = parse(s.voorbeeld); if (!nEq(ev(b), V(g.opgave))) pr.push(g.id + ' stap ' + k + ': voorbeeld ≠ opgave'); if (!eisOk(s, ana(b))) pr.push(g.id + ' stap ' + k + ': voorbeeld voldoet niet aan eis'); } catch (e) { pr.push(g.id + ': ' + e.message); } }));
+  KAARTEN.forEach(([q]) => { try { V(q); T(q); } catch (e) { pr.push('kaart ' + q); } });
+  VOORSPEL.forEach(v => { if (v.type === 'mc' && !(v.antw >= 0 && v.antw < v.opties.length)) pr.push(v.id); });
+  FOUTEN.forEach(f => { if (f.fout >= f.lijnen.length) pr.push(f.id); });
+  /* varianten die een leerling kan typen */
+  const ok = (inv, soort, a) => { const r = beoordeel(inv, soort, a); if (r.st !== 'juist') pr.push('variant "' + inv + '" voor ' + a + ' → ' + r.st); };
+  const nok = (inv, soort, a, st) => { const r = beoordeel(inv, soort, a); if (r.st !== st) pr.push('variant "' + inv + '" voor ' + a + ' moest ' + st + ' zijn, kreeg ' + r.st); };
+  ok('12 a^3 b^4', 'letters', '12a^3b^4'); ok('12*a^3*b^4', 'letters', '12a^3b^4'); ok('12a³b⁴', 'letters', '12a^3b^4'); ok('12b^4a^3', 'letters', '12a^3b^4');
+  ok('(3q)/p^2', 'letters', '(3q)/(p^2)'); ok('3q/p^2', 'letters', '(3q)/(p^2)'); nok('3qp^-2', 'letters', '(3q)/(p^2)', 'vorm');
+  ok('-32m^10', 'letters', '-32m^10'); ok('−32m^{10}', 'letters', '-32m^10'); ok('1/m^3', 'letters', '1/m^3'); nok('m^-3', 'letters', '1/m^3', 'vorm');
+  nok('2^5', 'getal', '32', 'vorm'); ok('32', 'getal', '32'); ok('0,125', 'getal', '1/8'); ok('1/8', 'getal', '1/8'); nok('2/16', 'getal', '1/8', 'vorm'); ok('-18', 'getal', '-18'); ok('−18', 'getal', '-18'); ok('9/8', 'getal', '9/8');
+  nok('x^2*x^3', 'letters', 'x^5', 'vorm'); nok('(2x)^3', 'letters', '8x^3', 'vorm'); nok('8x^2', 'letters', '8x^3', 'fout'); nok('-8x^3', 'letters', '8x^3', 'fout'); nok('8x^3+1', 'letters', '8x^3', 'vorm');
+  nok('x^(', 'letters', 'x^3', 'onleesbaar'); nok('', 'letters', 'x^3', 'leeg'); nok('8x^3 + 8x^3', 'letters', '16x^3', 'vorm'); nok('3a+4b', 'letters', '3a', 'vorm');
+  nok('6x^2/(3x)', 'letters', '2x', 'vorm'); nok('2*3x', 'letters', '6x', 'vorm'); nok('1/16x^4', 'letters', '(x^4)/(16)', 'fout');
+  console.log('Zelftest:', pr.length ? pr.slice(0, 40) : '0 problemen'); return pr;
+}
+
+
+toonStart();
+</script>
+<script src="tracker.js"></script>
+<script>
+  WiskundeTracker.init({ appId: "5du_herhaling_machten" });
+  try { WiskundeTracker.volgTheorie(() => ST.scherm === 'theorie' ? 'theorie' : null); } catch (e) { /* theorie volgen mag de app nooit storen */ }
+</script>
+</body>
+</html>
