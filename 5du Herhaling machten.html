@@ -1022,15 +1022,37 @@ function leverToetsIn() {
 }
 function toonToetsResultaat(juist, duur) {
   nieuwScherm('toetsres'); const T0 = ST.toets, n = T0.vragen.length;
-  let h = topbalk('toonStart()', '← Overzicht', 'Resultaat toets') + `<div class="kaart ex" style="text-align:center"><div class="grote-score">${juist} / ${n}</div><p>${Math.round(100 * juist / n)} % · tijd ${Math.floor(duur / 60)}:${String(duur % 60).padStart(2, '0')}</p><div class="advies">${juist >= 8 ? 'Sterk! Je beheerst de rekenregels.' : juist >= 5 ? 'Op weg. Bekijk de uitwerkingen van wat misliep en oefen die regels nog.' : 'Herhaal eerst de theorie en de oefeningen, en probeer de toets daarna opnieuw.'}</div>
-    <div class="acties" style="justify-content:center"><button class="knop rood" onclick="startToets()">Nieuwe toets</button><button class="knop licht" onclick="toonStart()">← Overzicht</button></div></div>`;
+  const datum = new Date().toLocaleDateString('nl-BE'), code = codeNu();
+  let h = topbalk('toonStart()', '← Overzicht', 'Resultaat toets') + `<div id="rapport"><div class="kaart ex" style="text-align:center"><div class="werkvorm">Toets rekenregels machten · ${datum}${code !== 'ANON' ? ' · ' + esc(code) : ''}</div><div class="grote-score">${juist} / ${n}</div><p>${Math.round(100 * juist / n)} % · tijd ${Math.floor(duur / 60)}:${String(duur % 60).padStart(2, '0')}</p><div class="advies">${juist >= 8 ? 'Sterk! Je beheerst de rekenregels.' : juist >= 5 ? 'Op weg. Bekijk de uitwerkingen van wat misliep en oefen die regels nog.' : 'Herhaal eerst de theorie en de oefeningen, en probeer de toets daarna opnieuw.'}</div>
+    <div class="acties" style="justify-content:center" data-html2canvas-ignore><button class="knop" id="pdfknop" onclick="maakToetsPdf()">⬇ Download rapport (pdf)</button><button class="knop rood" onclick="startToets()">Nieuwe toets</button><button class="knop licht" onclick="toonStart()">← Overzicht</button></div></div>`;
   T0.vragen.forEach((q, i) => {
     let jouw; try { jouw = q.ant.trim() ? MQ(q.ant) : '<i>niet ingevuld</i>'; } catch (e) { jouw = esc(q.ant); }
     h += `<div class="kaart ${q.ok ? 'h1' : 'ex'}"><div class="rij" style="justify-content:space-between"><b>Vraag ${i + 1}</b><span class="badge ${q.ok ? 'h1' : 'ex'}">${q.ok ? '✓ juist' : '✗ niet juist'}</span></div>
       <div class="opgave">${M(T(q.q), true)}</div><div>Jouw antwoord: ${jouw}</div>${q.ok ? '' : `<div class="sub">${esc(q.res.msg || 'Niet ingevuld.')}</div>`}
       <details ${q.ok ? '' : 'open'}><summary>Uitwerking</summary>${uitwerkingHtml(q.q, q.st, q.a)}</details></div>`;
   });
-  scherm().innerHTML = h;
+  scherm().innerHTML = h + '</div>';
+}
+/* pdf-rapport van de toets: elke kaart apart op de pagina, uitwerkingen uitgeklapt, enkel de anonieme code */
+async function maakToetsPdf() {
+  const kn = document.getElementById('pdfknop');
+  if (!window.html2canvas || !window.jspdf) { alert('De pdf kan nu niet gemaakt worden. Probeer het over enkele seconden opnieuw.'); return; }
+  const wasOpen = [...document.querySelectorAll('#rapport details')].map(d => d.open); document.querySelectorAll('#rapport details').forEach(d => d.open = true);
+  if (kn) { kn.disabled = true; kn.textContent = 'Even geduld…'; }
+  try {
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }); const W = 190, H = 277; let y = 10, eerste = true;
+    for (const el of document.querySelectorAll('#rapport > .kaart')) {
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 });
+      let h = canvas.height * W / canvas.width, w = W; if (h > H) { w = W * H / h; h = H; }
+      if (!eerste && y + h > 287) { pdf.addPage(); y = 10; }
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 10, y, w, h); y += h + 4; eerste = false;
+    }
+    const code = codeNu(), n = pdf.getNumberOfPages();
+    for (let p = 1; p <= n; p++) { pdf.setPage(p); pdf.setFontSize(8); pdf.setTextColor(140); pdf.text('Rekenregels machten · ' + (code !== 'ANON' ? code + ' · ' : '') + 'pagina ' + p + '/' + n, 10, 292); pdf.text('© T. Gaerdelen', 200, 292, { align: 'right' }); }
+    pdf.save('Toets rekenregels machten ' + (code !== 'ANON' ? code + ' ' : '') + new Date().toISOString().slice(0, 10) + '.pdf');
+  } catch (e) { alert('De pdf kon niet gemaakt worden: ' + e.message); }
+  document.querySelectorAll('#rapport details').forEach((d, i) => d.open = wasOpen[i]);
+  if (kn) { kn.disabled = false; kn.textContent = '⬇ Download rapport (pdf)'; }
 }
 
 /* =====================================================================
