@@ -888,7 +888,7 @@ const FOUT = {
     fa: { label: 'y-coördinaat van het punt', tip: 'De y-coördinaat vind je door de x-waarde in te vullen in het voorschrift van f (niet in f′).' },
     ontbinden: { label: 'onbepaaldheid 0/0 niet weggewerkt', tip: '0/0 is geen antwoord: ontbind teller en noemer (merkwaardig product, som-product of Horner) en schrap de gemeenschappelijke factor.' },
     llrl: { label: 'linker- en rechterlimiet', tip: 'Maak een tekentabel van teller en noemer en kijk naar het teken net links (LL) en net rechts (RL) van a. Een limiet bestaat enkel als LL = RL.' },
-    ht: { label: 'limiet voor x → ±∞', tip: 'Voor x → ±∞ hou je bij een veelterm of rationale functie enkel de hoogstegraadstermen (H.T.) over en vereenvoudig je.' },
+    ht: { label: 'limiet voor x → ±∞', tip: 'Voor x → ±∞ hou je bij een veelterm of rationale functie enkel de hoogstegraadstermen (H.G.) over en vereenvoudig je.' },
     asymptoot: { label: 'asymptoten', tip: 'V.A. x = a: lim f(x) = ±∞ voor x → a (nulwaarde van de noemer). H.A. y = b: lim f(x) = b voor x → ±∞.' },
     gemiddeld: { label: 'gemiddelde verandering', tip: 'Gemiddelde verandering = Δf/Δx = (f(b) − f(a)) / (b − a): het verschil van de functiewaarden gedeeld door het verschil van de x-waarden.' },
     definitie: { label: 'limietdefinitie van de afgeleide', tip: "f′(a) = lim (f(a+Δx) − f(a)) / Δx voor Δx → 0: werk de teller uit, zet Δx voorop, schrap Δx en vul daarna Δx = 0 in." },
@@ -1372,13 +1372,13 @@ G('lim-oneindig', 'lim', 1, 'Limiet voor x → ±∞ (hoogstegraadstermen)', r =
             D.lim(L`$${limTex(zt(z2))} ${fr(t2.tex(), n2.tex())}$`, L2, { code: 'ht', fouten: fout2 }),
             D.lim(L`$${limTex(zt(z3))} ${fr(t3.tex(), n3.tex())}$`, L3, { code: 'ht' }),
         ],
-        hints: ['Voor $x \\to \\pm\\infty$ hou je enkel de hoogstegraadstermen (H.T.) over.', 'Vereenvoudig daarna de breuk van de hoogstegraadstermen.', 'Let bij $x \\to -\\infty$ op het teken van een oneven macht.'],
+        hints: ['Voor $x \\to \\pm\\infty$ hou je enkel de hoogstegraadstermen (H.G.) over.', 'Vereenvoudig daarna de breuk van de hoogstegraadstermen.', 'Let bij $x \\to -\\infty$ op het teken van een oneven macht.'],
         stappen: [
-            L`a) $${limTex(zt(z1))} \left(${p1.tex()}\right) \overset{\text{H.T.}}{=} ${limTex(zt(z1))} ${mono(a1, n1).tex()} = ${infTex(L1)}$`,
-            L`b) $${limTex(zt(z2))} ${fr(t2.tex(), n2.tex())} \overset{\text{H.T.}}{=} ${limTex(zt(z2))} ${fr(mono(A2, g2).tex(), mono(B2, g2).tex())} = ${L2.tex()}$`,
+            L`a) $${limTex(zt(z1))} \left(${p1.tex()}\right) \overset{\text{H.G.}}{=} ${limTex(zt(z1))} ${mono(a1, n1).tex()} = ${infTex(L1)}$`,
+            L`b) $${limTex(zt(z2))} ${fr(t2.tex(), n2.tex())} \overset{\text{H.G.}}{=} ${limTex(zt(z2))} ${fr(mono(A2, g2).tex(), mono(B2, g2).tex())} = ${L2.tex()}$`,
             hoger
-                ? L`c) $${limTex(zt(z3))} ${fr(t3.tex(), n3.tex())} \overset{\text{H.T.}}{=} ${limTex(zt(z3))} ${fr(mono(A3, gt).tex(), mono(B3, gn).tex())} = ${limTex(zt(z3))} ${mono(F(A3, B3), 1).tex()} = ${infTex(L3)}$`
-                : L`c) $${limTex(zt(z3))} ${fr(t3.tex(), n3.tex())} \overset{\text{H.T.}}{=} ${limTex(zt(z3))} ${fr(gt === 0 ? String(A3) : mono(A3, gt).tex(), mono(B3, gn).tex())} = ${limTex(zt(z3))} ${fr(A3, mono(B3, gn - gt).tex())} = 0$`,
+                ? L`c) $${limTex(zt(z3))} ${fr(t3.tex(), n3.tex())} \overset{\text{H.G.}}{=} ${limTex(zt(z3))} ${fr(mono(A3, gt).tex(), mono(B3, gn).tex())} = ${limTex(zt(z3))} ${mono(F(A3, B3), 1).tex()} = ${infTex(L3)}$`
+                : L`c) $${limTex(zt(z3))} ${fr(t3.tex(), n3.tex())} \overset{\text{H.G.}}{=} ${limTex(zt(z3))} ${fr(gt === 0 ? String(A3) : mono(A3, gt).tex(), mono(B3, gn).tex())} = ${limTex(zt(z3))} ${fr(A3, mono(B3, gn - gt).tex())} = 0$`,
             '!Teller van hogere graad: ±∞; zelfde graad: quotiënt van de hoogstegraadscoëfficiënten; noemer van hogere graad: 0.',
         ],
     };
@@ -1404,7 +1404,7 @@ G('lim-asymptoot', 'lim', 2, 'Asymptoten van een rationale functie', r => herhaa
         stappen: [
             L`Nulwaarde noemer: $${n.tex()} = 0 \iff x = ${VA.tex()}$ en de teller is daar $${t.at(VA).tex()} \neq 0$.`,
             L`!V.A.: $x = ${VA.tex()}$`,
-            L`$${limTex(PLUSINF.replace('+', '\\pm '))} ${fr(t.tex(), n.tex())} \overset{\text{H.T.}}{=} ${limTex(PLUSINF.replace('+', '\\pm '))} ${fr(coefTex(p) + 'x', coefTex(c) + 'x')} = ${HA.tex()}$`,
+            L`$${limTex(PLUSINF.replace('+', '\\pm '))} ${fr(t.tex(), n.tex())} \overset{\text{H.G.}}{=} ${limTex(PLUSINF.replace('+', '\\pm '))} ${fr(coefTex(p) + 'x', coefTex(c) + 'x')} = ${HA.tex()}$`,
             L`!H.A.: $y = ${HA.tex()}$`,
             L`Net rechts van $${VA.tex()}$: teller $\approx ${t.at(VA).tex()}$ en de noemer is ${Math.sign(c) > 0 ? 'positief' : 'negatief'}, dus RL $= ${infTex(RL)}$.`,
         ],
@@ -3688,7 +3688,7 @@ const THEORIE = {
         { titel: 'Limieten berekenen: eerst invullen', html: L`<ol><li><b>Invullen</b> geeft een getal: dat is de limiet. Bv. $\lim\limits_{x \to 5}(5x - 2) = 23$.</li>
 <li><b>$\frac{0}{0}$</b> is een onbepaaldheid: ontbind teller en noemer (merkwaardig product, som-product of Horner) en schrap de gemeenschappelijke factor. Bv. $\lim\limits_{x \to 2}\dfrac{x^2 - 4}{x - 2} = \lim\limits_{x \to 2}\dfrac{(x-2)(x+2)}{x-2} = 4$. De grafiek heeft dan een <b>gat (perforatie)</b>.</li>
 <li><b>$\frac{\text{getal}}{0}$</b>: de limiet is $\pm\infty$. Maak een tekentabel van teller en noemer om LL en RL te bepalen. De grafiek heeft dan een <b>verticale asymptoot</b>.</li></ol>`, gens: ['lim-invullen', 'lim-00', 'lim-getalnul', 'lim-horner'] },
-        { titel: 'Gedrag op oneindig en asymptoten', html: L`<p>Voor $x \to \pm\infty$ hou je bij een veelterm of rationale functie enkel de <b>hoogstegraadstermen</b> (H.T.) over.</p>
+        { titel: 'Gedrag op oneindig en asymptoten', html: L`<p>Voor $x \to \pm\infty$ hou je bij een veelterm of rationale functie enkel de <b>hoogstegraadstermen</b> (H.G.) over.</p>
 <ul><li>graad teller &gt; graad noemer: $\pm\infty$</li><li>graad teller = graad noemer: quotiënt van de hoogstegraadscoëfficiënten</li><li>graad teller &lt; graad noemer: $0$</li></ul>
 <div class="formule-kader">V.A. $x = a$ $\iff \lim\limits_{x \to a} f(x) = \pm\infty$ $\qquad$ H.A. $y = b$ $\iff \lim\limits_{x \to \pm\infty} f(x) = b$</div>
 <p>Een exponentiële functie $f(x) = a^x + c$ heeft de H.A. $y = c$.</p>`, gens: ['lim-oneindig', 'lim-asymptoot', 'lim-exp'] },
