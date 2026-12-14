@@ -1260,7 +1260,7 @@ function toonDuel(melding) {
   duelStart('leerling', null, null);
   scherm().innerHTML = duelKader(`<h1>⚔️ 1v1-toernooi</h1>
     <div class="kaart ex"><p>Vraag de sessiecode aan je leerkracht. Jullie krijgen in elk duel <b>dezelfde vragen</b>. Wie eerst het doel haalt, wint. Fout? Dan wacht je 2 seconden.</p>
-    ${code === 'ANON' ? '<div class="feedback nok">Meld je eerst aan met je leerlingcode in het portaal.</div>' : `<p>Jouw code: <b>${esc(code)}</b></p>
+    ${code === 'ANON' ? '<div class="feedback nok">Meld je eerst aan met je leerlingcode in het portaal.</div>' : `<p>Jouw code: <b>${esc(code)}</b><br><small>De anderen zien ze zonder de laatste 3 cijfers.</small></p>
     <div class="rij"><input id="sessie" class="antw duelcode" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="SESSIE" onkeydown="if(event.key==='Enter')duelAanmelden()"><button class="knop rood" onclick="duelAanmelden()">Doe mee</button></div>`}
     <div id="duelfb">${melding ? `<div class="feedback info">${esc(melding)}</div>` : ''}</div></div>
     <div class="rij"><button class="knop licht klein" onclick="duelKijk()">👀 Schema volgen</button><button class="knop licht klein" onclick="toonLeraar()">Leerkracht</button></div>`);
@@ -1290,7 +1290,7 @@ function duelVerlaat() {
 /* ---------- schema ---------- */
 function rondeNaam(ronde, rondes) { return ['Finale', 'Halve finale', 'Kwartfinale', 'Achtste finale', '16de finale', '32ste finale'][rondes - ronde] || 'Ronde ' + ronde; }
 function schemaHtml(t, beheer) {
-  const ik = D.rol === 'leerling' ? codeNu() : null;
+  const ik = D.rol === 'leerling' ? D.t.mij : null;   // schuilnaam: code zonder de laatste cijfers
   const speler = (d, n) => {
     const c = d['speler' + n], score = d['score' + n];
     if (!c) return `<div class="bs leeg">${d.ronde === 1 ? 'vrijgeleide' : '…'}</div>`;
@@ -1315,7 +1315,7 @@ const uitgeschakeldIn = (t, code) => t.duels.find(d => d.soort === 'schema' && d
 function duelTeken() {
   if (D.rol === 'leraar') { tekenLeraar(); return; }
   if (D.rol === 'kijker') { duelZet('kijk:' + JSON.stringify([D.t.status, D.t.duels, D.t.deelnemers]), () => duelKader(kijkHtml(D.t), '👀 Schema volgen')); return; }
-  const t = D.t, ik = codeNu();
+  const t = D.t, ik = t.mij;
   if (!t.ik) { try { localStorage.removeItem(duelSleutelNaam()); } catch (e) { } toonDuel('Je bent vrijgegeven of verwijderd. Vul de sessiecode opnieuw in.'); return; }
   const mijn = t.duels.find(d => (d.speler1 === ik || d.speler2 === ik) && (d.status === 'gereed' || d.status === 'bezig'));
   /* net afgelopen duel: eerst het resultaat tonen */
