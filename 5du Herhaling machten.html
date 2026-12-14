@@ -1129,8 +1129,28 @@ function zelftest() {
   console.log('Zelftest:', pr.length ? pr.slice(0, 40) : '0 problemen'); return pr;
 }
 
+/* Koppeling van deze app met de gedeelde toernooimotor (portaal-tools\\toernooi). */
+function metRNG(rng, f) { const oud = RNG; RNG = rng; try { return f(); } finally { RNG = oud; } }
+const ONDERWERP = {
+  id: 'machten',   // zelfde id als in toernooi\\onderwerpen.json
+  /* vraag k van een duel: voor beide spelers dezelfde */
+  vraag(duelId, k) {
+    const volgorde = metRNG(maakSeededRandom(duelId), () => schud(GENS));
+    return metRNG(maakSeededRandom(duelId + ':' + k), () => maakVraag(volgorde[k % volgorde.length]));
+  },
+  /* de vraagkaart met een invoerveld met id "antw" */
+  kaart(q, k) {
+    return `<div class="kaart ${q.soort === 'getal' ? 'h1' : 'h3'}"><div class="werkvorm">Vraag ${k + 1} · ${q.soort === 'getal' ? 'reken uit' : 'positieve exponenten'}</div><div class="opgave">${M(T(q.q) + '=\\;?', true)}</div>${invoerBlok('antw', q.soort === 'getal' ? 'bv. 1/8' : 'bv. (3q)/(p^2)')}</div>`;
+  },
+  /* { st: 'juist' | 'fout' | 'vorm' | 'leeg' | 'onleesbaar', msg, ant } */
+  controleer: (q, tekst) => beoordeel(tekst, q.soort, q.a),
+  log(q, ok, eersteFout) {
+    logO('duel', ok, ok ? null : 'fout_antwoord', { oef: q.gid, m: 'duel', opg: opgTex(T(q.q)), ...(ok ? {} : { ant: String(eersteFout).slice(0, 60), jst: opgTex(T(q.a)) }) });
+  },
+};
+
 /* =====================================================================
-   1v1-TOERNOOI (14/12/2026). Database: portaal-tools\supabase_duel.sql.
+   1v1-TOERNOOI (14/12/2026): gedeelde motor voor alle apps. Zie LEESMIJ.md in deze map. Elke app levert ONDERWERP.
    Twee spelvormen: 'knockout' en 'iedereen' (verliezers spelen verder in een troostronde).
    Beide spelers krijgen dezelfde vragen: de willekeur hangt af van duel-id + vraagnummer.
    ===================================================================== */
@@ -1177,12 +1197,6 @@ function maakSeededRandom(tekst) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function metRNG(rng, f) { const oud = RNG; RNG = rng; try { return f(); } finally { RNG = oud; } }
-function duelVraag(duelId, k) {
-  const volgorde = metRNG(maakSeededRandom(duelId), () => schud(GENS));
-  return metRNG(maakSeededRandom(duelId + ':' + k), () => maakVraag(volgorde[k % volgorde.length]));
-}
-
 /* ---------- verbinding ---------- */
 async function duelRpc(naam, args, token) {
   const res = await fetch(`${DUEL_URL}/rest/v1/rpc/${naam}`, {
@@ -1214,7 +1228,7 @@ const Leraar = {
 
 /* ---------- toestand van dit scherm ---------- */
 let D = null, duelGen = 0;
-const duelSleutelNaam = () => 'duel5du_' + codeNu();
+const duelSleutelNaam = () => 'duel_' + ONDERWERP.id + '_' + codeNu();
 function duelBewaard() { try { return JSON.parse(localStorage.getItem(duelSleutelNaam()) || 'null'); } catch (e) { return null; } }
 
 function duelStart(rol, sessie, sleutel) {
@@ -1269,8 +1283,8 @@ async function duelAanmelden() {
   const sessie = document.getElementById('sessie').value.trim().toUpperCase(), fb = document.getElementById('duelfb');
   if (sessie.length !== 5) { fb.innerHTML = '<div class="feedback info">Een sessiecode heeft 5 tekens.</div>'; return; }
   try {
-    const r = await duelRpc('duel_aanmelden', { p_sessie: sessie, p_code: codeNu() });
-    const fouten = { code: 'Je leerlingcode klopt niet.', sessie: 'Deze sessiecode bestaat niet.', bezet: 'Jouw code doet al mee (op een ander toestel?). Vraag je leerkracht om je vrij te geven.', gestart: 'Dit toernooi is al gestart. Je kan wel het schema volgen.', vol: 'Dit toernooi is vol.' };
+    const r = await duelRpc('duel_aanmelden', { p_sessie: sessie, p_code: codeNu(), p_onderwerp: ONDERWERP.id });
+    const fouten = { code: 'Je leerlingcode klopt niet.', sessie: 'Deze sessiecode bestaat niet.', bezet: 'Jouw code doet al mee (op een ander toestel?). Vraag je leerkracht om je vrij te geven.', gestart: 'Dit toernooi is al gestart. Je kan wel het schema volgen.', vol: 'Dit toernooi is vol.', onderwerp: 'Deze sessiecode hoort bij een toernooi over andere leerstof. Open de app die je leerkracht noemt.' };
     if (r.fout) { fb.innerHTML = `<div class="feedback nok">${fouten[r.fout] || 'Dat lukte niet.'}</div>`; return; }
     localStorage.setItem(duelSleutelNaam(), JSON.stringify({ sessie, sleutel: r.sleutel }));
     toonDuel();
@@ -1404,22 +1418,21 @@ function duelKlok() {
   if (knop) { const w = Math.ceil((D.koel - Date.now()) / 1000); knop.disabled = w > 0 || D.zend; knop.textContent = w > 0 ? `Wacht ${w} s` : 'Controleer'; }
 }
 function toonDuelVraag() {
-  D.k = D.score; D.vraag = duelVraag(D.duelId, D.k); D.fouten = 0; D.eersteFout = null;
+  D.k = D.score; D.vraag = ONDERWERP.vraag(D.duelId, D.k); D.fouten = 0; D.eersteFout = null;
   try { WiskundeTracker.resetOpgaveTimer(); } catch (e) { }
-  const q = D.vraag, blok = document.getElementById('vraagblok'); if (!blok) return;
-  blok.innerHTML = `<div class="kaart ${q.soort === 'getal' ? 'h1' : 'h3'}"><div class="werkvorm">Vraag ${D.k + 1} · ${q.soort === 'getal' ? 'reken uit' : 'positieve exponenten'}</div><div class="opgave">${M(T(q.q) + '=\\;?', true)}</div>
-    ${invoerBlok('antw', q.soort === 'getal' ? 'bv. 1/8' : 'bv. (3q)/(p^2)')}<div class="acties"><button class="knop" id="duelknop" onclick="duelControleer()">Controleer</button></div><div id="fb"></div></div>`;
+  const blok = document.getElementById('vraagblok'); if (!blok) return;
+  blok.innerHTML = ONDERWERP.kaart(D.vraag, D.k) + '<div class="acties"><button class="knop" id="duelknop" onclick="duelControleer()">Controleer</button></div><div id="fb"></div>';
   ST.enter = () => duelControleer(); const el = document.getElementById('antw'); if (el) el.focus();
 }
 async function duelControleer() {
   const d = D, q = d.vraag, fb = document.getElementById('fb'), el = document.getElementById('antw');
   if (!q || !el || d.zend || Date.now() < d.koel) return;
-  const r = beoordeel(el.value, q.soort, q.a);
+  const r = ONDERWERP.controleer(q, el.value);
   if (r.st === 'leeg' || r.st === 'onleesbaar' || r.st === 'vorm') { fb.innerHTML = `<div class="feedback info">${r.st === 'vorm' ? '<b>Bijna!</b> ' : ''}${esc(r.msg)}</div>`; return; }
   if (r.st === 'fout') { d.koel = Date.now() + 2000; d.fouten++; if (!d.eersteFout) d.eersteFout = r.ant; SoundFX.fout(); fb.innerHTML = `<div class="feedback nok">${esc(r.msg)}</div>`; return; }
   d.zend = true; fb.innerHTML = '<div class="feedback ok">✅ Juist!</div>';
   const ok = !d.fouten;
-  logO('duel', ok, ok ? null : 'fout_antwoord', { oef: q.gid, m: 'duel', opg: opgTex(T(q.q)), ...(ok ? {} : { ant: String(d.eersteFout).slice(0, 60), jst: opgTex(T(q.a)) }) });
+  try { ONDERWERP.log(q, ok, d.eersteFout); } catch (e) { }
   const stuur = async () => {
     try {
       const gelukt = await duelRpc('duel_punt', { p_duel: d.duelId, p_code: codeNu(), p_sleutel: d.sleutel, p_vraag: d.k });
@@ -1469,7 +1482,7 @@ async function leraarDoe(naam, args) {
   catch (e) { alert(e.status === 403 || e.status === 401 ? 'Dit account mag geen toernooien beheren. Meld opnieuw aan.' : 'Dat lukte niet: ' + e.message); return null; }
 }
 async function leraarMaak() {
-  const r = await leraarDoe('duel_maak', { p_soort: document.querySelector('input[name=soort]:checked').value, p_doel: +document.getElementById('doel').value });
+  const r = await leraarDoe('duel_maak', { p_soort: document.querySelector('input[name=soort]:checked').value, p_doel: +document.getElementById('doel').value, p_onderwerp: ONDERWERP.id });
   if (r && r.sessie) leraarOpen(r.sessie);
 }
 function leraarBeslis(id, code) { if (confirm(code + ' laten winnen?')) leraarDoe('duel_beslis', { p_duel: id, p_winnaar: code }); }
