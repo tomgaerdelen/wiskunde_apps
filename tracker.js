@@ -339,7 +339,11 @@ window.WiskundeTracker = (function () {
     }
   }
 
+  // Een aangemelde leerkracht (portaal of toernooischerm) wordt niet gelogd en krijgt geen codevenster
+  function leraarSessie() { try { return !!sessionStorage.getItem("duel_leraar"); } catch (e) { return false; } }
+
   async function verstuurLog(payload, bijAfsluiten = false) {
+    if (leraarSessie()) return;
     const gecontroleerd = await valideerOpgeslagenCode();
     if (!gecontroleerd) return;
 
@@ -453,7 +457,7 @@ window.WiskundeTracker = (function () {
       const start = () => {
         updateStatusBadge();
         valideerOpgeslagenCode().then(ok => {
-          if (!ok && !document.getElementById("wisk-auth-overlay")) {
+          if (!ok && !leraarSessie() && location.hash !== "#leraar" && !document.getElementById("wisk-auth-overlay")) {
             toonCodeModal(false);
           }
         });
