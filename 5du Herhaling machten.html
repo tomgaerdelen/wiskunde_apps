@@ -1207,25 +1207,6 @@ async function duelRpc(naam, args, token) {
   if (!res.ok) { const f = new Error((data && data.message) || 'fout ' + res.status); f.status = res.status; throw f; }
   return data;
 }
-const Leraar = {
-  lees() { try { return JSON.parse(sessionStorage.getItem('duel_leraar') || 'null'); } catch (e) { return null; } },
-  bewaar(d) { sessionStorage.setItem('duel_leraar', JSON.stringify({ a: d.access_token, r: d.refresh_token })); },
-  async token(soort, body) {
-    const res = await fetch(`${DUEL_URL}/auth/v1/token?grant_type=${soort}`, { method: 'POST', headers: { apikey: DUEL_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!res.ok) throw new Error('Aanmelden mislukt.');
-    Leraar.bewaar(await res.json());
-  },
-  async rpc(naam, args) {
-    const s = Leraar.lees(); if (!s) throw new Error('Niet aangemeld.');
-    try { return await duelRpc(naam, args, s.a); }
-    catch (e) {
-      if (e.status !== 401) throw e;
-      await Leraar.token('refresh_token', { refresh_token: s.r });
-      return duelRpc(naam, args, Leraar.lees().a);
-    }
-  },
-};
-
 /* ---------- toestand van dit scherm ---------- */
 let D = null, duelGen = 0;
 const duelSleutelNaam = () => 'duel_' + ONDERWERP.id + '_' + codeNu();
@@ -1277,7 +1258,7 @@ function toonDuel(melding) {
     ${code === 'ANON' ? '<div class="feedback nok">Meld je eerst aan met je leerlingcode in het portaal.</div>' : `<p>Jouw code: <b>${esc(code)}</b><br><small>De anderen zien ze zonder de laatste 3 cijfers.</small></p>
     <div class="rij"><input id="sessie" class="antw duelcode" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="SESSIE" onkeydown="if(event.key==='Enter')duelAanmelden()"><button class="knop rood" onclick="duelAanmelden()">Doe mee</button></div>`}
     <div id="duelfb">${melding ? `<div class="feedback info">${esc(melding)}</div>` : ''}</div></div>
-    <div class="rij"><button class="knop licht klein" onclick="duelKijk()">👀 Schema volgen</button><button class="knop licht klein" onclick="toonLeraar()">Leerkracht</button></div>`);
+    <div class="rij"><button class="knop licht klein" onclick="duelKijk()">👀 Schema volgen</button></div>`);
 }
 async function duelAanmelden() {
   const sessie = document.getElementById('sessie').value.trim().toUpperCase(), fb = document.getElementById('duelfb');
@@ -1451,65 +1432,8 @@ function confetti() {
   document.body.appendChild(laag); setTimeout(() => laag.remove(), 5500);
 }
 
-/* ---------- leerkracht ---------- */
-function toonLeraar(melding) {
-  if (!Leraar.lees()) {
-    duelStart('leraar', null, null);
-    scherm().innerHTML = duelKader(`<h1>Leerkracht</h1><form class="kaart" onsubmit="leraarAanmelden(event)"><p class="sub">Aanmelden met je leerkrachtaccount. Je blijft aangemeld tot je dit tabblad sluit.</p>
-      <p><input id="lmail" class="antw" type="text" autocomplete="username" autocapitalize="off" placeholder="gebruikersnaam" required></p><p><input id="lww" class="antw" type="password" autocomplete="current-password" placeholder="wachtwoord" required></p>
-      <button class="knop" type="submit">Aanmelden</button><div id="duelfb">${melding ? `<div class="feedback info">${esc(melding)}</div>` : ''}</div></form>`, 'Leerkracht');
-    return;
-  }
-  const sessie = sessionStorage.getItem('duel_leraar_sessie');
-  duelStart('leraar', sessie && !melding ? sessie : null, null);
-  if (D.sessie) { scherm().innerHTML = duelKader('<div class="kaart">Even verbinden…</div>', 'Leerkracht'); duelHaal(); return; }
-  scherm().innerHTML = duelKader(`<h1>Nieuw toernooi</h1><div class="kaart ex">
-    <p><label><input type="radio" name="soort" value="iedereen" checked> <b>Niemand valt stil</b>: knock-out, verliezers spelen verder in een troostronde</label><br>
-    <label><input type="radio" name="soort" value="knockout"> <b>Zuivere knock-out</b>: wie verliest, kijkt toe of oefent vrij</label></p>
-    <p>Eerst aan <select id="doel"><option>3</option><option selected>5</option><option>7</option></select> juiste antwoorden</p>
-    <button class="knop rood" onclick="leraarMaak()">Maak toernooi</button><div id="duelfb">${melding ? `<div class="feedback info">${esc(melding)}</div>` : ''}</div></div>
-    <div class="kaart"><div class="rij"><input id="sessie" class="antw duelcode" maxlength="5" placeholder="SESSIE"><button class="knop licht" onclick="leraarOpen(document.getElementById('sessie').value)">Bestaand toernooi openen</button><button class="knop licht" onclick="sessionStorage.removeItem('duel_leraar');toonLeraar()">Afmelden</button></div></div>`, 'Leerkracht');
-}
-async function leraarAanmelden(e) {
-  e.preventDefault();
-  const naam = document.getElementById('lmail').value.trim(), email = naam.includes('@') ? naam : naam.toLowerCase() + '@example.com';
-  try { await Leraar.token('password', { email, password: document.getElementById('lww').value }); sessionStorage.setItem('leraar_naam', naam.split('@')[0].toUpperCase()); toonLeraar(); }
-  catch (f) { document.getElementById('duelfb').innerHTML = `<div class="feedback nok">${esc(f.message)}</div>`; }
-}
-function leraarOpen(sessie) { sessie = String(sessie || '').trim().toUpperCase(); if (sessie.length !== 5) return; sessionStorage.setItem('duel_leraar_sessie', sessie); toonLeraar(); }
-async function leraarDoe(naam, args) {
-  try { const r = await Leraar.rpc(naam, args); if (D) D.poll = 0; return r === null ? true : r; }
-  catch (e) { alert(e.status === 403 || e.status === 401 ? 'Dit account mag geen toernooien beheren. Meld opnieuw aan.' : 'Dat lukte niet: ' + e.message); return null; }
-}
-async function leraarMaak() {
-  const r = await leraarDoe('duel_maak', { p_soort: document.querySelector('input[name=soort]:checked').value, p_doel: +document.getElementById('doel').value, p_onderwerp: ONDERWERP.id });
-  if (r && r.sessie) leraarOpen(r.sessie);
-}
-function leraarBeslis(id, code) { if (confirm(code + ' laten winnen?')) leraarDoe('duel_beslis', { p_duel: id, p_winnaar: code }); }
-function leraarVrij(code) { if (D.t.status === 'lobby' ? confirm(code + ' uit de lobby verwijderen?') : confirm(code + ' vrijgeven om opnieuw aan te melden (bv. op een ander toestel)?')) leraarDoe('duel_vrijgeven', { p_tid: D.t.id, p_code: code }); }
-function leraarStart() { leraarDoe('duel_start', { p_tid: D.t.id }); }
-async function leraarWis() {
-  if (D.t.status !== 'afgelopen' && !confirm('Dit toernooi stoppen en wissen?')) return;
-  if (await leraarDoe('duel_wis', { p_tid: D.t.id })) { sessionStorage.removeItem('duel_leraar_sessie'); toonLeraar(); }
-}
-function tekenLeraar() {
-  const t = D.t;
-  if (D.feest !== t.kampioen && t.kampioen) { D.feest = t.kampioen; confetti(); SoundFX.finale(); }
-  duelZet('leraar:' + D.beheer + JSON.stringify([t.status, t.duels, t.deelnemers]), () => {
-    let h = `<div class="kaart" style="text-align:center"><div class="werkvorm">Sessiecode · ${t.soort === 'iedereen' ? 'niemand valt stil' : 'knock-out'} · eerst aan ${t.doel}</div><div class="sessiegroot">${esc(t.sessie)}</div>`;
-    const chips = verwijder => t.deelnemers.map(p => `<span class="chip">${esc(p.code)}${verwijder ? ` <button class="x" title="vrijgeven of verwijderen" onclick="leraarVrij('${esc(p.code)}')">✕</button>` : ''}</span>`).join('');
-    if (t.status === 'lobby') return duelKader(h + `<p>${chips(true) || 'Wachten op leerlingen…'}</p><p class="sub">${t.deelnemers.length} in de lobby</p><div class="acties" style="justify-content:center"><button class="knop rood groot" ${t.deelnemers.length < 2 ? 'disabled' : ''} onclick="leraarStart()">Start toernooi</button><button class="knop licht" onclick="leraarWis()">Annuleren</button></div></div>`, 'Leerkracht');
-    h += `<div class="acties" style="justify-content:center"><button class="knop licht klein" onclick="D.beheer=!D.beheer;D.key='';duelTeken()">${D.beheer ? 'Beheer verbergen' : 'Beheer'}</button><button class="knop licht klein" onclick="leraarWis()">${t.status === 'afgelopen' ? 'Nieuw toernooi' : 'Stoppen en wissen'}</button></div>`;
-    if (D.beheer) h += `<p class="sub">Knop "wint" beslist een vastgelopen duel. ✕ geeft een leerling vrij om opnieuw aan te melden.</p><p>${chips(true)}</p>`;
-    h += '</div>';
-    if (t.kampioen) h += `<div class="kaart ex" style="text-align:center"><div class="grote-score">🏆 ${esc(t.kampioen)}</div><p>wint het toernooi!</p></div>`;
-    return duelKader(h + schemaHtml(t, D.beheer), 'Leerkracht');
-  });
-}
-
 
 toonStart();
-if (location.hash === '#leraar') toonLeraar();   // apart leerkrachtscherm (knop op het portaal)
 </script>
 <script src="tracker.js"></script>
 <script>
