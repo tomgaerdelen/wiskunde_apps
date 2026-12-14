@@ -434,24 +434,7 @@
       <button id="modal-annuleer" class="btn-cancel" onclick="sluitCodeModal()">Annuleren</button>
       <button class="btn-save" onclick="bewaarLeerling()">Opslaan</button>
     </div>
-    <p style="margin:14px 0 0;text-align:center"><a href="#" onclick="openLeraarModal();return false" style="color:var(--muted);font-size:.85rem">👩‍🏫 Aanmelden als leerkracht</a></p>
   </div>
-</div>
-
-<div id="leraar-modal" class="modal-overlay">
-  <form class="modal-box" onsubmit="leraarAanmelden(event)">
-    <h2>Aanmelden als leerkracht</h2>
-    <p>Je blijft aangemeld tot je dit tabblad sluit.</p>
-    <label for="leraar-naam">Gebruikersnaam</label>
-    <input id="leraar-naam" type="text" autocomplete="username" autocapitalize="off" required />
-    <label for="leraar-ww">Wachtwoord</label>
-    <input id="leraar-ww" type="password" autocomplete="current-password" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem" />
-    <div id="leraar-fout" class="modal-error"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" onclick="sluitLeraarModal()">Annuleren</button>
-      <button type="submit" class="btn-save">Aanmelden</button>
-    </div>
-  </form>
 </div>
 
 <script>
@@ -508,7 +491,7 @@ const APPS = [
     "titel": "Herhaling 2de graad: rekenregels machten",
     "beschrijving": "Frisk de rekenregels voor machten op: theorie, interactief leren, 20 oefeningen met uitwerking, een toets en een 1v1-toernooi.",
     "bestand": "5du Herhaling machten.html",
-    "versie": "1.5",
+    "versie": "1.6",
     "nieuw": false,
     "onderdeel": "Herhaling",
     "klassen": [
@@ -822,63 +805,7 @@ async function vindKlasVoorCode(code) {
   return "";
 }
 
-/* ---------- leerkracht: aanmelden met een echt account (geen wachtwoord in deze pagina) ---------- */
-const LERAAR_URL = "https://jscqyywfvjipgodhfvuv.supabase.co/auth/v1/token?grant_type=password";
-const LERAAR_SLEUTEL = "sb_publishable_O_SPCiTTcGwRXzkXROZrlg_yFz4O_5O"; // publieke sleutel, zoals in tracker.js
-function isLeraar() { try { return !!sessionStorage.getItem("duel_leraar"); } catch (e) { return false; } }
-function openLeraarModal() {
-  document.getElementById("leraar-fout").style.display = "none";
-  document.getElementById("code-modal").classList.remove("open");
-  document.getElementById("leraar-modal").classList.add("open");
-  document.getElementById("leraar-naam").focus();
-}
-function sluitLeraarModal() {
-  document.getElementById("leraar-modal").classList.remove("open");
-  if (!localStorage.getItem("wisk_leerling_code")) openCodeModal(false);
-}
-async function leraarAanmelden(e) {
-  e.preventDefault();
-  const naam = document.getElementById("leraar-naam").value.trim(), veld = document.getElementById("leraar-ww"), fout = document.getElementById("leraar-fout");
-  const email = naam.includes("@") ? naam : naam.toLowerCase() + "@example.com";
-  try {
-    const res = await fetch(LERAAR_URL, { method: "POST", headers: { apikey: LERAAR_SLEUTEL, "Content-Type": "application/json" }, body: JSON.stringify({ email, password: veld.value }) });
-    if (!res.ok) throw new Error("Gebruikersnaam of wachtwoord klopt niet.");
-    const d = await res.json();
-    sessionStorage.setItem("duel_leraar", JSON.stringify({ a: d.access_token, r: d.refresh_token }));
-    sessionStorage.setItem("leraar_naam", naam.split("@")[0].toUpperCase());
-    veld.value = "";
-    window.location.reload();
-  } catch (f) {
-    fout.textContent = f.message === "Failed to fetch" ? "Geen verbinding." : f.message;
-    fout.style.display = "block";
-  }
-}
-function leraarAfmelden() {
-  sessionStorage.removeItem("duel_leraar"); sessionStorage.removeItem("leraar_naam"); sessionStorage.removeItem("duel_leraar_sessie");
-  window.location.reload();
-}
-function toonLeraarStand() {
-  heeftAlleKlassenToegang = true;
-  geselecteerdeKlas = "alle klassen";
-  updateHeaderStatus();
-  const knop = document.querySelector(".user-pill button");
-  knop.textContent = "Afmelden"; knop.onclick = leraarAfmelden;
-  const balk = document.createElement("a");
-  balk.href = "5du%20Herhaling%20machten.html#leraar";
-  balk.className = "open-btn";
-  balk.style.cssText = "display:block;margin:0 0 20px;padding:16px;font-size:1.1rem;background:linear-gradient(100deg,#e11d48,#7c3aed)";
-  balk.textContent = "⚔️ Toernooischerm leerkracht →";
-  document.querySelector("main").prepend(balk);
-  renderKlassen();
-  renderApps();
-}
-
 function updateHeaderStatus() {
-  if (isLeraar()) {
-    const t = document.getElementById("status-tekst");
-    t.textContent = "👩‍🏫 Leerkracht " + (sessionStorage.getItem("leraar_naam") || "");
-    return;
-  }
   const code = localStorage.getItem("wisk_leerling_code") || "";
   const klas = localStorage.getItem("wisk_leerling_klas") || "";
   const el = document.getElementById("status-tekst");
@@ -931,7 +858,7 @@ function renderKlassen() {
 function kiesKlas(klasId) {
   if (!heeftAlleKlassenToegang) return;
   geselecteerdeKlas = klasId;
-  if (!isLeraar()) localStorage.setItem("wisk_leerling_klas", klasId);
+  localStorage.setItem("wisk_leerling_klas", klasId);
   updateHeaderStatus();
   renderKlassen();
   renderApps();
@@ -1053,7 +980,6 @@ async function bewaarLeerling() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
-  if (isLeraar()) { toonLeraarStand(); return; }
   const opgeslagenCode = (localStorage.getItem("wisk_leerling_code") || "").trim().toUpperCase();
   if (opgeslagenCode && Array.isArray(GELDIGE_CODES) && GELDIGE_CODES.length > 0) {
     const gekoppeldeKlas = await vindKlasVoorCode(opgeslagenCode);
