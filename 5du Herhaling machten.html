@@ -1442,8 +1442,8 @@ function confetti() {
 function toonLeraar(melding) {
   if (!Leraar.lees()) {
     duelStart('leraar', null, null);
-    scherm().innerHTML = duelKader(`<h1>Leerkracht</h1><form class="kaart" onsubmit="leraarAanmelden(event)"><p class="sub">Aanmelden met je leerkrachtaccount (hetzelfde als op het dashboard). Je blijft aangemeld tot je dit tabblad sluit.</p>
-      <p><input id="lmail" class="antw" type="email" autocomplete="username" placeholder="e-mailadres" required></p><p><input id="lww" class="antw" type="password" autocomplete="current-password" placeholder="wachtwoord" required></p>
+    scherm().innerHTML = duelKader(`<h1>Leerkracht</h1><form class="kaart" onsubmit="leraarAanmelden(event)"><p class="sub">Aanmelden met je leerkrachtaccount. Je blijft aangemeld tot je dit tabblad sluit.</p>
+      <p><input id="lmail" class="antw" type="text" autocomplete="username" autocapitalize="off" placeholder="gebruikersnaam" required></p><p><input id="lww" class="antw" type="password" autocomplete="current-password" placeholder="wachtwoord" required></p>
       <button class="knop" type="submit">Aanmelden</button><div id="duelfb">${melding ? `<div class="feedback info">${esc(melding)}</div>` : ''}</div></form>`, 'Leerkracht');
     return;
   }
@@ -1459,7 +1459,8 @@ function toonLeraar(melding) {
 }
 async function leraarAanmelden(e) {
   e.preventDefault();
-  try { await Leraar.token('password', { email: document.getElementById('lmail').value.trim(), password: document.getElementById('lww').value }); toonLeraar(); }
+  const naam = document.getElementById('lmail').value.trim(), email = naam.includes('@') ? naam : naam.toLowerCase() + '@example.com';
+  try { await Leraar.token('password', { email, password: document.getElementById('lww').value }); sessionStorage.setItem('leraar_naam', naam.split('@')[0].toUpperCase()); toonLeraar(); }
   catch (f) { document.getElementById('duelfb').innerHTML = `<div class="feedback nok">${esc(f.message)}</div>`; }
 }
 function leraarOpen(sessie) { sessie = String(sessie || '').trim().toUpperCase(); if (sessie.length !== 5) return; sessionStorage.setItem('duel_leraar_sessie', sessie); toonLeraar(); }
@@ -1495,6 +1496,7 @@ function tekenLeraar() {
 
 
 toonStart();
+if (location.hash === '#leraar') toonLeraar();   // apart leerkrachtscherm (knop op het portaal)
 </script>
 <script src="tracker.js"></script>
 <script>
