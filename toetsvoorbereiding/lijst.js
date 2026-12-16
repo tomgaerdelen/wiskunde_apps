@@ -9,4 +9,16 @@ window.TV_LIJST = {"6doSW": [
   {id:"SO14", titel:"SO 8 Basisbegrippen statistiek", leerstof:"Populatie, steekproef, variabele, steekproefvariabiliteit, een vertekende steekproef herkennen, samenhang of causaliteit, en een experiment met een controlegroep.", v:"1.0", sem:2, open:"2026-12-10", n:5, pt:12},
   {id:"SO15", titel:"SO 9 De normale verdeling", leerstof:"Normaliteit nagaan, kansen en grenzen met GeoGebra, een kans met de tabel, een nieuw gemiddelde via Z en z-scores vergelijken.", v:"1.0", sem:2, open:"2026-12-10", n:6, pt:14},
   {id:"SO16", titel:"SO 10 Hypothesetoetsen en betrouwbaarheidsintervallen", leerstof:"Steekproevenverdeling van een gemiddelde en een proportie, hypothesetoetsen voor een proportie en een gemiddelde, en een 95%-betrouwbaarheidsinterval voor een proportie.", v:"1.0", sem:2, open:"2026-12-10", n:5, pt:12}
+],
+ "5doSW": [
+  {id:"SO6", titel:"SO 1 Exponentiële functies en logaritmen", leerstof:"Groeifactoren omvormen, terugrekenen, groeipercentage, exponentiële functie in context, voorschrift uit een grafiek en logaritmen.", v:"1.0", sem:2, open:"2026-12-16", n:6, pt:18},
+  {id:"SO7", titel:"SO 2 Rekenregels logaritmen en exponentiële vergelijkingen", leerstof:"Rekenregels, uitwerken en samenvoegen, toon aan, logaritmische functie uit een grafiek en exponentiële vergelijkingen.", v:"1.0", sem:2, open:"2026-12-16", n:6, pt:16},
+  {id:"SO8", titel:"SO 3 Rijen", leerstof:"Rijen herkennen, rekenkundige en meetkundige rijen in contexten, somteken en sparen.", v:"1.0", sem:2, open:"2026-12-16", n:6, pt:18},
+  {id:"SO9", titel:"SO 4 Herhaling goniometrie en radialen", leerstof:"Verwante hoeken, exacte waarden, graden en radialen en de goniometrische cirkel.", v:"1.0", sem:2, open:"2026-12-16", n:3, pt:10},
+  {id:"SO10", titel:"SO 5 Goniometrische functies en vergelijkingen", leerstof:"Periode en amplitude, standaardvorm, voorschrift uit een grafiek, goniometrische vergelijkingen en een sinusmodel.", v:"1.0", sem:2, open:"2026-12-16", n:5, pt:18},
+  {id:"SO11", titel:"SO 6 Bewerkingen met matrices", leerstof:"Veelvoud, transponeren, matrixproduct, een eigenschap en machten.", v:"1.0", sem:2, open:"2026-12-16", n:3, pt:8},
+  {id:"SO12", titel:"SO 7 Toepassingen op matrices", leerstof:"Matrixproduct in een context, wegenmatrix en Lesliematrix.", v:"1.0", sem:2, open:"2026-12-16", n:3, pt:11},
+  {id:"SO13", titel:"SO 8 Stelsels", leerstof:"Stelsel met de hand, stelsels met GeoGebra en een vraagstuk met meerdere oplossingen.", v:"1.0", sem:2, open:"2026-12-16", n:3, pt:14},
+  {id:"SO14", titel:"SO 9 Rekenen met complexe getallen", leerstof:"Bewerkingen, quotiënten en tweedegraadsvergelijkingen in C.", v:"1.0", sem:2, open:"2026-12-16", n:3, pt:10},
+  {id:"SO15", titel:"SO 10 Goniometrische vorm van complexe getallen", leerstof:"Modulus en argument, rekenen via de goniometrische vorm en terug naar a + bi.", v:"1.0", sem:2, open:"2026-12-16", n:3, pt:11}
 ]};
