@@ -1,6 +1,6 @@
 REM_REGISTREER({
   klas: '6doSW', id: 'SO11', titel: 'SO 5 Partiële integratie',
-  leerstof: 'Partiële integratie: de juiste keuze van u, een bepaalde integraal (eerst zonder grenzen, dan met grenzen), ln met een negatieve macht en een cyclische partiële integratie.', sem: 2, minuten: 30,
+  leerstof: 'Partiële integratie: de juiste keuze van u, een bepaalde integraal (eerst zonder grenzen, dan met grenzen) en een cyclische partiële integratie.', sem: 2, minuten: 30,
   vragen: [
     { id: 'q1', onderwerp: 'Keuze van u', pt: 2,
       opgave: 'Bereken met partiële integratie: $\\displaystyle\\int (x+2)\\,e^{-x}\\,\\mathrm{d}x$',
@@ -21,13 +21,6 @@ REM_REGISTREER({
       tip: 'Stel $u=x$ en $\\mathrm{d}v=\\cos\\dfrac{x}{2}\\,\\mathrm{d}x$, dan is $v=2\\sin\\dfrac{x}{2}$. Vul daarna de grenzen in: $\\sin\\dfrac{\\pi}{2}=1$ en $\\cos\\dfrac{\\pi}{2}=0$.',
       uitwerking: '• Zonder grenzen. Stel $u=x$ en $\\mathrm{d}v=\\cos\\dfrac{x}{2}\\,\\mathrm{d}x$\n$\\mathrm{d}u=\\mathrm{d}x$ en $v=2\\sin\\dfrac{x}{2}$\n$\\displaystyle\\int x\\cos\\dfrac{x}{2}\\,\\mathrm{d}x\\overset{\\text{P.I.}}{=}2x\\sin\\dfrac{x}{2}-2\\int\\sin\\dfrac{x}{2}\\,\\mathrm{d}x$\n$=2x\\sin\\dfrac{x}{2}+4\\cos\\dfrac{x}{2}+c$\n• Met grenzen:\n$\\displaystyle\\int_0^{\\pi}x\\cos\\dfrac{x}{2}\\,\\mathrm{d}x=\\left[2x\\sin\\dfrac{x}{2}+4\\cos\\dfrac{x}{2}\\right]_0^{\\pi}$\n$=\\left(2\\pi\\sin\\dfrac{\\pi}{2}+4\\cos\\dfrac{\\pi}{2}\\right)-\\left(0+4\\cos 0\\right)$\n$=\\left(2\\pi+0\\right)-4$\n$=2\\pi-4$',
       les: 'Een primitieve van $\\cos\\dfrac{x}{2}$ is $2\\sin\\dfrac{x}{2}$ (delen door $\\tfrac{1}{2}$ = maal 2).' },
-    { id: 'q3', onderwerp: 'ln x met een negatieve macht', pt: 2,
-      opgave: 'Bereken met partiële integratie: $\\displaystyle\\int\\dfrac{\\ln x}{x^2}\\,\\mathrm{d}x$',
-      velden: [
-        { type: 'expr', label: '$\\displaystyle\\int\\dfrac{\\ln x}{x^2}\\,\\mathrm{d}x=$', ok: '-ln(x)/x-1/x', plusC: true, dom: [0.3, 3], check: { primVan: 'ln(x)/x^2' }, toon: '$-\\dfrac{\\ln x}{x}-\\dfrac{1}{x}+c$' }
-      ],
-      tip: 'Bij een logaritme is $u=\\ln x$. Neem $\\mathrm{d}v=x^{-2}\\,\\mathrm{d}x$, dan is $v=-x^{-1}=-\\dfrac{1}{x}$.',
-      uitwerking: 'Stel $u=\\ln x$ en $\\mathrm{d}v=x^{-2}\\,\\mathrm{d}x$\n$\\mathrm{d}u=\\dfrac{1}{x}\\,\\mathrm{d}x$ en $v=-\\dfrac{1}{x}$\n$\\displaystyle\\int\\dfrac{\\ln x}{x^2}\\,\\mathrm{d}x\\overset{\\text{P.I.}}{=}-\\dfrac{\\ln x}{x}-\\int\\left(-\\dfrac{1}{x}\\right)\\cdot\\dfrac{1}{x}\\,\\mathrm{d}x$\n$\\displaystyle=-\\dfrac{\\ln x}{x}+\\int x^{-2}\\,\\mathrm{d}x$\n$=-\\dfrac{\\ln x}{x}-\\dfrac{1}{x}+c,\\ c\\in\\text{IR}$' },
     { id: 'q4', onderwerp: 'Cyclische partiële integratie', pt: 4,
       opgave: 'Bereken met twee keer partiële integratie: $I=\\displaystyle\\int e^{3x}\\sin 2x\\,\\mathrm{d}x$',
       velden: [
