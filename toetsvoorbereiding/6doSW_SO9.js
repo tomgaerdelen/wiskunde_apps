@@ -1,16 +1,7 @@
 REM_REGISTREER({
   klas: '6doSW', id: 'SO9', titel: 'SO 3 Ware oppervlakte en oppervlakte tussen krommen',
-  leerstof: 'Ware oppervlakte tussen een grafiek en de x-as met een tekentabel, oppervlakte tussen twee krommen (snijpunten, bovenste − onderste) en met het tekenverloop van een verschilfunctie (exact, zonder GeoGebra).', sem: 2, minuten: 30,
+  leerstof: 'Oppervlakte tussen twee krommen (snijpunten, bovenste − onderste) en ware oppervlakte met het tekenverloop van een verschilfunctie (exact, zonder GeoGebra).', sem: 2, minuten: 30,
   vragen: [
-    { id: 'q1', onderwerp: 'Ware oppervlakte met een tekentabel', pt: 3,
-      opgave: 'Bereken de ware oppervlakte van het gebied tussen de grafiek van $f(x)=3x-x^2$ en de $x$-as op $[0,\\,4]$.',
-      velden: [
-        { type: 'teken', label: 'Tekentabel van $f(x)=3x-x^2$:', x: ['0', '3'], ok: '-0+0-', check: { tekenVan: '3x-x^2' } },
-        { type: 'getal', label: '$A=$', ok: '19/3', check: { waarde: '9/2+11/6' }, hulp: 'Exact: breuken met /.' }
-      ],
-      tip: 'Op $[3,\\,4]$ ligt de grafiek onder de $x$-as: daar zet je een minteken vóór de integraal. Dus $A=\\displaystyle\\int_0^3 f(x)\\,\\mathrm{d}x-\\int_3^4 f(x)\\,\\mathrm{d}x$.',
-      uitwerking: 'Nulwaarden: $3x-x^2=x(3-x)=0\\iff x=0$ of $x=3$.\n$\\begin{array}{c|ccccc}x&&0&&3&\\\\ \\hline f(x)&-&0&+&0&-\\end{array}$\nOp $[0,\\,3]$ ligt de grafiek boven de $x$-as, op $[3,\\,4]$ eronder.\n$A=\\displaystyle\\int_0^3\\left(3x-x^2\\right)\\mathrm{d}x-\\int_3^4\\left(3x-x^2\\right)\\mathrm{d}x$\n$=\\left[\\dfrac{3x^2}{2}-\\dfrac{x^3}{3}\\right]_0^3-\\left[\\dfrac{3x^2}{2}-\\dfrac{x^3}{3}\\right]_3^4$\n$=\\left(\\dfrac{27}{2}-9\\right)-0-\\left(\\left(24-\\dfrac{64}{3}\\right)-\\left(\\dfrac{27}{2}-9\\right)\\right)$\n$=\\dfrac{9}{2}-\\left(\\dfrac{8}{3}-\\dfrac{9}{2}\\right)$\n$=\\dfrac{9}{2}+\\dfrac{11}{6}$\n$=\\dfrac{19}{3}$',
-      les: 'Eén integraal over $[0,\\,4]$ geeft de georiënteerde oppervlakte ($\\tfrac{8}{3}$), niet de ware.' },
     { id: 'q2', onderwerp: 'Parabool en rechte', pt: 3,
       opgave: 'Bereken de oppervlakte van het gebied ingesloten door de parabool $y=4-x^2$ en de rechte $y=x+2$.',
       fig: { x: [-3, 2], y: [-1, 5], krommen: [{ f: '4-x^2' }, { f: 'x+2' }], vlak: [{ f: '4-x^2', g: 'x+2', van: -2, tot: 1 }] },
