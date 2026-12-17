@@ -1254,7 +1254,7 @@ function toonDuel(melding) {
   if (!melding && b && b.sessie) { duelStart('leerling', b.sessie, b.sleutel); scherm().innerHTML = duelKader('<div class="kaart">Even verbinden…</div>'); duelHaal(); return; }
   duelStart('leerling', null, null);
   scherm().innerHTML = duelKader(`<h1>⚔️ 1v1-toernooi</h1>
-    <div class="kaart ex"><p>Vraag de sessiecode aan je leerkracht. Jullie krijgen in elk duel <b>dezelfde vragen</b>. Wie eerst het doel haalt, wint. Fout? Dan wacht je 2 seconden.</p>
+    <div class="kaart ex"><p>Vraag de sessiecode aan je leerkracht. Jullie krijgen in elk duel <b>dezelfde vragen</b>. Wie eerst het doel haalt, wint. Fout? Dan wacht je 5 seconden.</p>
     ${code === 'ANON' ? '<div class="feedback nok">Meld je eerst aan met je leerlingcode in het portaal.</div>' : `<p>Jouw code: <b>${esc(code)}</b><br><small>De anderen zien ze zonder de laatste 3 cijfers.</small></p>
     <div class="rij"><input id="sessie" class="antw duelcode" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="SESSIE" onkeydown="if(event.key==='Enter')duelAanmelden()"><button class="knop rood" onclick="duelAanmelden()">Doe mee</button></div>`}
     <div id="duelfb">${melding ? `<div class="feedback info">${esc(melding)}</div>` : ''}</div></div>
@@ -1410,7 +1410,7 @@ async function duelControleer() {
   if (!q || !el || d.zend || Date.now() < d.koel) return;
   const r = ONDERWERP.controleer(q, el.value);
   if (r.st === 'leeg' || r.st === 'onleesbaar' || r.st === 'vorm') { fb.innerHTML = `<div class="feedback info">${r.st === 'vorm' ? '<b>Bijna!</b> ' : ''}${esc(r.msg)}</div>`; return; }
-  if (r.st === 'fout') { d.koel = Date.now() + 2000; d.fouten++; if (!d.eersteFout) d.eersteFout = r.ant; SoundFX.fout(); fb.innerHTML = `<div class="feedback nok">${esc(r.msg)}</div>`; return; }
+  if (r.st === 'fout') { d.koel = Date.now() + 5000; d.fouten++; if (!d.eersteFout) d.eersteFout = r.ant; SoundFX.fout(); fb.innerHTML = `<div class="feedback nok">${esc(r.msg)}</div>`; return; }
   d.zend = true; fb.innerHTML = '<div class="feedback ok">✅ Juist!</div>';
   const ok = !d.fouten;
   try { ONDERWERP.log(q, ok, d.eersteFout); } catch (e) { }
