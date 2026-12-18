@@ -510,10 +510,10 @@ const OEF = [];
 function oef(id, titel, soort, q, a, regels, tip, st) { OEF.push({ id, titel, soort, q, a, regels, tip, st }); }
 
 /* ----- met getallen ----- */
-oef('ox01', 'Zelfde grondtal vermenigvuldigen', 'getal', '3^2*3^4', '729', 'Zelfde grondtal én vermenigvuldigen: wat doe je met de exponenten? Reken het resultaat daarna uit.', '', [
-  ['3^(2+4)', R`Zelfde grondtal, **vermenigvuldigen**: exponenten optellen. $a^{p}\cdot a^{m}=a^{p+m}$`],
-  ['3^6', 'Tel de exponenten op.'],
-  ['729', R`Reken uit: $3^{6}=3\cdot3\cdot3\cdot3\cdot3\cdot3=729$.`]]);
+oef('ox01', 'Zelfde grondtal vermenigvuldigen', 'getal', '2^4*2^2', '64', 'Zelfde grondtal én vermenigvuldigen: wat doe je met de exponenten? Reken het resultaat daarna uit.', '', [
+  ['2^(4+2)', R`Zelfde grondtal, **vermenigvuldigen**: exponenten optellen. $a^{p}\cdot a^{m}=a^{p+m}$`],
+  ['2^6', 'Tel de exponenten op.'],
+  ['64', R`Reken uit: $2^{6}=2\cdot2\cdot2\cdot2\cdot2\cdot2=64$.`]]);
 oef('ox02', 'Zelfde grondtal delen', 'getal', '6^9/6^7', '36', 'Zelfde grondtal én delen: wat doe je met de exponenten?', '', [
   ['6^(9-7)', R`Zelfde grondtal, **delen**: exponenten aftrekken. $\dfrac{a^{p}}{a^{m}}=a^{p-m}$`],
   ['6^2', 'Trek de exponenten af.'],
@@ -671,8 +671,19 @@ const GENS = [
       [`(${K}/${m})*${x}^(${P}-${s})*${y}^(${ex(Q)}-${t})`, 'Getallen **delen**; per letter de exponenten **aftrekken**.'], ['@', R`Zet negatieve exponenten om: $a^{-p}=\dfrac{1}{a^{p}}$.`]] };
   } },
 ];
+/* Alles moet zonder rekenmachine kunnen (Tom, 18/12/2026): geen getal groter dan 130 in de opgave, de stappen of het antwoord.
+   Exponenten tellen niet mee (die worden niet uitgerekend). Anders kiest de generator opnieuw. */
+const MAXGETAL = 130;
+function zwaar(s) {
+  const kaal = String(s).replace(/\^\(-?\d+\)/g, '^').replace(/\^-?\d+/g, '^');
+  return (kaal.match(/\d+/g) || []).some(n => +n > MAXGETAL);
+}
 function maakVraag(g) {
-  const o = g.maak(); const a = nfAscii(V(o.q));
+  let o, a;
+  for (let i = 0; i < 300; i++) {
+    o = g.maak(); a = nfAscii(V(o.q));
+    if (!zwaar(o.q) && !zwaar(a) && !o.st.some(t => t[0] !== '@' && zwaar(t[0]))) break;
+  }
   const st = o.st.map(s => (s[0] === '@' ? [a, s[1]] : s));
   if (st[st.length - 1][0] !== a) st.push([a, 'Antwoord.']);
   return { gid: g.id, soort: g.soort, q: o.q, a, st };
@@ -1107,6 +1118,7 @@ function zelftest() {
       if (o.st[o.st.length - 1][0] !== o.a && !eq(o.st[o.st.length - 1][0], o.a)) pr.push(naam + ': laatste stap ≠ antwoord');
       const r = beoordeel(o.a, o.soort, o.a); if (r.st !== 'juist') pr.push(naam + ': eigen antwoord "' + o.a + '" → ' + r.st + ' ' + (r.msg || ''));
       if (o.soort === 'letters' && !Object.keys(vq.v).length) pr.push(naam + ': letters-oefening zonder letters');
+      if (zwaar(o.q) || zwaar(o.a) || o.st.some(t => zwaar(t[0]))) pr.push(naam + ': getal > ' + MAXGETAL + ' (te zwaar zonder rekenmachine)');
     } catch (e) { pr.push(naam + ': ' + e.message); }
   };
   OEF.forEach(o => controleerItem(o.id, o));
