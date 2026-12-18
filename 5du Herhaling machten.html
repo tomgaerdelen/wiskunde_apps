@@ -510,10 +510,10 @@ const OEF = [];
 function oef(id, titel, soort, q, a, regels, tip, st) { OEF.push({ id, titel, soort, q, a, regels, tip, st }); }
 
 /* ----- met getallen ----- */
-oef('ox01', 'Zelfde grondtal vermenigvuldigen', 'getal', '2^4*2^2', '64', 'Zelfde grondtal én vermenigvuldigen: wat doe je met de exponenten? Reken het resultaat daarna uit.', '', [
-  ['2^(4+2)', R`Zelfde grondtal, **vermenigvuldigen**: exponenten optellen. $a^{p}\cdot a^{m}=a^{p+m}$`],
-  ['2^6', 'Tel de exponenten op.'],
-  ['64', R`Reken uit: $2^{6}=2\cdot2\cdot2\cdot2\cdot2\cdot2=64$.`]]);
+oef('ox01', 'Zelfde grondtal vermenigvuldigen', 'getal', '2^3*2^2', '32', 'Zelfde grondtal én vermenigvuldigen: wat doe je met de exponenten? Reken het resultaat daarna uit.', '', [
+  ['2^(3+2)', R`Zelfde grondtal, **vermenigvuldigen**: exponenten optellen. $a^{p}\cdot a^{m}=a^{p+m}$`],
+  ['2^5', 'Tel de exponenten op.'],
+  ['32', R`Reken uit: $2^{5}=2\cdot2\cdot2\cdot2\cdot2=32$.`]]);
 oef('ox02', 'Zelfde grondtal delen', 'getal', '6^9/6^7', '36', 'Zelfde grondtal én delen: wat doe je met de exponenten?', '', [
   ['6^(9-7)', R`Zelfde grondtal, **delen**: exponenten aftrekken. $\dfrac{a^{p}}{a^{m}}=a^{p-m}$`],
   ['6^2', 'Trek de exponenten af.'],
@@ -604,10 +604,16 @@ oef('ox20', 'Alles samen', 'letters', '((3a^2b)^3*b^(-2))/(9ab^(-1))', '3a^5b^2'
 const LET = ['a', 'b', 'c', 'm', 'n', 'p', 't', 'x', 'y', 'z'];
 const pw = (v, e) => (e === 1 ? v : v + '^' + e);
 const ex = e => (e < 0 ? '(' + e + ')' : '' + e);
-const P1 = (g, e) => BigInt(g) ** BigInt(e);
+/* Grens voor uitgerekende machten (Tom, 18/12/2026): 2^5, 3^4, 4^3, 5^3, 6^2, 7^2, 8^2 en groter grondtal: kwadraat.
+   Elke berekende macht loopt via P1/MC; een te zware macht zet TEZWAAR, waarna maakVraag opnieuw kiest. */
+const MAXEXP = { 2: 5, 3: 4, 4: 3, 5: 3 };
+let TEZWAAR = false;
+const magMacht = (g, e) => Math.abs(g) <= 1 || e <= (MAXEXP[Math.abs(g)] || 2);
+const P1 = (g, e) => { if (!magMacht(g, e)) TEZWAAR = true; return BigInt(g) ** BigInt(e); };
+const MC = (g, e) => Number(P1(g, e));
 const GENS = [
   { id: 'tg_product', soort: 'getal', maak() {
-    let g, p, q; do { g = kies([2, 3, 4, 5, 6, 7, 10]); p = rnd(2, 5); q = rnd(2, 5); } while (g ** (p + q) > 2e5);
+    let g, p, q; do { g = kies([2, 3, 4, 5, 6, 7, 10]); p = rnd(2, 5); q = rnd(2, 5); } while (g ** (p + q) > 2e5);   /* P1 bewaakt de grens */
     return { q: `${g}^${p}*${g}^${q}`, st: [[`${g}^(${p}+${q})`, 'Zelfde grondtal, **vermenigvuldigen**: exponenten optellen.'], [`${g}^${p + q}`, ''], [`${P1(g, p + q)}`, 'Reken uit.']] };
   } },
   { id: 'tg_quotient', soort: 'getal', maak() {
@@ -629,13 +635,13 @@ const GENS = [
   } },
   { id: 'tg_combi_getal', soort: 'getal', maak() {
     const g = kies([2, 3]); let p, q, r, e, qs;
-    if (RNG() < 0.55) { p = rnd(2, 4); q = kies([-3, -2, 2, 3]); r = rnd(1, 5); e = p + q - r;
+    if (RNG() < 0.55) { p = rnd(2, 4); q = kies([-3, -2, 2, 3]); r = rnd(1, 5); e = p + q - r; P1(g, Math.abs(e));
       const s = p + q; const eerste = `${g}^(${p}+${ex(q)})/${g}^${r}`;
       const st = [[eerste, 'Teller: zelfde grondtal, vermenigvuldigen → exponenten **optellen**.'], [`${g}^${s}/${g}^${r}`, ''], [`${g}^(${s}-${r})`, 'Delen: exponenten **aftrekken**.']];
       if (e < 0) { st.push([`${g}^(${e})`, ''], [`1/${g}^${-e}`, 'Negatieve exponent: het omgekeerde.']); } else st.push([`${g}^${e}`, '']);
       return { q: `(${g}^${p}*${g}^${ex(q)})/${g}^${r}`, st };
     }
-    p = rnd(2, 3); q = rnd(2, 3); r = rnd(1, p * q + 1); e = p * q - r;
+    p = rnd(2, 3); q = rnd(2, 3); r = rnd(1, p * q + 1); e = p * q - r; P1(g, Math.abs(e));
     const st = [[`${g}^(${p}*${q})/${g}^${r}`, '**Macht van een macht**: exponenten vermenigvuldigen.'], [`${g}^${p * q}/${g}^${r}`, ''], [`${g}^(${p * q}-${r})`, 'Delen: exponenten **aftrekken**.']];
     if (e < 0) { st.push([`${g}^(${e})`, ''], [`1/${g}^${-e}`, 'Negatieve exponent: het omgekeerde.']); } else st.push([`${g}^${e}`, '']);
     return { q: `(${g}^${p})^${q}/${g}^${r}`, st };
@@ -655,17 +661,17 @@ const GENS = [
   } },
   { id: 'tg_machtproduct_letters', soort: 'letters', maak() {
     const [x, y] = schud(LET).slice(0, 2); const k = kies([-4, -3, -2, 2, 3, 4]), r = rnd(2, 4), p = rnd(1, 4), q = rnd(1, 4);
-    const kk = k < 0 ? `(${k})` : `${k}`; const K = k ** r;
+    const kk = k < 0 ? `(${k})` : `${k}`; const K = MC(k, r);
     return { q: `(${k}${pw(x, p)}${pw(y, q)})^${r}`, st: [[`${kk}^${r}*(${x}^${p})^${r}*(${y}^${q})^${r}`, '**Macht van een product**: elke factor tot de macht ' + r + (k < 0 ? ', ook het min-teken' : '') + '.'], [`${K}*${x}^(${p}*${r})*${y}^(${q}*${r})`, (k < 0 && r % 2 === 1 ? '**Oneven** exponent: het resultaat is negatief. ' : '') + '**Macht van een macht**: exponenten vermenigvuldigen.'], ['@', '']] };
   } },
   { id: 'tg_negexp_breuk_letters', soort: 'letters', maak() {
     const [x, y] = schud(LET).slice(0, 2); const c = rnd(2, 4), p = rnd(1, 3), q = rnd(1, 3), r = rnd(2, 3);
-    return { q: `(${c}${pw(x, p)}/${pw(y, q)})^(-${r})`, st: [[`(${pw(y, q)}/(${c}${pw(x, p)}))^${r}`, '**Negatieve exponent**: neem het omgekeerde, de exponent wordt positief.'], [`(${y}^${q})^${r}/(${c}^${r}*(${x}^${p})^${r})`, '**Macht van een breuk**, dan macht van een product.'], [`${y}^(${q}*${r})/(${c ** r}*${x}^(${p}*${r}))`, R`Reken uit en werk de machten van machten uit: exponenten vermenigvuldigen.`], ['@', '']] };
+    return { q: `(${c}${pw(x, p)}/${pw(y, q)})^(-${r})`, st: [[`(${pw(y, q)}/(${c}${pw(x, p)}))^${r}`, '**Negatieve exponent**: neem het omgekeerde, de exponent wordt positief.'], [`(${y}^${q})^${r}/(${c}^${r}*(${x}^${p})^${r})`, '**Macht van een breuk**, dan macht van een product.'], [`${y}^(${q}*${r})/(${MC(c, r)}*${x}^(${p}*${r}))`, R`Reken uit en werk de machten van machten uit: exponenten vermenigvuldigen.`], ['@', '']] };
   } },
   { id: 'tg_combi_letters', soort: 'letters', maak() {
     const [x, y] = schud(LET).slice(0, 2); const [k, r, mm] = kies([[2, 2, [2, 4]], [2, 3, [2, 4, 8]], [2, 4, [2, 4, 8, 16]], [3, 2, [3, 9]]]); const m = kies(mm);
     const p = rnd(1, 3), q = rnd(1, 3); let s; do { s = rnd(1, 5); } while (s === p * r); const t = rnd(1, 3);
-    const K = k ** r, P = p * r, Q = -q * r;
+    const K = MC(k, r), P = p * r, Q = -q * r;
     return { q: `((${k}${pw(x, p)}${y}^(-${q}))^${r})/(${m}${pw(x, s)}${pw(y, t)})`, st: [
       [`(${k}^${r}*${x}^(${p}*${r})*${y}^((-${q})*${r}))/(${m}*${pw(x, s)}*${pw(y, t)})`, '**Macht van een product** en **macht van een macht**: exponenten vermenigvuldigen.'],
       [`(${K}/${m})*${x}^(${P}-${s})*${y}^(${ex(Q)}-${t})`, 'Getallen **delen**; per letter de exponenten **aftrekken**.'], ['@', R`Zet negatieve exponenten om: $a^{-p}=\dfrac{1}{a^{p}}$.`]] };
@@ -681,8 +687,8 @@ function zwaar(s) {
 function maakVraag(g) {
   let o, a;
   for (let i = 0; i < 300; i++) {
-    o = g.maak(); a = nfAscii(V(o.q));
-    if (!zwaar(o.q) && !zwaar(a) && !o.st.some(t => t[0] !== '@' && zwaar(t[0]))) break;
+    TEZWAAR = false; o = g.maak(); a = nfAscii(V(o.q));
+    if (!TEZWAAR && !zwaar(o.q) && !zwaar(a) && !o.st.some(t => t[0] !== '@' && zwaar(t[0]))) break;
   }
   const st = o.st.map(s => (s[0] === '@' ? [a, s[1]] : s));
   if (st[st.length - 1][0] !== a) st.push([a, 'Antwoord.']);
@@ -1122,7 +1128,7 @@ function zelftest() {
     } catch (e) { pr.push(naam + ': ' + e.message); }
   };
   OEF.forEach(o => controleerItem(o.id, o));
-  GENS.forEach(g => { for (let k = 0; k < 150; k++) { try { const q = maakVraag(g); q.soort = g.soort; controleerItem(g.id + '#' + k + ' ' + q.q, q); } catch (e) { pr.push(g.id + ': ' + e.message); } } });
+  GENS.forEach(g => { for (let k = 0; k < 150; k++) { try { const q = maakVraag(g); if (TEZWAAR) pr.push(g.id + ': macht te zwaar ' + q.q); q.soort = g.soort; controleerItem(g.id + '#' + k + ' ' + q.q, q); } catch (e) { pr.push(g.id + ': ' + e.message); } } });
   ORDEN.forEach(o => o.st.forEach(([e], k) => { if (!eq(e, o.opgave)) pr.push(o.id + ': stap ' + k); }));
   GIDS.forEach(g => g.stappen.forEach((s, k) => { try { const b = parse(s.voorbeeld); if (!nEq(ev(b), V(g.opgave))) pr.push(g.id + ' stap ' + k + ': voorbeeld ≠ opgave'); if (!eisOk(s, ana(b))) pr.push(g.id + ' stap ' + k + ': voorbeeld voldoet niet aan eis'); } catch (e) { pr.push(g.id + ': ' + e.message); } }));
   KAARTEN.forEach(([q]) => { try { V(q); T(q); } catch (e) { pr.push('kaart ' + q); } });
