@@ -880,13 +880,13 @@ function kiesKlas(klasId) {
   renderApps();
 }
 
-// Semesters: van 1/9 t.e.m. 24/12 staan de apps van semester 1 bij de klas en zijn die van semester 2 onzichtbaar;
-// van 25/12 t.e.m. 31/8 staan die van semester 2 vooraan en die van semester 1 achter de link "Semester 1".
+// Semesters: van 1/9 t.e.m. 17/12 staan de apps van semester 1 bij de klas en zijn die van semester 2 onzichtbaar;
+// van 18/12 t.e.m. 31/8 staan die van semester 2 vooraan en die van semester 1 achter de link "Semester 1".
 // Een app zonder "sem" (bv. Remediëring) staat er het hele jaar.
 function huidigSemester() {
   const d = window.REM_NU ? new Date(window.REM_NU + "T12:00:00") : new Date();
   const m = d.getMonth();
-  return m >= 8 && !(m === 11 && d.getDate() >= 25) ? 1 : 2;
+  return m >= 8 && !(m === 11 && d.getDate() >= 18) ? 1 : 2;
 }
 
 window.addEventListener("hashchange", () => {
