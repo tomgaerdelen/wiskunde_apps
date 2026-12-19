@@ -207,6 +207,9 @@
       transition: background 0.15s;
     }
     .open-btn:hover { background: var(--primary-hover); }
+    .test-weergave { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; padding: 10px 14px; border: 1px dashed #f59e0b; border-radius: 10px; background: #fffbeb; font-size: 0.9rem; font-weight: 600; color: #92400e; }
+    .test-weergave button { padding: 6px 14px; border: 1px solid #fcd34d; border-radius: 999px; background: #fff; color: #92400e; font: inherit; cursor: pointer; }
+    .test-weergave button.actief { background: #92400e; border-color: #92400e; color: #fff; }
     .semester-link { margin: 22px 0 0; }
     .semester-link.boven { margin: 0 0 18px; }
     .semester-link a { display: inline-block; padding: 10px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: var(--primary); font-weight: 600; font-size: 0.95rem; text-decoration: none; }
@@ -401,6 +404,7 @@
 </header>
 
 <main>
+  <div id="test-weergave"></div>
   <div id="klassen-sectie-titel" class="section-title">1. Jouw klas</div>
   <div id="klassen-container" class="klassen-grid"></div>
 
@@ -831,14 +835,42 @@ function updateHeaderStatus() {
   }
 }
 
+// Enkel de testlogin kiest: alles zien (beide semesters) of de pagina zoals de leerlingen ze zien.
+function zietAlles() {
+  return heeftAlleKlassenToegang && localStorage.getItem("wisk_test_weergave") !== "leerling";
+}
+
+function kiesWeergave(weergave) {
+  localStorage.setItem("wisk_test_weergave", weergave);
+  if (location.hash === "#semester1") history.replaceState(null, "", location.pathname + location.search);
+  renderKlassen();
+  renderApps();
+}
+
+function renderTestWeergave() {
+  const vak = document.getElementById("test-weergave");
+  vak.className = heeftAlleKlassenToegang ? "test-weergave" : "";
+  const knop = (waarde, tekst, actief) =>
+    `<button class="${actief ? "actief" : ""}" aria-pressed="${actief}" onclick="kiesWeergave('${waarde}')">${tekst}</button>`;
+  vak.innerHTML = heeftAlleKlassenToegang
+    ? "🧪 Testlogin: " + knop("alles", "Alles zien", zietAlles()) + knop("leerling", "Zoals de leerlingen", !zietAlles())
+    : "";
+}
+
 function renderKlassen() {
+  renderTestWeergave();
+  if (!zietAlles() && geselecteerdeKlas === "alle klassen") {
+    geselecteerdeKlas = KLASSEN[0].id;
+    localStorage.setItem("wisk_leerling_klas", geselecteerdeKlas);
+    updateHeaderStatus();
+  }
   const container = document.getElementById("klassen-container");
   const sectieTitel = document.getElementById("klassen-sectie-titel");
   sectieTitel.textContent = heeftAlleKlassenToegang ? "1. Kies jouw klas" : "1. Jouw klas";
 
   let knoppenHtml = "";
 
-  if (heeftAlleKlassenToegang) {
+  if (zietAlles()) {
     const isAlleActief = geselecteerdeKlas === "alle klassen";
     knoppenHtml += `
       <button class="klas-btn alle-klassen ${isAlleActief ? "active" : ""}" onclick="kiesKlas('alle klassen')">
@@ -905,11 +937,11 @@ function renderApps() {
 
   const semester = huidigSemester();
   const vanKlas = APPS.filter(app => toonAlleKlassen || app.klassen.includes(geselecteerdeKlas));
-  const achterLink = semester === 2 ? vanKlas.filter(app => app.sem === 1) : [];
+  const alles = zietAlles();
+  const achterLink = semester === 2 && !alles ? vanKlas.filter(app => app.sem === 1) : [];
   const toonSem1 = achterLink.length > 0 && location.hash === "#semester1";
-  // De testlogin ziet in semester 1 ook al de apps van semester 2 (met een label).
-  const zichtbaar = toonSem1 ? achterLink : vanKlas.filter(app =>
-    semester === 1 ? app.sem !== 2 || heeftAlleKlassenToegang : app.sem !== 1);
+  const zichtbaar = toonSem1 ? achterLink : alles ? vanKlas : vanKlas.filter(app =>
+    semester === 1 ? app.sem !== 2 : app.sem !== 1);
 
   if (toonSem1) {
     document.getElementById("apps-titel").textContent =
@@ -958,7 +990,8 @@ function renderApps() {
             ${app.onderdeel ? `<span class="badge">${app.onderdeel}</span>` : ""}
             <span class="badge badge-version">v${app.versie || "1.0"}</span>
             ${klasBadges}
-            ${semester === 1 && app.sem === 2 ? `<span class="badge badge-klas">🧪 enkel testlogin</span>` : ""}
+            ${alles && app.sem ? `<span class="badge badge-version">semester ${app.sem}</span>` : ""}
+            ${alles && semester === 1 && app.sem === 2 ? `<span class="badge badge-klas">🙈 leerlingen zien dit nog niet</span>` : ""}
           </div>
           <h3>${app.titel}</h3>
           <p>${app.beschrijving}</p>
@@ -1022,6 +1055,7 @@ async function bewaarLeerling() {
     }
   }
 
+  localStorage.removeItem("wisk_test_weergave"); // bij elk nieuw aanmelden weer "alles zien"
   localStorage.setItem("wisk_leerling_code", code);
   localStorage.setItem("wisk_leerling_klas", klas);
   geselecteerdeKlas = klas;
