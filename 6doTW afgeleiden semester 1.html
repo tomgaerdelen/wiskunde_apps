@@ -3634,7 +3634,8 @@ function veldHtml(v, di, w, slot) {
         return `<div class="rij"><span class="lbl">${kt(v.naam || '')}</span><span class="haak">(</span><input class="invoer co" data-k="px" data-kind="pt" value="${val('px')}" ${dis} autocomplete="off" spellcheck="false" aria-label="x-coördinaat"><span class="haak">;</span><input class="invoer co" data-k="py" data-kind="pt" value="${val('py')}" ${dis} autocomplete="off" spellcheck="false" aria-label="y-coördinaat"><span class="haak">)</span></div><div class="preview" data-prev="pt"></div>`;
     }
     if (v.soort === 'keuze') {
-        return `<div class="opties ${v.janee ? 'janee' : ''}">` + v.opties.map((o, j) => `<label class="optie ${String(w && w.k) === String(j) ? 'gekozen' : ''}"><input type="radio" name="k${di}_${Math.random().toString(36).slice(2, 7)}" value="${j}" data-k="${v.key}" ${String(w && w.k) === String(j) ? 'checked' : ''} ${dis}><span>${wis(o.t)}</span></label>`).join('') + '</div>';
+        const groep = `k${di}_${Math.random().toString(36).slice(2, 9)}`;   // één naam voor alle opties van deze vraag (19/12/2026)
+        return `<div class="opties ${v.janee ? 'janee' : ''}">` + v.opties.map((o, j) => `<label class="optie ${String(w && w.k) === String(j) ? 'gekozen' : ''}"><input type="radio" name="${groep}" value="${j}" data-k="${v.key}" ${String(w && w.k) === String(j) ? 'checked' : ''} ${dis}><span>${wis(o.t)}</span></label>`).join('') + '</div>';
     }
     const kind = KIND(v);
     return `<div class="rij vgl"><span class="lbl">${v.label ? kt(v.label) : ''}</span><input class="invoer breed" data-k="${v.key}" data-kind="${kind}" data-vars="${(v.vars || []).join(',')}" data-label="${esc(v.label || '')}" placeholder="${esc(v.ph || '')}" value="${val(v.key)}" ${dis} autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="preview" data-prev="${v.key}"></div>`;
