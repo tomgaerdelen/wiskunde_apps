@@ -4971,7 +4971,7 @@ function vraagBlokken(v, nr, delen, opt = {}) {
     const stempel = opt.stempel || `${fmtPt(sc)} / ${fmtPt(v.punten)}`;
     B.push({ vast: true, html: `<div class="vk eerste ${cls}"><div class="vraag-kop"><h3>${nr} · ${esc(v.gen.titel)} <span class="label n${v.gen.niveau}">${NIVEAU[v.gen.niveau]}</span></h3><span class="stempel">${stempel}</span></div><div class="opgave-tekst">${wis(v.opgave)}</div>${v.figuur ? `<div class="figuur">${v.figuur}</div>` : ''}</div>` });
     delen.forEach(({ d, w, res }) => {
-        B.push({ html: `<div class="vk ${cls}"><div class="antw-deel"><div class="klein">${d.letter ? `<b>${d.letter})</b> ` : ''}${wis(d.vraag)} <span class="grijs">(${fmtPt(res ? res.score : 0)}/${fmtPt(d.punten)} pt)</span></div><div class="antw-grid"><div><div class="tit">Jouw antwoord</div>${antwoordHtml(d, w)}</div><div><div class="tit">Juist antwoord</div>${juistHtml(d)}</div></div>${res && res.msg ? `<div class="fb">${res.ok ? '✔' : '✖'} ${wis(res.msg)}</div>` : ''}</div></div>` });
+        B.push({ html: `<div class="vk ${cls}"><div class="antw-deel"><div class="klein">${d.letter ? `<b>${d.letter})</b> ` : ''}${wis(d.vraag)} <span class="grijs">(${fmtPt(res ? res.score : 0)}/${fmtPt(d.punten)} pt)</span></div><div class="antw-grid"><div><div class="tit">Jouw antwoord</div>${antwoordHtml(d, w)}</div><div><div class="tit">Juist antwoord</div>${juistHtml(d)}</div></div>${res && res.msg && !res.leeg ? `<div class="fb">${res.ok ? '✔' : '✖'} ${wis(res.msg)}</div>` : ''}</div></div>` });
     });
     const st = v.stappen.map(String);
     for (let i = 0; i < st.length; i += 5) {
