@@ -3591,7 +3591,7 @@ function lkFoutHtml(d, w, res, opt = {}) {
     if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${antwoordHtml(d, w)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
-    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
+    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock || (wis(sr.label)) === 'Niet beantwoord' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
 }
 function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
     const voornaam = naam ? naam.trim().split(/\s+/)[0] : '';
