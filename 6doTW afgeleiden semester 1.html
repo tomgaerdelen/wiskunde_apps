@@ -1071,7 +1071,7 @@ TYPES.getallen = {
         if (juist > 0) return NOK(`${juist} van je antwoorden ${juist === 1 ? 'is' : 'zijn'} juist, maar er ontbreken er en er staan foute bij.`, { soort: 'ontbreekt', score });
         return NOK(d.tip || 'Geen van je antwoorden is juist.', { soort: d.soort || 'onbekend' });
     },
-    toon: (d, w) => (d.label ? d.label + ' ' : '') + leesLijst(w.g).map(x => x.tex).join(L`\;;\; `),
+    toon: (d, w) => { const l = leesLijst(w.g).map(x => x.tex); return /=\s*$/.test(d.label || '') ? l.map(t => d.label + ' ' + t).join(L`\;;\; `) : (d.label ? d.label + ' ' : '') + l.join(L`\;;\; `); },
     invoer: d => ({ g: d.txts.join(' ; ') }),
 };
 
@@ -3585,11 +3585,13 @@ function feedbackHtml(res) {
 const LOF = ['Goed gedaan!', 'Prima!', 'Knap gewerkt!', 'Helemaal juist!', 'Mooi zo!', 'Super!'];
 function lkFoutHtml(d, w, res, opt = {}) {
     const sr = foutSoort(res.soort);
+    const stock = !res.soort || res.soort === 'onbekend';
+    if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
     let jij = '';
     if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${antwoordHtml(d, w)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
-    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback van je leerkracht</div><div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div><p>${wis(res.msg)}</p>${jij}${juist}<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
+    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
 }
 function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
     const voornaam = naam ? naam.trim().split(/\s+/)[0] : '';
@@ -3612,7 +3614,7 @@ function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
     const foutLijst = lijst.length ? '<p>Dit ging er mis:</p><ul class="lk-lijst">' + lijst.slice(0, 6).map(([c, k]) => `<li>${k}× ${wis(foutSoort(c).label)}</li>`).join('') + (leeg ? `<li>${leeg}× niet beantwoord</li>` : '') + '</ul>' : (leeg ? `<p>Je liet ${leeg} deelvra${leeg === 1 ? 'ag' : 'gen'} open.</p>` : '');
     const advies = lijst.filter(([c]) => c !== 'onbekend').slice(0, 3).map(([c]) => foutSoort(c).tip);
     const slot = zwak.length ? `<p>Oefen nog eens in <i>Vrij oefenen</i>: <b>${zwak.map(esc).join(', ')}</b>.</p>` : (pct >= 95 && soort !== 'oefen' ? '<p>Klaar voor meer? Probeer een toets op niveau <i>uitdagend</i> of een gemengde toets.</p>' : '');
-    return `<div class="leerkracht lk-groot ${pct >= 60 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback van je leerkracht</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${wis(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
+    return `<div class="leerkracht lk-groot ${pct >= 60 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${wis(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
 }
 
 // ---------- invoervelden ----------
@@ -3744,7 +3746,7 @@ function renderMenu() {
     let s = `<div class="kaart"><div class="kop"><div class="portaal-terug-rij" data-html2canvas-ignore><a class="portaal-terug" href="index.html">← Alle apps</a></div><h1>6doTW afgeleiden semester 1</h1><p>Afgeleiden van exp-, log- en goniometrische functies · uitleg, extra oefeningen en toetsen per hoofdstuk en gemengd</p></div><div class="kaart-binnen">
         <div class="modus-grid">
             <button class="modus theorie ${m === 'theorie' ? 'aan' : ''}" data-act="modus" data-m="theorie"><b>📘 Uitleg &amp; voorbeelden</b><span>De theorie uit de cursus, met telkens nieuwe, volledig uitgewerkte voorbeelden.</span></button>
-            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Zoveel nieuwe oefeningen als je wil, met hints, uitwerking en feedback van je leerkracht.</span></button>
+            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Zoveel nieuwe oefeningen als je wil, met hints, uitwerking en feedback.</span></button>
             <button class="modus toets ${m === 'toets' ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Toets</b><span>Per hoofdstuk of gemengd over alles, met score, feedback en PDF-rapport.</span></button>
         </div>
         <div class="sectie-titel">${m === 'theorie' ? 'Kies een hoofdstuk om de uitleg te bekijken' : m === 'oefen' ? 'Kies een hoofdstuk om te oefenen' : 'Kies het onderdeel van de toets'}</div>
@@ -3753,7 +3755,7 @@ function renderMenu() {
         s += `<div class="instel"><h3>Toets: ${esc(catNaam(ST.toetsCat))}</h3>
             <div class="keuze-rij">${ptn.map(p => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">${p} punten<small>${p === 10 ? 'korte toets' : p === 20 ? 'zoals een SO' : 'examenoefening'}</small></button>`).join('')}</div>
             <div class="keuze-rij" style="margin-top:8px">${[0, 1, 2, 3].map(n => `<button class="keuze ${ST.toetsNiveau === n ? 'aan' : ''}" data-act="tniveau" data-n="${n}">${n ? NIVEAU[n] : 'gemengd niveau'}<small>${n ? 'niveau ' + n : 'van eenvoudig tot uitdagend'}</small></button>`).join('')}</div>
-            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Een rekenmachine mag je niet gebruiken: deelvragen met het label <span class="label gg">🖩 GeoGebra</span> los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback van je leerkracht, en kan je het rapport als PDF downloaden.</p>
+            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Een rekenmachine mag je niet gebruiken: deelvragen met het label <span class="label gg">🖩 GeoGebra</span> los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback, en kan je het rapport als PDF downloaden.</p>
             <div class="knop-rij" style="margin-top:8px"><button class="knop knop-rood knop-groot" data-act="starttoets">Start de toets →</button></div></div>`;
     }
     if (ST.log.length) s += `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je hebt in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'} gemaakt. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>`;
