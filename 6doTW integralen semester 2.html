@@ -73,7 +73,14 @@
     .lp-intro p { margin: 0; }
     .lp-voortgang { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 12px 0 4px; }
     .lp-voortgang > span { display: block; height: 100%; background: #0f766e; border-radius: 99px; }
-    .lp-etappe h3 { font-size: 1rem; margin: 20px 0 8px; color: #334155; }
+    .lp-etappe { margin: 12px 0; }
+    .lp-etappe summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: 10px 14px; background: #f1f5f9; border-radius: 10px; }
+    .lp-etappe summary::-webkit-details-marker { display: none; }
+    .lp-etappe summary::before { content: '▸'; color: #475569; transition: transform .15s; }
+    .lp-etappe[open] summary::before { transform: rotate(90deg); }
+    .lp-etappe summary h3 { font-size: 1rem; margin: 0; color: #334155; flex: 1; }
+    .lp-etappe-tel { font-size: .8rem; color: #64748b; font-weight: 600; }
+    .lp-etappe[open] summary { margin-bottom: 8px; }
     .lp-stap { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--rand); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; }
     .lp-stap:hover { border-color: #94a3b8; }
     .lp-stap.volgende { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, .15); }
@@ -3788,13 +3795,14 @@ function lpKaartHtml() {
     if (aantal) s += `<button class="knop knop-licht" data-act="lp-herhaal">🔁 Herhaalvraag</button>`;
     s += `</div></div>`;
     for (const e of LP_ETAPPES) {
-        s += `<div class="lp-etappe"><h3>${esc(e.naam)}</h3>`;
-        LP.filter(x => x.etappe === e.id).forEach(x => {
+        const stappen = LP.filter(x => x.etappe === e.id), klaarN = stappen.filter(x => d.st[x.id] && d.st[x.id].klaar).length;
+        s += `<details class="lp-etappe" data-e="${e.id}" ${(ST.lpOpen || {})[e.id] ? 'open' : ''} ontoggle="(ST.lpOpen = ST.lpOpen || {})[this.dataset.e] = this.open"><summary><h3>${esc(e.naam)}</h3><span class="lp-etappe-tel">${klaarN}/${stappen.length} beheerst</span></summary>`;
+        stappen.forEach(x => {
             const st = lpStatus(d, x.id), i = LPI[x.id], ss = d.st[x.id];
             const badge = st === 'klaar' ? '✓ beheerst' : st === 'wankel' ? '⚑ nog eens herhalen' : st === 'over' ? '↷ overgeslagen' : st === 'bezig' ? (ss.fase === 'Z' ? 'bezig · zonder tussenstappen' : 'bezig') : '';
             s += `<button class="lp-stap ${st} ${x.id === volg ? 'volgende' : ''}" data-act="lp-start" data-id="${x.id}"><span class="lp-nr">${st === 'klaar' ? '✓' : i + 1}</span><span><b>${esc(x.titel)}</b><small>${esc(x.kort)}</small></span><span class="lp-badge">${badge}</span></button>`;
         });
-        s += '</div>';
+        s += '</details>';
     }
     s += `<p class="klein grijs" style="margin-top:12px">Je mag ook zelf een stap kiezen. Je voortgang wordt op dit toestel bewaard. <button class="linkknop" data-act="lp-reset">Leerpad opnieuw beginnen</button></p>`;
     return s;
