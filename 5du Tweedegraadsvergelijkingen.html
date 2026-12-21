@@ -1663,7 +1663,7 @@
                 <div class="score-kaart"><div class="groot">${dEerste} / ${n}</div><div class="klein">\\(D\\) meteen juist</div></div>
                 <div class="score-kaart"><div class="groot">${rootsEerste} / ${n}</div><div class="klein">nulwaarden meteen juist</div></div>
             </div>`;
-            h += '<h2>Feedback van je leerkracht</h2>' + docentFeedbackHtml();
+            h += '<h2>Feedback</h2>' + docentFeedbackHtml();
             h += '<h2>Overzicht van de oefeningen</h2>' + overzichtHtml();
             h += '<h2>Uitgewerkte oplossingen</h2><p>Hieronder vind je bij elke oefening de volledige uitwerking, met alle tussenstappen. Staat er een fout bij jouw antwoord, dan lees je meteen wat er misliep.</p>';
             h += rapportData.map(oefeningBlokHtml).join('');
@@ -3508,7 +3508,7 @@
             <div class="score-kaart"><div class="groot">${vol.filter(itemFoutloos).length} / ${vol.length}</div><div class="klein">volledige meteen juist</div></div>
             <div class="score-kaart"><div class="groot">${onv.filter(itemFoutloos).length} / ${onv.length}</div><div class="klein">onvolledige meteen juist</div></div>
         </div>`;
-        h += '<h2>Feedback van je leerkracht</h2>' + docentFeedbackGemengdHtml();
+        h += '<h2>Feedback</h2>' + docentFeedbackGemengdHtml();
         h += '<h2 class="nieuwe-pagina">Overzicht van de toets</h2>';
         h += '<p><strong>Per soort vergelijking</strong></p>' + perSoortHtml();
         h += '<p><strong>Per oefening</strong></p>' + overzichtGemengdHtml();
