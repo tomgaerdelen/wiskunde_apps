@@ -3236,6 +3236,8 @@ const Afgeleiden = (() => {
                 ${metSleutel ? `<div class="lk-rij"><span class="lk-wie">Sleutel:</span> <span class="lk-juist">${wiskunde("f'(x) = " + o.dTex, true)}</span></div>` : ''}${slot ? `<p>${slot}</p>` : ''}</div>`;
         }
         const codes = [...new Set(r.codes && r.codes.length ? r.codes : [r.code || 'onbekend'])];
+        const stock = codes.every(c => c === 'onbekend');
+        if (stock && !(r.delen && r.delen.length > 1) && !r.boodschap) return slot ? `<p>${slot}</p>` : '';
         let uitleg;
         if (r.delen && r.delen.length > 1) uitleg = '<p>Je maakte twee fouten:</p><ol class="lk-lijst">' + r.delen.map(d => `<li>${rijkeTekst(d)}</li>`).join('') + '</ol>';
         else if (r.boodschap) uitleg = `<p>${rijkeTekst(r.boodschap)}</p>`;
@@ -3243,10 +3245,10 @@ const Afgeleiden = (() => {
         else uitleg = `<p>Ik zie niet meteen één duidelijke fout. ${metSleutel ? 'Vergelijk je berekening stap voor stap met de uitwerking.' : 'Vraag een stap van de uitwerking en vergelijk die met je eigen berekening.'}</p>`;
         const jij = metJij && r.boom ? `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${wiskunde("f'(x) = " + W.tex(r.boom), true)}</span></div>` : '';
         const juist = metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${wiskunde("f'(x) = " + o.dTex, true)}</span></div>` : '';
-        return `<div class="leerkracht"><div class="lk-kop">✍ Feedback van je leerkracht</div>
-            <div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => soortVan(c).label).join(' + '))}</b></div>
+        return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>
+            ${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => soortVan(c).label).join(' + '))}</b></div>`}
             ${uitleg}${jij}${juist}
-            <p class="lk-tip">💡 Tip: ${esc(soortVan(codes[0]).tip)}</p>${slot ? `<p>${slot}</p>` : ''}</div>`;
+            ${stock ? '' : `<p class="lk-tip">💡 Tip: ${esc(soortVan(codes[0]).tip)}</p>`}${slot ? `<p>${slot}</p>` : ''}</div>`;
     }
     function zetFeedback(html) {
         const fb = document.getElementById('feedback');
@@ -3297,7 +3299,7 @@ const Afgeleiden = (() => {
             ${melding ? `<div class="melding">${melding}</div>` : ''}
             <div class="start-grid">
               <div class="start-blok oefen"><h2>📘 Oefenen</h2>
-                <p>Zoveel oefeningen als je wil. Elke oefening kan je stap voor stap laten oplossen, en bij een fout krijg je feedback van je leerkracht.</p>
+                <p>Zoveel oefeningen als je wil. Elke oefening kan je stap voor stap laten oplossen, en bij een fout krijg je feedback.</p>
                 <button class="knop knop-groen knop-groot" id="start-oefen" ${kan ? '' : 'disabled'}>Start met oefenen</button>
               </div>
               <div class="start-blok toets"><h2>📝 Toets</h2>
@@ -3600,7 +3602,7 @@ const Afgeleiden = (() => {
         if (zwak.length) slot = `<p>Oefen nog eens in de oefenzone: <b>${zwak.map(esc).join(', ')}</b>.</p>`;
         else if (pct === 100 && T.instellingen.niveau !== '3') slot = '<p>Klaar voor meer? Probeer eens een toets op niveau Uitdaging!</p>';
         return `<div class="leerkracht lk-groot ${pct >= 60 ? 'goed' : ''}">
-            <div class="lk-kop">✍ Feedback van je leerkracht</div>
+            <div class="lk-kop">✍ Feedback</div>
             <p>${opening}</p>
             ${foutLijst}
             ${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
