@@ -1165,7 +1165,7 @@ function toonStart() {
     h += `<div class="kaart ${hs.kleur}"><div class="rij" style="justify-content:space-between"><span class="badge ${hs.kleur}">Hoofdstuk ${hs.nr}</span><button class="knop klein licht" onclick="startSessie('hoofdstuk','${hs.id}')">Gemengd oefenen</button></div><h2 style="margin-top:8px">${hs.naam}</h2>`;
     DOELEN.filter(d => d.h === hs.id).forEach(d => {
       const z = ST.v.zelf[d.id] || 0;
-      h += `<div class="doel"><div class="tekst"><div class="naam">${esc(d.naam)}${beheerst(d.id) ? '<span class="beheerst">✓ beheerst</span>' : ''}</div><div class="kan">${esc(d.kan)}</div>
+      h += `<div class="doel"><div class="tekst"><div class="naam">${esc(d.naam)}${beheerst(d.id) ? '<span class="beheerst">✓ afgewerkt</span>' : ''}</div><div class="kan">${esc(d.kan)}</div>
         <div>${bolletjes(d.id)}</div><div class="zelf"><span class="lbl">Ik kan dit:</span>${['😕', '🙂', '😀'].map((e, i) => `<button title="${['nog niet', 'een beetje', 'goed'][i]}" class="${z === i + 1 ? 'aan' : ''}" onclick="zetZelf('${d.id}',${i + 1})">${e}</button>`).join('')}</div></div>
         <div class="knoppen"><button class="knop klein licht" onclick="toonLeerkaart('${d.id}')">Leerkaart</button><button class="knop klein" onclick="startSessie('doel','${d.id}')">Oefen</button></div></div>`;
     });
