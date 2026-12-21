@@ -478,9 +478,9 @@ const INST = {
     typhulp: [
         ['breuk, macht', ['(x+1)/4', 'x^3', 'x^(2/3)'], '\\frac{x+1}{4},\\; x^3,\\; x^{\\frac23}'],
         ['wortels', ['√(x)', '³√(x^2)'], '\\sqrt{x},\\; \\sqrt[3]{x^2}'],
-        ['exponentieel', ['e^x', '5^x/ln(5)'], 'e^x,\\; \\frac{5^x}{\\ln 5}'],
-        ['logaritme', ['ln(7)', 'ln|x|'], '\\ln 7,\\; \\ln|x|'],
-        ['goniometrie', ['sin(x)', 'cos(x)^2', 'tan(x)', 'Bgtan(x)', 'Bgsin(x)'], '\\sin x,\\; \\cos^2 x,\\; \\tan x,\\; \\operatorname{Bgtan} x,\\; \\operatorname{Bgsin} x'],
+        ['exp. functie', ['e^x', '5^x/ln(5)'], 'e^x,\\; \\frac{5^x}{\\ln 5}'],
+        ['log. functie', ['ln(7)', 'ln|x|'], '\\ln 7,\\; \\ln|x|'],
+        ['goniom. en cyclom. functie', ['sin(x)', 'cos(x)^2', 'tan(x)', 'Bgtan(x)', 'Bgsin(x)'], '\\sin x,\\; \\cos^2 x,\\; \\tan x,\\; \\operatorname{Bgtan} x,\\; \\operatorname{Bgsin} x'],
         ['getallen π en e', ['pi/5', '4e'], '\\frac{\\pi}{5},\\; 4e'],
         ['differentiaal: typ dx, dy of du zelf', ['2x dx', '(2x + 1) dx', 'du/(2x)', 'x du'], '2x\\,\\mathrm{d}x,\\; (2x + 1)\\,\\mathrm{d}x,\\; \\frac{\\mathrm{d}u}{2x},\\; x\\,\\mathrm{d}u'],
         ['integratieconstante', ['x^4 + c'], 'x^4 + c,\\; c \\in IR'],
@@ -531,7 +531,7 @@ const INST = {
         invullen:     { label: 'Fout ingevuld na substitutie', tip: 'Vervang de binnenste functie door $u$ en $\\mathrm{d}x$ door wat je vond. Schrap dan wat in teller en noemer staat.' },
         grensniet:    { label: 'Grenzen niet aangepast', tip: 'De grenzen horen bij $x$. Vul ze in in $u$ zodra je op $u$ overgaat.' },
         grensu:       { label: 'Nieuwe grenzen fout berekend', tip: 'Vul de grenzen van $x$ in in $u = \\ldots$ De ondergrens blijft onderaan.' },
-        ukeuzepi:     { label: 'Geen goede keuze van $u$ en $\\mathrm{d}v$', tip: 'Veelterm maal e-macht of goniometrie: $u$ is de veelterm. Staat er een ln of cyclometrische functie, dan is die altijd $u$.' },
+        ukeuzepi:     { label: 'Geen goede keuze van $u$ en $\\mathrm{d}v$', tip: 'Veelterm maal exp. of goniom. functie: $u$ is de veelterm. Staat er een log. of cyclom. functie, dan is die altijd $u$.' },
         pidu:         { label: '$\\mathrm{d}u$ fout bij P.I.', tip: 'Links in het blok leid je af: $\\mathrm{d}u = u\'\\,\\mathrm{d}x$.' },
         piv:          { label: '$v$ fout bij P.I.', tip: 'Rechts in het blok integreer je. Controleer: leid $v$ af en je vindt $\\mathrm{d}v$ terug.' },
         piformule:    { label: 'Formule van P.I. fout toegepast', tip: '$\\int u\\,\\mathrm{d}v = u \\cdot v - \\int v\\,\\mathrm{d}u$' },
@@ -2679,7 +2679,7 @@ regGen({ id: 'op_grens2', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as
 
 // ---------- sinus en cosinus: nulwaarden en tekentabel in veelvouden van π/2 ----------
 const piT = k => (k === 0 ? '0' : breukT(F(k, 2), 'pi'));
-regGen({ id: 'op_gonio', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: sinus of cosinus', maak(r) {
+regGen({ id: 'op_gonio', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: goniom. functie', maak(r) {
     const sin = r.bool(), k = r.pick([2, 3, 4, -2]), nul = u => (sin ? u % 2 === 0 : Math.abs(u) % 2 === 1);
     const a = r.pick([0, 0, -1, 1, 2]), b = a + r.pick([3, 4, 5]), w = [];
     for (let u = a + 1; u < b; u++) if (nul(u)) w.push(u);
@@ -2702,7 +2702,7 @@ regGen({ id: 'op_gonio', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as:
 } });
 
 // ---------- f = eˣ − k: nulwaarde ln k, exact antwoord ----------
-regGen({ id: 'op_exp', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: exponentiële functie', maak(r) {
+regGen({ id: 'op_exp', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: exp. functie', maak(r) {
     const k = r.pick([2, 3, 4, 5]), n = r.pick([2, 3]), f = `e^x - ${k}`, lk = `ln(${k})`;
     const P1 = `${k - 1} - ${k}ln(${k})`, P2 = `e^${n} - ${k * n + k} + ${k}ln(${k})`;
     const A = `e^${n} - ${k * n + 2 * k - 1} + ${2 * k}ln(${k})`, gor = `e^${n} - ${k * n + 1}`;
@@ -3070,7 +3070,7 @@ regGen({ id: 'sp_form', cat: 'split', niveau: 1, titel: 'Basisformules aanvullen
         D.prim('', `${g}^x`, `${g}^x/ln(${g})`, [-1, 1.5], { punten: .5 }), D.prim('', t[0], t[1], t[2], { punten: .5 })];
     return { opgave: 'Vul de basisformules aan. Vergeet $+\\,c$ niet.', delen: v, hints: ['Kijk naar de noemer: staat er een wortel met een verschil (Bgsin) of een som van kwadraten (Bgtan)?', '$\\int \\frac{\\mathrm{d}x}{a^2 + x^2} = \\frac1a \\operatorname{Bgtan}\\frac{x}{a} + c$ en $\\int \\frac{\\mathrm{d}x}{\\sqrt{a^2 - x^2}} = \\operatorname{Bgsin}\\frac{x}{a} + c$', '$\\int a^x\\,\\mathrm{d}x = \\frac{a^x}{\\ln a} + c$'], stappen: v.map(d => `$${d.juistTex}$`) };
 } });
-[['sp_term', 1, 'Delen door één term', 'termen'], ['sp_wortel', 2, 'Wortel in de noemer', 'wortel'], ['sp_exp', 2, 'Splitsen met een e-macht', 'exp'], ['sp_teller', 2, 'Teller herschrijven (Bgtan)', 'teller'], ['sp_rest', 2, 'Teller herschrijven (ln)', 'rest'], ['sp_bgsin', 2, 'Splitsen met Bgsin', 'bgsin'], ['sp_gonio', 2, 'Splitsen met goniometrie', 'gonio'], ['sp_combi', 3, 'Buiten haakjes brengen en splitsen', 'combi']]
+[['sp_term', 1, 'Delen door één term', 'termen'], ['sp_wortel', 2, 'Wortel in de noemer', 'wortel'], ['sp_exp', 2, 'Splitsen met een exp. functie', 'exp'], ['sp_teller', 2, 'Teller herschrijven (Bgtan)', 'teller'], ['sp_rest', 2, 'Teller herschrijven (ln)', 'rest'], ['sp_bgsin', 2, 'Splitsen met Bgsin', 'bgsin'], ['sp_gonio', 2, 'Splitsen met goniom. functies', 'gonio'], ['sp_combi', 3, 'Buiten haakjes brengen en splitsen', 'combi']]
     .forEach(([id, niveau, titel, fam]) => regGen({ id, cat: 'split', niveau, titel, maak: r => splOef(SPF[fam](r)) }));
 regGen({ id: 'sp_bep', cat: 'split', niveau: 2, titel: 'Splitsen met grenzen', maak(r) {
     const q = r.pick([
@@ -3231,10 +3231,10 @@ const subOef = q => (q.a === undefined
     : { opgave: `Bereken $\\displaystyle I = ${intT(q.a, q.b, q.f)}$ met substitutie. Pas de grenzen aan.`, ints: [{ f: q.f, a: q.a, b: q.b, w: q.w }], delen: [D.subst('Voer de substitutie uit.', subVelden(q)), subGetal(q)], hints: subHint(q), stappen: subStap(q) });
 
 [['su_lin', 1, 'Eerstegraadsfunctie als u (1)', 'lin'], ['su_lin2', 1, 'Eerstegraadsfunctie als u (2)', 'lin2'], ['su_macht', 2, 'Macht van een veelterm', 'macht'], ['su_wortel', 2, 'Wortel van een veelterm', 'wortel'], ['su_ln', 2, 'Afgeleide van de noemer in de teller', 'ln'], ['su_exp', 2, 'u in de exponent', 'exp'],
-    ['su_gonio', 2, 'u = sin x of cos x', 'gonio'], ['su_lnx', 2, 'u = ln x', 'lnx'], ['su_tan', 2, 'u = tan x', 'tan'], ['su_cyclo', 2, 'u = Bgtan x of Bgsin x', 'cyclo'], ['su_ex', 2, 'u met e-macht', 'ex'], ['su_tanx', 2, 'Tangens en cotangens', 'tanx'],
+    ['su_gonio', 2, 'u = sin x of cos x', 'gonio'], ['su_lnx', 2, 'u = ln x', 'lnx'], ['su_tan', 2, 'u = tan x', 'tan'], ['su_cyclo', 2, 'u = Bgtan x of Bgsin x', 'cyclo'], ['su_ex', 2, 'u met exp. functie', 'ex'], ['su_tanx', 2, 'Tangens en cotangens', 'tanx'],
     ['su_bgtan', 2, 'Naar Bgtan', 'bgtan'], ['su_bgsin', 2, 'Naar Bgsin', 'bgsin'], ['su_diep', 3, 'Verborgen Bgtan, Bgsin of ln', 'diep']]
     .forEach(([id, niveau, titel, fam]) => regGen({ id, cat: 'subst', niveau, titel, maak: r => subOef(SUF[fam](r)) }));
-[['su_grens1', 2, 'Grenzen aanpassen (veeltermen)', 'eenv'], ['su_grens2', 2, 'Grenzen aanpassen (ln, e, goniometrie)', 'moeilijk']].forEach(([id, niveau, titel, fam]) => regGen({ id, cat: 'subst', niveau, titel, maak: r => subOef(SGF[fam](r)) }));
+[['su_grens1', 2, 'Grenzen aanpassen (veeltermen)', 'eenv'], ['su_grens2', 2, 'Grenzen aanpassen (log., exp. en goniom. functies)', 'moeilijk']].forEach(([id, niveau, titel, fam]) => regGen({ id, cat: 'subst', niveau, titel, maak: r => subOef(SGF[fam](r)) }));
 
 const SU_FAM = ['macht', 'wortel', 'ln', 'exp', 'gonio', 'lnx', 'tan', 'cyclo', 'ex', 'bgtan', 'bgsin'];
 regGen({ id: 'su_du', cat: 'subst', niveau: 1, titel: 'Van u naar du en dx', maak(r) {
@@ -3252,7 +3252,7 @@ regGen({ id: 'su_invul', cat: 'subst', niveau: 1, titel: 'Alles in u schrijven',
     const q = SUF[r.pick(['macht', 'wortel', 'ln', 'exp', 'gonio', 'lnx', 'ex'])](r);
     return { opgave: `Gegeven: $\\displaystyle I = ${onbT(q.f)}$. Stel $u = ${tx(q.u)}$.`, delen: [D.subst('Bereken $\\mathrm{d}u$ en $\\mathrm{d}x$ en schrijf de integraal volledig in $u$.', subVelden(q), { vak: ['du', 'dx', 'I'] })], hints: subHint(q).slice(1, 3), stappen: subStap(q).slice(0, q.pre ? 4 : 3) };
 } });
-const geenKwadraat = n => { const z = m => !!m && typeof m === 'object' && ((m.t === 'pow' && m.a.t === 'fn') || (m.t === 'mul' && m.a.t === 'fn' && m.b.t === 'fn') || z(m.a) || z(m.b)); return z(n) ? 'Er staat nog een kwadraat van een goniometrische functie. Gebruik de formule van de dubbele hoek.' : null; };
+const geenKwadraat = n => { const z = m => !!m && typeof m === 'object' && ((m.t === 'pow' && m.a.t === 'fn') || (m.t === 'mul' && m.a.t === 'fn' && m.b.t === 'fn') || z(m.a) || z(m.b)); return z(n) ? 'Er staat nog een kwadraat van een goniom. functie. Gebruik de formule van de dubbele hoek.' : null; };
 regGen({ id: 'su_cos2', cat: 'subst', niveau: 2, titel: 'Kwadraat van sinus of cosinus', maak(r) {
     const a = r.int(2, 6), k = r.pick([1, 2, 3, 4, 6, 8]), c = r.bool(), t = c ? 'cos' : 'sin', m = c ? 1 : -1, f = S.cf(k, `${t}(${a}x)^2`), s = S.som([F(k, 2).txt(), fC(m * k, 2, `cos(${2 * a}x)`)]), G = S.som([fC(k, 2, 'x'), fC(m * k, 4 * a, `sin(${2 * a}x)`)]), RG = c ? '\\cos^2 \\alpha = \\frac{1 + \\cos 2\\alpha}{2}' : '\\sin^2 \\alpha = \\frac{1 - \\cos 2\\alpha}{2}';
     return { opgave: `Bereken $\\displaystyle I = ${onbT(f)}$.`, delen: [D.uitdr('Herschrijf de functie zonder kwadraat.', `${tx(f)} =`, s, { dom: [-2, 2], vorm: geenKwadraat }), D.prim('Bereken de integraal.', f, G, [-2, 2], { label: 'I =', fouten: [{ w: S.som([fC(k, 2, 'x'), fC(m * k, 2, `sin(${2 * a}x)`)]), msg: `De factor $\\frac{1}{${2 * a}}$ ontbreekt: $\\int \\cos ${2 * a}x\\,\\mathrm{d}x = \\frac{1}{${2 * a}}\\sin ${2 * a}x + c$.`, soort: 'dufactor' }] })],
@@ -3303,9 +3303,9 @@ regGen({ id: 'su_fout', cat: 'subst', niveau: 2, titel: 'Zoek de fout bij substi
 // ===================== PARTIËLE INTEGRATIE (SO 4) =====================
 // q = { f, u, dv, du, v, uv, g, F, dom, waarom, slot: [stappen na de eerste P.I.], alts?, J?: tweede P.I. (zelfde vorm) }
 const PIW = {
-    veel: 'Een veelterm maal een e-macht, sinus of cosinus: neem de <b>veelterm</b> als $u$. Die wordt eenvoudiger als je ze afleidt.',
-    log: 'Een logaritme of cyclometrische functie neem je altijd als $u$: haar afgeleide is eenvoudiger, haar primitieve ken je niet uit de basisformules.',
-    cyc: 'Een e-macht maal een sinus of cosinus: je mag kiezen welke je als $u$ neemt, maar hou die keuze vol bij de tweede keer.',
+    veel: 'Een veelterm maal een exp. of goniom. functie: neem de <b>veelterm</b> als $u$. Die wordt eenvoudiger als je ze afleidt.',
+    log: 'Een log. of cyclom. functie neem je altijd als $u$: haar afgeleide is eenvoudiger, haar primitieve ken je niet uit de basisformules.',
+    cyc: 'Een exp. functie maal een goniom. functie: je mag kiezen welke je als $u$ neemt, maar hou die keuze vol bij de tweede keer.',
 };
 const pf = (n, d, rest) => netjes(fC(n, d, rest));
 const PAF = {
@@ -3359,12 +3359,12 @@ const min = (uv, g) => `${tx(uv)} - \\int ${g === '1' ? '' : blokHaak(tx(g))}\\,
 const PIS = '\\overset{\\text{P.I.}}{=}';
 // min maal min wordt plus: aparte stap
 const plusStap = (uv, g) => (g[0] === '-' && !moetHaak(tx(g.slice(1))) ? [`Min maal min is plus:\n$I = ${tx(uv)} + \\int ${tx(g.slice(1))}\\,\\mathrm{d}x$`] : []);
-const cycStap = q => [q.waarom, `<b>1ste manier</b>: neem $u = ${tx(q.E)}$.`, '>' + stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, 'Pas opnieuw P.I. toe, met dezelfde soort $u$:', '>' + stelPi(q.J), `$I ${PIS} ${tx(q.uv)} - \\left(${min(q.J.uv, q.J.g)}\\right)$`, `Daar staat $I$ opnieuw:\n$I = ${tx(q.tussen)} - ${tx(F(q.a * q.a, q.b * q.b).txt())}${q.a * q.a === q.b * q.b ? '\\,' : '\\,'}I$`, `Breng $I$ naar links${q.b > 1 ? ` en vermenigvuldig met $${q.b * q.b}$` : ''}:\n$${q.N}\\,I = ${tx(S.som([S.cf(q.z * q.b, `${q.E}*${q.V}`), S.cf(q.a, `${q.E}*${q.T}`)]))}$`, `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`, `<b>2de manier</b>: neem eerst $u = ${tx(q.T)}$ en daarna $u = ${tx(q.V)}$, telkens met de e-macht in $\\mathrm{d}v$. Je vindt hetzelfde resultaat.`];
+const cycStap = q => [q.waarom, `<b>1ste manier</b>: neem $u = ${tx(q.E)}$.`, '>' + stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, 'Pas opnieuw P.I. toe, met dezelfde soort $u$:', '>' + stelPi(q.J), `$I ${PIS} ${tx(q.uv)} - \\left(${min(q.J.uv, q.J.g)}\\right)$`, `Daar staat $I$ opnieuw:\n$I = ${tx(q.tussen)} - ${tx(F(q.a * q.a, q.b * q.b).txt())}${q.a * q.a === q.b * q.b ? '\\,' : '\\,'}I$`, `Breng $I$ naar links${q.b > 1 ? ` en vermenigvuldig met $${q.b * q.b}$` : ''}:\n$${q.N}\\,I = ${tx(S.som([S.cf(q.z * q.b, `${q.E}*${q.V}`), S.cf(q.a, `${q.E}*${q.T}`)]))}$`, `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`, `<b>2de manier</b>: neem eerst $u = ${tx(q.T)}$ en daarna $u = ${tx(q.V)}$, telkens met de exp. functie in $\\mathrm{d}v$. Je vindt hetzelfde resultaat.`];
 const piStap = q => (q.E ? cycStap(q) : [q.waarom, '>' + stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, ...(q.J ? ['Pas opnieuw P.I. toe op de nieuwe integraal:', '>' + stelPi(q.J), `$I ${PIS} ${tx(q.uv)} - \\left(${min(q.J.uv, q.J.g)}\\right)$`] : [...plusStap(q.uv, q.g), ...q.slot, ...(q.H ? [`$${onbT(q.g)} = ${tx(q.H)} + c$`] : [])]), `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`]);
 const piHint = q => [q.waarom, `Stel $u = ${tx(q.u)}$ en $\\mathrm{d}v = ${piDx(q.dv)}$. Leid $u$ af en integreer $\\mathrm{d}v$.`, '$\\int u\\,\\mathrm{d}v = u \\cdot v - \\int v\\,\\mathrm{d}u$', ...(q.J ? ['De nieuwe integraal vraagt opnieuw partiële integratie, met dezelfde soort keuze.'] : q.slot), ...(q.E ? ['Na twee keer komt $I$ terug. Breng alle $I$ naar links en deel.'] : [])];
 const piVelden = q => ({ f: q.f, u: q.u, dv: q.dv, du: q.du, v: q.v, uv: q.uv, g: q.g, dom: q.dom, waarom: q.waarom, alts: q.alts });
 const piOef = (q, p = 1) => ({ opgave: sOpg(q), delen: [D.pi(q.J ? 'Pas een eerste keer partiële integratie toe.' : 'Pas partiële integratie toe.', piVelden(q)), sPrim(q, p, q.J ? 'Werk verder en geef het eindresultaat.' : 'Bereken de integraal.')], hints: piHint(q), stappen: piStap(q) });
-[['pa_exp', 1, 'Veelterm maal e-macht', 'exp'], ['pa_gonio', 1, 'Veelterm maal sinus of cosinus', 'gonio'], ['pa_ln', 2, 'Met een logaritme', 'ln'], ['pa_enkel', 2, 'Eén functie: dv = dx', 'enkel'], ['pa_twee', 2, 'Twee keer P.I.', 'twee', 2], ['pa_cyc', 3, 'Cyclische P.I.', 'cyc', 2], ['pa_lnkw', 3, 'Kwadraat van een logaritme', 'lnkw', 2], ['pa_xbg', 3, 'P.I. en daarna splitsen', 'xbg', 2], ['pa_cos2', 3, 'P.I. en daarna substitutie', 'cos2', 2]]
+[['pa_exp', 1, 'Veelterm maal exp. functie', 'exp'], ['pa_gonio', 1, 'Veelterm maal goniom. functie', 'gonio'], ['pa_ln', 2, 'Met een log. functie', 'ln'], ['pa_enkel', 2, 'Eén functie: dv = dx', 'enkel'], ['pa_twee', 2, 'Twee keer P.I.', 'twee', 2], ['pa_cyc', 3, 'Cyclische P.I.', 'cyc', 2], ['pa_lnkw', 3, 'Kwadraat van een log. functie', 'lnkw', 2], ['pa_xbg', 3, 'P.I. en daarna splitsen', 'xbg', 2], ['pa_cos2', 3, 'P.I. en daarna substitutie', 'cos2', 2]]
     .forEach(([id, niveau, titel, fam, p]) => regGen({ id, cat: 'part', niveau, titel, maak: r => piOef(PAF[fam](r), p) }));
 regGen({ id: 'pa_kies', cat: 'part', niveau: 1, titel: 'u en dv kiezen', maak(r) {
     const qs = r.kies(['exp', 'gonio', 'ln', 'enkel', 'twee', 'lnkw'], 3).map(k => PAF[k](r));
@@ -3406,17 +3406,17 @@ regGen({ id: 'pa_fout', cat: 'part', niveau: 2, titel: 'Zoek de fout bij P.I.', 
     const [I, R, i, u] = [
         () => [`\\int ${a}x \\sin x${dx}`, [`u = ${a}x \\quad \\mathrm{d}v = \\sin x${dx}`, `\\mathrm{d}u = ${a}${dx} \\quad v = -\\cos x`, `I = -${a}x\\cos x - \\int ${a}\\cos x${dx}`, `I = -${a}x\\cos x - ${a}\\sin x + c`], 2, `Er staat $-\\int v\\,\\mathrm{d}u$ en $v = -\\cos x$ is zelf negatief: $-\\int (-${a}\\cos x)${dx} = +\\int ${a}\\cos x${dx}$.`],
         () => [`\\int x e^{${k}x}${dx}`, [`u = x \\quad \\mathrm{d}v = e^{${k}x}${dx}`, `\\mathrm{d}u = \\mathrm{d}x \\quad v = ${k}e^{${k}x}`, `I = ${k}x e^{${k}x} - \\int ${k}e^{${k}x}${dx}`, `I = ${k}x e^{${k}x} - e^{${k}x} + c`], 1, `$v$ is een primitieve van $e^{${k}x}$, niet de afgeleide: $v = \\frac{1}{${k}}e^{${k}x}$.`],
-        () => [`\\int x^${k} \\ln x${dx}`, [`u = x^${k} \\quad \\mathrm{d}v = \\ln x${dx}`, `\\mathrm{d}u = ${k}x^${k - 1}${dx} \\quad v = \\frac1x`, `I = x^${k - 1} - \\int ${k}x^${k - 2}${dx}`], 0, 'Een logaritme neem je altijd als $u$. De primitieve van $\\ln x$ ken je niet uit de basisformules.'],
+        () => [`\\int x^${k} \\ln x${dx}`, [`u = x^${k} \\quad \\mathrm{d}v = \\ln x${dx}`, `\\mathrm{d}u = ${k}x^${k - 1}${dx} \\quad v = \\frac1x`, `I = x^${k - 1} - \\int ${k}x^${k - 2}${dx}`], 0, 'Een log. functie neem je altijd als $u$. De primitieve van $\\ln x$ ken je niet uit de basisformules.'],
         () => [`\\int \\ln(${k}x)${dx}`, [`u = \\ln(${k}x) \\quad \\mathrm{d}v = \\mathrm{d}x`, `\\mathrm{d}u = \\frac{1}{${k}x}${dx} \\quad v = x`, `I = x\\ln(${k}x) - \\int \\frac{1}{${k}}${dx}`, `I = x\\ln(${k}x) - \\frac{x}{${k}} + c`], 1, `Kettingregel: $D(\\ln ${k}x) = \\frac{${k}}{${k}x} = \\frac1x$.`],
     ][t]();
     return { opgave: `Iemand berekent $\\displaystyle I = ${I}$. In de uitwerking staat één fout.`, delen: [D.foutregel('Welke regel is de eerste foute?', R, i, u)], hints: ['Controleer: is de keuze van $u$ goed? Is $u$ juist afgeleid en $\\mathrm{d}v$ juist geïntegreerd?', 'Let op het minteken: $I = u \\cdot v - \\int v\\,\\mathrm{d}u$.'], stappen: [`Regel ${i + 1} is fout. ${u}`] };
 } });
 
 // ===================== WELKE METHODE? =====================
-const MBAS = r => { const k = r.int(2, 8), a = r.int(2, 6), d = [-2, 2]; return r.pick([[`${k}/(${a * a} + x^2)`, fC(k, a, `Bgtan(x/${a})`), d, 'Dit is de basisformule met Bgtan: een constante in de teller, een som van kwadraten in de noemer.'], [`${k}/sqrt(${a * a} - x^2)`, `${k}Bgsin(x/${a})`, [-1, 1], 'Dit is de basisformule met Bgsin: een constante in de teller, de wortel van een verschil in de noemer.'], [`${k}^x`, `${k}^x/ln(${k})`, [-1, 1], 'Dit is de basisformule voor een exponentiële functie.'], [`${k}/cos(x)^2`, `${k}tan(x)`, [-1, 1], 'Dit is de basisformule met de tangens.'], [`${k}/x^${a}`, fC(-k, a - 1, `(1/${machtX(a - 1)})`), [.4, 3], `Schrijf als macht: $x^{-${a}}$. Dan is het de basisformule voor een macht.`]]).slice(); };
+const MBAS = r => { const k = r.int(2, 8), a = r.int(2, 6), d = [-2, 2]; return r.pick([[`${k}/(${a * a} + x^2)`, fC(k, a, `Bgtan(x/${a})`), d, 'Dit is de basisformule met Bgtan: een constante in de teller, een som van kwadraten in de noemer.'], [`${k}/sqrt(${a * a} - x^2)`, `${k}Bgsin(x/${a})`, [-1, 1], 'Dit is de basisformule met Bgsin: een constante in de teller, de wortel van een verschil in de noemer.'], [`${k}^x`, `${k}^x/ln(${k})`, [-1, 1], 'Dit is de basisformule voor een exp. functie.'], [`${k}/cos(x)^2`, `${k}tan(x)`, [-1, 1], 'Dit is de basisformule met de tangens.'], [`${k}/x^${a}`, fC(-k, a - 1, `(1/${machtX(a - 1)})`), [.4, 3], `Schrijf als macht: $x^{-${a}}$. Dan is het de basisformule voor een macht.`]]).slice(); };
 const METH = {
     b: { t: 'Basisformule', w: 'een functie die je, op een getal na, zo in het formularium vindt' }, s: { t: 'Splitsen', w: 'een som in de teller, één term in de noemer of een teller die op de noemer lijkt' },
-    u: { t: 'Substitutie', w: 'een binnenste functie waarvan de afgeleide (op een getal na) ook in de opgave staat' }, p: { t: 'Partiële integratie', w: 'een product van twee verschillende soorten functies, of één losse ln of cyclometrische functie' },
+    u: { t: 'Substitutie', w: 'een binnenste functie waarvan de afgeleide (op een getal na) ook in de opgave staat' }, p: { t: 'Partiële integratie', w: 'een product van twee verschillende soorten functies, of één losse log. of cyclom. functie' },
 };
 function methOpgave(r, m) {
     if (m === 'b') { const [f, F0, dom, z] = MBAS(r); return { m, f, F: F0, dom, z }; }
@@ -3428,7 +3428,7 @@ const methKeuze = (o, vraag, punten) => D.keuze(vraag, Object.entries(METH).map(
 const methStap1 = o => (o.m === 'b' ? D.prim('Geef meteen het resultaat.', o.f, o.F, o.dom, { label: 'I =' }) : o.m === 's' ? { ...splDeel(o.q), vraag: 'Geef de eerste stap: schrijf de functie als een som.' }
     : o.m === 'u' ? D.subst('Geef de eerste stap: kies $u$.', subVelden(o.q), { vak: ['u'] }) : D.pi('Geef de eerste stap: kies $u$ en $\\mathrm{d}v$.', piVelden(o.q), { vak: ['u', 'dv'] }));
 const methUit = o => `$${onbT(o.f)}$: <b>${METH[o.m].t.toLowerCase()}</b>. ${o.z}`;
-const methHint = ['Vraag 1: staat ze (op een getal na) in de basisformules?', 'Vraag 2: kan je de breuk splitsen? Vraag 3: staat de afgeleide van een binnenste functie erbij?', 'Zijn het twee verschillende soorten functies, zoals $x$ en $e^x$, of één losse $\\ln$ of cyclometrische functie? Denk dan aan P.I.'];
+const methHint = ['Vraag 1: staat ze (op een getal na) in de basisformules?', 'Vraag 2: kan je de breuk splitsen? Vraag 3: staat de afgeleide van een binnenste functie erbij?', 'Zijn het twee verschillende soorten functies, zoals $x$ en $e^x$, of één losse log. of cyclom. functie? Denk dan aan P.I.'];
 [['me_kort', 2, 'Welke methode en eerste stap?', ['b', 's', 'u', 'p']], ['me_twijfel', 3, 'Substitutie of P.I.?', ['u', 'p']]].forEach(([id, niveau, titel, ms]) => regGen({ id, cat: 'meth', niveau, titel, nietToets: true, maak(r) {
     const o = methOpgave(r, r.pick(ms));
     return { opgave: `Je moet de integraal niet uitrekenen. Hoe begin je aan $\\displaystyle I = ${onbT(o.f)}$?`, stap: true, fs: [o.f], delen: [methKeuze(o, 'Welke methode gebruik je?', .5), methStap1(o)], hints: methHint, stappen: [methUit(o)] };
@@ -3439,10 +3439,10 @@ regGen({ id: 'me_reeks', cat: 'meth', niveau: 2, titel: 'Vier integralen, vier k
 } });
 regGen({ id: 'me_paar', cat: 'meth', niveau: 3, titel: 'Ze lijken op elkaar', maak(r) {
     const k = r.int(2, 7), a = r.int(2, 6), A = a * a, P0 = r.pick([
-        [[`${k}x e^x`, 'p', PIW.veel], [`${k}x e^(x^2)`, 'u', 'Neem $u = x^2$: de afgeleide $2x$ staat, op een getal na, voor de e-macht.']], [[`${S.cf(k, 'ln(x)')}/x`, 'u', 'Neem $u = \\ln x$: de afgeleide $\\frac1x$ staat erbij.'], [`${k}x ln(x)`, 'p', PIW.log]],
+        [[`${k}x e^x`, 'p', PIW.veel], [`${k}x e^(x^2)`, 'u', 'Neem $u = x^2$: de afgeleide $2x$ staat, op een getal na, voor de exp. functie.']], [[`${S.cf(k, 'ln(x)')}/x`, 'u', 'Neem $u = \\ln x$: de afgeleide $\\frac1x$ staat erbij.'], [`${k}x ln(x)`, 'p', PIW.log]],
         [[`${k}x/(x^2 + ${A})`, 'u', 'De teller is, op een getal na, de afgeleide van de noemer.'], [`${k}/(x^2 + ${A})`, 'b', 'Constante teller, som van kwadraten: basisformule met Bgtan.']], [[`(x^2 + ${k})/(x^2 + ${A + 10})`, 's', 'Maak de noemer in de teller en splits: $1 + \\ldots$'], [`${k}x/(x^2 + ${A + 10})`, 'u', 'De teller is, op een getal na, de afgeleide van de noemer.']],
         [[`${k}/sqrt(${A} - x^2)`, 'b', 'Constante teller, wortel van een verschil: basisformule met Bgsin.'], [`${k}x/sqrt(${A} - x^2)`, 'u', `Neem $u = ${A} - x^2$: de afgeleide $-2x$ staat, op een getal na, in de teller.`]], [[`${k}x sin(x^2)`, 'u', 'Neem $u = x^2$: de afgeleide $2x$ staat, op een getal na, erbij.'], [`${k}x sin(${a}x)`, 'p', PIW.veel]],
-        [[`Bgtan(${k === 3 ? 8 : k}x)`, 'p', 'Eén losse cyclometrische functie: $\\mathrm{d}v = \\mathrm{d}x$.'], [`Bgtan(x)^${a}/(1 + x^2)`, 'u', 'Neem $u = \\operatorname{Bgtan} x$: de afgeleide $\\frac{1}{1 + x^2}$ staat erbij.']],
+        [[`Bgtan(${k === 3 ? 8 : k}x)`, 'p', 'Eén losse cyclom. functie: $\\mathrm{d}v = \\mathrm{d}x$.'], [`Bgtan(x)^${a}/(1 + x^2)`, 'u', 'Neem $u = \\operatorname{Bgtan} x$: de afgeleide $\\frac{1}{1 + x^2}$ staat erbij.']],
     ]);
     const os = r.shuffle(P0).map(([f, m, z]) => ({ f, m, z }));
     return { opgave: 'Deze twee integralen lijken op elkaar. Kies bij elk de juiste methode. Je moet niets uitrekenen.', fs: os.map(o => o.f), delen: os.map(o => methKeuze(o, `$\\displaystyle ${onbT(o.f)}$`, .5)), hints: methHint, stappen: os.map(methUit) };
@@ -3829,14 +3829,14 @@ const ONTDEK3 = {
         teken: () => duoM(['Keuze 1: $u = x$', [`$\\begin{array}{l|l} u = x & \\mathrm{d}v = e^x${dX} \\\\[4pt] \\mathrm{d}u = \\mathrm{d}x & v = e^x \\end{array}$`, `$\\displaystyle I = x e^x - \\int e^x${dX}$`]], ['Keuze 2: $u = e^x$', [`$\\begin{array}{l|l} u = e^x & \\mathrm{d}v = x${dX} \\\\[4pt] \\mathrm{d}u = e^x${dX} & v = \\frac{x^2}{2} \\end{array}$`, `$\\displaystyle I = \\frac{x^2}{2}e^x - \\int \\frac{x^2}{2}e^x${dX}$`]]),
         vraag: { t: 'Welke keuze is de beste?', opties: [{ t: 'Keuze 1: de nieuwe integraal is eenvoudiger dan de opgave.', j: true, uitleg: 'Juist. $x$ wordt $1$ als je afleidt. Bij keuze 2 stijgt de graad: van $x$ naar $x^2$.' }, { t: 'Keuze 2: daar staat een breuk vooraan.', uitleg: 'Kijk naar de nieuwe integraal: is die eenvoudiger of moeilijker dan de opgave?' }, { t: 'Dat maakt niet uit.', uitleg: 'Allebei zijn ze juist, maar probeer de nieuwe integraal eens te berekenen.' }] } },
     cyc: { opdracht: 'We berekenen $\\displaystyle I = \\int e^x\\cos x\\,\\mathrm{d}x$ op twee manieren. Wat zie je op de voorlaatste regel verschijnen?', schuiven: [],
-        teken: () => duoM(['1ste manier: twee keer $u = e^x$', [`$\\displaystyle I = e^x\\sin x - \\int e^x\\sin x${dX}$`, `$\\displaystyle I = e^x\\sin x - \\left(-e^x\\cos x + \\int e^x\\cos x${dX}\\right)$`, '$I = e^x\\sin x + e^x\\cos x - I$', '$2I = e^x(\\sin x + \\cos x)$']], ['2de manier: twee keer de goniometrische functie als $u$', [`$\\displaystyle I = e^x\\cos x + \\int e^x\\sin x${dX}$`, `$\\displaystyle I = e^x\\cos x + \\left(e^x\\sin x - \\int e^x\\cos x${dX}\\right)$`, '$I = e^x\\cos x + e^x\\sin x - I$', '$2I = e^x(\\cos x + \\sin x)$']]),
+        teken: () => duoM(['1ste manier: twee keer $u = e^x$', [`$\\displaystyle I = e^x\\sin x - \\int e^x\\sin x${dX}$`, `$\\displaystyle I = e^x\\sin x - \\left(-e^x\\cos x + \\int e^x\\cos x${dX}\\right)$`, '$I = e^x\\sin x + e^x\\cos x - I$', '$2I = e^x(\\sin x + \\cos x)$']], ['2de manier: twee keer de goniom. functie als $u$', [`$\\displaystyle I = e^x\\cos x + \\int e^x\\sin x${dX}$`, `$\\displaystyle I = e^x\\cos x + \\left(e^x\\sin x - \\int e^x\\cos x${dX}\\right)$`, '$I = e^x\\cos x + e^x\\sin x - I$', '$2I = e^x(\\cos x + \\sin x)$']]),
         vraag: { t: 'Hoe geraak je aan een oplossing zonder de laatste integraal te berekenen?', opties: [{ t: '$I$ komt zelf terug: breng $I$ naar links en deel.', j: true, uitleg: 'Juist: $I = \\frac{e^x(\\sin x + \\cos x)}{2} + c$. Je lost een vergelijking op met $I$ als onbekende.' }, { t: 'Je past P.I. nog een derde keer toe.', uitleg: 'Dan blijf je rondjes draaien. Kijk naar de derde regel: welke letter staat links én rechts?' }, { t: 'Je wisselt de tweede keer van keuze.', uitleg: 'Dan draai je de eerste stap terug en vind je $I = I$.' }] } },
 };
 // afgeleide of differentiaal? (Tom, 21/12/2026: leerlingen vergeten dx)
 const T_DIFF = L`<p><b>Afgeleide of differentiaal?</b></p><table class="th-tabel"><tr><td>afgeleide</td><td>$u' = 2x$</td><td>zonder $\mathrm{d}x$</td></tr><tr><td>differentiaal</td><td>$\mathrm{d}u = 2x\,\dx$</td><td><b>met</b> $\dx$</td></tr></table><p>Staat er links een $\mathrm{d}$, dan moet er rechts ook een $\mathrm{d}$ staan. En elke integraal eindigt op $\mathrm{d}x$ of $\mathrm{d}u$.</p>`;
 const T_SUB = L`<ol><li>Stel $u = \ldots$ (de binnenste functie)</li><li>Bereken $\mathrm{d}u = u'\,\mathrm{d}x$</li><li>Zonder $\mathrm{d}x$ af: $\mathrm{d}x = \dfrac{\mathrm{d}u}{u'}$</li><li>Vul pas nu in en <b>schrap</b> wat wegvalt. Er mag geen $x$ overblijven.</li><li>Integreer naar $u$.</li><li>Vervang $u$ weer door de functie van $x$ en schrijf $+\,c$.</li></ol>`;
 const V_SUB = KADER(L`$I = \displaystyle\int \frac{x}{x^2 + 3}\,\mathrm{d}x$`) + '<div class="stel-toon">' + [L`<b>Stel</b> $u = x^2 + 3$`, L`$\mathrm{d}u = 2x\,\mathrm{d}x$`, L`$\mathrm{d}x = \dfrac{\mathrm{d}u}{2x}$`].map(t => `<div>${t}</div>`).join('') + '</div>' + L`<p>$I = \displaystyle\int \frac{\cancel{x}}{u} \cdot \frac{\mathrm{d}u}{2\cancel{x}} = \frac12\int \frac1u\,\mathrm{d}u = \frac12\ln|u| + c$</p><p>$I = \frac12\ln(x^2 + 3) + c, \quad c \in IR$</p>`;
-const T_KEUZE = L`<table class="th-tabel"><tr><th>opgave</th><th>$u$</th><th>$\mathrm{d}v$</th></tr><tr><td>veelterm · e-macht, sin of cos</td><td>de veelterm</td><td>de rest</td></tr><tr><td>veelterm · ln of cyclometrische functie</td><td>ln of cyclometrische functie</td><td>de rest</td></tr><tr><td>enkel ln of cyclometrische functie</td><td>die functie</td><td>$\mathrm{d}x$</td></tr><tr><td>e-macht · sin of cos</td><td>vrij, maar hou je keuze vol</td><td>de rest</td></tr></table>`;
+const T_KEUZE = L`<table class="th-tabel"><tr><th>opgave</th><th>voorbeeld</th><th>$u$</th><th>$\mathrm{d}v$</th></tr><tr><td>(veelterm) · (exp. functie)</td><td>$x\,e^x$</td><td>veelterm</td><td>(exp. functie) $\mathrm{d}x$</td></tr><tr><td>(veelterm) · (goniom. functie)</td><td>$x \sin x$</td><td>veelterm</td><td>(goniom. functie) $\mathrm{d}x$</td></tr><tr><td>(veelterm) · (log. functie)</td><td>$x \ln x$</td><td>log. functie</td><td>(veelterm) $\mathrm{d}x$</td></tr><tr><td>(veelterm) · (cyclom. functie)</td><td>$x \operatorname{Bgtan} x$</td><td>cyclom. functie</td><td>(veelterm) $\mathrm{d}x$</td></tr><tr><td>enkel een log. of cyclom. functie</td><td>$\ln x$</td><td>die functie</td><td>$\mathrm{d}x$</td></tr><tr><td>(exp. functie) · (goniom. functie)</td><td>$e^x \sin x$</td><td>vrije keuze, maar neem de tweede keer dezelfde soort</td><td>(de andere functie) $\mathrm{d}x$</td></tr></table>`;
 const T_BLOK = KADER(L`$\displaystyle\int u\,\mathrm{d}v = u \cdot v - \int v\,\mathrm{d}u$`) + L`<div class="stel-toon"><b>Stel</b> $\begin{array}{c|c} u = \ldots & \mathrm{d}v = \ldots\,\mathrm{d}x \\ \downarrow \text{\small afleiden} & \downarrow \text{\small integreren} \\ \mathrm{d}u = \ldots\,\mathrm{d}x & v = \ldots \end{array}$</div>`;
 
 LP_ETAPPES.push({ id: 'meth3', naam: 'Etappe 3a · Splitsen en substitutie (SO 3)' }, { id: 'meth4', naam: 'Etappe 3b · Partiële integratie (SO 4)' });
@@ -3854,13 +3854,13 @@ LP.push(
     { id: 'lp16_pi2', etappe: 'meth4', titel: 'Twee keer P.I.', kort: 'een veelterm van de tweede graad', B: 'lp_pi2_b', Z: ['lp_pi2_z'],
         kern: L`<p>Staat er $x^2$, dan daalt de graad telkens met 1: pas P.I. <b>twee keer</b> toe en neem beide keren de veelterm als $u$.</p>` + KADER(L`$I = u \cdot v - \left(\ldots\right)$`) + L`<p>Zet het resultaat van de tweede P.I. tussen <b>haakjes</b>: het minteken geldt voor alle termen.</p>` },
     { id: 'lp17_cyc', etappe: 'meth4', titel: 'Cyclische P.I.', kort: 'de opgave komt terug', ontdek: ONTDEK3.cyc, B: 'lp_cyc_b', Z: ['lp_cyc_z'],
-        kern: L`<p>Bij e-macht maal sinus of cosinus komt na twee keer P.I. de opgave $I$ terug.</p>` + KADER(L`$I = (\ldots) - k\,I \quad\Rightarrow\quad (1 + k)\,I = (\ldots)$`) + L`<p>Breng $I$ naar links, deel en schrijf $+\,c$.</p><p><b>1ste manier</b>: twee keer $u$ = de e-macht. <b>2de manier</b>: twee keer $u$ = de goniometrische functie. Wissel nooit van keuze: dan vind je $I = I$.</p>` },
+        kern: L`<p>Bij een exp. functie maal een goniom. functie komt na twee keer P.I. de opgave $I$ terug.</p>` + KADER(L`$I = (\ldots) - k\,I \quad\Rightarrow\quad (1 + k)\,I = (\ldots)$`) + L`<p>Breng $I$ naar links, deel en schrijf $+\,c$.</p><p><b>1ste manier</b>: twee keer $u$ = de exp. functie. <b>2de manier</b>: twee keer $u$ = de goniom. functie. Wissel nooit van keuze: dan vind je $I = I$.</p>` },
 );
 
 // ===================== THEORIE =====================
 THEORIE.split = [
     { titel: 'De basisformules', gens: ['sp_form'], html: KADER(L`$\displaystyle\int \frac{\mathrm{d}x}{a^2 + x^2} = \frac1a\operatorname{Bgtan}\frac{x}{a} + c \qquad \int \frac{\mathrm{d}x}{\sqrt{a^2 - x^2}} = \operatorname{Bgsin}\frac{x}{a} + c$`) + KADER(L`$\displaystyle\int a^x\,\mathrm{d}x = \frac{a^x}{\ln a} + c \qquad \int \frac{\mathrm{d}x}{\cos^2 x} = \tan x + c \qquad \int \frac{\mathrm{d}x}{\sin^2 x} = -\cot x + c$`) + L`<p>Bij Bgtan staat er een factor $\frac1a$, bij Bgsin niet.</p>` },
-    { titel: 'Splitsen', gens: ['sp_term', 'sp_wortel', 'sp_exp', 'sp_bgsin', 'sp_gonio', 'sp_fout'], html: KADER(L`$\dfrac{a + b}{n} = \dfrac{a}{n} + \dfrac{b}{n}$`) + L`<p>Deel elke term van de teller door de noemer. Wortels schrijf je als macht: $\dfrac{x}{\sqrt{x}} = x^{\frac12}$.</p><p>Met goniometrie gebruik je de formules: $\tan^2 x = \dfrac{1}{\cos^2 x} - 1$, $\sin^2 x + \cos^2 x = 1$, $\cos 2x = \cos^2 x - \sin^2 x$.</p><p>Een som in de noemer mag je <b>nooit</b> splitsen.</p>` },
+    { titel: 'Splitsen', gens: ['sp_term', 'sp_wortel', 'sp_exp', 'sp_bgsin', 'sp_gonio', 'sp_fout'], html: KADER(L`$\dfrac{a + b}{n} = \dfrac{a}{n} + \dfrac{b}{n}$`) + L`<p>Deel elke term van de teller door de noemer. Wortels schrijf je als macht: $\dfrac{x}{\sqrt{x}} = x^{\frac12}$.</p><p>Bij goniom. functies gebruik je de formules: $\tan^2 x = \dfrac{1}{\cos^2 x} - 1$, $\sin^2 x + \cos^2 x = 1$, $\cos 2x = \cos^2 x - \sin^2 x$.</p><p>Een som in de noemer mag je <b>nooit</b> splitsen.</p>` },
     { titel: 'De teller herschrijven', gens: ['sp_teller', 'sp_rest', 'sp_combi', 'sp_bep'], html: L`<p>Lijkt de teller op de noemer? Maak de noemer dan in de teller.</p>` + KADER(L`$\dfrac{x^2 + 7}{x^2 + 4} = \dfrac{(x^2 + 4) + 3}{x^2 + 4} = 1 + \dfrac{3}{x^2 + 4}$`) + KADER(L`$\dfrac{x^2 + 5x + 4}{x + 2} = \dfrac{x(x + 2) + 3(x + 2) - 2}{x + 2} = x + 3 - \dfrac{2}{x + 2}$`) },
 ];
 THEORIE.subst = [
@@ -3873,12 +3873,12 @@ THEORIE.subst = [
 THEORIE.part = [
     { titel: 'De formule en het blok', gens: ['pa_exp', 'pa_gonio', 'pa_ln', 'pa_enkel', 'pa_kies', 'pa_fout'], html: T_BLOK + L`<ol><li>Bovenaan: kies $u$ en $\mathrm{d}v$. Samen zijn ze de volledige integraal.</li><li>Daaronder: leid $u$ af en integreer $\mathrm{d}v$.</li><li>Vul de formule in: $u \cdot v - \int v\,\mathrm{d}u$.</li></ol><p>$\mathrm{d}v$ en $\mathrm{d}u$ zijn <b>differentialen</b>: daar staat altijd $\dx$ achter. $u$ en $v$ zijn functies: zonder $\mathrm{d}x$.</p>` + T_KEUZE },
     { titel: 'Twee keer P.I.', gens: ['pa_twee', 'pa_lnkw'], html: L`<p>Bij $x^2 \cdot e^x$, $x^2 \cdot \sin x$ of $\ln^2 x$ is de nieuwe integraal opnieuw een P.I. Maak dezelfde soort keuze en zet het tweede resultaat tussen <b>haakjes</b>: er staat een minteken voor.</p>` },
-    { titel: 'Cyclische P.I.', gens: ['pa_cyc'], html: L`<p>Bij e-macht maal sinus of cosinus komt de opgave $I$ na twee keer P.I. terug.</p>` + KADER(L`$I = (\ldots) - k\,I \quad\Rightarrow\quad (1 + k)\,I = (\ldots)$`) + L`<p><b>1ste manier</b>: twee keer de e-macht als $u$. <b>2de manier</b>: twee keer de goniometrische functie als $u$. Wissel nooit van keuze.</p>` },
+    { titel: 'Cyclische P.I.', gens: ['pa_cyc'], html: L`<p>Bij een exp. functie maal een goniom. functie komt de opgave $I$ na twee keer P.I. terug.</p>` + KADER(L`$I = (\ldots) - k\,I \quad\Rightarrow\quad (1 + k)\,I = (\ldots)$`) + L`<p><b>1ste manier</b>: twee keer de exp. functie als $u$. <b>2de manier</b>: twee keer de goniom. functie als $u$. Wissel nooit van keuze.</p>` },
     { titel: 'P.I. combineren', gens: ['pa_xbg', 'pa_cos2', 'pa_sub'], html: L`<p>De nieuwe integraal vraagt soms splitsen of substitutie. Bij $e^{\sqrt{x}}$ of $x^3 e^{x^2}$ doe je <b>eerst</b> de substitutie en daarna P.I.</p>` },
     { titel: 'P.I. met grenzen', gens: ['pa_bep', 'pa_opp'], html: KADER('<b>* Eerst onbepaald!</b>') + L`<p>Bereken eerst de onbepaalde integraal. Vul daarna pas de grenzen in: $I = \left[F(x)\right]_a^b = F(b) - F(a)$.</p>` },
 ];
 THEORIE.meth = [
-    { titel: 'Welke methode kies je?', gens: ['me_kort', 'me_twijfel', 'me_reeks', 'me_paar'], html: L`<p>Stel jezelf deze vragen, in deze volgorde:</p><ol><li><b>Basisformule?</b> Staat de functie, op een getal na, in het formularium?</li><li><b>Splitsen?</b> Is de teller een som, met één term in de noemer of een teller die op de noemer lijkt?</li><li><b>Substitutie?</b> Zie je een binnenste functie waarvan de afgeleide, op een getal na, ook in de opgave staat?</li><li><b>Partiële integratie?</b> Is het een product van twee verschillende soorten functies, of één losse ln of cyclometrische functie?</li></ol><table class="th-tabel"><tr><th>opgave</th><th>methode</th></tr><tr><td>$\int x e^x\,\mathrm{d}x$</td><td>P.I.</td></tr><tr><td>$\int x e^{x^2}\,\mathrm{d}x$</td><td>substitutie, $u = x^2$</td></tr><tr><td>$\int \frac{\ln x}{x}\,\mathrm{d}x$</td><td>substitutie, $u = \ln x$</td></tr><tr><td>$\int x\ln x\,\mathrm{d}x$</td><td>P.I., $u = \ln x$</td></tr></table>` },
+    { titel: 'Welke methode kies je?', gens: ['me_kort', 'me_twijfel', 'me_reeks', 'me_paar'], html: L`<p>Stel jezelf deze vragen, in deze volgorde:</p><ol><li><b>Basisformule?</b> Staat de functie, op een getal na, in het formularium?</li><li><b>Splitsen?</b> Is de teller een som, met één term in de noemer of een teller die op de noemer lijkt?</li><li><b>Substitutie?</b> Zie je een binnenste functie waarvan de afgeleide, op een getal na, ook in de opgave staat?</li><li><b>Partiële integratie?</b> Is het een product van twee verschillende soorten functies, of één losse log. of cyclom. functie?</li></ol><table class="th-tabel"><tr><th>opgave</th><th>methode</th></tr><tr><td>$\int x e^x\,\mathrm{d}x$</td><td>P.I.</td></tr><tr><td>$\int x e^{x^2}\,\mathrm{d}x$</td><td>substitutie, $u = x^2$</td></tr><tr><td>$\int \frac{\ln x}{x}\,\mathrm{d}x$</td><td>substitutie, $u = \ln x$</td></tr><tr><td>$\int x\ln x\,\mathrm{d}x$</td><td>P.I., $u = \ln x$</td></tr></table>` },
 ];
 
 // ########## schermen.js ##########
