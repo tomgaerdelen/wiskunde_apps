@@ -1231,7 +1231,7 @@ TYPES.getallen = {
         if (juist > 0) return NOK(`${juist} van je antwoorden ${juist === 1 ? 'is' : 'zijn'} juist, maar er ontbreken er en er staan foute bij.`, { soort: 'ontbreekt', score });
         return NOK(d.tip || 'Geen van je antwoorden is juist.', { soort: d.soort || 'onbekend' });
     },
-    toon: (d, w) => (d.label ? d.label + ' ' : '') + leesLijst(w.g).map(x => x.tex).join(L`\;;\; `),
+    toon: (d, w) => { const l = leesLijst(w.g); return /=\s*$/.test(d.label || '') ? l.map(x => d.label + ' ' + x.tex).join(L`\;;\; `) : (d.label ? d.label + ' ' : '') + l.map(x => x.tex).join(L`\;;\; `); },
     invoer: d => ({ g: d.txts.join(' ; ') }),
 };
 
@@ -1570,7 +1570,7 @@ function tekentabelHtml(kop, pts, nul, tekens, klik = null) {
     const k0 = kt(kop[0]), k1 = kt(kop[1]);
     let r1 = `<th>${k0}</th>`, r2 = `<th>${k1}</th>`;
     pts.forEach((p, i) => {
-        r1 += `<td class="tk-pt">${kt(tx(p))}</td>`; r2 += `<td class="tk-pt">${nul[i] ? '0' : ''}</td>`;
+        r1 += `<td class="tk-pt">${/infty/.test(String(p)) ? kt(p) : kt(tx(p))}</td>`; r2 += `<td class="tk-pt">${nul[i] ? '0' : ''}</td>`;
         if (i < pts.length - 1) { r1 += '<td class="tk-iv"></td>'; r2 += `<td class="tk-iv">${klik ? klik(i, tekens[i]) : `<b class="tk-teken ${tekens[i] === '+' ? 'plus' : tekens[i] === '-' ? 'min' : ''}">${TEKEN_TXT[tekens[i] || '']}</b>`}</td>`; }
     });
     return `<div class="tabel-vak"><table class="tekentabel tk-tabel"><tr>${r1}</tr><tr>${r2}</tr></table></div>`;
@@ -1593,7 +1593,14 @@ TYPES.tekens = {
     invoer: d => Object.fromEntries(d.tekens.map((t, i) => ['t' + i, t])),
 };
 // pts: de punten (invoer-tekst), nul: welke punten nulwaarden zijn, tekens: het teken per interval
-D.tekens = (vraag, pts, nul, tekens, opt = {}) => {
+// Tekenverloop altijd volledig: met buiten = [teken links, teken rechts] komen −∞ en +∞ erbij (en de twee uiterste intervallen).
+const TK_INF = ['-\\infty', '+\\infty'];
+function tekenVol(pts, nul, tekens, buiten) {
+    if (!buiten) return { pts, nul, tekens };
+    return { pts: [TK_INF[0], ...pts, TK_INF[1]], nul: [false, ...nul, false], tekens: [buiten[0], ...tekens, buiten[1]] };
+}
+D.tekens = (vraag, pts0, nul0, tekens0, opt = {}) => {
+    const { pts, nul, tekens } = tekenVol(pts0, nul0, tekens0, opt.buiten);
     const kop = opt.kop || ['x', 'f(x)'];
     return { type: 'tekens', vraag, pts, nul, tekens, kop, punten: 1, ...opt, juistTex: null, juistHtml: tekentabelHtml(kop, pts, nul, tekens) };
 };
@@ -2252,7 +2259,9 @@ function oppSom(c, pts, f = P.t(c), naam = 'A') {
     return { del, A, lijnen, juist: `${l[0]} = ${l[1]} = ${l[2]} = ${eenvoud ? A.tex() : `${l[3]} = ${A.tex()}`}` };
 }
 const oppRegels = s => [...s.lijnen.slice(0, -1), '!' + s.lijnen[s.lijnen.length - 1]];
-const tekenTabel = (c, pts, nul, kop = ['x', 'f(x)']) => tekentabelHtml(kop, pts.map(String), nul, oppDelen(c, pts).map(d => (d.t > 0 ? '+' : '-')));
+// tekenverloop altijd volledig: ook de intervallen voor de eerste en na de laatste nulwaarde (-oneindig en +oneindig)
+const buitenP = (c, pts) => { const g = numP(c); return [g(Math.min(...pts.map(Number)) - 1) > 0 ? '+' : '-', g(Math.max(...pts.map(Number)) + 1) > 0 ? '+' : '-']; };
+const tekenTabel = (c, pts, nul, kop = ['x', 'f(x)']) => { const v = tekenVol(pts.map(String), nul, oppDelen(c, pts).map(d => (d.t > 0 ? '+' : '-')), buitenP(c, pts)); return tekentabelHtml(kop, v.pts, v.nul, v.tekens); };
 function oppFig(c, a, b, opt = {}) {
     const f = P.t(c), y = yBereik(f, a, b, .8);
     return grafiek({ x: [Math.min(a, 0) - 1, Math.max(b, 0) + 1], y, hoog: 220, krommen: [{ f, a: a - .7, b: b + .7 }], vlak: [{ f, a, b }], titel: 'grafiek van f met het gebied', ...opt });
@@ -2286,7 +2295,7 @@ regGen({ id: 'op_tab2', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: 
     const z = r.pick(DRIE), k = r.pick([1, 1, -1, 1, 2]), c = wortelsPoly(k, z), f = P.t(c), s = oppSom(c, z), A = s.A, kop = ['x', 'f(x)'];
     return { opgave: `Bereken de oppervlakte van het gebied dat ingesloten wordt door de grafiek van $f(x) = ${tx(f)}$ en de $x$-as. Je mag zonder schets werken.`, ints: s.del.map(d => ({ f, a: d.a, b: d.b, w: d.I.txt(), ber: true })),
         delen: [D.getallen('Bepaal de nulwaarden van $f$. Zijn het er meer, zet er dan ; tussen.', z, { label: 'x =', punten: 1 }),
-            D.tekens('Vul de tekentabel van $f$ in.', z.map(String), z.map(() => true), s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1 }),
+            D.tekens('Vul de tekentabel van $f$ in.', z.map(String), z.map(() => true), s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1, buiten: buitenP(c, z) }),
             D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: s.juist, fouten: oppFouten(s.del, A) })],
         hints: [nulHint(f, z), 'Kies in elk interval tussen twee nulwaarden een $x$-waarde en kijk naar het teken van $f(x)$.', REGEL('Per deelinterval één integraal: boven de $x$-as plus, onder de $x$-as min.', 'ware')],
         stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`, '>' + tekenTabel(c, z, z.map(() => true)), ...oppUitleg(s.del).map(q => q), ...oppRegels(s)] };
@@ -2299,10 +2308,10 @@ regGen({ id: 'op_grens2', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as
     if (b <= p || b >= q) return this.maak(r);
     return { opgave: `Bereken de oppervlakte van het gebied tussen de grafiek van $f(x) = ${tx(f)}$, de $x$-as en de rechten $x = ${a}$ en $x = ${b}$.`, ints: s.del.map(d => ({ f, a: d.a, b: d.b, w: d.I.txt(), ber: true })),
         delen: [D.getallen(`Bepaal de nulwaarden van $f$.`, [p, q], { label: 'x =', punten: 1 }),
-            D.tekens(`Vul de tekentabel van $f$ in op $[${a}, ${b}]$.`, pts.map(String), [false, true, false], s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1 }),
+            D.tekens('Vul de tekentabel van $f$ in.', [p, q].map(String), [true, true], [numP(c)((p + q) / 2) > 0 ? '+' : '-'], { punten: 1, buiten: buitenP(c, [p, q]) }),
             D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: s.juist, fouten: oppFouten(s.del, A) })],
-        hints: [`Los $${tx(f)} = 0$ op. Welke nulwaarde ligt tussen $${a}$ en $${b}$? Daar verandert het teken van $f$.`, `Teken de tabel met de punten $${a}$, $${p}$ en $${b}$. Neem in elk interval één $x$-waarde.`, REGEL('Splits in de nulwaarde: boven de $x$-as plus, onder min.', 'ware')],
-        stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${p}$ of $x = ${q}$. Enkel $x = ${p}$ ligt in $[${a}, ${b}]$.`, '>' + tekenTabel(c, pts, [false, true, false]), ...oppUitleg(s.del), ...oppRegels(s)] };
+        hints: [`Los $${tx(f)} = 0$ op. Welke nulwaarde ligt tussen $${a}$ en $${b}$? Daar verandert het teken van $f$.`, `Teken de tabel met de nulwaarden $${p}$ en $${q}$. Neem in elk interval één $x$-waarde en kijk welke intervallen in $[${a}, ${b}]$ liggen.`, REGEL('Splits in de nulwaarde: boven de $x$-as plus, onder min.', 'ware')],
+        stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${p}$ of $x = ${q}$. Enkel $x = ${p}$ ligt in $[${a}, ${b}]$.`, '>' + tekenTabel(c, [p, q], [true, true]), ...oppUitleg(s.del), ...oppRegels(s)] };
 } });
 
 // ---------- sinus en cosinus: nulwaarden en tekentabel in veelvouden van π/2 ----------
@@ -2337,10 +2346,10 @@ regGen({ id: 'op_exp', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: e
     const sn = (u, i) => (i ? ' + ' : '') + u;
     return { opgave: `Bereken exact de oppervlakte van het gebied tussen de grafiek van $f(x) = ${tx(f)}$, de $x$-as en de rechten $x = 0$ en $x = ${n}$.`, ints: [{ f, a: '0', b: lk, w: `${k - 1} - ${k}ln(${k})`, ber: true }, { f, a: lk, b: String(n), w: P2, ber: true }],
         delen: [D.getal('Bepaal de nulwaarde van $f$ (exact).', lk, { label: 'x =', punten: 1, fouten: [{ w: String(k), msg: `Je liet de logaritme weg: $e^x = ${k}$ geeft $x = \\ln ${k}$.`, soort: 'rekenfout' }] }),
-            D.tekens('Vul de tekentabel van $f$ in.', ['0', lk, String(n)], [false, true, false], ['-', '+'], { punten: 1 }),
+            D.tekens('Vul de tekentabel van $f$ in.', [lk], [true], [], { punten: 1, buiten: ['-', '+'] }),
             D.getal('Bereken de oppervlakte (exact).', A, { label: 'A =', punten: 2, fouten: [{ w: gor, msg: 'Dit is de georiënteerde oppervlakte: het gebied onder de $x$-as telt negatief mee. Splits in de nulwaarde.', soort: 'georient' }] })],
         hints: [`Los $e^x - ${k} = 0$ op: $e^x = ${k}$, dus $x = \\ln ${k}$.`, `Neem in elk interval een $x$-waarde, bv. $0$ en $${n}$: $f(0) = ${1 - k}$ is negatief.`, REGEL('Splits in de nulwaarde: onder de $x$-as min, boven de $x$-as plus.', 'ware')],
-        stappen: [`Nulwaarde: $e^x - ${k} = 0 \\Leftrightarrow x = \\ln ${k}$ ($\\approx ${String(+Math.log(k).toFixed(2)).replace('.', '{,}')}$, dus tussen $0$ en $${n}$)`, '>' + tekentabelHtml(['x', 'f(x)'], ['0', lk, String(n)], [false, true, false], ['-', '+']),
+        stappen: [`Nulwaarde: $e^x - ${k} = 0 \\Leftrightarrow x = \\ln ${k}$ ($\\approx ${String(+Math.log(k).toFixed(2)).replace('.', '{,}')}$, dus tussen $0$ en $${n}$)`, '>' + (v => tekentabelHtml(['x', 'f(x)'], v.pts, v.nul, v.tekens))(tekenVol([lk], [true], [], ['-', '+'])),
             `$A = -\\int_{0}^{\\ln ${k}} (e^x - ${k})\\,\\mathrm{d}x + \\int_{\\ln ${k}}^{${n}} (e^x - ${k})\\,\\mathrm{d}x$`,
             `$= -\\left[e^x - ${k}x\\right]_0^{\\ln ${k}} + \\left[e^x - ${k}x\\right]_{\\ln ${k}}^{${n}}$`,
             `$= -\\left[\\left(${k} - ${k}\\ln ${k}\\right) - \\left(1 - 0\\right)\\right] + \\left[\\left(e^{${n}} - ${k * n}\\right) - \\left(${k} - ${k}\\ln ${k}\\right)\\right]$`,
@@ -2380,7 +2389,7 @@ regGen({ id: 'op_verschil', cat: 'opp', niveau: 2, titel: 'Oppervlakte tussen tw
     return { opgave: `Gegeven: $f(x) = ${tx(t.fx)}$ en $g(x) = ${tx(t.gx)}$. Bereken de oppervlakte van het gebied dat door de grafieken van $f$ en $g$ ingesloten wordt. Werk zonder schets: gebruik de verschilfunctie $h(x) = f(x) - g(x)$.`, ints: s.del.map(d => ({ f: t.hx, a: d.a, b: d.b, w: d.I.txt(), ber: true })),
         delen: [D.uitdr('Bepaal de verschilfunctie (vereenvoudigd).', 'h(x) =', t.hx, { dom: [-3, 3], punten: 1, fouten: [{ w: P.t(P.maal(t.h, -1)), msg: 'Je nam $g(x) - f(x)$. Dat geeft hetzelfde gebied, maar de tekens in de tekentabel zijn dan omgekeerd. Hier is $h = f - g$ gevraagd.', soort: 'bovenonder' }] }),
             D.getallen('Bepaal de nulwaarden van $h$.', t.z, { label: 'x =', punten: 1 }),
-            D.tekens('Vul de tekentabel van $h$ in.', t.z.map(String), t.z.map(() => true), s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1, kop: ['x', 'h(x)'] }),
+            D.tekens('Vul de tekentabel van $h$ in.', t.z.map(String), t.z.map(() => true), s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1, kop: ['x', 'h(x)'], buiten: buitenP(t.h, t.z) }),
             D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: s.juist, fouten: oppFouten(s.del, A) })],
         hints: [`Trek $g(x)$ af van $f(x)$ en werk uit: $h(x) = ${tx(t.fx)} - (${tx(t.gx)})$.`, nulHint(t.hx, t.z).replace(`$${tx(t.hx)} = 0$`, '$h(x) = 0$'), 'Neem in elk interval een $x$-waarde: waar $h > 0$ ligt $f$ boven $g$.', REGEL('Per deelinterval één integraal van $h$: plus waar $h > 0$, min waar $h < 0$.', 'ware')],
         stappen: [`$h(x) = f(x) - g(x) = ${tx(t.fx)} - (${tx(t.gx)}) = ${tx(t.hx)}$`, `Nulwaarden: $h(x) = 0 \\Leftrightarrow x = ${t.z.join('$ of $x = ')}$`, '>' + tekenTabel(t.h, t.z, t.z.map(() => true), ['x', 'h(x)']), 'Waar $h > 0$ ligt $f$ boven $g$, waar $h < 0$ ligt $g$ boven $f$.', ...oppRegels(s)] };
@@ -2778,7 +2787,7 @@ lpPaar('lp_tab', 'opp', 2, 'Ware oppervlakte met de x-as', r => {
         stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`, '>' + tekenTabel(c, z, z.map(() => true)), ...oppUitleg(d), ...oppRegels(s)],
         hintsB: [[nulHint(f, z)], ['Neem in elk interval één $x$-waarde, bv. de middelste, en bereken het teken van $f(x)$.'], [`De grafiek ligt ${d[0].t > 0 ? 'boven' : 'onder'} de $x$-as op het eerste deel: ${d[0].t > 0 ? 'neem de integraal zoals ze is' : 'de integraal is negatief, neem het tegengestelde'}.`], [REGEL('Tel de gebieden op, elk met een positief getal: boven plus, onder min.', 'ware')]],
         uitlegB: [[`$${tx(f)} = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`], oppUitleg(d), [`$${intT(d[0].a, d[0].b, f)} = ${d[0].I.tex()}$`, `Op dit deel ligt de grafiek ${ligt(d[0].t)} de $x$-as: oppervlakte $= ${d[0].I.abs().tex()}$.`], s.lijnen],
-        B: [D.getallen('Bepaal de nulwaarden van $f$.', z, { label: 'x =', punten: 0.5 }), D.tekens('Vul de tekentabel van $f$ in.', z.map(String), z.map(() => true), tekens, { punten: 0.5 }),
+        B: [D.getallen('Bepaal de nulwaarden van $f$.', z, { label: 'x =', punten: 0.5 }), D.tekens('Vul de tekentabel van $f$ in.', z.map(String), z.map(() => true), tekens, { punten: 0.5, buiten: buitenP(c, z) }),
             D.getal(`Bereken de oppervlakte van het eerste deel (tussen $${z[0]}$ en $${z[1]}$) als positief getal.`, d[0].I.abs().txt(), { label: 'A_1 =', gewoon: true, punten: 0.5, fouten: d[0].t < 0 ? [{ w: d[0].I.txt(), msg: 'Dit deel ligt onder de $x$-as: de integraal is negatief, de oppervlakte is positief.', soort: 'georient' }] : [] }), aDeel(s, 1.5)],
         Z: [aDeel(s, 2)] };
 });
@@ -2792,7 +2801,7 @@ lpPaar('lp_verschil', 'opp', 2, 'Oppervlakte tussen twee grafieken', r => {
         stappen: [`$h(x) = ${tx(fx)} - (${tx(gx)}) = ${tx(hx)}$`, `Nulwaarden: $h(x) = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`, '>' + tekenTabel(h, z, z.map(() => true), ['x', 'h(x)']), 'Waar $h > 0$ ligt $f$ boven $g$, waar $h < 0$ ligt $g$ boven $f$.', ...oppRegels(s)],
         hintsB: [['Trek $g(x)$ af van $f(x)$ en werk de haakjes uit.'], [nulHint(hx, z).replace(`$${tx(hx)} = 0$`, '$h(x) = 0$')], ['Neem in elk interval één $x$-waarde: waar $h > 0$ ligt $f$ boven $g$.'], [REGEL('Per deelinterval één integraal van $h$: plus waar $h > 0$, min waar $h < 0$.', 'ware')]],
         uitlegB: [[`$h(x) = ${tx(fx)} - (${tx(gx)}) = ${tx(hx)}$`], [`$h(x) = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`], oppUitleg(d), s.lijnen],
-        B: [D.uitdr('Bepaal de verschilfunctie (vereenvoudigd).', 'h(x) =', hx, { dom: [-3, 3], punten: 0.5 }), D.getallen('Bepaal de nulwaarden van $h$.', z, { label: 'x =', punten: 0.5 }), D.tekens('Vul de tekentabel van $h$ in.', z.map(String), z.map(() => true), tekens, { punten: 0.5, kop: ['x', 'h(x)'] }), aDeel(s, 1.5)],
+        B: [D.uitdr('Bepaal de verschilfunctie (vereenvoudigd).', 'h(x) =', hx, { dom: [-3, 3], punten: 0.5 }), D.getallen('Bepaal de nulwaarden van $h$.', z, { label: 'x =', punten: 0.5 }), D.tekens('Vul de tekentabel van $h$ in.', z.map(String), z.map(() => true), tekens, { punten: 0.5, kop: ['x', 'h(x)'], buiten: buitenP(h, z) }), aDeel(s, 1.5)],
         Z: [aDeel(s, 2)] };
 });
 
@@ -3000,11 +3009,13 @@ function feedbackHtml(res) {
 const LOF = ['Goed gedaan!', 'Prima!', 'Knap gewerkt!', 'Helemaal juist!', 'Mooi zo!', 'Super!'];
 function lkFoutHtml(d, w, res, opt = {}) {
     const sr = foutSoort(res.soort);
+    const stock = !res.soort || res.soort === 'onbekend';
+    if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
     let jij = '';
     if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${antwoordHtml(d, w)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
-    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div><div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div><p>${wis(res.msg)}</p>${jij}${juist}<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
+    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
 }
 function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
     const voornaam = naam ? naam.trim().split(/\s+/)[0] : '';
