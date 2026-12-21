@@ -146,6 +146,7 @@
     .figuur { display: flex; justify-content: center; margin: 6px 0; }
     .figuur svg, .stappen li > svg { max-width: 100%; height: auto; }
     .deel { margin-top: 14px; border: 1px solid var(--rand); border-radius: 14px; padding: 12px 14px; background: #fff; }
+    .deel-check { margin-top: 10px; }
     .deel.juist { border-color: var(--groen-rand); background: #fbfffd; }
     .deel.fout { border-color: var(--rood-rand); }
     .deel-kop { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; }
@@ -192,6 +193,8 @@
     .stappen .katex-display > .katex { text-align: left; }
     .actie-rij { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .actie-rij .knop { flex: 1 1 140px; }
+    .blader-rij { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rand); } .blader-rij .knop { min-width: 150px; }
+    @media (max-width: 680px) { .blader-rij .knop { min-width: 0; flex: 1; } }
     .werkbalk { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
     .werkbalk button { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 7px; padding: 3px 9px; font-size: .9rem; font-family: ui-monospace, Consolas, monospace; color: #334155; }
     .werkbalk button:hover { background: var(--blauw-licht); }
@@ -330,6 +333,7 @@
     .verken-schuif input { width: 100%; min-width: 0; height: 28px; accent-color: #0f766e; }
     .verken-schuif output { text-align: right; font-variant-numeric: tabular-nums; }
     .verken-uit { min-height: 5.2em; margin-top: 8px; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
+    .duo > div { min-width: 0; } .duo svg { max-width: 100%; height: auto; }
     .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo-kop { font-weight: 700; margin-bottom: 2px; } .duo-uit { min-height: 3.4em; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
     @media (max-width: 680px) { .duo { grid-template-columns: 1fr; gap: 6px; } }
     .verken-vraag { margin-top: 14px; padding: 12px 14px; border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 12px; }
@@ -1540,8 +1544,9 @@ function grafiek(o) {
     const lijn = (a, b, c, d, k, w, extra = '') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${k}" stroke-width="${w}" ${extra}/>`;
     const reeks = (a, b, s) => { const r = []; for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9; k++) r.push(k * s); return r; };
     let s = `<svg viewBox="0 0 ${B} ${H}" width="${B}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${H}" fill="#fff"/>`;
-    reeks(x0, x1, sx).forEach(x => { s += lijn(X(x), Y(y0), X(x), Y(y1), '#e2e8f0', 1); });
-    reeks(y0, y1, sy).forEach(y => { s += lijn(X(x0), Y(y), X(x1), Y(y), '#e2e8f0', 1); });
+    // schema: algemene figuur zonder rooster en zonder getallen op de y-as
+    if (!o.schema) reeks(x0, x1, sx).forEach(x => { s += lijn(X(x), Y(y0), X(x), Y(y1), '#e2e8f0', 1); });
+    if (!o.schema) reeks(y0, y1, sy).forEach(y => { s += lijn(X(x0), Y(y), X(x1), Y(y), '#e2e8f0', 1); });
     (o.rechthoeken || []).forEach(r => {
         const t = Math.max(r.h, r.van || 0), u = Math.min(r.h, r.van || 0), k = r.kleur || (r.h >= 0 ? KLEUR.boven : KLEUR.onder);
         s += `<rect x="${X(r.a)}" y="${Y(t)}" width="${Math.max(0, X(r.b) - X(r.a)).toFixed(2)}" height="${Math.max(0, Y(u) - Y(t)).toFixed(2)}" fill="${k}" fill-opacity=".28" stroke="${k}" stroke-width="${(r.b - r.a) * ex < 8 ? 0.4 : 1}"/>`;
@@ -1559,7 +1564,7 @@ function grafiek(o) {
     if (y0 <= 0 && y1 >= 0) s += lijn(X(x0), Y(0), X(x1), Y(0), as, 1.3) + `<path d="M${X(x1) + 3} ${Y(0)}l-8 -4v8z" fill="${as}"/><text x="${X(x1) - 2}" y="${Y(0) - 8}" font-size="12" font-style="italic" text-anchor="end" fill="${as}">x</text>`;
     if (x0 <= 0 && x1 >= 0) s += lijn(X(0), Y(y0), X(0), Y(y1), as, 1.3) + `<path d="M${X(0)} ${Y(y1) - 3}l-4 8h8z" fill="${as}"/><text x="${X(0) + 8}" y="${Y(y1) + 8}" font-size="12" font-style="italic" fill="${as}">y</text>`;
     reeks(x0, x1, sx).forEach(x => { if (Math.abs(x) > 1e-9 && X(x) > m + 4 && X(x) < B - m - 16) s += lijn(X(x), Y(0) - 3, X(x), Y(0) + 3, as, 1) + `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#475569">${naam(x)}</text>`; });
-    reeks(y0, y1, sy).forEach(y => { if (Math.abs(y) > 1e-9 && Y(y) > m + 12 && Y(y) < H - m - 2) s += lijn(X(0) - 3, Y(y), X(0) + 3, Y(y), as, 1) + `<text x="${X(0) + (X(0) < 34 ? 6 : -6)}" y="${Y(y) + 4}" font-size="11" text-anchor="${X(0) < 34 ? 'start' : 'end'}" fill="#475569">${gTekst(y)}</text>`; });
+    if (!o.schema) reeks(y0, y1, sy).forEach(y => { if (Math.abs(y) > 1e-9 && Y(y) > m + 12 && Y(y) < H - m - 2) s += lijn(X(0) - 3, Y(y), X(0) + 3, Y(y), as, 1) + `<text x="${X(0) + (X(0) < 34 ? 6 : -6)}" y="${Y(y) + 4}" font-size="11" text-anchor="${X(0) < 34 ? 'start' : 'end'}" fill="#475569">${gTekst(y)}</text>`; });
     (o.krommen || []).forEach(k => {
         const f = fnVan(k.f), a = k.a ?? x0, b = k.b ?? x1, N = 240; let p = '', pen = false;
         for (let i = 0; i <= N; i++) { const x = a + (b - a) * i / N, y = f(x); if (!Number.isFinite(y) || y < y0 - 1e-6 || y > y1 + 1e-6) { pen = false; continue; } p += `${pen ? 'L' : 'M'}${X(x)} ${Y(y)}`; pen = true; }
@@ -1805,6 +1810,13 @@ const somDelen = (g, pt = {}) => ({
 const somStappen = g => [`$\\Delta x = \\frac{${g.b} - ${g.a}}{${g.n}} = ${g.d}$`, `$f$ is ${g.da ? 'dalend' : 'stijgend'} op $[${g.a}, ${g.b}]$: voor een ${g.so}som neem je telkens de ${g.links ? 'linker' : 'rechter'}grens (de ${g.so === 'onder' ? 'kleinste' : 'grootste'} functiewaarde).`,
     '>' + tabelHtml(['x', 'f(x)'], g.xs.map(String), g.ys.map(y => y.tex())), '>' + g.figuur(), `$${g.symbool}_{${g.n}} = ${g.xs.map(x => `{\\Delta x \\cdot f(${x})}`).join(' + ')}$`, `$= ${somGetallen(g)}$`, `$= ${g.w.tex()}$`, `!$${intT(g.a, g.b, g.f)} \\approx ${g.w.tex()}$`];
 const somHints = g => [REGEL(`Bereken eerst hoe breed elke rechthoek is. Hier is $n = ${g.n}$.`, 'breedte'), `Is $f$ stijgend of dalend op het interval? Voor een ${g.so}som heb je in elk deelinterval de ${g.so === 'onder' ? 'kleinste' : 'grootste'} functiewaarde nodig.`, `Vermenigvuldig elke functiewaarde met de breedte $\\Delta x$ en tel de ${g.n} oppervlakten op.`];
+// algemene figuur bij kernidee en theorie: ondersom en bovensom van een stijgende functie, n = 4 (vraag van Tom, 21/12/2026)
+function somFiguur() {
+    const f = '1 + x^2/8', y = fnVan(f), n = ['x₀ = a', 'x₁', 'x₂', 'x₃', 'x₄ = b'];
+    const een = (kop, i, kleur, formule) => `<div><div class="duo-kop" style="color:${kleur}">${kop}</div>` + grafiek({ x: [-0.4, 6], y: [-0.75, 5], hoog: 230, schema: true, eenheidX: { stap: 1, tekst: x => n[x - 1] || '' }, krommen: [{ f, a: 0.3, b: 5.35 }],
+        rechthoeken: [1, 2, 3, 4].map(x => ({ a: x, b: x + 1, h: y(x + i), kleur })), punten: [1, 2, 3, 4].map(x => [x + i, y(x + i), { kleur }]), lijnen: [{ van: [2, 0.35], naar: [3, 0.35], streep: false, kleur: '#334155' }], tekst: [{ op: [2.5, 0.68], t: 'Δx' }, { op: [5.65, 4.6], t: 'f', kleur: KLEUR.kromme }], titel: kop }) + `<p style="margin:4px 0 0;font-size:.94em">${formule}</p></div>`;
+    return `<div class="duo" style="margin:12px 0">${een('Ondersom (hier n = 4)', 0, KLEUR.boven, '$s_4 = \\Delta x \\cdot (f(x_0) + f(x_1) + f(x_2) + f(x_3))$')}${een('Bovensom (hier n = 4)', 1, KLEUR.onder, '$S_4 = \\Delta x \\cdot (f(x_1) + f(x_2) + f(x_3) + f(x_4))$')}</div>`;
+}
 // leerpad: korte uitleg per tussenstap bij 'Toon antwoord' (Tom, 21/12/2026)
 const somUitlegB = g => { const st = somStappen(g), v = x => String(+fnVan(g.f)(x).toFixed(2)).replace('.', '{,}');
     return [[st[0]], [`$f(${g.a}) = ${v(g.a)}$ en $f(${g.b}) = ${v(g.b)}$: de functiewaarden worden ${g.da ? 'kleiner' : 'groter'}.`, st[1]],
@@ -2151,7 +2163,7 @@ const THEORIE = {
             + `<div class="figuur">${grafiek({ x: [-3, 3], y: [-3, 3], krommen: [{ f: 'x^3/4 - x', a: -2.6, b: 2.6 }], vlak: [{ f: 'x^3/4 - x', a: -2.4, b: 2.4 }], hoog: 210, titel: 'oneven functie' })}</div>`
             + L`<p>De grafiek is symmetrisch om de oorsprong: elk gebied rechts komt links terug met het tegengestelde teken. Toon altijd eerst aan dat $f(-x) = -f(x)$.</p>` },
         { titel: 'Onder- en bovensom', gens: ['ge_onder', 'ge_boven'], html:
-            L`<p>Verdeel $[a, b]$ in $n$ deelintervallen met breedte $\Delta x$ en teken op elk deelinterval een rechthoek.</p>` + KADER(L`$\Delta x = \dfrac{b - a}{n}$`) + L`<p>De deelpunten zijn $x_0 = a$, $\mathord{x_1 = a + \Delta x}$, …, $x_n = b$.</p>` + KADER(L`<b>$f$ stijgend op $[a, b]$</b><br>ondersom: $s_n = {\Delta x \cdot \left(f(x_0) + f(x_1) + \ldots + f(x_{n-1})\right)}$<br>bovensom: $S_n = {\Delta x \cdot \left(f(x_1) + f(x_2) + \ldots + f(x_n)\right)}$`)
+            L`<p>Verdeel $[a, b]$ in $n$ deelintervallen met breedte $\Delta x$ en teken op elk deelinterval een rechthoek.</p>` + KADER(L`$\Delta x = \dfrac{b - a}{n}$`) + L`<p>De deelpunten zijn $x_0 = a$, $\mathord{x_1 = a + \Delta x}$, …, $x_n = b$.</p>` + somFiguur() + KADER(L`<b>$f$ stijgend op $[a, b]$</b><br>ondersom: $s_n = {\Delta x \cdot \left(f(x_0) + f(x_1) + \ldots + f(x_{n-1})\right)}$<br>bovensom: $S_n = {\Delta x \cdot \left(f(x_1) + f(x_2) + \ldots + f(x_n)\right)}$`)
             + L`<table class="th-tabel"><tr><th></th><th>ondersom $s_n$ (kleinste waarde)</th><th>bovensom $S_n$ (grootste waarde)</th></tr><tr><td>$f$ stijgend</td><td>linkergrenzen: $x_0, \ldots, x_{n-1}$</td><td>rechtergrenzen: $x_1, \ldots, x_n$</td></tr><tr><td>$f$ dalend</td><td>rechtergrenzen: $x_1, \ldots, x_n$</td><td>linkergrenzen: $x_0, \ldots, x_{n-1}$</td></tr></table>`
             + L`<p>Altijd geldt $s_n \leq \int_a^b f(x)\,\mathrm{d}x \leq S_n$. Laat je $n$ toenemen, dan naderen beide sommen hetzelfde getal:</p>` + KADER(L`$\displaystyle\lim_{n \to +\infty} s_n = \lim_{n \to +\infty} S_n = \int_a^b f(x)\,\mathrm{d}x$`) },
         { titel: 'Herleiden tot één integraal', gens: ['ge_her1', 'ge_her2', 'ge_her3', 'ge_fout'], html:
@@ -2277,7 +2289,7 @@ const ONTDEK = {
 const LP_ETAPPES = [{ id: 'geor', naam: 'Etappe 1 · Bepaalde integraal en hoofdstelling (SO 1)' }];
 const LP = [
     { id: 'lp1_som', etappe: 'geor', titel: 'Onder- en bovensom', kort: 'een oppervlakte benaderen met rechthoeken', ontdek: ONTDEK.som, B: 'lp_som_b', Z: ['lp_som_z'],
-        kern: KADER(L`$\Delta x = \dfrac{b - a}{n}$`) + L`<p>De deelpunten zijn $x_0 = a$, $\mathord{x_1 = a + \Delta x}$, …, $x_n = b$.</p><p><b>Ondersom</b> $s_n$: neem in elk deelinterval de kleinste functiewaarde. <b>Bovensom</b> $S_n$: neem de grootste.</p>` + KADER(L`<b>$f$ stijgend op $[a, b]$</b><br>ondersom: $s_n = {\Delta x \cdot \left(f(x_0) + f(x_1) + \ldots + f(x_{n-1})\right)}$<br>bovensom: $S_n = {\Delta x \cdot \left(f(x_1) + f(x_2) + \ldots + f(x_n)\right)}$`) + L`<p>Is $f$ <b>dalend</b>, dan is het omgekeerd: de ondersom gebruikt $x_1, \ldots, x_n$ en de bovensom $x_0, \ldots, x_{n-1}$.</p><p>Hoe meer rechthoeken, hoe dichter beide sommen bij $\int_a^b f(x)\,\mathrm{d}x$ komen.</p>` },
+        kern: KADER(L`$\Delta x = \dfrac{b - a}{n}$`) + L`<p>De deelpunten zijn $x_0 = a$, $\mathord{x_1 = a + \Delta x}$, …, $x_n = b$.</p><p><b>Ondersom</b> $s_n$: neem in elk deelinterval de kleinste functiewaarde. <b>Bovensom</b> $S_n$: neem de grootste.</p>` + somFiguur() + KADER(L`<b>$f$ stijgend op $[a, b]$</b><br>ondersom: $s_n = {\Delta x \cdot \left(f(x_0) + f(x_1) + \ldots + f(x_{n-1})\right)}$<br>bovensom: $S_n = {\Delta x \cdot \left(f(x_1) + f(x_2) + \ldots + f(x_n)\right)}$`) + L`<p>Is $f$ <b>dalend</b>, dan is het omgekeerd: de ondersom gebruikt $x_1, \ldots, x_n$ en de bovensom $x_0, \ldots, x_{n-1}$.</p><p>Hoe meer rechthoeken, hoe dichter beide sommen bij $\int_a^b f(x)\,\mathrm{d}x$ komen.</p>` },
     { id: 'lp2_graf', etappe: 'geor', titel: 'Grafisch berekenen met teken', kort: 'georiënteerde oppervlakte, volgorde van de grenzen', ontdek: ONTDEK.graf, B: 'lp_graf_b', Z: ['lp_graf_z'],
         kern: KADER(L`boven de $x$-as: $+ \qquad$ onder de $x$-as: $- \qquad \int_b^a f(x)\,\mathrm{d}x = -\int_a^b f(x)\,\mathrm{d}x$`) + L`<p>Zoek de nulwaarde, bereken elke driehoek apart en geef elk gebied zijn teken. Gaan de grenzen van groot naar klein, zet dan een <b>minteken vóór het haakje</b>.</p>` },
     { id: 'lp3_her', etappe: 'geor', titel: 'Herleiden tot één integraal', kort: 'grenzen omwisselen, intervallen samenvoegen, functies samennemen', B: 'lp_her_b', Z: ['lp_her_z', 'ge_fout'],
@@ -2463,6 +2475,7 @@ function deelHtml(d, i, staat = {}) {
         const kind = { pt: 'pt', integraal: 'int', tabel: 'tabel' }[velden[0].soort] || KIND(velden[0]);
         s += `<div class="werkbalk">${WERKBALK[kind].map(([t, ins]) => `<button type="button" data-act="ins" data-t="${esc(ins)}" tabindex="-1">${t}</button>`).join('')}</div>`;
     }
+    if (staat.check && !slot) s += `<div class="deel-check"><button type="button" class="knop knop-groen knop-klein" data-act="controleer" data-i="${i}">✔ Controleer ${d.letter})</button></div>`;
     const fb = staat.fb;
     s += `<div class="fb-plek">${fb && fb.ok && fb.let ? `<div class="feedback info"><span class="ico">✔</span><div>${wis(fb.msg)}${(fb.uitleg || []).map(u => `<p class="fb-uitleg">${wis(u, true)}</p>`).join('')}</div></div>` : fb && !fb.ok && !fb.leesfout && staat.lk ? lkFoutHtml(d, staat.waarden, fb, { metJij: true }) : feedbackHtml(fb)}</div></div>`;
     return s;
@@ -2649,7 +2662,9 @@ function logOefening(status) {
     s[c] = s[c] || { n: 0, g: 0 }; s[c].n++; if (status === 'g') s[c].g++;
     opslag.schrijf('stat', s);
 }
-function controleerOefening() {
+// staan er meer deelvragen tegelijk open, dan heeft elke deelvraag een eigen knop Controleer (Tom, 21/12/2026)
+const perDeel = o => o.inst.delen.length > 1 && lpStapGrens(o) < 0;
+function controleerOefening(enkel = null) {
     bewaarOefenWaarden();
     const o = ST.oefen;
     let alleJuist = true, ergensFout = false;
@@ -2658,6 +2673,8 @@ function controleerOefening() {
         const st = o.staat[i];
         if (st.ok) return;
         if (grens >= 0 && i > grens) { alleJuist = false; return; }
+        if (enkel !== null && i !== enkel) { alleJuist = false; if (st.fb && st.na !== JSON.stringify(st.waarden)) { st.fb = null; st.lk = false; } return; }   // ander deel: niet nakijken
+        st.na = JSON.stringify(st.waarden);
         let res;
         try { res = TYPES[d.type].controleer(d, st.waarden); }
         catch (e) { res = e.leesfout ? { ok: false, leesfout: true, msg: e.message } : { ok: false, msg: 'Er liep iets mis bij het nakijken van dit antwoord.', soort: 'onbekend' }; if (!e.leesfout) console.error(e); }
@@ -2667,6 +2684,12 @@ function controleerOefening() {
     if (ergensFout) o.pogingen++;
     if (alleJuist) { o.klaar = true; const status = o.uitwerking || o.staat.every(s => s.over) ? 'f' : (!o.staat.some(s => s.over) && o.pogingen === 0 && o.hints === 0 ? 'g' : 'h'); logOefening(status); if (o.lp) lpVerwerk(status); }
     render();
+    const deel = enkel === null ? null : APP.querySelector(`.deel[data-deel="${enkel}"]`);
+    if (deel && !o.klaar) {   // fout: blijf hier; juist: naar de volgende open deelvraag
+        const doel = o.staat[enkel].ok ? APP.querySelector('.deel:not(.juist) input:not([disabled])') : deel.querySelector('input:not([disabled])');
+        if (doel) { if (doel.type !== 'radio') doel.focus({ preventScroll: true }); doel.closest('.deel').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        return;
+    }
     const eersteFout = APP.querySelector('.deel.fout input:not([disabled])');
     if (eersteFout) eersteFout.focus();
     else if (o.lp && !o.klaar) { const nieuw = APP.querySelector('.deel:not(.juist) input:not([disabled])'); if (nieuw) { nieuw.focus(); nieuw.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
@@ -2689,7 +2712,7 @@ function renderOefen() {
     if (!inst) s += `<div class="melding">Er zijn geen oefentypes die aan je keuze voldoen. Kies een ander niveau of zet meer oefentypes aan.</div>`;
     else {
         s += opgaveHtml(inst);
-        inst.delen.forEach((d, i) => { s += deelHtml(d, i, { waarden: o.staat[i].waarden, fb: o.staat[i].fb, slot: o.staat[i].ok, lk: o.staat[i].lk }); });
+        inst.delen.forEach((d, i) => { s += deelHtml(d, i, { waarden: o.staat[i].waarden, fb: o.staat[i].fb, slot: o.staat[i].ok, lk: o.staat[i].lk, check: perDeel(o) }); });
         if (o.klaar) {
             const st = ST.log[ST.log.length - 1].status;
             s += `<div class="leerkracht goed"><div class="lk-kop">✍ ${LOF[Math.floor(Math.random() * LOF.length)]}</div><p>${st === 'g' ? 'Meteen helemaal juist!' : st === 'h' ? 'Juist! Goed doorgezet.' : 'Juist (met de uitwerking erbij). Probeer een volgende oefening van dit type eens zonder hulp.'} Klik op <i>Volgende oefening</i> voor een nieuwe opgave.</p></div>`;
@@ -2697,7 +2720,7 @@ function renderOefen() {
             s += `<div class="feedback info" style="margin-top:14px"><span class="ico">💡</span><div>Lukt het niet? Vraag een hint, bekijk de uitwerking stap voor stap of lees de theorie.</div></div>`;
         }
         s += `<div class="actie-rij">
-            <button class="knop knop-groen" data-act="controleer" ${o.klaar ? 'disabled' : ''}>✔ Controleer</button>
+            ${perDeel(o) ? '' : `<button class="knop knop-groen" data-act="controleer" ${o.klaar ? 'disabled' : ''}>✔ Controleer</button>`}
             <button class="knop knop-geel" data-act="hint" ${o.hints >= inst.hints.length || o.klaar ? 'disabled' : ''}>💡 Hint (${o.hints}/${inst.hints.length})</button>
             <button class="knop knop-blauw-licht" data-act="uitwerking">${o.uitwerking ? 'Verberg' : 'Toon'} uitwerking</button>
             <button class="knop knop-licht" data-act="voorbeeld">📘 Voorbeeld</button>
@@ -2767,7 +2790,7 @@ APP.addEventListener('change', e => {
     if (inp.type === 'checkbox' && inp.dataset.act === 'toonuitw') { ST.toets.toonUitw = inp.checked; APP.querySelector('.rapport').classList.toggle('verberg-uitw', !inp.checked); }
 });
 APP.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.matches('input.invoer') && ST.scherm === 'oefen' && ST.oefen && !ST.oefen.klaar) { e.preventDefault(); controleerOefening(); }
+    if (e.key === 'Enter' && e.target.matches('input.invoer') && ST.scherm === 'oefen' && ST.oefen && !ST.oefen.klaar) { e.preventDefault(); controleerOefening(perDeel(ST.oefen) ? +e.target.closest('[data-deel]').dataset.deel : null); }
 });
 APP.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details[data-types]') && ST.oefen) ST.oefen.typesOpen = e.target.open;
     if (e.target.matches && e.target.matches('details[data-kern]') && ST.oefen && ST.oefen.lp) ST.oefen.lp.kernOpen = e.target.open; }, true);
@@ -2793,7 +2816,7 @@ APP.addEventListener('click', e => {
         case 'niveau': bewaarOefenWaarden(); ST.oefen.niveau = +b.dataset.n; nieuweOefening(); break;
         case 'types-alle': ST.oefen.uit.clear(); ST.oefen.typesOpen = true; render(); break;
         case 'types-geen': GEN.filter(g => !g.lp && (ST.oefen.cat === 'mix' || g.cat === ST.oefen.cat)).forEach(g => ST.oefen.uit.add(g.id)); ST.oefen.typesOpen = true; nieuweOefening(); break;
-        case 'controleer': controleerOefening(); break;
+        case 'controleer': controleerOefening(b.dataset.i === undefined ? null : +b.dataset.i); break;
         case 'hint': bewaarOefenWaarden(); if (ST.oefen.lp) lpHintErbij(ST.oefen); else ST.oefen.hints++; render(); { const hl = APP.querySelector('.hulp'); if (hl) hl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } break;
         case 'uitwerking': bewaarOefenWaarden(); ST.oefen.uitwerking = !ST.oefen.uitwerking; render(); if (ST.oefen.uitwerking) { const u = APP.querySelector('.uitwerking'); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } break;
         case 'voorbeeld': bewaarOefenWaarden(); { const o = ST.oefen; o.voorbeeld = o.voorbeeld ? null : maakOefening(o.inst.gen, nieuwZaad()); render(); const v = APP.querySelector('.voorbeeld-vak'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break;
@@ -2833,30 +2856,18 @@ APP.addEventListener('click', e => {
             break;
         }
         case 'tvoorbeeld-opnieuw': ST.tvb.inst = maakOefening(ST.tvb.inst.gen, nieuwZaad()); renderTheorie(); { const v = APP.querySelector('.voorbeeld-vak'); if (v) v.scrollIntoView({ block: 'start' }); } break;
-        case 'lp-start': bewaarOefenWaarden(); lpStart(b.dataset.id); break;
+        case 'lp-start': bewaarOefenWaarden(); ST.lpWeg = { rij: [], i: -1 }; lpStart(b.dataset.id); break;
         case 'lp-snel': lpStart(ST.scherm === 'ontdek' ? ST.ontdek.id : ST.oefen.lp.id, 'snel'); break;
-        case 'lp-ontdekt': { const d = lpLees(); lpStaat(d, ST.ontdek.id).ontdekt = true; lpBewaar(d); if (!ST.ontdek.terug) lpStart(ST.ontdek.id); else if (ST.oefen.lp.soort === 'herhaal') { ST.ontdek = null; ST.scherm = 'oefen'; render(); } else lpNaarFase(ST.ontdek.id, 'K'); break; }
+        case 'lp-vorige': lpVorige(); break;
+        case 'lp-volgende': lpVolgende(); break;
         case 'lp-ontdek': bewaarOefenWaarden(); ST.ontdek = { id: ST.oefen.lp.id, terug: true }; ST.scherm = 'ontdek'; render(); window.scrollTo({ top: 0 }); break;
         case 'lp-stapdoor': lpStapDoor(); break;
-        case 'lp-over': lpSlaOver(); break;
         case 'lp-fase': lpNaarFase(ST.scherm === 'ontdek' ? ST.ontdek.id : ST.oefen.lp.id, b.dataset.f); break;
         case 'lp-herhaal': {
             const d = lpLees();
             const klaar = LP.filter(x => d.st[x.id] && d.st[x.id].klaar), wankel = klaar.filter(x => d.st[x.id].wankel);
             const pool = wankel.length ? wankel : klaar;
-            if (pool.length) lpStart(pool[Math.floor(Math.random() * pool.length)].id, 'herhaal');
-            break;
-        }
-        case 'lp-verder': {
-            const o = ST.oefen;
-            if (!o.klaar) { bewaarOefenWaarden(); o.klaar = true; logOefening('f'); lpVerwerk('f'); }
-            const v = o.lp.na && o.lp.na.volg;
-            if (!v) { ST.scherm = 'menu'; ST.modus = 'leerpad'; render(); window.scrollTo({ top: 0 }); break; }
-            if (v.id === o.lp.id && v.fase) {
-                if (o.lp.fase !== v.fase) o.lp.vorigeZ = null;
-                o.lp.fase = v.fase; o.lp.soort = 'leer'; o.lp.kern = false; o.lp.kernOpen = false;
-                lpNieuweOefening();
-            } else lpStart(v.id, v.soort === 'herhaal' ? 'herhaal' : null);
+            if (pool.length) { ST.lpWeg = { rij: [], i: -1 }; lpStart(pool[Math.floor(Math.random() * pool.length)].id, 'herhaal'); }
             break;
         }
         case 'lp-kaart':
@@ -3008,9 +3019,10 @@ function lpVerwerk(status) {
         volg = na ? { id: na, fase: null, soort: 'leer' } : null;
     }
     lpBewaar(d);
+    ST.lpWeg.rij.length = ST.lpWeg.i + 1;   // wat nu volgt, hangt af van dit resultaat
     // één vaste knoptekst (Tom, 19/12/2026); wat er volgt, staat in de tekst erboven
     if (volg && volg.id !== id && volg.soort !== 'herhaal') extra += ` Hierna: <b>${esc(LP[LPI[volg.id]].titel)}</b>.`;
-    const knopTekst = volg ? 'Volgende oefening' : 'Terug naar het leerpad';
+    const knopTekst = volg ? 'Volgende' : 'Terug naar het leerpad';
     o.lp.na = { ico, ok, tekst: tekst + extra, volg, knop: knopTekst, klaarStap: !!og.klaar };
 }
 function lpStart(id, soort = null) {
@@ -3050,6 +3062,61 @@ function lpSlaOver() {
     const verder = LP.slice(LPI[id] + 1).find(x => !(d.st[x.id] && d.st[x.id].klaar)), na = o.lp.soort === 'herhaal' ? lpVolgendeId(d, d.laatste) : verder && verder.id;
     if (na) lpStart(na); else { ST.scherm = 'menu'; ST.modus = 'leerpad'; render(); window.scrollTo({ top: 0 }); }
 }
+// ---------- Vorige en Volgende (Tom, 21/12/2026) ----------
+// Het leerpad onthoudt elk scherm in volgorde: Vorige toont het scherm ervoor, met je antwoorden; Volgende gaat weer vooruit.
+ST.lpWeg = { rij: [], i: -1 };
+function lpNoteer() {
+    const w = ST.lpWeg, o = ST.oefen, nu = { scherm: ST.scherm, ontdek: ST.ontdek, oefen: o, kern: !!(o && o.lp && o.lp.kern) }, v = w.rij[w.i];
+    const zelfde = v && v.scherm === nu.scherm && (nu.scherm === 'ontdek' ? v.ontdek.id === nu.ontdek.id : v.oefen === o && v.kern === nu.kern);
+    if (!zelfde) { w.rij = [...w.rij.slice(0, w.i + 1), nu].slice(-60); w.i = w.rij.length - 1; }
+}
+function lpHerstel(i) {
+    if (ST.scherm === 'oefen') bewaarOefenWaarden();
+    const w = ST.lpWeg, v = w.rij[i]; w.i = i;
+    ST.scherm = v.scherm; ST.ontdek = v.ontdek; ST.oefen = v.oefen; if (v.scherm === 'oefen') v.oefen.lp.kern = v.kern;
+    render(); window.scrollTo({ top: 0 });
+}
+// nog niets bekeken vóór dit scherm: het scherm ervoor in de volgorde van het leerpad, [stap, fase]
+function lpErvoor() {
+    const o = ST.oefen, id = ST.scherm === 'ontdek' ? ST.ontdek.id : o.lp.id;
+    if (o && o.lp && o.lp.soort === 'herhaal') return null;
+    const f = ST.scherm === 'ontdek' ? 'O' : o.lp.kern ? 'K' : o.lp.fase, fasen = [...(LP[LPI[id]].ontdek ? ['O'] : []), 'K', 'B', 'Z'], i = fasen.indexOf(f);
+    return i > 0 ? [id, fasen[i - 1]] : LPI[id] > 0 ? [LP[LPI[id] - 1].id, 'Z'] : null;
+}
+function lpVorige() {
+    if (ST.lpWeg.i > 0) { lpHerstel(ST.lpWeg.i - 1); return; }
+    const v = lpErvoor(); if (!v) return;
+    const rij = ST.lpWeg.rij; ST.lpWeg = { rij: [], i: -1 };
+    lpNaarFase(...v);
+    ST.lpWeg = { rij: [ST.lpWeg.rij[ST.lpWeg.i], ...rij], i: 0 };
+}
+function lpVolgende() {
+    if (ST.lpWeg.i < ST.lpWeg.rij.length - 1) { lpHerstel(ST.lpWeg.i + 1); return; }
+    const o = ST.oefen;
+    if (ST.scherm === 'ontdek') lpOntdekt();
+    else if (o.lp.kern) lpNaarFase(o.lp.id, o.lp.fase);
+    else if (o.klaar || o.uitwerking) lpVerder();   // na de uitwerking volgt een gelijkaardige oefening
+    else lpSlaOver();
+}
+function lpOntdekt() {
+    const d = lpLees(); lpStaat(d, ST.ontdek.id).ontdekt = true; lpBewaar(d);
+    if (!ST.ontdek.terug) lpStart(ST.ontdek.id); else if (ST.oefen.lp.soort === 'herhaal') { ST.ontdek = null; ST.scherm = 'oefen'; render(); } else lpNaarFase(ST.ontdek.id, 'K');
+}
+function lpVerder() {
+    const o = ST.oefen;
+    if (!o.klaar) { bewaarOefenWaarden(); o.klaar = true; logOefening('f'); lpVerwerk('f'); }
+    const v = o.lp.na && o.lp.na.volg;
+    if (!v) { ST.scherm = 'menu'; ST.modus = 'leerpad'; render(); window.scrollTo({ top: 0 }); return; }
+    if (v.id === o.lp.id && v.fase) {
+        ST.oefen = { ...o, lp: { ...o.lp, fase: v.fase, soort: 'leer', kern: false, kernOpen: false, vorigeZ: o.lp.fase !== v.fase ? null : o.lp.vorigeZ } };
+        lpNieuweOefening();
+    } else lpStart(v.id, v.soort === 'herhaal' ? 'herhaal' : null);
+}
+// altijd dezelfde twee knoppen, op elk scherm van het leerpad
+function lpBladerKnoppen(tekst, groen) {
+    const w = ST.lpWeg, terug = w.i > 0 || !!lpErvoor(), t = w.i < w.rij.length - 1 ? 'Volgende' : tekst;
+    return `<div class="blader-rij"><button class="knop knop-licht" data-act="lp-vorige" ${terug ? '' : 'disabled'}>← Vorige</button><button class="knop ${groen ? 'knop-groen' : 'knop-donker'}" data-act="lp-volgende">${esc(t)} →</button></div>`;
+}
 // rechtstreeks naar ontdekken (O), kernidee (K), met (B) of zonder tussenstappen (Z)
 // Elke knop is een echt scherm: de aangeklikte knop kleurt altijd, en terugkeren naar je oefening behoudt je antwoorden (Tom, 21/12/2026).
 function lpNaarFase(id, f) {
@@ -3066,14 +3133,14 @@ function lpNaarFase(id, f) {
 }
 const lpOefenStaat = (id, fase, soort, kern) => ({ cat: LP[LPI[id]].etappe, niveau: 0, uit: new Set(), inst: null, staat: [], recent: [], typesOpen: false, lp: { id, fase, soort, vorigeZ: null, kern, kernOpen: false } });
 function lpNieuweOefening() {
-    const o = ST.oefen, x = LP[LPI[o.lp.id]];
+    const o = ST.oefen = { ...ST.oefen, lp: { ...ST.oefen.lp } }, x = LP[LPI[o.lp.id]];
     let ids;
     if (o.lp.fase === 'B') ids = [x.B];
     else if (!o.lp.vorigeZ && o.lp.soort === 'leer') ids = [x.Z[0]];   // eerst dezelfde soort als de begeleide oefening
     else { ids = x.Z.filter(g => g !== o.lp.vorigeZ); if (!ids.length) ids = x.Z; }
     let inst = null;
     for (let i = 0; i < 8 && !inst; i++) {
-        const g = GEN.find(q => q.id === ids[Math.floor(Math.random() * ids.length)]);
+        const kies = ids[Math.floor(Math.random() * ids.length)], g = GEN.find(q => q.id === kies);
         try { inst = maakOefening(g, nieuwZaad()); } catch (e) { console.error(g && g.id, e); }
     }
     if (!inst) { ST.scherm = 'menu'; render(); return; }
@@ -3105,7 +3172,7 @@ function lpKaartHtml() {
     const aantal = LP.filter(x => d.st[x.id] && d.st[x.id].klaar).length;
     const begonnen = LP.some(x => d.st[x.id] && d.st[x.id].n);
     const volg = lpVolgendeId(d, null);
-    let s = `<div class="lp-intro"><p>Het leerpad neemt je stap voor stap door de basis. Elke stap: soms eerst iets <b>zelf ontdekken</b>, dan een kort <b>kernidee</b>, een oefening <b>met tussenstappen</b> en dan dezelfde soort vraag <b>zonder tussenstappen</b>. Lukt het meteen, dan ga je meteen verder. Maak je een fout, dan krijg je eerst een gelijkaardige oefening. Ken je een stap al? Klik dan op <i>⚡ Ik ken dit al</i>. Met <b>Volgende oefening</b> kan je altijd verder, ook als je de oefening niet oplost.</p>
+    let s = `<div class="lp-intro"><p>Het leerpad neemt je stap voor stap door de basis. Elke stap: soms eerst iets <b>zelf ontdekken</b>, dan een kort <b>kernidee</b>, een oefening <b>met tussenstappen</b> en dan dezelfde soort vraag <b>zonder tussenstappen</b>. Lukt het meteen, dan ga je meteen verder. Maak je een fout, dan krijg je eerst een gelijkaardige oefening. Ken je een stap al? Klik dan op <i>⚡ Ik ken dit al</i>. Met <b>Volgende</b> kan je altijd verder, ook als je de oefening niet oplost. Met <b>Vorige</b> keer je terug.</p>
         <div class="lp-voortgang"><span style="width:${Math.round(100 * aantal / LP.length)}%"></span></div><div class="klein grijs">${aantal} van de ${LP.length} stappen beheerst</div>
         <div class="knop-rij" style="margin-top:12px">`;
     if (volg) s += `<button class="knop knop-groen knop-groot" data-act="lp-start" data-id="${volg}">▶ ${begonnen ? 'Ga verder' : 'Start het leerpad'}: stap ${LPI[volg] + 1} · ${esc(LP[LPI[volg]].titel)}</button>`;
@@ -3131,21 +3198,24 @@ function lpFasen(x, fase) {
 }
 // ontdekfase: een werkvorm (zie verkennen.js), zonder punten en over te slaan
 function renderOntdek() {
+    lpNoteer();
     const x = LP[LPI[ST.ontdek.id]];
     APP.innerHTML = `<div class="kaart"><div class="balk leerpad"><button class="terug" data-act="lp-kaart">← Leerpad</button><h2>Stap ${LPI[x.id] + 1}/${LP.length} · ${esc(x.titel)}</h2></div>
         <div class="lp-fasen">${lpFasen(x, 'O')}<button class="linkknop" style="margin-left:auto" data-act="lp-snel">⚡ Ik ken dit al: test me meteen</button></div>
-        <div class="kaart-binnen"><div id="verken"></div><div class="actie-rij"><button class="knop knop-groen knop-groot" data-act="lp-ontdekt">${ST.oefen && ST.oefen.lp && ST.oefen.lp.soort === 'herhaal' && ST.ontdek.terug ? 'Terug naar de oefening' : 'Verder naar het kernidee'} →</button></div><p class="klein grijs" style="margin:8px 0 0">Dit is om te ontdekken: je krijgt er geen punten op.</p></div></div>`;
+        <div class="kaart-binnen"><div id="verken"></div>${lpBladerKnoppen('Volgende', true)}<p class="klein grijs" style="margin:8px 0 0">Dit is om te ontdekken: je krijgt er geen punten op.</p></div></div>`;
     verkennen(document.getElementById('verken'), x.ontdek);
 }
 // kernidee: een eigen scherm; in de oefening zelf blijft het als uitklapkader beschikbaar
 function renderLpKern() {
+    lpNoteer();
     const o = ST.oefen, x = LP[LPI[o.lp.id]];
     APP.innerHTML = `<div class="kaart"><div class="balk leerpad"><button class="terug" data-act="lp-kaart">← Leerpad</button><h2>Stap ${LPI[x.id] + 1}/${LP.length} · ${esc(x.titel)}</h2></div>
         <div class="lp-fasen">${lpFasen(x, 'K')}<button class="linkknop" style="margin-left:auto" data-act="lp-snel">⚡ Ik ken dit al: test me meteen</button></div>
-        <div class="kaart-binnen"><div class="kern"><h3>📌 Kernidee: ${esc(x.titel)}</h3>${wis(x.kern)}</div><div class="actie-rij"><button class="knop knop-groen knop-groot" data-act="lp-fase" data-f="${o.lp.fase}">Verder naar de oefening →</button></div></div></div>`;
+        <div class="kaart-binnen"><div class="kern"><h3>📌 Kernidee: ${esc(x.titel)}</h3>${wis(x.kern)}</div>${lpBladerKnoppen('Volgende', true)}</div></div>`;
 }
 function renderLpOefening() {
     if (ST.oefen.lp.kern) return renderLpKern();
+    lpNoteer();
     const o = ST.oefen, inst = o.inst, x = LP[LPI[o.lp.id]];
     const d = lpLees(), ss = lpStaat(d, x.id);
     const grens = lpStapGrens(o), hint = lpHints(o);
@@ -3156,25 +3226,15 @@ function renderLpOefening() {
     s += `<div class="lp-fasen">${fasen}${snel ? `<button class="linkknop" style="margin-left:auto" data-act="lp-snel">⚡ Ik ken dit al: test me meteen</button>` : ''}</div><div class="kaart-binnen">`;
     s += `<details class="kern" data-kern ${o.lp.kernOpen ? 'open' : ''}><summary>📌 Kernidee: ${esc(x.titel)}</summary>${wis(x.kern)}${x.ontdek ? `<p class="klein" style="margin:8px 0 0"><button class="linkknop" data-act="lp-ontdek">🔍 Ontdek dit nog eens zelf</button></p>` : ''}</details>`;
     s += opgaveHtml(inst, false);
-    inst.delen.forEach((dd, i) => { if (grens >= 0 && i > grens) return; s += deelHtml(dd, i, { waarden: o.staat[i].waarden, fb: o.staat[i].fb, slot: o.staat[i].ok, lk: o.staat[i].lk }); });
-    if (grens >= 0) {
-        const rest = inst.delen.length - 1 - grens;
-        s += `<div class="lp-slot"><span>${rest ? `Nog ${rest} ${rest === 1 ? 'tussenstap' : 'tussenstappen'} na deze.` : 'Dit is de laatste tussenstap.'}</span></div>`;
-    }
+    inst.delen.forEach((dd, i) => { if (grens >= 0 && i > grens) return; s += deelHtml(dd, i, { waarden: o.staat[i].waarden, fb: o.staat[i].fb, slot: o.staat[i].ok, lk: o.staat[i].lk, check: perDeel(o) }); });
     if (o.lp.na) s += `<div class="feedback ${o.lp.na.ok ? 'juist' : 'info'}" style="margin-top:14px"><span class="ico">${o.lp.na.ico}</span><div>${o.lp.na.tekst}</div></div>`;
     else if (o.pogingen >= 2 && !o.uitwerking) s += `<div class="feedback info" style="margin-top:14px"><span class="ico">💡</span><div>Lukt het niet? Vraag een hint of bekijk de uitwerking stap voor stap.</div></div>`;
-    s += `<div class="actie-rij">`;
-    if (o.klaar) s += `<button class="knop knop-groen knop-groot" data-act="lp-verder">${esc(o.lp.na ? o.lp.na.knop : 'Verder')} →</button>`;
-    else {
-        s += `<button class="knop knop-groen" data-act="controleer">✔ Controleer</button>
+    if (!o.klaar) s += `<div class="actie-rij">${perDeel(o) ? '' : '<button class="knop knop-groen" data-act="controleer">✔ Controleer</button>'}
             ${grens >= 0 ? '<button class="knop knop-groen-licht" data-act="lp-stapdoor">Toon antwoord</button>' : ''}
             <button class="knop knop-geel" data-act="hint" ${hint.n >= hint.lijst.length ? 'disabled' : ''}>💡 Hint (${hint.n}/${hint.lijst.length})</button>
             <button class="knop knop-blauw-licht" data-act="uitwerking">${o.uitwerking ? 'Verberg' : 'Toon'} uitwerking</button>
-            <button class="knop knop-licht" data-act="voorbeeld">📘 Voorbeeld</button>`;
-        // na het tonen van de uitwerking volgt een gelijkaardige oefening, anders gaat het leerpad gewoon verder
-        s += `<button class="knop knop-donker" data-act="${o.uitwerking ? 'lp-verder' : 'lp-over'}">Volgende oefening →</button>`;
-    }
-    s += `</div>`;
+            <button class="knop knop-licht" data-act="voorbeeld">📘 Voorbeeld</button></div>`;
+    s += lpBladerKnoppen(o.klaar && o.lp.na ? o.lp.na.knop : 'Volgende', o.klaar);
     if (hint.n) s += `<div class="hulp"><h3>Hints${hint.stap >= 0 ? ` bij ${inst.delen[hint.stap].letter})` : ''}</h3><ol>${hint.lijst.slice(0, hint.n).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
     if (o.uitwerking || o.klaar && o.lp.na && !o.lp.na.ok) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}${antwoordenLijst(inst)}</div>`;
     if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
