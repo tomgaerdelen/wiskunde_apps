@@ -4576,7 +4576,7 @@ function leerkrachtHtml(res, opt = {}) {
     if (!res) return '';
     if (res.ok) return opt.lof ? `<div class="leerkracht goed"><div class="lk-kop">✍ ${kies(LOF)}</div><p>${wis(res.msg)}</p></div>` : `<div class="feedback juist"><span class="ico">✔</span><div>${wis(res.msg)}</div></div>`;
     if (res.leesfout) return `<div class="feedback info"><span class="ico">⚠</span><div>${wis(res.msg)}</div></div>`;
-    if (res.leeg) return `<div class="leerkracht"><div class="lk-kop">✍ Niet beantwoord</div><p class="lk-tip">💡 ${wis(foutSoort('leeg').tip)}</p></div>`;
+    if (res.leeg) return '';   // 'niet beantwoord' staat al bij het antwoord (Tom, 21/12/2026)
     const codes = codesVan(res);
     const deels = res.score > 0;
     const stock = codes.every(c => c === 'onbekend');
