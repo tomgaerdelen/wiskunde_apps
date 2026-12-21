@@ -338,6 +338,13 @@
     @media (max-width: 680px) { .duo { grid-template-columns: 1fr; gap: 6px; } }
     .verken-vraag { margin-top: 14px; padding: 12px 14px; border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 12px; }
     .verken-vraag .opties { margin-top: 8px; }
+    /* tekentabel: vakjes aanklikken */
+    .tk-tabel td, .tk-tabel th { min-width: 34px; }
+    .tk-tabel .tk-iv { min-width: 56px; padding: 3px 4px; }
+    .tkn { min-width: 44px; min-height: 40px; border: 2px dashed #94a3b8; border-radius: 8px; background: #f8fafc; font: inherit; font-size: 1.25rem; font-weight: 800; color: #475569; cursor: pointer; }
+    .tkn.plus, .tk-teken.plus { color: #1d4ed8; border-style: solid; border-color: #378ADD; background: #eff6ff; }
+    .tkn.min, .tk-teken.min { color: #b45309; border-style: solid; border-color: #D85A30; background: #fff7ed; }
+    .tk-teken { font-size: 1.15rem; font-weight: 800; }
     @media (max-width: 680px) { .modus-grid { grid-template-columns: 1fr; } .int-teken { font-size: 4rem; } .int-grenzen { gap: 32px; } input.invoer.int-gr { width: 56px; } .int-haak { font-size: 2.4rem; } .lp-badge { display: none; } .verken-schuif { grid-template-columns: 104px 1fr 44px; }
         .invultabel { width: 100%; table-layout: fixed; } .invultabel th { width: 42px; padding: 4px 2px; } .invultabel td { padding: 2px; } input.invoer.cel { width: 100%; min-width: 0; padding: 8px 1px; font-size: 1rem; } .tekentabel th, .tekentabel td { padding: 4px 7px; } }
 </style>
@@ -394,8 +401,10 @@ const INST = {
     maxGetal: { lp: 40, 1: 40, 2: 80, 3: 130 }, // grootste getal in opgave en uitwerking (Tom, 19/12/2026: leerpad = klein rekenwerk)
     mix: { 1: 0.15, 2: 0.40, 3: 0.45 },         // aandeel per niveau bij "gemengd"
     onderdelen: [
-        { id: 'geor', naam: 'Georiënteerde oppervlakte en eigenschappen', kort: 'grafisch berekenen, teken verklaren, onder- en bovensom, herleiden tot één integraal', ico: '∫', kleur: '#2563eb' },
-        { id: 'hoofd', naam: 'Primitieven, hoofdstelling en gemiddelde waarde', kort: 'primitieven met + c, bepaalde integraal, parameter, gemiddelde waarde, limiet met een integraal', ico: 'F', kleur: '#7c3aed' },
+        { id: 'geor', so: 'SO 1', naam: 'Georiënteerde oppervlakte en eigenschappen', kort: 'grafisch berekenen, teken verklaren, onder- en bovensom, herleiden tot één integraal', ico: '∫', kleur: '#2563eb' },
+        { id: 'hoofd', so: 'SO 1', naam: 'Primitieven, hoofdstelling en gemiddelde waarde', kort: 'primitieven met + c, bepaalde integraal, parameter, gemiddelde waarde, limiet met een integraal', ico: 'F', kleur: '#7c3aed' },
+        { id: 'opp', naam: 'Ware oppervlakte', so: 'SO 2', kort: 'tekentabel van f, tussen twee grafieken, volgens de y-as', ico: 'A', kleur: '#0d9488' },
+        { id: 'diff', naam: 'Differentialen', so: 'SO 2', kort: 'benaderen met df, procentuele afwijking, toepassingen', ico: 'd', kleur: '#d97706' },
     ],
     // deelonderwerpen en hun aandeel in de punten van een toets
     groepen: {
@@ -409,6 +418,15 @@ const INST = {
             { id: 'bep', deel: 0.3, gens: ['ho_bep1', 'ho_bep2', 'ho_bep3', 'ho_par', 'ho_fout'] },
             { id: 'gem', deel: 0.25, gens: ['ho_gem1', 'ho_gem2', 'ho_gem3', 'ho_gempar'] },
             { id: 'hst', deel: 0.15, gens: ['ho_afg', 'ho_lim'] },
+        ],
+        opp: [
+            { id: 'xas', deel: 0.4, gens: ['op_nul1', 'op_tab2', 'op_grens2', 'op_gonio', 'op_exp'] },
+            { id: 'tussen', deel: 0.35, gens: ['op_tussen', 'op_verschil', 'op_param'] },
+            { id: 'yas', deel: 0.25, gens: ['op_yas1', 'op_beide', 'op_yas_ln1', 'op_yas_ln2'] },
+        ],
+        diff: [
+            { id: 'benader', deel: 0.6, gens: ['df_wortel', 'df_wortel3', 'df_macht', 'df_gonio'] },
+            { id: 'toepas', deel: 0.4, gens: ['df_afwijking', 'df_inhoud'] },
         ],
     },
     toetsPunten: { mix: [10, 20], een: [10, 20], naam: { 10: 'zoals een SO', 20: 'lange toets' } },
@@ -449,6 +467,16 @@ const INST = {
         hoofdst:      { label: 'Afgeleide van een integraalfunctie', tip: 'Hoofdstelling: $D\\left(\\int_a^x f(t)\\,\\mathrm{d}t\\right) = f(x)$. Je moet de integraal niet uitrekenen.' },
         nalezen:      { label: 'Fout in de uitwerking niet gevonden', tip: 'Vergelijk elke regel met de regel ervoor: volgt ze echt uit de vorige?' },
         halvecirkel:  { label: 'Grafiek niet herkend', tip: '$y = \\sqrt{r^2 - x^2}$ geeft $x^2 + y^2 = r^2$ met $y \\geq 0$: de bovenste helft van een cirkel.' },
+        georient:     { label: 'Georiënteerde in plaats van ware oppervlakte', tip: 'Splits in de nulwaarden: een gebied onder de $x$-as neem je positief ($-\\int$), anders heffen boven en onder elkaar op.' },
+        bovenonder:   { label: 'Boven en onder verwisseld', tip: 'Neem altijd boven min onder (of $h > 0$ ↔ $f$ boven $g$). Een oppervlakte is nooit negatief.' },
+        rlverwisseld: { label: 'Rechts en links verwisseld', tip: 'Volgens de $y$-as neem je rechts min links: $\\int_c^d (x_{rechts} - x_{links})\\,\\mathrm{d}y$.' },
+        tekentabel:   { label: 'Tekentabel niet juist ingevuld', tip: 'Kies in elk interval een $x$-waarde en bereken het teken van de functie.' },
+        dxweg:        { label: 'Niet vermenigvuldigd met $\\mathrm{d}x$', tip: '$\\mathrm{d}f(a) = f\'(a) \\cdot \\mathrm{d}x$: vergeet de toename niet.' },
+        difftoevoegen:{ label: '$f(a)$ niet bijgeteld', tip: 'De benadering is $f(a) + \\mathrm{d}f(a)$, niet enkel $\\mathrm{d}f(a)$.' },
+        graden:       { label: 'Graden niet omgezet naar radialen', tip: 'In differentialen reken je in radialen: $1^\\circ = \\frac{\\pi}{180}$.' },
+        afwijkingnoemer:{ label: 'Afwijking niet gedeeld door de exacte waarde', tip: 'Procentuele afwijking $= \\frac{|\\text{benadering} - \\text{exact}|}{\\text{exact}} \\cdot 100\\%$.' },
+        procent:      { label: 'Niet omgezet naar procent', tip: 'Vermenigvuldig met $100$ om een percentage te krijgen.' },
+        fplaats:      { label: '$f(a)$ gebruikt in plaats van $f\'(a)$', tip: 'Je moet de <b>afgeleide</b> in $a$ berekenen, niet de functiewaarde.' },
         uitwerken:    { label: 'Product niet eerst uitgewerkt', tip: 'De integraal van een product is niet het product van de integralen. Werk eerst de haakjes uit.' },
     },
     // zelftest: in deze onderdelen enkel integralen die met de basistabel en lineariteit oplosbaar zijn
@@ -1113,6 +1141,7 @@ const FOUT = {
     exact:       { label: 'Exacte waarde gevraagd', tip: 'Geef een exacte waarde, bijvoorbeeld $\\ln 1000$, $e^{-2}$ of $\\frac{\\pi}{3}$, en geen afgerond kommagetal.' },
     afronding:   { label: 'Te ruw afgerond', tip: 'Rond pas op het einde af en gebruik tussendoor de exacte waarden (of de exacte waarden in GeoGebra).' },
     rekenfout:   { label: 'Reken- of vereenvoudigingsfout', tip: 'Werk stap voor stap en controleer elke stap. Vergelijk je berekening met de uitwerking.' },
+    tekentabel:  { label: 'Tekentabel niet juist ingevuld', tip: 'Kies in elk interval één $x$-waarde, vul ze in het voorschrift in en kijk enkel naar het teken van het resultaat. Het teken wisselt enkel in een nulwaarde waar de factor een oneven macht heeft.' },
     inzicht:     { label: 'Inzicht', tip: 'Lees de uitleg bij de juiste keuze en bekijk de theorie van dit onderdeel nog eens.' },
     onbekend:    { label: 'Fout antwoord', tip: 'Vergelijk je berekening stap voor stap met de uitwerking en zoek waar het verschil begint.' },
     leeg:        { label: 'Niet beantwoord', tip: 'Probeer altijd iets op te schrijven: ook een goed begin levert op een toets punten op.' },
@@ -1480,7 +1509,7 @@ TYPES.integraal = {
         if (om && is(nj)) return NOK('De grenzen staan omgekeerd. Als je grenzen omwisselt, verandert het teken van de integraal.', { soort: 'grensteken', score });
         if (gr('a', A) && gr('b', B)) {
             if (!nu) return NOK('De grenzen kloppen, maar de functie ontbreekt.', { soort: 'leeg', score });
-            if (is(tegen)) return NOK('De grenzen kloppen, maar het teken van de functie niet.', { soort: 'grensteken', score });
+            if (is(tegen)) return NOK(d.tegenMsg || 'De grenzen kloppen, maar het teken van de functie niet.', { soort: d.tegenSoort || 'grensteken', score });
             for (const q of d.fouten || []) if (is(Ex.ontleed(q.w, { vars: [v] }))) return NOK(q.msg, { soort: q.soort || 'onbekend', score });
             return NOK('De grenzen kloppen, maar de functie niet.', { soort: d.soort || 'integrand', score });
         }
@@ -1525,10 +1554,49 @@ D.tabel = (vraag, xs, ys, opt = {}) => { const kop = opt.kop || ['x', 'f(x)']; r
 D.foutregel = (vraag, regels, fout, uitleg, opt = {}) => D.keuze(vraag, regels.map((t, i) => ({ t: `$\\displaystyle ${t}$`, soort: 'nalezen',
     uitleg: i === fout ? uitleg : i < fout ? 'Deze regel volgt juist uit de vorige. Kijk verder.' : 'Deze regel volgt wel uit de vorige: de fout staat al vroeger.' })), fout, { regels: true, ...opt });
 
+// ########## tekentabel.js ##########
+// ===================== INVULVAK: TEKENTABEL (vakjes aanklikken) =====================
+// d = { pts: [invoer-tekst van elk punt, van klein naar groot], nul: [true als daar f = 0], tekens: ['+', '-', …] (één per interval tussen twee punten) }
+// De leerling klikt elk intervalvakje aan: ? → + → − → ?
+const TEKEN_TXT = { '': '?', '+': '+', '-': '−' };
+function tekentabelHtml(kop, pts, nul, tekens, klik = null) {
+    const k0 = kt(kop[0]), k1 = kt(kop[1]);
+    let r1 = `<th>${k0}</th>`, r2 = `<th>${k1}</th>`;
+    pts.forEach((p, i) => {
+        r1 += `<td class="tk-pt">${kt(tx(p))}</td>`; r2 += `<td class="tk-pt">${nul[i] ? '0' : ''}</td>`;
+        if (i < pts.length - 1) { r1 += '<td class="tk-iv"></td>'; r2 += `<td class="tk-iv">${klik ? klik(i, tekens[i]) : `<b class="tk-teken ${tekens[i] === '+' ? 'plus' : tekens[i] === '-' ? 'min' : ''}">${TEKEN_TXT[tekens[i] || '']}</b>`}</td>`; }
+    });
+    return `<div class="tabel-vak"><table class="tekentabel tk-tabel"><tr>${r1}</tr><tr>${r2}</tr></table></div>`;
+}
+TYPES.tekens = {
+    velden: d => [{ soort: 'tekens', pts: d.pts, nul: d.nul, kop: d.kop }],
+    controleer(d, w) {
+        const n = d.tekens.length, gek = d.tekens.map((_, i) => w['t' + i] || '');
+        const leeg = gek.filter(g => !g).length;
+        if (leeg && !TOETSMODUS) throw new LeesFout(leeg === 1 ? 'Er is nog één vakje leeg.' : `Er zijn nog ${leeg} vakjes leeg.`);
+        const goed = gek.filter((g, i) => g === d.tekens[i]).length;
+        if (goed === n) return OK();
+        const score = Math.floor(2 * goed / n) / 2 * d.punten;
+        if (n > 1 && gek.every((g, i) => g && g !== d.tekens[i])) return NOK('Alle tekens zijn omgekeerd. Controleer één interval: vul een $x$-waarde in het voorschrift in.', { soort: 'tekentabel', score: 0 });
+        const mis = gek.map((g, i) => (g === d.tekens[i] ? 0 : i + 1)).filter(Boolean);
+        return NOK(d.tip || `${mis.length === 1 ? 'Eén vakje klopt' : mis.length + ' vakjes kloppen'} niet (interval ${mis.join(', ')}). Vul in dat interval een $x$-waarde in het voorschrift in.`, { soort: d.soort || 'tekentabel', score });
+    },
+    toon: () => null,
+    toonHtml: (d, w) => tekentabelHtml(d.kop, d.pts, d.nul, d.tekens.map((_, i) => w['t' + i] || '')),
+    invoer: d => Object.fromEntries(d.tekens.map((t, i) => ['t' + i, t])),
+};
+// pts: de punten (invoer-tekst), nul: welke punten nulwaarden zijn, tekens: het teken per interval
+D.tekens = (vraag, pts, nul, tekens, opt = {}) => {
+    const kop = opt.kop || ['x', 'f(x)'];
+    return { type: 'tekens', vraag, pts, nul, tekens, kop, punten: 1, ...opt, juistTex: null, juistHtml: tekentabelHtml(kop, pts, nul, tekens) };
+};
+// het teken van een functie op elk interval tussen opeenvolgende punten (middelpunt)
+const tekensVan = (f, pts) => { const g = fnVan(f); return pts.slice(1).map((p, i) => { const m = (leesGetal(String(pts[i]), false).v + leesGetal(String(p), false).v) / 2; return g(m) > 0 ? '+' : '-'; }); };
+
 // ########## grafiek.js ##########
 // ===================== GRAFIEKEN (svg; alle stijl in de attributen, zodat ze ook in de pdf kloppen) =====================
 // grafiek({ x:[min,max], y:[min,max], krommen:[{f, a, b, kleur, streep}], vlak:[{f, a, b, kleur}], rechthoeken:[{a, b, h, van?, kleur}],
-//           lijnen:[{van:[x,y], naar:[x,y], streep, kleur}], punten:[[x, y, {open, kleur}]], tekst:[{op:[x,y], t, kleur}],
+//           tussen:[{f, g, a, b, kleur?}] (gebied tussen twee krommen), lijnen:[{van:[x,y], naar:[x,y], streep, kleur}], punten:[[x, y, {open, kleur}]], tekst:[{op:[x,y], t, kleur}],
 //           breed, hoog, eenheidX:{stap, tekst(x)}, titel })      f = invoernotatie ('x^2 - 1') of een functie
 const KLEUR = { boven: '#378ADD', onder: '#D85A30', kromme: '#1e3a8a', extra: '#1D9E75', grijs: '#64748b' };
 const FNS = {};
@@ -1558,6 +1626,16 @@ function grafiek(o) {
             let p = `M${X(a)} ${Y(0)}`;
             for (let i = 0; i <= N; i++) { const x = a + (b - a) * i / N, y = f(x); p += `L${X(x)} ${Y(kant > 0 ? Math.max(0, y) : Math.min(0, y))}`; }
             s += `<path d="${p}L${X(b)} ${Y(0)}Z" fill="${v.kleur || (kant > 0 ? KLEUR.boven : KLEUR.onder)}" fill-opacity=".28"/>`;
+        });
+    });
+    // gebied tussen twee krommen f en g: blauw waar f boven g ligt, oranje waar g boven f ligt (of één kleur)
+    (o.tussen || []).forEach(v => {
+        const f = fnVan(v.f), g = fnVan(v.g), a = Math.min(v.a, v.b), b = Math.max(v.a, v.b), N = 200;
+        if (b <= a) return;
+        [[f, v.kleur1 || v.kleur || KLEUR.boven], [g, v.kleur2 || v.kleur || KLEUR.onder]].forEach(([boven, kl]) => {
+            let p = '', onder = '';
+            for (let i = 0; i <= N; i++) { const x = a + (b - a) * i / N, yo = Math.min(f(x), g(x)); p += `${i ? 'L' : 'M'}${X(x)} ${Y(boven(x))}`; onder = `L${X(x)} ${Y(yo)}` + onder; }
+            s += `<path d="${p}${onder}Z" fill="${kl}" fill-opacity=".28"/>`;
         });
     });
     const as = '#334155';
@@ -2142,6 +2220,386 @@ regGen({ id: 'ho_fout', cat: 'hoofd', niveau: 2, titel: 'Zoek de fout: bepaalde 
         hints: ['Leid eerst de primitieve af: klopt ze?', REGEL('Controleer dan de volgorde en de machten van negatieve getallen.', 'hoofd')], stappen: [`Regel ${soort + 1} is fout. ${uitleg}`, 'De juiste uitwerking:', ...bepStappen(c, a, b)] };
 } });
 
+// ########## inhoud_opp.js ##########
+// ===================== OPP: WARE OPPERVLAKTE (SO 2) =====================
+// Enkel integralen die met de basistabel op te lossen zijn (geen substitutie, geen P.I.): zie INST.controle.
+Object.assign(RR, {
+    ware: L`\text{boven de } x\text{-as: } A = \int_a^b f(x)\,\mathrm{d}x \qquad \text{onder de } x\text{-as: } A = -\int_a^b f(x)\,\mathrm{d}x`,
+    tussen: L`A = \int_a^b \left(f(x) - g(x)\right)\mathrm{d}x \quad (f \text{ ligt boven } g)`,
+    yas: L`A = \int_c^d \left(x_{\text{rechts}}(y) - x_{\text{links}}(y)\right)\mathrm{d}y`,
+});
+// veelterm k(x − z1)(x − z2)… als lijst coëfficiënten
+const wortelsPoly = (k, z) => z.reduce((c, w) => P.prod(c, [F(1), F(-w)]), [F(k)]);
+const numP = c => x => c.reduce((t, a) => t * x + Fr.of(a).v, 0);
+const haakGetal = v => (v < 0 ? `(${v})` : String(v));
+// de deelintervallen tussen opeenvolgende punten, met integraal en teken
+function oppDelen(c, pts) { return pts.slice(1).map((b, i) => { const a = pts[i], I = P.bep(c, a, b); return { a, b, I, t: I.v > 0 ? 1 : -1 }; }); }
+const oppTotaal = del => del.reduce((s, d) => s.plus(d.I.abs()), F(0));
+// A = −∫ + ∫ …, dan [F]-vakken, invullen en de waarden (elke stap een lijn)
+function oppSom(c, pts, f = P.t(c), naam = 'A') {
+    const del = oppDelen(c, pts), G = P.prim(c), A = oppTotaal(del);
+    const term = (d, i, inner) => (d.t < 0 ? (i ? ' - ' : '-') : (i ? ' + ' : '')) + inner;
+    const rij = g => del.map((d, i) => term(d, i, g(d))).join('');
+    const l = [rij(d => intT(d.a, d.b, f)), rij(d => vakT(P.t(G), d.a, d.b)), rij(d => polyInvul(G, d.a, d.b)), rij(d => (d.t < 0 ? `\\left(${d.I.tex()}\\right)` : d.I.tex()))];
+    const eenvoud = del.length === 1 && l[3] === A.tex(), lijnen = [`$${naam} = ${l[0]}$`, `$= ${l[1]}$`, `$= ${l[2]}$`, eenvoud ? `$= ${A.tex()}$` : `$= ${l[3]} = ${A.tex()}$`];
+    return { del, A, lijnen, juist: `${l[0]} = ${l[1]} = ${l[2]} = ${eenvoud ? A.tex() : `${l[3]} = ${A.tex()}`}` };
+}
+const oppRegels = s => [...s.lijnen.slice(0, -1), '!' + s.lijnen[s.lijnen.length - 1]];
+const tekenTabel = (c, pts, nul, kop = ['x', 'f(x)']) => tekentabelHtml(kop, pts.map(String), nul, oppDelen(c, pts).map(d => (d.t > 0 ? '+' : '-')));
+function oppFig(c, a, b, opt = {}) {
+    const f = P.t(c), y = yBereik(f, a, b, .8);
+    return grafiek({ x: [Math.min(a, 0) - 1, Math.max(b, 0) + 1], y, hoog: 220, krommen: [{ f, a: a - .7, b: b + .7 }], vlak: [{ f, a, b }], titel: 'grafiek van f met het gebied', ...opt });
+}
+const ligt = t => (t > 0 ? 'boven' : 'onder');
+const oppUitleg = (del) => del.map(d => `Op $[${d.a}, ${d.b}]$ ligt de grafiek ${ligt(d.t)} de $x$-as.`);
+// foute antwoorden bij een som van gebieden: georiënteerd, alles positief gerekend, alles negatief
+function oppFouten(del, A) {
+    const gor = del.reduce((s, d) => s.plus(d.I), F(0)), u = [];
+    if (!gor.gelijk(A) && !gor.nul) u.push({ w: gor.txt(), msg: 'Dit is de georiënteerde oppervlakte: de gebieden onder de $x$-as tellen negatief mee. Voor de oppervlakte neem je die gebieden positief: $-\\int$.', soort: 'georient' });
+    if (!gor.gelijk(A) && gor.nul) u.push({ w: '0', msg: 'De integraal over het hele interval is 0, omdat boven en onder elkaar opheffen. Een oppervlakte is nooit 0: splits in de nulwaarden.', soort: 'georient' });
+    if (!A.neg().gelijk(gor)) u.push({ w: A.neg().txt(), msg: 'Een oppervlakte is nooit negatief.', soort: 'teken' });
+    return u;
+}
+const nulHint = (f, z) => `Los $${tx(f)} = 0$ op: de nulwaarden zijn $x = ${z.join('$ of $x = ')}$ … hoeveel er zijn, zie je als je ontbindt (buiten haakjes brengen, som en product, Horner).`;
+
+// ---------- f en de x-as: ingesloten door twee nulwaarden ----------
+regGen({ id: 'op_nul1', cat: 'opp', niveau: 1, titel: 'Oppervlakte tussen een parabool en de x-as', maak(r) {
+    const [p, q] = r.pick([[-2, 0], [-2, 1], [-1, 1], [-1, 2], [0, 2], [0, 3], [1, 3], [-3, 0]]), k = r.pick([1, 1, 1, -1, 2]), c = wortelsPoly(k, [p, q]), f = P.t(c);
+    const s = oppSom(c, [p, q], f), I = s.del[0].I, A = s.A, fig = oppFig(c, p, q, { titel: 'parabool met ingesloten gebied' });
+    return { opgave: `Bereken de oppervlakte van het gebied dat ingesloten wordt door de grafiek van $f(x) = ${tx(f)}$ en de $x$-as.`, figuur: fig, ints: [{ f, a: p, b: q, w: I.txt(), ber: true }],
+        delen: [D.getallen('Bepaal de nulwaarden van $f$.', [p, q], { label: 'x =', punten: 1 }),
+            D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: s.juist, fouten: oppFouten(s.del, A) })],
+        hints: [`Los $${tx(f)} = 0$ op. De nulwaarden zijn de grenzen van het gebied.`, `Het gebied ligt ${ligt(s.del[0].t)} de $x$-as.` + REGEL(' Onder de $x$-as is de integraal negatief; een oppervlakte is positief.', 'ware'), REGEL('Bereken de integraal met een primitieve.', 'hoofd')],
+        stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${p}$ of $x = ${q}$`, '>' + tekenTabel(c, [p, q], [true, true]), `Op $[${p}, ${q}]$ ligt de grafiek ${ligt(s.del[0].t)} de $x$-as.`, '>' + fig, ...oppRegels(s)] };
+} });
+
+// ---------- f en de x-as: derdegraad met drie nulwaarden ----------
+const DRIE = [[-3, -1, 2], [-2, 0, 3], [-3, 0, 2], [-1, 1, 3], [-2, 1, 3], [-3, 1, 2], [0, 2, 3], [-4, 0, 2], [-1, 0, 3], [-3, -1, 1]];
+regGen({ id: 'op_tab2', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: derdegraadsfunctie', maak(r) {
+    const z = r.pick(DRIE), k = r.pick([1, 1, -1, 1, 2]), c = wortelsPoly(k, z), f = P.t(c), s = oppSom(c, z), A = s.A, kop = ['x', 'f(x)'];
+    return { opgave: `Bereken de oppervlakte van het gebied dat ingesloten wordt door de grafiek van $f(x) = ${tx(f)}$ en de $x$-as. Je mag zonder schets werken.`, ints: s.del.map(d => ({ f, a: d.a, b: d.b, w: d.I.txt(), ber: true })),
+        delen: [D.getallen('Bepaal de nulwaarden van $f$. Zijn het er meer, zet er dan ; tussen.', z, { label: 'x =', punten: 1 }),
+            D.tekens('Vul de tekentabel van $f$ in.', z.map(String), z.map(() => true), s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1 }),
+            D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: s.juist, fouten: oppFouten(s.del, A) })],
+        hints: [nulHint(f, z), 'Kies in elk interval tussen twee nulwaarden een $x$-waarde en kijk naar het teken van $f(x)$.', REGEL('Per deelinterval één integraal: boven de $x$-as plus, onder de $x$-as min.', 'ware')],
+        stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`, '>' + tekenTabel(c, z, z.map(() => true)), ...oppUitleg(s.del).map(q => q), ...oppRegels(s)] };
+} });
+
+// ---------- f en de x-as: gegeven interval met één nulwaarde erin ----------
+regGen({ id: 'op_grens2', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as op een gegeven interval', maak(r) {
+    const p = r.int(-2, 1), q = p + r.pick([3, 4]), k = r.pick([1, 1, -1]), a = p - r.int(1, 2), nulIn = r.bool(0.5), b = nulIn ? q - 1 : p + r.int(1, 2);
+    const c = wortelsPoly(k, [p, q]), f = P.t(c), pts = [a, p, b], s = oppSom(c, pts), A = s.A;
+    if (b <= p || b >= q) return this.maak(r);
+    return { opgave: `Bereken de oppervlakte van het gebied tussen de grafiek van $f(x) = ${tx(f)}$, de $x$-as en de rechten $x = ${a}$ en $x = ${b}$.`, ints: s.del.map(d => ({ f, a: d.a, b: d.b, w: d.I.txt(), ber: true })),
+        delen: [D.getallen(`Bepaal de nulwaarden van $f$.`, [p, q], { label: 'x =', punten: 1 }),
+            D.tekens(`Vul de tekentabel van $f$ in op $[${a}, ${b}]$.`, pts.map(String), [false, true, false], s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1 }),
+            D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: s.juist, fouten: oppFouten(s.del, A) })],
+        hints: [`Los $${tx(f)} = 0$ op. Welke nulwaarde ligt tussen $${a}$ en $${b}$? Daar verandert het teken van $f$.`, `Teken de tabel met de punten $${a}$, $${p}$ en $${b}$. Neem in elk interval één $x$-waarde.`, REGEL('Splits in de nulwaarde: boven de $x$-as plus, onder min.', 'ware')],
+        stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${p}$ of $x = ${q}$. Enkel $x = ${p}$ ligt in $[${a}, ${b}]$.`, '>' + tekenTabel(c, pts, [false, true, false]), ...oppUitleg(s.del), ...oppRegels(s)] };
+} });
+
+// ---------- sinus en cosinus: nulwaarden en tekentabel in veelvouden van π/2 ----------
+const piT = k => (k === 0 ? '0' : breukT(F(k, 2), 'pi'));
+regGen({ id: 'op_gonio', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: sinus of cosinus', maak(r) {
+    const sin = r.bool(), k = r.pick([2, 3, 4, -2]), nul = u => (sin ? u % 2 === 0 : Math.abs(u) % 2 === 1);
+    const a = r.pick([0, 0, -1, 1, 2]), b = a + r.pick([3, 4, 5]), w = [];
+    for (let u = a + 1; u < b; u++) if (nul(u)) w.push(u);
+    const pts = [a, ...w, b], cs = (u, sn) => { const m = ((u % 4) + 4) % 4; return sn ? [0, 1, 0, -1][m] : [1, 0, -1, 0][m]; };
+    // ∫ sin = −cos, ∫ cos = sin (in veelvouden van π/2)
+    const I = (u, v) => (sin ? cs(u, false) - cs(v, false) : cs(v, true) - cs(u, true)) * k;
+    const del = pts.slice(1).map((v, i) => ({ a: pts[i], b: v, I: F(I(pts[i], v)), t: I(pts[i], v) > 0 ? 1 : -1 })), A = oppTotaal(del), f = `${k === 1 ? '' : k}${sin ? 'sin' : 'cos'}(x)`.replace(/^-1/, '-');
+    if (del.some(d => d.I.nul)) return this.maak(r);
+    const gor = del.reduce((s, d) => s.plus(d.I), F(0)), pis = pts.map(piT);
+    const term = (d, i, inner) => (d.t < 0 ? (i ? ' - ' : '-') : (i ? ' + ' : '')) + inner, rij = g => del.map((d, i) => term(d, i, g(d, i))).join('');
+    const prim = sin ? `${-k < 0 ? '-' : ''}${Math.abs(k) === 1 ? '' : Math.abs(k)}cos(x)` : `${k}sin(x)`, Gt = tx(prim.replace(/^1(?=sin)/, ''));
+    const l1 = rij((d, i) => intT(pis[i], pis[i + 1], f)), l2 = rij((d, i) => L`\left[${Gt}\right]_{${tx(pis[i])}}^{${tx(pis[i + 1])}}`), l3 = rij(d => (d.t < 0 ? `\\left(${d.I.tex()}\\right)` : d.I.tex()));
+    const st = `$A = ${l1} = ${l2} = ${l3} = ${A.tex()}$`;
+    return { opgave: `Bereken de oppervlakte van het gebied tussen de grafiek van $f(x) = ${tx(f)}$, de $x$-as en de rechten $x = ${tx(pis[0])}$ en $x = ${tx(pis[pis.length - 1])}$.`, ints: del.map((d, i) => ({ f, a: pis[i], b: pis[i + 1], w: d.I.txt(), ber: true })),
+        delen: [D.getallen(`Bepaal de nulwaarden van $f$ op $[${tx(pis[0])}, ${tx(pis[pis.length - 1])}]$ (exact, gescheiden door ;).`, w.map(piT), { label: 'x =', punten: 1 }),
+            D.tekens('Vul de tekentabel van $f$ in.', pis, pis.map((_, i) => i > 0 && i < pis.length - 1), del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1 }),
+            D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: st.slice(1, -1), fouten: oppFouten(del, A) })],
+        hints: [`Los $${tx(f)} = 0$ op in het interval $[${tx(pis[0])}, ${tx(pis[pis.length - 1])}]$: ${sin ? '$\\sin x = 0$ voor $x = k\\pi$' : '$\\cos x = 0$ voor $x = \\frac{\\pi}{2} + k\\pi$'}.`, 'Het teken van $f$ wisselt in elke nulwaarde. Controleer één interval met een $x$-waarde.', REGEL('Per deelinterval één integraal: boven de $x$-as plus, onder min.', 'ware')],
+        stappen: [`Nulwaarden in het interval: ${w.map(u => `$x = ${tx(piT(u))}$`).join(' en ')}`, '>' + tekentabelHtml(['x', 'f(x)'], pis, pis.map((_, i) => i > 0 && i < pis.length - 1), del.map(d => (d.t > 0 ? '+' : '-'))), ...oppUitleg(del).map((q, i) => q.replace(`[${del[i].a}, ${del[i].b}]`, `[${tx(pis[i])}, ${tx(pis[i + 1])}]`).replace(/\$\[/, '$[')), st] };
+} });
+
+// ---------- f = eˣ − k: nulwaarde ln k, exact antwoord ----------
+regGen({ id: 'op_exp', cat: 'opp', niveau: 2, titel: 'Oppervlakte met de x-as: exponentiële functie', maak(r) {
+    const k = r.pick([2, 3, 4, 5]), n = r.pick([2, 3]), f = `e^x - ${k}`, lk = `ln(${k})`;
+    const P1 = `${k - 1} - ${k}ln(${k})`, P2 = `e^${n} - ${k * n + k} + ${k}ln(${k})`;
+    const A = `e^${n} - ${k * n + 2 * k - 1} + ${2 * k}ln(${k})`, gor = `e^${n} - ${k * n + 1}`;
+    const sn = (u, i) => (i ? ' + ' : '') + u;
+    return { opgave: `Bereken exact de oppervlakte van het gebied tussen de grafiek van $f(x) = ${tx(f)}$, de $x$-as en de rechten $x = 0$ en $x = ${n}$.`, ints: [{ f, a: '0', b: lk, w: `${k - 1} - ${k}ln(${k})`, ber: true }, { f, a: lk, b: String(n), w: P2, ber: true }],
+        delen: [D.getal('Bepaal de nulwaarde van $f$ (exact).', lk, { label: 'x =', punten: 1, fouten: [{ w: String(k), msg: `Je liet de logaritme weg: $e^x = ${k}$ geeft $x = \\ln ${k}$.`, soort: 'rekenfout' }] }),
+            D.tekens('Vul de tekentabel van $f$ in.', ['0', lk, String(n)], [false, true, false], ['-', '+'], { punten: 1 }),
+            D.getal('Bereken de oppervlakte (exact).', A, { label: 'A =', punten: 2, fouten: [{ w: gor, msg: 'Dit is de georiënteerde oppervlakte: het gebied onder de $x$-as telt negatief mee. Splits in de nulwaarde.', soort: 'georient' }] })],
+        hints: [`Los $e^x - ${k} = 0$ op: $e^x = ${k}$, dus $x = \\ln ${k}$.`, `Neem in elk interval een $x$-waarde, bv. $0$ en $${n}$: $f(0) = ${1 - k}$ is negatief.`, REGEL('Splits in de nulwaarde: onder de $x$-as min, boven de $x$-as plus.', 'ware')],
+        stappen: [`Nulwaarde: $e^x - ${k} = 0 \\Leftrightarrow x = \\ln ${k}$ ($\\approx ${String(+Math.log(k).toFixed(2)).replace('.', '{,}')}$, dus tussen $0$ en $${n}$)`, '>' + tekentabelHtml(['x', 'f(x)'], ['0', lk, String(n)], [false, true, false], ['-', '+']),
+            `$A = -\\int_{0}^{\\ln ${k}} (e^x - ${k})\\,\\mathrm{d}x + \\int_{\\ln ${k}}^{${n}} (e^x - ${k})\\,\\mathrm{d}x$`,
+            `$= -\\left[e^x - ${k}x\\right]_0^{\\ln ${k}} + \\left[e^x - ${k}x\\right]_{\\ln ${k}}^{${n}}$`,
+            `$= -\\left[\\left(${k} - ${k}\\ln ${k}\\right) - \\left(1 - 0\\right)\\right] + \\left[\\left(e^{${n}} - ${k * n}\\right) - \\left(${k} - ${k}\\ln ${k}\\right)\\right]$`,
+            `$= -\\left(${k - 1} - ${k}\\ln ${k}\\right) + \\left(e^{${n}} - ${k * n + k} + ${k}\\ln ${k}\\right)$`, `!$= ${tx(A)}$`] };
+} });
+
+// ---------- tussen twee krommen, met schets: f en g ----------
+function tussenGeg(r, soort) {
+    const s1 = r.int(-3, 0), s2 = s1 + r.pick([2, 3, 4]), m = r.pick([-2, -1, 1, 2, 0]), q = r.int(-3, 3), k = r.pick([-1, -1, 1, 2, -2]);
+    const h = wortelsPoly(k, [s1, s2]), g = [F(m), F(q)], f = P.plus(h, g), top = k < 0 ? f : g, bot = k < 0 ? g : f, d = k < 0 ? h : h.map(x => x.neg());
+    return { s1, s2, k, h, g, f, top, bot, d, A: P.bep(d, s1, s2), fx: P.t(f), gx: P.t(g), hx: P.t(h), dx: P.t(d) };
+}
+function tussenFig(t) {
+    const lo = Math.min(t.s1, 0) - 1, hi = Math.max(t.s2, 0) + 1, y = yBereik([numP(t.f), numP(t.g)], t.s1 - .5, t.s2 + .5, .8);
+    return grafiek({ x: [lo, hi], y, hoog: 230, krommen: [{ f: t.fx, a: lo, b: hi, kleur: KLEUR.kromme }, { f: t.gx, a: lo, b: hi, kleur: '#b45309' }], tussen: [{ f: t.fx, g: t.gx, a: t.s1, b: t.s2 }], tekst: [{ op: [hi - .5, numP(t.f)(hi - .5) + (t.k < 0 ? -.5 : .5)], t: 'f', kleur: KLEUR.kromme }, { op: [lo + .5, numP(t.g)(lo + .5) + .6], t: 'g', kleur: '#b45309' }], titel: 'twee grafieken met het gebied ertussen' });
+}
+regGen({ id: 'op_tussen', cat: 'opp', niveau: 2, titel: 'Oppervlakte tussen twee grafieken (met schets)', maak(r) {
+    const t = tussenGeg(r, 0), fig = tussenFig(t), bovenN = t.k < 0 ? 'f' : 'g', onderN = t.k < 0 ? 'g' : 'f';
+    return { opgave: `Gegeven: $f(x) = ${tx(t.fx)}$ en $g(x) = ${tx(t.gx)}$. Bereken de oppervlakte van het gebied dat door de grafieken van $f$ en $g$ ingesloten wordt.`, figuur: fig, ints: [{ f: t.dx, a: t.s1, b: t.s2, w: t.A.txt(), ber: true }],
+        delen: [D.getallen('Bepaal de $x$-coördinaten van de snijpunten.', [t.s1, t.s2], { label: 'x =', punten: 1 }),
+            D.integraal(`Schrijf de oppervlakte als één integraal. Welke grafiek ligt boven?`, t.s1, t.s2, t.dx, [t.s1, t.s2], { punten: 1, label: 'A =', tegenMsg: `Je trok de bovenste grafiek van de onderste af in de verkeerde volgorde. Op de schets ligt $${bovenN}$ boven $${onderN}$: boven min onder.`, tegenSoort: 'bovenonder' }),
+            D.getal('Bereken de oppervlakte.', t.A.txt(), { label: 'A =', punten: 2, fouten: t.A.nul ? [] : [{ w: t.A.neg().txt(), msg: `Een oppervlakte is positief. Op de schets ligt $${bovenN}$ boven $${onderN}$: neem boven min onder.`, soort: 'bovenonder' }] })],
+        hints: [`Snijpunten: stel $f(x) = g(x)$ en los op.`, `Lees op de schets af welke grafiek boven ligt tussen de snijpunten.` + REGEL('', 'tussen'), REGEL('Bereken de integraal met een primitieve.', 'hoofd')],
+        stappen: [`Snijpunten: $${tx(t.fx)} = ${tx(t.gx)} \\Leftrightarrow ${tx(t.hx)} = 0 \\Leftrightarrow x = ${t.s1}$ of $x = ${t.s2}$`, `Tussen de snijpunten ligt $${bovenN}$ boven $${onderN}$.`, '>' + fig,
+            `$A = \\int_{${t.s1}}^{${t.s2}} \\left(${tx(P.t(t.top))} - \\left(${tx(P.t(t.bot))}\\right)\\right)\\mathrm{d}x$`,
+            `$= ${intT(t.s1, t.s2, P.t(t.d))} = ${vakT(P.t(P.prim(t.d)), t.s1, t.s2)} = ${polyInvul(P.prim(t.d), t.s1, t.s2)}$`, `!$= ${t.A.tex()}$`] };
+} });
+
+// ---------- tussen twee krommen, zonder schets: verschilfunctie en tekentabel ----------
+function verschilGeg(r) {
+    const z = r.pick(DRIE), k = r.pick([1, -1, 1, 2]), m = r.pick([-2, -1, 0, 1, 2, 3]), q = r.int(-3, 3), h = wortelsPoly(k, z), g = [F(m), F(q)], f = P.plus(h, g);
+    return { z, k, h, g, f, fx: P.t(f), gx: P.t(g), hx: P.t(h), s: oppSom(h, z, P.t(h), 'A') };
+}
+regGen({ id: 'op_verschil', cat: 'opp', niveau: 2, titel: 'Oppervlakte tussen twee grafieken zonder schets', maak(r) {
+    const t = verschilGeg(r), s = t.s, A = s.A;
+    if (A.gelijk(F(57, 4))) return this.maak(r);
+    return { opgave: `Gegeven: $f(x) = ${tx(t.fx)}$ en $g(x) = ${tx(t.gx)}$. Bereken de oppervlakte van het gebied dat door de grafieken van $f$ en $g$ ingesloten wordt. Werk zonder schets: gebruik de verschilfunctie $h(x) = f(x) - g(x)$.`, ints: s.del.map(d => ({ f: t.hx, a: d.a, b: d.b, w: d.I.txt(), ber: true })),
+        delen: [D.uitdr('Bepaal de verschilfunctie (vereenvoudigd).', 'h(x) =', t.hx, { dom: [-3, 3], punten: 1, fouten: [{ w: P.t(P.maal(t.h, -1)), msg: 'Je nam $g(x) - f(x)$. Dat geeft hetzelfde gebied, maar de tekens in de tekentabel zijn dan omgekeerd. Hier is $h = f - g$ gevraagd.', soort: 'bovenonder' }] }),
+            D.getallen('Bepaal de nulwaarden van $h$.', t.z, { label: 'x =', punten: 1 }),
+            D.tekens('Vul de tekentabel van $h$ in.', t.z.map(String), t.z.map(() => true), s.del.map(d => (d.t > 0 ? '+' : '-')), { punten: 1, kop: ['x', 'h(x)'] }),
+            D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, juistTex: s.juist, fouten: oppFouten(s.del, A) })],
+        hints: [`Trek $g(x)$ af van $f(x)$ en werk uit: $h(x) = ${tx(t.fx)} - (${tx(t.gx)})$.`, nulHint(t.hx, t.z).replace(`$${tx(t.hx)} = 0$`, '$h(x) = 0$'), 'Neem in elk interval een $x$-waarde: waar $h > 0$ ligt $f$ boven $g$.', REGEL('Per deelinterval één integraal van $h$: plus waar $h > 0$, min waar $h < 0$.', 'ware')],
+        stappen: [`$h(x) = f(x) - g(x) = ${tx(t.fx)} - (${tx(t.gx)}) = ${tx(t.hx)}$`, `Nulwaarden: $h(x) = 0 \\Leftrightarrow x = ${t.z.join('$ of $x = ')}$`, '>' + tekenTabel(t.h, t.z, t.z.map(() => true), ['x', 'h(x)']), 'Waar $h > 0$ ligt $f$ boven $g$, waar $h < 0$ ligt $g$ boven $f$.', ...oppRegels(s)] };
+} });
+
+// ---------- volgens de y-as: zijwaartse parabool x = y² en een rechte ----------
+const YPAREN = [[-1, 2], [-2, 1], [-1, 3], [-3, 1], [0, 3], [-3, 0], [0, 4], [-4, 0], [0, 2], [-2, 0], [1, 2], [1, 3], [-2, -1], [-3, -1]];
+const YPAREN_LP = [[-1, 2], [-2, 1], [0, 3], [-3, 0], [0, 2], [-2, 0], [1, 2], [-2, -1], [1, 3], [-3, -1]];
+function yasGeg(r, lp = false) {
+    const [p, q] = r.pick(lp ? YPAREN_LP : YPAREN), s = p + q, k = -p * q;
+    // rechte: x = s·y + k  ⇔  y = (x − k)/s
+    const rechteY = k === 0 ? `x/${s}` : s === 1 ? `x - ${k}` : s === -1 ? `${k} - x` : `(x - ${k})/${s}`.replace('/-', '/(-') + (s < 0 && s !== -1 ? ')' : ''), rechteX = S.som([s === 1 ? 'y' : s === -1 ? '-y' : `${s}y`, String(k)]);
+    return { p, q, s, k, rechteY, rechteX, A: F((q - p) ** 3, 6), xmax: Math.max(p * p, q * q), c: wortelsPoly(-1, [p, q]) };
+}
+function yasFig(g, extra = {}) {
+    const { p, q, s, k, xmax } = g, L = x => (x - k) / s;
+    const top = s > 0 ? x => Math.sqrt(x) : x => Math.min(Math.sqrt(x), L(x)), bot0 = s > 0 ? x => Math.max(-Math.sqrt(x), L(x)) : x => -Math.sqrt(x), bot = x => Math.min(bot0(x), top(x));
+    return grafiek({ x: [-1, xmax + 1], y: [Math.min(p, -1) - 1, Math.max(q, 1) + 1], hoog: 230, krommen: [{ f: x => Math.sqrt(x), a: 0, b: xmax + .5 }, { f: x => -Math.sqrt(x), a: 0, b: xmax + .5 }, { f: L, a: -.5, b: xmax + .5, kleur: '#b45309' }], tussen: [{ f: top, g: bot, a: 0, b: xmax, kleur: KLEUR.extra }], titel: 'gebied tussen de parabool en de rechte', ...extra });
+}
+const yIntegraal = (g, vraag, opt = {}) => D.integraal(vraag, g.p, g.q, `${g.rechteX} - y^2`, [g.p + .3, g.q - .3], { v: 'y', label: 'A =', tegenMsg: 'Links en rechts verwisseld: je trok de rechter kromme van de linker af. Rechts is hier de rechte, links de parabool: rechts min links.', tegenSoort: 'rlverwisseld', ...opt });
+regGen({ id: 'op_yas1', cat: 'opp', niveau: 2, titel: 'Oppervlakte volgens de y-as: parabool en rechte', maak(r) {
+    const g = yasGeg(r), { p, q, s, k } = g, fig = yasFig(g), c = [F(-1), F(s), F(k)], A = P.bep(c, p, q);
+    const gelijk = s === -1;
+    return { opgave: `Gegeven: de parabool $P \\leftrightarrow x = y^2$ en de rechte $r \\leftrightarrow y = ${tx(g.rechteY)}$. Bereken de oppervlakte van het gebied dat door $P$ en $r$ ingesloten wordt. Werk volgens de $y$-as.`, figuur: fig, ints: [{ f: S.poly(c, 'x'), a: p, b: q, w: A.txt(), ber: true }],
+        delen: [D.uitdr('Schrijf de rechte als $x$ in functie van $y$.', 'x =', g.rechteX, { vars: ['y'], dom: [p - 1, q + 1], punten: 1, fouten: gelijk ? [] : [{ w: g.rechteY.replace(/x/g, 'y'), msg: 'Je schreef $y$ in functie van $x$. Los de vergelijking van de rechte op naar $x$.', soort: 'rekenfout' }] }),
+            D.getallen('Bepaal de $y$-coördinaten van de snijpunten van $P$ en $r$.', [p, q], { label: 'y =', punten: 1 }),
+            yIntegraal(g, 'Schrijf de oppervlakte als één integraal in $y$.', { punten: 1 }),
+            D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, fouten: A.nul ? [] : [{ w: A.neg().txt(), msg: 'Een oppervlakte is positief: neem rechts min links.', soort: 'rlverwisseld' }] })],
+        hints: [`Los $y = ${tx(g.rechteY)}$ op naar $x$.`, `Stel $y^2 = ${tx(g.rechteX)}$ gelijk (de $x$-waarden zijn dan gelijk) en los op naar $y$.`, 'Teken op papier een horizontale strook: welke kromme ligt rechts, welke links?' + REGEL('', 'yas')],
+        stappen: [`$r \\leftrightarrow y = ${tx(g.rechteY)} \\Leftrightarrow x = ${tx(g.rechteX)}$`, `Snijpunten: $y^2 = ${tx(g.rechteX)} \\Leftrightarrow y = ${p}$ of $y = ${q}$`, '>' + fig,
+            `Volgens de $y$-as: rechts ligt de rechte, links de parabool.`, `$A = \\int_{${p}}^{${q}} \\left(${tx(g.rechteX)} - y^2\\right)\\mathrm{d}y$`,
+            `$= ${vakT(P.t(P.prim(c), 'y'), p, q)} = ${polyInvul(P.prim(c), p, q)}$`, `!$= ${A.tex()}$`] };
+} });
+
+// ---------- op 2 manieren: y = x² en y = m·x ----------
+regGen({ id: 'op_beide', cat: 'opp', niveau: 2, maxGetal: 140, titel: 'Oppervlakte op twee manieren: volgens de x-as en de y-as', maak(r) {
+    const m = r.pick([1, 2, 3, 4, -1, -2, -3, -4]), M = Math.abs(m), A = F(M ** 3, 6), lo = Math.min(0, m), hi = Math.max(0, m), fx = `${m === 1 ? '' : m === -1 ? '-' : m}x - x^2`, fy = M === 1 ? 'sqrt(y) - y' : `sqrt(y) - y/${M}`;
+    const fig = grafiek({ x: [lo - 1, hi + 1], y: [-1, M * M + 1], hoog: 230, krommen: [{ f: 'x^2', a: lo - .4, b: hi + .4 }, { f: `${m}x`, a: lo - .4, b: hi + .4, kleur: '#b45309' }], tussen: [{ f: `${m}x`, g: 'x^2', a: lo, b: hi }], titel: 'parabool en rechte' });
+    const yb = M === 1 ? (m > 0 ? 'y' : '-y') : `${m < 0 ? '-' : ''}\\frac{y}{${M}}`;
+    const lijn = M === 1 ? (m === 1 ? 'x' : '-x') : `${m}x`;
+    return { opgave: `Gegeven: de parabool $P \\leftrightarrow y = x^2$ en de rechte $r \\leftrightarrow y = ${tx(lijn)}$. Bereken de oppervlakte van het gebied tussen $P$ en $r$ op twee manieren.`, figuur: fig, ints: [{ f: fx, a: lo, b: hi, w: A.txt(), ber: true }, { f: M === 1 ? 'sqrt(x) - x' : `sqrt(x) - x/${M}`, a: 0, b: M * M, w: A.txt(), ber: true }],
+        delen: [D.integraal('1ste manier, volgens de $x$-as: schrijf de oppervlakte als één integraal.', lo, hi, fx, [lo + .2, hi - .2], { punten: 1, label: 'A =', tegenMsg: 'Boven en onder zijn verwisseld: tussen de snijpunten ligt de rechte boven de parabool.', tegenSoort: 'bovenonder' }),
+            D.integraal('2de manier, volgens de $y$-as: schrijf de oppervlakte als één integraal. Druk daarvoor eerst $x$ uit in $y$.', 0, M * M, fy, [.3, M * M - .3], { v: 'y', punten: 1, label: 'A =', tegenMsg: 'Links en rechts zijn verwisseld: rechts ligt de parabool ($x = ' + (m > 0 ? '\\sqrt{y}' : '-\\sqrt{y}') + '$ ' + (m > 0 ? '' : 'aan de linkerkant') + '), controleer welke kromme links en welke rechts ligt.', tegenSoort: 'rlverwisseld' }),
+            D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: 2, fouten: [{ w: A.neg().txt(), msg: 'Een oppervlakte is positief: neem boven min onder (of rechts min links).', soort: 'bovenonder' }] })],
+        hints: [`Snijpunten: $x^2 = ${tx(lijn)} \\Leftrightarrow x = 0$ of $x = ${m}$. Volgens de $x$-as ligt de rechte boven de parabool.`, `Volgens de $y$-as: $y = x^2 \\Leftrightarrow x = ${m > 0 ? '' : '-'}\\sqrt{y}$ en $y = ${tx(lijn)} \\Leftrightarrow x = ${yb}$. De grenzen in $y$ zijn $0$ en $${M * M}$.`, 'Beide manieren geven dezelfde oppervlakte: controleer dat.' + REGEL('', 'yas')],
+        stappen: [`Snijpunten: $x^2 = ${tx(lijn)} \\Leftrightarrow x = 0$ of $x = ${m}$, dus $y = 0$ of $y = ${M * M}$.`, '>' + fig, `1ste manier (volgens $x$): $A = ${intT(lo, hi, fx)}$`, `$= ${vakT(P.t(P.prim([F(-1), F(m), F(0)])), lo, hi)} = ${polyInvul(P.prim([F(-1), F(m), F(0)]), lo, hi)} = ${A.tex()}$`,
+            `2de manier (volgens $y$): rechts $x = ${m > 0 ? '\\sqrt{y}' : yb}$, links $x = ${m > 0 ? yb : '-\\sqrt{y}'}$`, `$A = ${intT(0, M * M, fy, 'y')}$`, `$= \\left[\\frac{2}{3}y^{\\frac32}${M === 1 ? ' - \\frac{y^2}{2}' : ` - \\frac{y^2}{${2 * M}}`}\\right]_0^{${M * M}} = ${F(2 * M ** 3, 3).tex()} - ${F(M ** 3, 2).tex()}$`, `!$= ${A.tex()}$`] };
+} });
+
+// ---------- volgens de y-as: y = ln x ----------
+const EXPA = k => S.E(k);
+const CD = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [-1, 1], [-1, 2], [-1, 0], [-2, 0], [-2, 1]];
+regGen({ id: 'op_yas_ln1', cat: 'opp', niveau: 2, titel: 'Oppervlakte volgens de y-as: y = ln x', maak(r) {
+    const [c, d] = r.pick(CD), A = `${EXPA(d)} - ${EXPA(c)}`, Ex = Math.exp(d);
+    const fig = grafiek({ x: [-.5, Ex + 1], y: [c - 1, d + 1], hoog: 220, krommen: [{ f: 'ln(x)', a: Math.max(.03, Math.exp(c - 1)), b: Ex + .6 }], tussen: [{ f: () => d, g: x => Math.max(c, Math.log(Math.max(x, 1e-9))), a: 0, b: Ex, kleur: KLEUR.extra }], lijnen: [{ van: [0, c], naar: [Ex + .6, c] }, { van: [0, d], naar: [Ex + .6, d] }], titel: 'gebied naast de grafiek van ln x' });
+    return { opgave: `Bereken exact de oppervlakte van het gebied dat ingesloten wordt door de grafiek van $f(x) = \\ln x$, de $y$-as en de rechten $y = ${c}$ en $y = ${d}$.`, figuur: fig, ints: [{ f: 'e^x', a: c, b: d, w: A, ber: true }],
+        delen: [D.uitdr('Schrijf $y = \\ln x$ als $x$ in functie van $y$.', 'x =', 'e^y', { vars: ['y'], dom: [c, d], punten: 1 }),
+            D.integraal('Schrijf de oppervlakte als één integraal in $y$.', c, d, 'e^y', [c + .1, d - .1], { v: 'y', punten: 1, label: 'A =' }),
+            D.getal('Bereken de oppervlakte (exact).', A, { label: 'A =', punten: 2 })],
+        hints: [`Los $y = \\ln x$ op naar $x$: $x = e^y$.`, `Het gebied ligt tussen de $y$-as ($x = 0$) en de kromme $x = e^y$. De grenzen in $y$ zijn $${c}$ en $${d}$.`, REGEL('Rechts is de kromme, links de $y$-as ($x = 0$).', 'yas')],
+        stappen: [`$y = \\ln x \\Leftrightarrow x = e^y$`, '>' + fig, `Rechts ligt $x = e^y$, links de $y$-as ($x = 0$).`, `$A = \\int_{${c}}^{${d}} e^y\\,\\mathrm{d}y = \\left[e^y\\right]_{${c}}^{${d}} = e^{${d}} - e^{${c}}$`, `!$= ${tx(A)}$`] };
+} });
+regGen({ id: 'op_yas_ln2', cat: 'opp', niveau: 3, titel: 'Oppervlakte volgens de y-as: ln x en een rechte x = e^k', maak(r) {
+    const k = r.pick([1, 2, 3]), c = r.pick([0, -1, -2]), ek = EXPA(k), E = Math.exp(k), coef = k - c - 1;
+    const Aw = [coef === 0 ? '' : `${coef === 1 ? '' : coef}${ek}`, EXPA(c)].filter(Boolean).join(' + ');
+    const eenM = `${k - c}${ek} - ${ek} + ${EXPA(c)}`.replace(/^1(?=e)/, '');
+    const fig = grafiek({ x: [-.5, E + 1.2], y: [c - 1, k + 1], hoog: 220, krommen: [{ f: 'ln(x)', a: Math.max(.03, Math.exp(c - 1)), b: E + .6 }], tussen: [{ f: 'ln(x)', g: () => c, a: Math.exp(c), b: E, kleur: KLEUR.extra }], lijnen: [{ van: [E, c], naar: [E, k], streep: false }, { van: [0, c], naar: [E + .6, c] }], tekst: [], titel: 'gebied tussen ln x en de rechte x = e^k' });
+    const Lt = c === 0 ? '$x$-as' : `rechte $y = ${c}$`;
+    return { opgave: `Bereken exact de oppervlakte van het gebied dat ingesloten wordt door de grafiek van $f(x) = \\ln x$, de ${Lt} en de rechte $x = ${tx(ek)}$. Werk volgens de $y$-as.`, figuur: fig, ints: [{ f: `${ek} - e^x`, a: c, b: k, w: Aw, ber: true }],
+        delen: [D.uitdr('Schrijf $y = \\ln x$ als $x$ in functie van $y$.', 'x =', 'e^y', { vars: ['y'], dom: [c, k], punten: 1 }),
+            D.integraal(`Schrijf de oppervlakte als één integraal in $y$. Let op: rechts ligt de rechte $x = ${tx(ek)}$.`, c, k, `${ek} - e^y`, [c + .1, k - .1], { v: 'y', punten: 1, label: 'A =', tegenMsg: `Links en rechts zijn verwisseld: rechts ligt de rechte $x = ${tx(ek)}$, links de kromme $x = e^y$.`, tegenSoort: 'rlverwisseld' }),
+            D.getal('Bereken de oppervlakte (exact).', Aw, { label: 'A =', punten: 2 })],
+        hints: [`Schrijf $y = \\ln x$ als $x = e^y$. De grenzen in $y$ zijn $${c}$ en $${k}$.`, `Teken een horizontale strook: rechts ligt de rechte $x = ${tx(ek)}$, links de kromme.` + REGEL('', 'yas'), 'De integraal van $\\ln x$ naar $x$ vraagt partiële integratie, die je nog niet kent. Naar $y$ integreren is veel eenvoudiger.'],
+        stappen: [`$y = \\ln x \\Leftrightarrow x = e^y$`, '>' + fig, `Horizontale strook van $y = ${c}$ tot $y = ${k}$: rechts $x = ${tx(ek)}$, links $x = e^y$.`, `$A = \\int_{${c}}^{${k}} \\left(${tx(ek)} - e^y\\right)\\mathrm{d}y = \\left[${tx(ek)}y - e^y\\right]_{${c}}^{${k}}$`, `$= \\left(${tx(`${k}*${ek}`)} - ${tx(ek)}\\right) - \\left(${tx(`${c}*${ek}`)} - ${tx(EXPA(c))}\\right)$`, `!$= ${tx(Aw)}$`] };
+} });
+
+// ---------- parameter: oppervlakte gegeven ----------
+regGen({ id: 'op_param', cat: 'opp', niveau: 3, titel: 'Parameter bepalen uit de oppervlakte', maak(r) {
+    const k = r.pick([2, 3, 4, 5]), soort = r.int(0, 1), N = F(k ** 3, 6), kx = 'k^3/6';
+    const fig = soort === 0 ? grafiek({ x: [-1, k + 1], y: [-1, (k * k) / 4 + 1], hoog: 200, schema: false, krommen: [{ f: `${k}x - x^2`, a: -.4, b: k + .4 }], vlak: [{ f: `${k}x - x^2`, a: 0, b: k }], titel: 'voorbeeld met k = ' + k }) : null;
+    const opg = soort === 0 ? `Gegeven: $f_k(x) = kx - x^2$ met $k > 0$. De oppervlakte van het gebied tussen de grafiek van $f_k$ en de $x$-as is $${N.tex()}$. Bepaal $k$.`
+        : `Gegeven: de parabool $y = x^2$ en de rechte $y = kx$ met $k > 0$. De oppervlakte van het gebied tussen beide grafieken is $${N.tex()}$. Bepaal $k$.`;
+    const c = soort === 0 ? [F(-1), F('k' && 0), F(0)] : null;
+    return { opgave: opg, figuur: soort === 0 ? undefined : undefined, ints: [{ f: soort === 0 ? `${k}x - x^2` : `${k}x - x^2`, a: 0, b: k, w: N.txt(), ber: true }],
+        delen: [D.uitdr('Bereken de oppervlakte in functie van $k$.', 'A =', kx, { vars: ['k'], dom: [.5, 5], punten: 2, fouten: [{ w: 'k^3/3', msg: 'Kijk de primitieve nog eens na: $\\int (kx - x^2)\\,\\mathrm{d}x = \\frac{kx^2}{2} - \\frac{x^3}{3}$. Vul dan de grenzen $0$ en $k$ in.', soort: 'rekenfout' }, { w: '-k^3/6', msg: 'Een oppervlakte is positief.', soort: 'teken' }] }),
+            D.getal('Bepaal $k$ ($k > 0$).', String(k), { label: 'k =', punten: 1, fouten: [{ w: N.maal(6).txt(), msg: 'Dit is $k^3$. Neem nog de derdemachtswortel.', soort: 'rekenfout' }, { w: String(-k), msg: 'De voorwaarde is $k > 0$.', soort: 'voorwaarde' }] })],
+        hints: [`De nulwaarden zijn $x = 0$ en $x = k$ ${soort === 0 ? '(ontbind $kx - x^2 = x(k - x)$)' : '(stel $x^2 = kx$ gelijk)'}. Integreer van $0$ tot $k$.`, `Bereken $\\int_0^k (kx - x^2)\\,\\mathrm{d}x$ met de primitieve $\\frac{kx^2}{2} - \\frac{x^3}{3}$ en stel gelijk aan $${N.tex()}$.`, 'Los de vergelijking in $k$ op en controleer de voorwaarde: "want $k > 0$".'],
+        stappen: [soort === 0 ? 'Nulwaarden: $kx - x^2 = 0 \\Leftrightarrow x(k - x) = 0 \\Leftrightarrow x = 0$ of $x = k$. Op $[0, k]$ ligt de grafiek boven de $x$-as ($k > 0$).' : 'Snijpunten: $x^2 = kx \\Leftrightarrow x = 0$ of $x = k$. Op $[0, k]$ ligt de rechte boven de parabool.',
+            `$A = \\int_0^k (kx - x^2)\\,\\mathrm{d}x = \\left[\\frac{kx^2}{2} - \\frac{x^3}{3}\\right]_0^k = \\frac{k^3}{2} - \\frac{k^3}{3} = \\frac{k^3}{6}$`, `$\\frac{k^3}{6} = ${N.tex()} \\Leftrightarrow k^3 = ${k ** 3} \\Leftrightarrow k = ${k}$`, `!want $k > 0$`] };
+} });
+
+// ########## inhoud_diff.js ##########
+// ===================== DIFF: DIFFERENTIALEN (SO 2) =====================
+// Benaderen met df(a) = f'(a)·dx en toepassingen. Nooit tan 46°/47°, sin 31°, √9,5, ∛8,12 of het bolvolume uit de cursus.
+Object.assign(RR, {
+    diff: L`\mathrm{d}f(a) = f'(a)\cdot \mathrm{d}x \qquad f(a + \mathrm{d}x) \approx f(a) + \mathrm{d}f(a)`,
+});
+// schema: kromme f, raaklijn in a, toename Δf en differentiaal df; labels vrij te kiezen
+function diffSchema(o = {}) {
+    const a = 1, b = 3.2, f = x => Math.sqrt(x) * 1.5, fa = f(a), fb = f(b), r = x => fa + (x - a) * 0.75 * 1.5 / Math.sqrt(a) / 1.5 * 1.0 * 1.0;
+    const hel = 0.75, raak = x => fa + hel * (x - a), top = raak(b);
+    return grafiek({ x: [0, 5.4], y: [0, 3.4], hoog: 230, schema: true, eenheidX: { stap: 100, tekst: () => '' },
+        krommen: [{ f, a: .2, b: 5.1, kleur: KLEUR.kromme }, { f: raak, a: .3, b: 4.9, kleur: '#b45309' }],
+        lijnen: [{ van: [a, 0], naar: [a, fa] }, { van: [b, 0], naar: [b, fb] }, { van: [a, fa], naar: [b, fa] }, { van: [b, fb], naar: [b, top], streep: false, kleur: KLEUR.extra }, { van: [b, top], naar: [b, fa], streep: false, kleur: '#b45309' }],
+        punten: [[a, fa], [b, fb, { kleur: KLEUR.kromme }], [b, top, { kleur: '#b45309' }]],
+        tekst: [{ op: [a, -.28], t: o.a || 'a' }, { op: [b, -.28], t: o.b || 'a + dx' }, { op: [(a + b) / 2, fa - .22], t: 'dx', kleur: KLEUR.grijs }, { op: [b + .4, (fa + top) / 2 - .25], t: 'df', kleur: '#b45309' }, { op: [b + 1.0, fb - .6], t: 'Δf − df', kleur: KLEUR.extra }, { op: [.5, fa + .22], t: o.fa || 'f(a)', kleur: KLEUR.kromme }, { op: [.5, .45], t: 'f', kleur: KLEUR.kromme }, { op: [1.5, 2.3], t: 'raaklijn', kleur: '#b45309' }],
+        titel: 'kromme, raaklijn, dx en df' });
+}
+// bouwt de uitwerking: f, a, dx → f'(a), df(a), benadering
+const radT = k => `${k < 0 ? '-' : ''}${Math.abs(k) === 1 ? '' : Math.abs(k)}pi/180`;
+const stDiff = (fx, fa, dx, afg, dfa, ben, nm = 'f') => [
+    `$${nm}(x) = ${tx(fx)}$, $\\ x = ${fa}$, $\\ \\mathrm{d}x = ${dx}$`, `$${nm}'(x) = ${tx(afg.x)} \\Rightarrow ${nm}'(${fa}) = ${afg.a}$`,
+    `$\\mathrm{d}${nm}(${fa}) = ${nm}'(${fa}) \\cdot \\mathrm{d}x = ${dfa}$`, `!$${ben.rij}$`];
+const dg = (vraag, juist, opt = {}) => { const v = leesGetal(String(juist), false).v; return D.getal(vraag, juist, { ...opt, fouten: (opt.fouten || []).filter(q => !(Math.abs(leesGetal(String(q.w), false).v - v) < 1e-9)) }); };
+const hk = v => (v < 0 ? `(${v})` : String(v));
+const pl = q => `${q.n < 0 ? '-' : '+'} ${q.abs().tex()}`;
+const diffFout = (w, msg, soort) => ({ w, msg, soort });
+
+// ---------- vierkantswortel: √(k² + d) ----------
+regGen({ id: 'df_wortel', cat: 'diff', niveau: 1, titel: 'Benader een vierkantswortel met differentialen', maak(r) {
+    const k = r.pick([3, 4, 5, 6]), d = r.pick([-2, -1, 1, 2]), N = k * k + d, a = k * k, fa = F(k), fp = F(1, 2 * k), df = fp.maal(d), ben = fa.plus(df), ex = Math.sqrt(N);
+    return { opgave: `Bereken met behulp van differentialen een benadering van $\\sqrt{${N}}$. Neem $f(x) = \\sqrt{x}$ met $x = ${a}$ en $\\mathrm{d}x = ${d}$.`, figuur: diffSchema(), ints: [],
+        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [diffFout(String(k), 'Je gebruikte $f(a)$ in plaats van de afgeleide: $f\'(x) = \\frac{1}{2\\sqrt{x}}$.', 'fplaats')] }),
+            dg('Bereken de differentiaal $\\mathrm{d}f(a)$.', df.txt(), { label: `df(${a}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\mathrm{d}x$: $\\mathrm{d}f(a) = f\'(a) \\cdot \\mathrm{d}x$.', 'dxweg')] }),
+            dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: 2, fouten: [diffFout(df.txt(), 'Je gaf enkel $\\mathrm{d}f(a)$. Tel er nog $f(a) = ' + k + '$ bij: $f(a + \\mathrm{d}x) \\approx f(a) + \\mathrm{d}f(a)$.', 'difftoevoegen')] })],
+        hints: [REGEL(`Leid $f(x) = \\sqrt{x}$ af en vul $x = ${a}$ in.`, 'diff'), `Reken uit: $\\mathrm{d}f(${a}) = f'(${a}) \\cdot ${hk(d)}$.`, `De benadering is $f(${a}) + \\mathrm{d}f(${a}) = ${k} ${pl(df)}$.`],
+        stappen: [`$f(x) = \\sqrt{x}$, $x = ${a}$, $\\mathrm{d}x = ${d}$ want $${N} = ${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}$`, `$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = \\frac{1}{2 \\cdot ${k}} = ${fp.tex()}$`, `$\\mathrm{d}f(${a}) = f'(${a}) \\cdot \\mathrm{d}x = ${fp.tex()} \\cdot ${hk(d)} = ${df.tex()}$`, `$\\sqrt{${N}} = f(${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}) \\approx f(${a}) + \\mathrm{d}f(${a}) = ${k} ${pl(df)}$`, `!$\\sqrt{${N}} \\approx ${ben.tex()}$`], _ex: ex };
+} });
+
+// ---------- derdemachtswortel: ∛(k³ + d) ----------
+regGen({ id: 'df_wortel3', cat: 'diff', niveau: 2, maxGetal: 200, titel: 'Benader een derdemachtswortel met differentialen', maak(r) {
+    const k = r.pick([2, 3, 4]), d = r.pick([-2, -1, 1, 2]), a = k ** 3, N = a + d, fp = F(1, 3 * k * k), df = fp.maal(d), ben = F(k).plus(df);
+    return { opgave: `Bereken met behulp van differentialen een benadering van $\\sqrt[3]{${N}}$. Neem $f(x) = \\sqrt[3]{x}$ met $x = ${a}$ en $\\mathrm{d}x = ${d}$.`, figuur: diffSchema(), ints: [],
+        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [diffFout(String(k), 'Je gebruikte $f(a)$ in plaats van de afgeleide: $f\'(x) = \\frac{1}{3\\sqrt[3]{x^2}}$.', 'fplaats')] }),
+            dg('Bereken de differentiaal $\\mathrm{d}f(a)$.', df.txt(), { label: `df(${a}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\mathrm{d}x$.', 'dxweg')] }),
+            dg(`Geef de benadering van $\\sqrt[3]{${N}}$.`, ben.txt(), { label: `∛${N} ≈`, punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a) = ' + k + '$ bij.', 'difftoevoegen')] })],
+        hints: [REGEL(`Schrijf $\\sqrt[3]{x} = x^{\\frac13}$ en leid af. Vul $x = ${a}$ in.`, 'diff'), `$\\mathrm{d}f(${a}) = f'(${a}) \\cdot ${hk(d)}$.`, `De benadering is $f(${a}) + \\mathrm{d}f(${a}) = ${k} ${pl(df)}$.`],
+        stappen: [`$f(x) = \\sqrt[3]{x} = x^{\\frac13}$, $x = ${a}$, $\\mathrm{d}x = ${d}$ want $${N} = ${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}$`, `$f'(x) = \\frac13 x^{-\\frac23} = \\frac{1}{3\\sqrt[3]{x^2}} \\Rightarrow f'(${a}) = \\frac{1}{3 \\cdot ${k * k}} = ${fp.tex()}$`, `$\\mathrm{d}f(${a}) = ${fp.tex()} \\cdot ${hk(d)} = ${df.tex()}$`, `$\\sqrt[3]{${N}} \\approx ${k} ${pl(df)}$`, `!$\\sqrt[3]{${N}} \\approx ${ben.tex()}$`] };
+} });
+
+// ---------- machten, 1/x, ln en eˣ ----------
+regGen({ id: 'df_macht', cat: 'diff', niveau: 2, titel: 'Benader met differentialen: macht, 1/x, ln of eˣ', maak(r) {
+    const soort = r.int(0, 3), s = r.pick([1, -1]), h = r.pick([1, 2, 3]), dx = F(s * h, 100);
+    let fx, fa, a, fp, f0, kop, N, afg, afgTex, naam;
+    if (soort === 0) { const n = r.pick([3, 4, 5, 6]); a = 1; fx = `x^${n}`; fp = F(n); f0 = F(1); N = `(1${s < 0 ? ' - ' : ' + '}${F(h, 100).txt().replace('/100', '').length ? String((h / 100).toFixed(2)).replace('.', ',') : ''})^${n}`; N = `${String(1 + s * h / 100).replace('.', ',')}^${n}`; afg = `${n}x^${n - 1}`; naam = `$${String(1 + s * h / 100).replace('.', '{,}')}^{${n}}$`; afgTex = `${n}x^{${n - 1}}`; }
+    else if (soort === 1) { a = 1; fx = 'ln(x)'; fp = F(1); f0 = F(0); naam = `$\\ln ${String(1 + s * h / 100).replace('.', '{,}')}$`; afgTex = '\\frac{1}{x}'; }
+    else if (soort === 2) { a = 0; fx = 'e^x'; fp = F(1); f0 = F(1); naam = `$e^{${String(s * h / 100).replace('.', '{,}').replace('-', '-')}}$`; afgTex = 'e^x'; }
+    else { a = r.pick([10, 20, 50]); fx = '1/x'; const D2 = r.pick([1, 2, -1]); const dxx = F(D2); fp = F(-1, a * a); f0 = F(1, a); const df = fp.maal(dxx), ben = f0.plus(df); return {
+        opgave: `Bereken met behulp van differentialen een benadering van $\\frac{1}{${a + D2}}$. Neem $f(x) = \\frac1x$ met $x = ${a}$ en $\\mathrm{d}x = ${D2}$.`, figuur: diffSchema(), ints: [],
+        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [diffFout(fp.neg().txt(), 'Let op het teken: $D\\left(\\frac1x\\right) = -\\frac{1}{x^2}$.', 'teken'), diffFout(f0.txt(), 'Je gebruikte $f(a)$ in plaats van de afgeleide.', 'fplaats')] }),
+            dg('Bereken de differentiaal $\\mathrm{d}f(a)$.', df.txt(), { label: `df(${a}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\mathrm{d}x$.', 'dxweg')] }),
+            dg(`Geef de benadering van $\\frac{1}{${a + D2}}$.`, ben.txt(), { label: `1/${a + D2} ≈`, punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a) = \\frac1' + a + '$ bij.', 'difftoevoegen')] })],
+        hints: [REGEL('Leid $f(x) = \\frac1x = x^{-1}$ af en vul $x = ' + a + '$ in.', 'diff'), `$\\mathrm{d}f(${a}) = f'(${a}) \\cdot (${D2})$.`, `Benadering: $f(${a}) + \\mathrm{d}f(${a})$.`],
+        stappen: [`$f(x) = \\frac1x$, $x = ${a}$, $\\mathrm{d}x = ${D2}$`, `$f'(x) = -\\frac{1}{x^2} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\mathrm{d}f(${a}) = ${fp.tex()} \\cdot (${D2}) = ${df.tex()}$`, `$\\frac{1}{${a + D2}} \\approx \\frac{1}{${a}} ${pl(df)}$`, `!$\\frac{1}{${a + D2}} \\approx ${ben.tex()}$`] }; }
+    const df = fp.maal(dx), ben = f0.plus(df), x0 = soort === 2 ? 0 : 1;
+    return { opgave: `Bereken met behulp van differentialen een benadering van ${naam}. Neem $f(x) = ${tx(fx)}$ met $x = ${x0}$ en $\\mathrm{d}x = ${String(s * h / 100).replace('.', '{,}')}$.`, figuur: diffSchema(), ints: [],
+        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${x0}) =`, punten: 1, fouten: [diffFout(f0.txt(), 'Je gebruikte $f(a)$ in plaats van de afgeleide.', 'fplaats')].filter(q => q.w !== fp.txt()) }),
+            dg('Bereken de differentiaal $\\mathrm{d}f(a)$.', df.txt(), { label: `df(${x0}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\mathrm{d}x$.', 'dxweg')].filter(q => q.w !== df.txt()) }),
+            dg(`Geef de benadering van ${naam}.`, ben.txt(), { label: 'benadering =', punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a) = ' + f0.txt() + '$ bij.', 'difftoevoegen')].filter(q => q.w !== ben.txt()) })],
+        hints: [REGEL(`Leid $f(x) = ${tx(fx)}$ af en vul $x = ${x0}$ in.`, 'diff'), `$\\mathrm{d}f(${x0}) = f'(${x0}) \\cdot \\mathrm{d}x$.`, `Benadering: $f(${x0}) + \\mathrm{d}f(${x0})$.`],
+        stappen: [`$f(x) = ${tx(fx)}$, $x = ${x0}$, $\\mathrm{d}x = ${String(s * h / 100).replace('.', '{,}')}$`, `$f'(x) = ${afgTex} \\Rightarrow f'(${x0}) = ${fp.tex()}$`, `$\\mathrm{d}f(${x0}) = ${fp.tex()} \\cdot (${String(s * h / 100).replace('.', '{,}')}) = ${df.tex()}$`, `$f(${x0}) = ${f0.tex()}$`, `!benadering $= ${f0.tex()} ${pl(df)} = ${ben.tex()}$`] };
+} });
+
+// ---------- goniometrie in graden: exacte waarden en dx in radialen ----------
+const GONIO = [
+    { n: 'sin', a: 30, fa: '1/2', fp: 'sqrt(3)/2', fx: 'sin(x)', afg: '\\cos x' }, { n: 'sin', a: 60, fa: 'sqrt(3)/2', fp: '1/2', fx: 'sin(x)', afg: '\\cos x' },
+    { n: 'cos', a: 30, fa: 'sqrt(3)/2', fp: '-1/2', fx: 'cos(x)', afg: '-\\sin x' }, { n: 'cos', a: 60, fa: '1/2', fp: '-sqrt(3)/2', fx: 'cos(x)', afg: '-\\sin x' },
+    { n: 'tan', a: 45, fa: '1', fp: '2', fx: 'tan(x)', afg: '\\frac{1}{\\cos^2 x}' }];
+regGen({ id: 'df_gonio', cat: 'diff', niveau: 2, maxGetal: 400, titel: 'Benader een goniometrische waarde (in graden)', maak(r) {
+    const g = r.pick(GONIO), s = r.pick([-1, -1, 1, 2, -2]), k = Math.abs(s), tr = (u, p) => ({ '1/2': '\\frac12', 'sqrt(3)/2': '\\frac{\\sqrt3}{2}', '-1/2': '-\\frac12', '-sqrt(3)/2': '-\\frac{\\sqrt3}{2}', '1': '1', '2': '2' })[u];
+    if (g.n === 'sin' && g.a === 30 && s === 1) return this.maak(r);        // niet sin 31°
+    if (g.n === 'tan' && s > 0) return this.maak(r);                        // niet tan 46°/47°
+    const hoek = g.a + s, rad = g.fp.includes('sqrt'), fpF = g.fp.includes('sqrt') ? F(g.fp.startsWith('-') ? -1 : 1, 2) : F(g.fp === '2' ? 2 : -1, g.fp === '2' ? 1 : 2);
+    const fpTex = tr(g.fp), faTex = tr(g.fa), cF = fpF.maal(s).deel(180), neg = cF.n < 0, an = Math.abs(cF.n), ad = cF.d;
+    const piS = (q) => `${q.n < 0 ? '-' : ''}${Math.abs(q.n) === 1 ? '' : Math.abs(q.n)}pi${q.d === 1 ? '' : '/' + q.d}`;
+    const dxT = piS(F(s, 180)), dfAbs = [rad ? 'sqrt(3)' : '', an !== 1 ? String(an) : '', 'pi'].filter(Boolean).join('*') + (ad === 1 ? '' : '/' + ad);
+    const dfT = (neg ? '-' : '') + dfAbs, dfTexOut = tx(dfT), benT = `${g.fa} ${neg ? '-' : '+'} ${dfAbs}`, benTex = tx(benT);
+    const nm = g.n, fnm = `${nm} ${hoek}°`;
+    return { opgave: `Bereken met behulp van differentialen een benadering van $\\${nm}\\,${hoek}^\\circ$. Neem $f(x) = \\${nm}\\,x$ met $x = ${g.a}^\\circ$ en $\\mathrm{d}x = ${s < 0 ? '-' : ''}${k === 1 ? '' : k}\\cdot 1^\\circ$. Reken in radialen: $1^\\circ = \\frac{\\pi}{180}$.`, figuur: diffSchema(), ints: [],
+        delen: [dg('Bereken $f\'(a)$ (exact).', g.fp, { label: `f'(${g.a}°) =`, punten: 1, fouten: [diffFout(g.fa, 'Je gebruikte $f(a)$ in plaats van de afgeleide: $' + `(\\${nm}\\,x)' = ${g.afg}` + '$.', 'fplaats')].filter(q => q.w !== g.fp) }),
+            dg(`Bereken $\\mathrm{d}x$ in radialen.`, dxT, { label: 'dx =', punten: 1, fouten: [diffFout(String(s), 'Je rekende niet om naar radialen: $1^\\circ = \\frac{\\pi}{180}$ rad.', 'graden')] }),
+            dg('Bereken de differentiaal $\\mathrm{d}f(a)$ (exact).', dfT, { label: `df(${g.a}°) =`, punten: 1, fouten: [diffFout(g.fp.replace(/^-/, ''), 'Je vergat te vermenigvuldigen met $\\mathrm{d}x$ (in radialen).', 'dxweg')].filter(q => q.w !== dfT) }),
+            dg(`Geef de benadering van $\\${nm}\\,${hoek}^\\circ$ (exact).`, benT, { label: 'benadering =', punten: 2, fouten: [diffFout(dfT, 'Tel er nog $f(a)$ bij.', 'difftoevoegen')] })],
+        hints: [REGEL(`Leid $f(x) = \\${nm}\\,x$ af: $f'(x) = ${g.afg}$. Vul $x = ${g.a}^\\circ$ in.`, 'diff'), `Reken de hoek om naar radialen: $1^\\circ = \\frac{\\pi}{180}$ rad, dus $\\mathrm{d}x = ${s}\\cdot\\frac{\\pi}{180}$.`, `$\\mathrm{d}f(${g.a}^\\circ) = f'(${g.a}^\\circ) \\cdot \\mathrm{d}x$ en benadering $= f(${g.a}^\\circ) + \\mathrm{d}f$.`],
+        stappen: [`$f(x) = \\${nm}\\,x$, $x = ${g.a}^\\circ$, $\\mathrm{d}x = ${s} \\cdot 1^\\circ = ${tx(dxT)}$ (radialen)`, `$f'(x) = ${g.afg} \\Rightarrow f'(${g.a}^\\circ) = ${fpTex}$`, `$\\mathrm{d}f(${g.a}^\\circ) = ${fpTex} \\cdot ${s < 0 ? '\\left(' : ''}${tx(dxT)}${s < 0 ? '\\right)' : ''} = ${dfTexOut}$`, `$\\${nm}\\,${hoek}^\\circ \\approx f(${g.a}^\\circ) + \\mathrm{d}f(${g.a}^\\circ) = ${faTex} ${neg ? '-' : '+'} ${tx(dfAbs)}$`, `!$\\${nm}\\,${hoek}^\\circ \\approx ${benTex}$`] };
+} });
+
+// ---------- procentuele afwijking ----------
+regGen({ id: 'df_afwijking', cat: 'diff', niveau: 3, titel: 'Procentuele afwijking van de benadering', maak(r) {
+    const soort = r.int(0, 1);
+    let a, d, exact, ben, fx, naam, fp, f0, afgT, opg;
+    if (soort === 0) { a = r.pick([4, 5, 8, 10, 12]); d = r.pick([1, 2, -1, -2]); fx = '1/x'; fp = F(-1, a * a); f0 = F(1, a); exact = F(1, a + d); naam = `\\frac{1}{${a + d}}`; afgT = `-\\frac{1}{x^2}`; }
+    else { a = r.pick([10, 20, 30, 50]); d = r.pick([1, 2, -1, -2]); fx = 'x^2'; fp = F(2 * a); f0 = F(a * a); exact = F((a + d) ** 2); naam = `${a + d}^2`; afgT = '2x'; }
+    const df = fp.maal(d); ben = f0.plus(df);
+    const afw = ben.min(exact).abs().deel(exact).maal(100), dec = afw.v;
+    const eind = (() => { let q = afw.d; while (q % 2 === 0) q /= 2; while (q % 5 === 0) q /= 5; return q === 1; })();
+    if (soort === 1) return this.maak(r);   // kwadraat: afwijking is een lelijke breuk, zelden handig
+    return { opgave: `Bereken met behulp van differentialen een benadering van $${naam}$ door $f(x) = ${tx(fx)}$ te gebruiken met $x = ${a}$ en $\\mathrm{d}x = ${d}$. Bereken daarna de procentuele afwijking van de benadering ten opzichte van de exacte waarde.`, figuur: diffSchema(), ints: [],
+        delen: [dg(`Geef de benadering van $${naam}$.`, ben.txt(), { label: 'benadering =', punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a)$ bij.', 'difftoevoegen')] }),
+            dg(`Wat is de exacte waarde van $${naam}$?`, exact.txt(), { label: 'exact =', punten: 1 }),
+            dg('Bereken de procentuele afwijking: $\\frac{|\\text{benadering} - \\text{exact}|}{\\text{exact}} \\cdot 100\\%$.' + (eind ? '' : ' Rond af op 3 decimalen.'), String(+dec.toFixed(3)), { label: 'afwijking (in %) =', punten: 2, benadering: !eind, minDec: 3, fouten: [diffFout(String(+(dec * exact.v).toFixed(3)), 'Je deelde niet door de exacte waarde: de afwijking is een percentage <i>van de exacte waarde</i>.', 'afwijkingnoemer'), diffFout(String(+(dec / 100).toFixed(5)), 'Vermenigvuldig nog met $100$ om een percentage te krijgen.', 'procent')] })],
+        hints: [REGEL(`Leid $f(x) = ${tx(fx)}$ af en bereken $\\mathrm{d}f(${a})$.`, 'diff'), 'De exacte waarde is $f(a + \\mathrm{d}x)$.', 'Afwijking $= \\dfrac{|\\text{benadering} - \\text{exact}|}{\\text{exact}} \\cdot 100\\%$.'],
+        stappen: [`$f(x) = ${tx(fx)}$, $x = ${a}$, $\\mathrm{d}x = ${d}$`, `$f'(x) = ${afgT} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\mathrm{d}f(${a}) = ${fp.tex()} \\cdot ${hk(d)} = ${df.tex()}$`, `benadering $= f(${a}) + \\mathrm{d}f(${a}) = ${f0.tex()} ${pl(df)} = ${ben.tex()}$`, `exact $= ${exact.tex()}$`, `afwijking $= \\dfrac{|${ben.tex()} - ${exact.tex()}|}{${exact.tex()}} \\cdot 100\\% = ${afw.tex()}\\%$`.replace(/^/, eind ? '!' : ''), ...(eind ? [] : [`!$\\approx ${String(+dec.toFixed(3)).replace('.', '{,}')}\\%$`])], _ex: eind };
+} });
+
+// ---------- toepassing: kubus en cirkel ----------
+regGen({ id: 'df_inhoud', cat: 'diff', niveau: 3, titel: 'Differentialen in een toepassing: kubus en cirkel', maak(r) {
+    const kubus = r.bool();
+    if (kubus) {
+        const a = r.pick([2, 3, 4, 5]), d = r.pick([F(1, 10), F(-1, 10), F(1, 5), F(-1, 5), F(1, 20), F(-1, 20)]), V = F(a ** 3), dV = F(3 * a * a).maal(d), rel = dV.deel(V);
+        return { opgave: `De ribbe van een kubus meet $${a}$ cm. Door een meetfout verandert de ribbe met $\\mathrm{d}x = ${String(d.v).replace('.', '{,}')}$ cm. Bereken met differentialen de verandering van het volume en de relatieve verandering van het volume.`, ints: [], figuur: diffSchema(),
+            delen: [dg('Bepaal $V\'(x)$ als $V(x) = x^3$ en bereken $V\'(' + a + ')$.', String(3 * a * a), { label: `V'(${a}) =`, punten: 1, fouten: [diffFout(String(a ** 3), 'Je gebruikte $V(a)$ in plaats van $V\'(a)$.', 'fplaats')] }),
+                dg('Bereken $\\mathrm{d}V$ (in cm$^3$).', dV.txt(), { label: 'dV =', punten: 1, fouten: [diffFout(String(3 * a * a), 'Je vergat te vermenigvuldigen met $\\mathrm{d}x$.', 'dxweg')] }),
+                dg('Bereken de relatieve verandering $\\dfrac{\\mathrm{d}V}{V}$ als breuk of decimaal.', rel.txt(), { label: 'dV/V =', punten: 2, fouten: [diffFout(dV.txt(), 'Deel nog door het volume $V = ' + a ** 3 + '$.', 'rekenfout')] })],
+            hints: [REGEL('Het volume is $V(x) = x^3$. Leid af en gebruik $\\mathrm{d}V = V\'(x)\\,\\mathrm{d}x$.', 'diff'), `Vul $x = ${a}$ en $\\mathrm{d}x$ in.`, `De relatieve verandering is $\\frac{\\mathrm{d}V}{V(${a})}$.`],
+            stappen: [`$V(x) = x^3 \\Rightarrow V'(x) = 3x^2 \\Rightarrow V'(${a}) = ${3 * a * a}$`, `$\\mathrm{d}V = V'(${a}) \\cdot \\mathrm{d}x = ${3 * a * a} \\cdot (${d.tex()}) = ${dV.tex()}$ cm$^3$`, `$V(${a}) = ${a}^3 = ${a ** 3}$`, `!$\\dfrac{\\mathrm{d}V}{V} = \\dfrac{${dV.tex()}}{${a ** 3}} = ${rel.tex()}$`] };
+    }
+    const a = r.pick([4, 5, 6, 8, 10]), d = r.pick([F(1, 10), F(-1, 10), F(1, 5), F(-1, 5), F(1, 20), F(-1, 20)]), dA = F(2 * a).maal(d), rel = dA.deel(F(a * a));
+    return { opgave: `Een cirkel heeft straal $${a}$ cm. De straal verandert met $\\mathrm{d}r = ${String(d.v).replace('.', '{,}')}$ cm. Bereken met differentialen de verandering $\\mathrm{d}A$ van de oppervlakte (exact, in functie van $\\pi$) en de relatieve verandering $\\frac{\\mathrm{d}A}{A}$.`, ints: [], figuur: diffSchema(),
+        delen: [dg('Bereken $A\'(r)$ in $r = ' + a + '$ (exact). Hierbij is $A(r) = \\pi r^2$.', `${2 * a}pi`, { label: `A'(${a}) =`, punten: 1, fouten: [diffFout(`${a * a}pi`, 'Je gebruikte $A(a)$ in plaats van de afgeleide.', 'fplaats')] }),
+            dg('Bereken $\\mathrm{d}A$ (exact).', `${dA.txt()}*pi`, { label: 'dA =', punten: 1, fouten: [diffFout(`${2 * a}pi`, 'Je vergat te vermenigvuldigen met $\\mathrm{d}r$.', 'dxweg')] }),
+            dg('Bereken de relatieve verandering $\\dfrac{\\mathrm{d}A}{A}$.', rel.txt(), { label: 'dA/A =', punten: 2, fouten: [diffFout(`${dA.txt()}*pi`, 'Deel nog door $A = ' + a * a + '\\pi$.', 'rekenfout')] })],
+        hints: [REGEL('Leid $A(r) = \\pi r^2$ af en gebruik $\\mathrm{d}A = A\'(r)\\,\\mathrm{d}r$.', 'diff'), `Vul $r = ${a}$ en $\\mathrm{d}r$ in.`, `Deel $\\mathrm{d}A$ door $A(${a}) = ${a * a}\\pi$.`],
+        stappen: [`$A(r) = \\pi r^2 \\Rightarrow A'(r) = 2\\pi r \\Rightarrow A'(${a}) = ${2 * a}\\pi$`, `$\\mathrm{d}A = ${2 * a}\\pi \\cdot (${d.tex()}) = ${dA.tex()}\\pi$ cm$^2$`, `$A(${a}) = \\pi \\cdot ${a}^2 = ${a * a}\\pi$`, `!$\\dfrac{\\mathrm{d}A}{A} = \\dfrac{${dA.tex()}\\pi}{${a * a}\\pi} = ${rel.tex()}$`] };
+} });
+
 // ########## theorie.js ##########
 // ===================== THEORIE (volgens de cursus, deel 3 integralen p. 1-21) =====================
 const THEORIE = {
@@ -2300,6 +2758,143 @@ const LP = [
         kern: KADER(L`$\displaystyle f(c) = \frac{1}{b - a}\int_a^b f(x)\,\mathrm{d}x \quad$ met $c \in [a, b]$`) + L`<p>Bereken de integraal, deel door de <b>breedte</b> $b - a$, en los dan $f(c) = f_{gem}$ op. Hou enkel de waarden van $c$ in $[a, b]$: het kunnen er twee zijn.</p>` },
 ];
 
+// ########## leerpad_opp.js ##########
+// ===================== LEERPAD ETAPPE 2 (SO 2): ware oppervlakte en differentialen =====================
+const DRIE_LP = [[-1, 0, 2], [-2, 0, 1], [-1, 1, 2], [-2, -1, 1]];
+const aDeel = (s, p, extra = []) => D.getal('Bereken de oppervlakte van het gebied.', s.A.txt(), { label: 'A =', punten: p, juistTex: s.juist, fouten: [...oppFouten(s.del, s.A), ...extra] });
+
+lpPaar('lp_tab', 'opp', 2, 'Ware oppervlakte met de x-as', r => {
+    const z = r.pick(DRIE_LP), k = r.pick([1, -1]), c = wortelsPoly(k, z), f = P.t(c), s = oppSom(c, z), d = s.del;
+    const tekens = d.map(q => (q.t > 0 ? '+' : '-'));
+    return { opgave: `Bereken de oppervlakte van het gebied dat ingesloten wordt door de grafiek van $f(x) = ${tx(f)}$ en de $x$-as.`, ints: d.map(q => ({ f, a: q.a, b: q.b, w: q.I.txt(), ber: true })),
+        hints: [nulHint(f, z), 'Kies in elk interval één $x$-waarde en kijk naar het teken van $f(x)$.', REGEL('Per deelinterval één integraal: boven de $x$-as plus, onder min.', 'ware')],
+        stappen: [`Nulwaarden: $${tx(f)} = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`, '>' + tekenTabel(c, z, z.map(() => true)), ...oppUitleg(d), ...oppRegels(s)],
+        hintsB: [[nulHint(f, z)], ['Neem in elk interval één $x$-waarde, bv. de middelste, en bereken het teken van $f(x)$.'], [`De grafiek ligt ${d[0].t > 0 ? 'boven' : 'onder'} de $x$-as op het eerste deel: ${d[0].t > 0 ? 'neem de integraal zoals ze is' : 'de integraal is negatief, neem het tegengestelde'}.`], [REGEL('Tel de gebieden op, elk met een positief getal: boven plus, onder min.', 'ware')]],
+        uitlegB: [[`$${tx(f)} = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`], oppUitleg(d), [`$${intT(d[0].a, d[0].b, f)} = ${d[0].I.tex()}$`, `Op dit deel ligt de grafiek ${ligt(d[0].t)} de $x$-as: oppervlakte $= ${d[0].I.abs().tex()}$.`], s.lijnen],
+        B: [D.getallen('Bepaal de nulwaarden van $f$.', z, { label: 'x =', punten: 0.5 }), D.tekens('Vul de tekentabel van $f$ in.', z.map(String), z.map(() => true), tekens, { punten: 0.5 }),
+            D.getal(`Bereken de oppervlakte van het eerste deel (tussen $${z[0]}$ en $${z[1]}$) als positief getal.`, d[0].I.abs().txt(), { label: 'A_1 =', gewoon: true, punten: 0.5, fouten: d[0].t < 0 ? [{ w: d[0].I.txt(), msg: 'Dit deel ligt onder de $x$-as: de integraal is negatief, de oppervlakte is positief.', soort: 'georient' }] : [] }), aDeel(s, 1.5)],
+        Z: [aDeel(s, 2)] };
+});
+const diffFiguurLp = () => diffSchema();
+
+lpPaar('lp_verschil', 'opp', 2, 'Oppervlakte tussen twee grafieken', r => {
+    const z = r.pick(DRIE_LP), k = r.pick([1, -1]), m = r.pick([0, 1, -1]), q = r.pick([0, 1, -1]), h = wortelsPoly(k, z), g = [F(m), F(q)], f = P.plus(h, g), fx = P.t(f), gx = P.t(g), hx = P.t(h), s = oppSom(h, z, hx), d = s.del;
+    const tekens = d.map(u => (u.t > 0 ? '+' : '-'));
+    return { opgave: `Gegeven: $f(x) = ${tx(fx)}$ en $g(x) = ${tx(gx)}$. Bereken de oppervlakte van het gebied dat door de grafieken van $f$ en $g$ ingesloten wordt. Werk zonder schets.`, ints: d.map(u => ({ f: hx, a: u.a, b: u.b, w: u.I.txt(), ber: true })),
+        hints: [`$h(x) = f(x) - g(x)$`, nulHint(hx, z).replace(`$${tx(hx)} = 0$`, '$h(x) = 0$'), REGEL('Per deelinterval één integraal van $h$: plus waar $h > 0$, min waar $h < 0$.', 'ware')],
+        stappen: [`$h(x) = ${tx(fx)} - (${tx(gx)}) = ${tx(hx)}$`, `Nulwaarden: $h(x) = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`, '>' + tekenTabel(h, z, z.map(() => true), ['x', 'h(x)']), 'Waar $h > 0$ ligt $f$ boven $g$, waar $h < 0$ ligt $g$ boven $f$.', ...oppRegels(s)],
+        hintsB: [['Trek $g(x)$ af van $f(x)$ en werk de haakjes uit.'], [nulHint(hx, z).replace(`$${tx(hx)} = 0$`, '$h(x) = 0$')], ['Neem in elk interval één $x$-waarde: waar $h > 0$ ligt $f$ boven $g$.'], [REGEL('Per deelinterval één integraal van $h$: plus waar $h > 0$, min waar $h < 0$.', 'ware')]],
+        uitlegB: [[`$h(x) = ${tx(fx)} - (${tx(gx)}) = ${tx(hx)}$`], [`$h(x) = 0 \\Leftrightarrow x = ${z.join('$ of $x = ')}$`], oppUitleg(d), s.lijnen],
+        B: [D.uitdr('Bepaal de verschilfunctie (vereenvoudigd).', 'h(x) =', hx, { dom: [-3, 3], punten: 0.5 }), D.getallen('Bepaal de nulwaarden van $h$.', z, { label: 'x =', punten: 0.5 }), D.tekens('Vul de tekentabel van $h$ in.', z.map(String), z.map(() => true), tekens, { punten: 0.5, kop: ['x', 'h(x)'] }), aDeel(s, 1.5)],
+        Z: [aDeel(s, 2)] };
+});
+
+lpPaar('lp_yas', 'opp', 2, 'Oppervlakte volgens de y-as', r => {
+    const g = yasGeg(r, true), { p, q, s, k } = g, c = [F(-1), F(s), F(k)], A = P.bep(c, p, q), fig = yasFig(g), fy = `${g.rechteX} - y^2`;
+    const aD = pt => D.getal('Bereken de oppervlakte.', A.txt(), { label: 'A =', punten: pt, fouten: [{ w: A.neg().txt(), msg: 'Een oppervlakte is positief: neem rechts min links.', soort: 'rlverwisseld' }] });
+    return { opgave: `Gegeven: de parabool $P \\leftrightarrow x = y^2$ en de rechte $r \\leftrightarrow y = ${tx(g.rechteY)}$. Bereken de oppervlakte van het gebied dat door $P$ en $r$ ingesloten wordt. Werk volgens de $y$-as.`, figuur: fig, ints: [{ f: S.poly(c, 'x'), a: p, b: q, w: A.txt(), ber: true }],
+        hints: [`Los $y = ${tx(g.rechteY)}$ op naar $x$.`, `Stel $y^2 = ${tx(g.rechteX)}$ gelijk en los op naar $y$.`, REGEL('Rechts min links, met de grenzen in $y$.', 'yas')],
+        stappen: [`$r \\leftrightarrow y = ${tx(g.rechteY)} \\Leftrightarrow x = ${tx(g.rechteX)}$`, `Snijpunten: $y^2 = ${tx(g.rechteX)} \\Leftrightarrow y = ${p}$ of $y = ${q}$`, '>' + fig, `$A = \\int_{${p}}^{${q}} \\left(${tx(g.rechteX)} - y^2\\right)\\mathrm{d}y = ${A.tex()}$`],
+        hintsB: [[`Los de vergelijking van de rechte op naar $x$.`], [`Stel de twee $x$-waarden gelijk: $y^2 = ${tx(g.rechteX)}$. Los op.`], [REGEL('Welke kromme ligt rechts, welke links? Rechts min links.', 'yas')], ['Gebruik de primitieve naar $y$ en vul de grenzen in $y$ in.']],
+        uitlegB: [[`$y = ${tx(g.rechteY)} \\Leftrightarrow x = ${tx(g.rechteX)}$`], [`$y^2 = ${tx(g.rechteX)} \\Leftrightarrow y = ${p}$ of $y = ${q}$`], [`Rechts ligt de rechte ($x = ${tx(g.rechteX)}$), links de parabool ($x = y^2$).`, `$A = \\int_{${p}}^{${q}} \\left(${tx(g.rechteX)} - y^2\\right)\\mathrm{d}y$`], [`$= ${vakT(S.som([`${s}y^2/2`.replace('1y', 'y'), `${k}y`, '-y^3/3']), p, q)} = ${A.tex()}$`]],
+        B: [D.uitdr('Schrijf de rechte als $x$ in functie van $y$.', 'x =', g.rechteX, { vars: ['y'], dom: [p, q], punten: 0.5 }), D.getallen('Bepaal de $y$-coördinaten van de snijpunten.', [p, q], { label: 'y =', punten: 0.5 }), yIntegraal(g, 'Schrijf de oppervlakte als één integraal in $y$.', { punten: 1 }), aD(1)], Z: [aD(2)] };
+});
+
+// ---------- lp_diff: √(k² + d) ----------
+lpPaar('lp_diff', 'diff', 1, 'Differentialen: benaderen', r => {
+    const k = r.pick([3, 4, 5, 6]), d = r.pick([-2, -1, 1, 2]), N = k * k + d, a = k * k, fp = F(1, 2 * k), df = fp.maal(d), ben = F(k).plus(df);
+    const benD = pt => dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: pt, fouten: [{ w: df.txt(), msg: `Tel er nog $f(a) = ${k}$ bij.`, soort: 'difftoevoegen' }] });
+    return { opgave: `Bereken met differentialen een benadering van $\\sqrt{${N}}$. Neem $f(x) = \\sqrt{x}$ met $x = ${a}$ en $\\mathrm{d}x = ${d}$.`, figuur: diffSchema(), ints: [],
+        hints: [REGEL('Leid $f$ af en vul $x = ' + a + '$ in.', 'diff'), `$\\mathrm{d}f(${a}) = f'(${a}) \\cdot (${d})$`, `$f(${a}) + \\mathrm{d}f(${a}) = ${k} + (${df.tex()})$`],
+        stappen: [`$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\mathrm{d}f(${a}) = ${fp.tex()} \\cdot (${d}) = ${df.tex()}$`, `!$\\sqrt{${N}} \\approx ${k} + (${df.tex()}) = ${ben.tex()}$`],
+        hintsB: [['Leid $f(x) = \\sqrt{x}$ af: $f\'(x) = \\frac{1}{2\\sqrt{x}}$. Vul dan $x = ' + a + '$ in.'], [REGEL('Vermenigvuldig $f\'(a)$ met $\\mathrm{d}x$.', 'diff')], [`Tel $\\mathrm{d}f(${a})$ bij $f(${a}) = \\sqrt{${a}} = ${k}$.`]],
+        uitlegB: [[`$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = \\frac{1}{2 \\cdot ${k}} = ${fp.tex()}$`], [`$\\mathrm{d}f(${a}) = ${fp.tex()} \\cdot (${d}) = ${df.tex()}$`], [`$\\sqrt{${N}} \\approx f(${a}) + \\mathrm{d}f(${a}) = ${k} + (${df.tex()}) = ${ben.tex()}$`]],
+        B: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [{ w: String(k), msg: 'Je gebruikte $f(a)$ in plaats van de afgeleide.', soort: 'fplaats' }] }), dg('Bereken $\\mathrm{d}f(a)$.', df.txt(), { label: `df(${a}) =`, punten: 1, fouten: [{ w: fp.txt(), msg: 'Je vergat te vermenigvuldigen met $\\mathrm{d}x$.', soort: 'dxweg' }] }), benD(1)], Z: [benD(2)] };
+});
+
+// ---------- werkvormen ----------
+const FIG_TAB = (b, G, kleur) => grafiek({ x: [-.5, 3.6], y: [-1.8, 3.5], hoog: 220, krommen: [{ f: 'x^2 - 2x', a: -.4, b: 3.4 }], vlak: [{ f: 'x^2 - 2x', a: 0, b, ...(kleur ? { kleur } : {}) }], lijnen: b > 0 ? [{ van: [b, 0], naar: [b, b * b - 2 * b] }] : [], titel: 'gebied onder en boven de x-as' });
+const ONTDEK2 = {
+    tab: { opdracht: 'Gegeven $f(x) = x^2 - 2x$. Verschuif de bovengrens $b$ en vergelijk de <b>georiënteerde</b> oppervlakte (links) met de <b>ware</b> oppervlakte (rechts).',
+        schuiven: [{ id: 'b', label: 'Bovengrens $b$', min: 0, max: 3, stap: .5, waarde: 3 }],
+        teken(w) {
+            const G = x => x ** 3 / 3 - x * x, geo = G(w.b), ware = w.b <= 2 ? -G(w.b) : -2 * G(2) + G(w.b), fig = (naam, kl) => FIG_TAB(w.b, G, kl);
+            const lbl = (v, t) => `$${t} = ${eur(v)}$`;
+            return `<div class="duo"><div><div class="duo-kop" style="color:${KLEUR.boven}">Georiënteerde oppervlakte</div>${FIG_TAB(w.b, G)}<div class="duo-uit">${wis(`$\\displaystyle\\int_0^{${eur(w.b)}} f(x)\\,\\mathrm{d}x = ${eur(geo)}$`, true)}</div></div>`
+                + `<div><div class="duo-kop" style="color:${KLEUR.extra}">Ware oppervlakte</div>${FIG_TAB(w.b, G, KLEUR.extra)}<div class="duo-uit">${wis(`$A = ${eur(ware)}$`, true)}</div></div></div>`;
+        },
+        vraag: { t: 'Waarom zijn de twee waarden niet altijd gelijk?', opties: [{ t: 'Onder de $x$-as telt de integraal negatief, de oppervlakte altijd positief.', j: true, uitleg: 'Juist. Voor de ware oppervlakte splits je in de nulwaarde en neem je het gebied onder de $x$-as positief.' }, { t: 'De ware oppervlakte tel je met een andere functie.', uitleg: 'Het is dezelfde functie. Kijk nog eens naar het teken van de twee gebieden.' }, { t: 'Dat is toeval.', uitleg: 'Kijk bij $b = 3$: de integraal is $0$, maar er is wel een gebied.' }] } },
+    verschil: { opdracht: 'Twee grafieken: $f(x) = -x^2 + 4$ en $g(x) = x^2 - 4$. Links verandert $f - g$ <b>niet</b> van teken op het interval, rechts <b>wel</b>.',
+        schuiven: [],
+        teken() {
+            const f = '-x^2 + 4', g = 'x^2 - 4', fig = b => grafiek({ x: [-3, 3.6], y: [-5, 5], hoog: 230, krommen: [{ f, a: -2.8, b: 3.4 }, { f: g, a: -2.8, b: 3.4, kleur: '#b45309' }], tussen: [{ f, g, a: -1, b }], lijnen: [{ van: [-1, 0], naar: [-1, 3] }, { van: [b, 0], naar: [b, P.w([F(-1), F(0), F(4)], F(b)).v] }], titel: `gebied op [−1, ${b}]` });
+            return `<div class="duo"><div><div class="duo-kop">${wis('Op $[-1, 1]$: geen snijpunt in het interval')}</div>${fig(1)}<div class="duo-uit">${wis('$f$ ligt overal boven $g$: <b>één</b> integraal.<br>$A = \\displaystyle\\int_{-1}^{1} (f - g)\\,\\mathrm{d}x = \\frac{44}{3}$', true)}</div></div>`
+                + `<div><div class="duo-kop">${wis('Op $[-1, 3]$: snijpunt bij $x = 2$')}</div>${fig(3)}<div class="duo-uit">${wis('Bij $x = 2$ wisselen $f$ en $g$ van plaats: <b>splitsen</b>.<br>$A = \\displaystyle\\int_{-1}^{2} (f - g)\\,\\mathrm{d}x + \\int_{2}^{3} (g - f)\\,\\mathrm{d}x = 18 + \\frac{14}{3}$', true)}</div></div></div>`;
+        },
+        vraag: { t: 'Wanneer moet je het interval splitsen?', opties: [{ t: 'Als de grafieken elkaar in het interval snijden: dan verandert het teken van $f - g$.', j: true, uitleg: 'Juist. Daarom bepaal je de nulwaarden van het verschil en maak je een tekentabel.' }, { t: 'Altijd.', uitleg: 'Kijk naar de linkerfiguur: daar volstaat één integraal.' }, { t: 'Nooit: je neemt gewoon de absolute waarde van de integraal.', uitleg: 'Dat geeft $\\frac{44}{3} - \\frac{14}{3}$ in plaats van de som van de twee gebieden. Wissel van teken waar nodig.' }] } },
+    yas: { opdracht: 'Het gebied tussen $x = y^2$ en $x = y + 2$. <b>Voorspel</b>: met welke stroken is de oppervlakte het eenvoudigst te berekenen?',
+        schuiven: [{ id: 'x', label: 'Verticale strook bij $x$', min: .25, max: 3.75, stap: .25, waarde: 2 }, { id: 'y', label: 'Horizontale strook bij $y$', min: -.75, max: 1.75, stap: .25, waarde: .5 }],
+        uit: () => '',
+        voorspel: { vraag: 'Welke strook is handiger?', opties: ['verticale strook (volgens de x-as)', 'horizontale strook (volgens de y-as)'], juist: () => 1, behoud: true, waarom: () => 'Een horizontale strook loopt altijd van de parabool naar de rechte: één integraal. Een verticale strook verandert van onderrand bij $x = 1$: twee integralen.' },
+        teken(w, gok) {
+            const sq = x => Math.sqrt(x), L = x => x - 2, top = sq, bot = x => Math.max(-sq(x), L(x));
+            const basis = lijnen => grafiek({ x: [-.5, 4.8], y: [-2, 2.8], hoog: 250, krommen: [{ f: sq, a: 0, b: 4.4 }, { f: x => -sq(x), a: 0, b: 4.4 }, { f: L, a: 0, b: 4.7, kleur: '#b45309' }], tussen: [{ f: top, g: bot, a: 0, b: 4, kleur: KLEUR.extra }], lijnen: lijnen || [], titel: 'gebied tussen parabool en rechte' });
+            if (gok === null) return basis();
+            const v = [{ van: [w.x, bot(w.x)], naar: [w.x, top(w.x)], streep: false, kleur: KLEUR.onder }, ...(w.x > 1 ? [] : [])], h = [{ van: [w.y * w.y, w.y], naar: [w.y + 2, w.y], streep: false, kleur: KLEUR.boven }];
+            return `<div class="duo"><div><div class="duo-kop" style="color:${KLEUR.onder}">Verticale strook</div>${basis([...v, { van: [1, -2], naar: [1, 2.8] }])}<div class="duo-uit">${wis('Bij $x = 1$ verandert de onderrand: <b>twee</b> integralen.<br>$A = \\displaystyle\\int_0^1 2\\sqrt{x}\\,\\mathrm{d}x + \\int_1^4 \\left(\\sqrt{x} - x + 2\\right)\\mathrm{d}x$', true)}</div></div>`
+                + `<div><div class="duo-kop" style="color:${KLEUR.boven}">Horizontale strook</div>${basis(h)}<div class="duo-uit">${wis('Altijd van de parabool naar de rechte: <b>één</b> integraal.<br>$A = \\displaystyle\\int_{-1}^{2} \\left(y + 2 - y^2\\right)\\mathrm{d}y = \\frac{9}{2}$', true)}</div></div></div>`;
+        } },
+    diff: { opdracht: 'Gegeven $f(x) = \\sqrt{x}$ en $a = 1$. Verhoog $\\mathrm{d}x$ en vergelijk de <b>raaklijn</b> (links, $\\mathrm{d}f$) met de <b>kromme</b> (rechts, $\\Delta f$).',
+        schuiven: [{ id: 'dx', label: 'Toename $\\mathrm{d}x$', min: .25, max: 3, stap: .25, waarde: 1.5 }],
+        teken(w) {
+            const f = Math.sqrt, a = 1, b = a + w.dx, df = .5 * w.dx, Df = f(b) - f(a), raak = x => 1 + .5 * (x - a);
+            const fig = (kromOpDe, kl) => grafiek({ x: [0, 4.6], y: [0, 2.5], hoog: 230, krommen: [{ f, a: .02, b: 4.5 }, { f: raak, a: 0, b: 4.5, kleur: '#b45309' }], lijnen: [{ van: [a, 0], naar: [a, 1] }, { van: [b, 0], naar: [b, kromOpDe ? f(b) : raak(b)] }, { van: [a, 1], naar: [b, 1] }, { van: [b, 1], naar: [b, kromOpDe ? f(b) : raak(b)], streep: false, kleur: kl }], punten: [[a, 1], [b, kromOpDe ? f(b) : raak(b), { kleur: kl }]], titel: kromOpDe ? 'toename Δf op de kromme' : 'differentiaal df op de raaklijn' });
+            return `<div class="duo"><div><div class="duo-kop" style="color:#b45309">${wis('Raaklijn: $\\mathrm{d}f$')}</div>${fig(false, '#b45309')}<div class="duo-uit">${wis(`$\\mathrm{d}f(1) = f'(1)\\cdot\\mathrm{d}x = \\frac12 \\cdot ${eur(w.dx)} = ${eur(df)}$`, true)}</div></div>`
+                + `<div><div class="duo-kop" style="color:${KLEUR.kromme}">${wis('Kromme: $\\Delta f$')}</div>${fig(true, KLEUR.kromme)}<div class="duo-uit">${wis(`$\\Delta f = f(${eur(b)}) - f(1) = ${eur(Df)}$`, true)}</div></div></div>`;
+        },
+        vraag: { t: 'Wat gebeurt er met het verschil tussen $\\mathrm{d}f$ en $\\Delta f$ als $\\mathrm{d}x$ kleiner wordt?', opties: [{ t: 'Het verschil wordt kleiner: de raaklijn ligt dichter bij de kromme.', j: true, uitleg: 'Juist. Daarom is $f(a + \\mathrm{d}x) \\approx f(a) + \\mathrm{d}f(a)$ een goede benadering voor een kleine $\\mathrm{d}x$.' }, { t: 'Het verschil blijft even groot.', uitleg: 'Zet $\\mathrm{d}x$ eens op $3$ en daarna op $0{,}25$. Wat zie je?' }, { t: 'Het verschil wordt groter.', uitleg: 'Zet $\\mathrm{d}x$ eens op $0{,}25$: de twee waarden liggen heel dicht bij elkaar.' }] } },
+};
+
+// ---------- kernfiguren (algemeen, zonder getallen) ----------
+const FIG_KERN_TAB = grafiek({ x: [-.5, 6.5], y: [-3, 3.4], hoog: 200, schema: true, eenheidX: { stap: 100, tekst: () => '' }, krommen: [{ f: x => .3 * (x - 1) * (x - 3) * (x - 5) / 2, a: .1, b: 5.9 }], vlak: [{ f: x => .3 * (x - 1) * (x - 3) * (x - 5) / 2, a: 1, b: 5 }], tekst: [{ op: [1, -.4], t: 'x₁' }, { op: [3, -.4], t: 'x₂' }, { op: [5, -.4], t: 'x₃' }, { op: [2, .9], t: '+', kleur: KLEUR.boven }, { op: [4, -.9], t: '−', kleur: KLEUR.onder }], titel: 'gebieden boven en onder de x-as' });
+const FIG_KERN_TUSSEN = grafiek({ x: [-.5, 6.5], y: [-.5, 4.2], hoog: 200, schema: true, eenheidX: { stap: 100, tekst: () => '' }, krommen: [{ f: x => 2 + 1.2 * Math.sin(x * 1.1), a: .1, b: 6.2 }, { f: x => 2 + .9 * Math.cos(x * 1.1 + .6) * .9, a: .1, b: 6.2, kleur: '#b45309' }], tussen: [{ f: x => 2 + 1.2 * Math.sin(x * 1.1), g: x => 2 + .81 * Math.cos(x * 1.1 + .6), a: .3, b: 6 }], tekst: [{ op: [5.8, 3.4], t: 'f', kleur: KLEUR.kromme }, { op: [5.8, 1.1], t: 'g', kleur: '#b45309' }], titel: 'gebied tussen twee grafieken' });
+const FIG_KERN_YAS = grafiek({ x: [-.5, 6], y: [-2.4, 2.6], hoog: 220, schema: true, eenheidX: { stap: 100, tekst: () => '' }, krommen: [{ f: x => Math.sqrt(x) * .95, a: 0, b: 5.5 }, { f: x => -Math.sqrt(x) * .95, a: 0, b: 5.5 }], tussen: [{ f: x => Math.sqrt(Math.max(x, 0)) * .95, g: x => Math.max(-Math.sqrt(Math.max(x, 0)) * .95, x - 3), a: 0, b: 5.2, kleur: KLEUR.extra }], lijnen: [{ van: [1, 0], naar: [1, 0] }, { van: [.6, 1.2], naar: [4.2, 1.2], streep: false, kleur: KLEUR.boven }], tekst: [{ op: [.35, 1.55], t: 'x_links', kleur: KLEUR.boven }, { op: [4.2, 1.55], t: 'x_rechts', kleur: KLEUR.boven }, { op: [-.2, 1.2], t: 'y' }], titel: 'horizontale strook' });
+
+LP_ETAPPES.push({ id: 'opp', naam: 'Etappe 2 · Ware oppervlakte (SO 2)' }, { id: 'diff', naam: 'Etappe 2 · Differentialen (SO 2)' });
+LP.push(
+    { id: 'lp6_tab', etappe: 'opp', titel: 'Ware oppervlakte en de x-as', kort: 'tekentabel van f, splitsen in de nulwaarden', ontdek: ONTDEK2.tab, B: 'lp_tab_b', Z: ['lp_tab_z', 'op_grens2'],
+        kern: KADER(L`ware oppervlakte: boven de $x$-as $\int f$, onder de $x$-as $-\int f$`) + L`<ol><li>Bepaal de <b>nulwaarden</b> van $f$.</li><li>Maak een <b>tekentabel</b> van $f$.</li><li>Eén integraal per deelinterval: waar $f > 0$ neem je $\int$, waar $f < 0$ neem je $-\int$.</li></ol>` + `<div class="figuur">${FIG_KERN_TAB}</div>` },
+    { id: 'lp7_verschil', etappe: 'opp', titel: 'Oppervlakte tussen twee grafieken', kort: 'verschilfunctie, tekentabel, splitsen', ontdek: ONTDEK2.verschil, B: 'lp_verschil_b', Z: ['lp_verschil_z', 'op_verschil'],
+        kern: KADER(L`$h(x) = f(x) - g(x) \qquad A = \int_a^b \left|h(x)\right|\mathrm{d}x$`) + L`<p>Zonder schets: bepaal de nulwaarden van het <b>verschil</b> $h$ en maak de tekentabel van $h$. Waar $h > 0$ ligt $f$ boven $g$ (neem $\int h$), waar $h < 0$ ligt $g$ boven $f$ (neem $-\int h$).</p>` + `<div class="figuur">${FIG_KERN_TUSSEN}</div>` },
+    { id: 'lp8_yas', etappe: 'opp', titel: 'Volgens de y-as', kort: 'horizontale stroken: rechts min links', ontdek: ONTDEK2.yas, B: 'lp_yas_b', Z: ['lp_yas_z', 'op_beide'],
+        kern: KADER(L`$A = \int_c^d \left(x_{\text{rechts}}(y) - x_{\text{links}}(y)\right)\mathrm{d}y$`) + L`<p>Schrijf elke kromme als $x$ in functie van $y$, bepaal de grenzen in $y$ en trek links af van rechts. Handig als een verticale strook van rand verandert.</p>` + `<div class="figuur">${FIG_KERN_YAS}</div>` },
+    { id: 'lp9_diff', etappe: 'diff', titel: 'Differentialen', kort: 'benaderen met de raaklijn', ontdek: ONTDEK2.diff, B: 'lp_diff_b', Z: ['lp_diff_z', 'df_gonio'],
+        kern: KADER(L`$\mathrm{d}f(a) = f'(a)\cdot\mathrm{d}x \qquad f(a + \mathrm{d}x) \approx f(a) + \mathrm{d}f(a)$`) + L`<p>In plaats van de kromme volg je de <b>raaklijn</b>. Voor een kleine $\mathrm{d}x$ is $\mathrm{d}f$ (de raaklijn) bijna gelijk aan $\Delta f$ (de kromme). Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` + `<div class="figuur">${diffSchema()}</div>` + L`<p>Procentuele afwijking: $\dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$.</p>` },
+);
+
+// ########## theorie_opp.js ##########
+// ===================== THEORIE SO 2: ware oppervlakte en differentialen =====================
+THEORIE.opp = [
+    { titel: 'Ware oppervlakte en de x-as', gens: ['op_nul1', 'op_tab2', 'op_grens2', 'op_gonio', 'op_exp'], html:
+        KADER(L`boven de $x$-as: $A = \int_a^b f(x)\,\mathrm{d}x \qquad$ onder de $x$-as: $A = -\int_a^b f(x)\,\mathrm{d}x$`)
+        + L`<ol><li>Bepaal de <b>nulwaarden</b> van $f$ in het interval.</li><li>Maak een <b>tekentabel</b> van $f$.</li><li>Eén integraal per deelinterval: $+\int$ waar $f > 0$, $-\int$ waar $f < 0$.</li></ol>` + `<div class="figuur">${FIG_KERN_TAB}</div>`
+        + L`<p>De georiënteerde oppervlakte $\int_a^b f(x)\,\mathrm{d}x$ laat boven en onder elkaar opheffen. Een <b>oppervlakte</b> is nooit negatief: splits in de nulwaarden.</p>` },
+    { titel: 'Oppervlakte tussen twee grafieken', gens: ['op_tussen', 'op_verschil', 'op_param'], html:
+        KADER(L`$A = \int_a^b \left(f(x) - g(x)\right)\mathrm{d}x \quad$ als $f$ boven $g$ ligt`)
+        + L`<p><b>Met schets:</b> lees af welke grafiek boven ligt en neem boven min onder, tussen de snijpunten.</p><p><b>Zonder schets:</b> bepaal $h(x) = f(x) - g(x)$, de nulwaarden van $h$ en de tekentabel. Waar $h > 0$ ligt $f$ boven $g$. Eén integraal per deelinterval: $\int h$ waar $h > 0$, $-\int h$ waar $h < 0$.</p>` + `<div class="figuur">${FIG_KERN_TUSSEN}</div>` },
+    { titel: 'Volgens de y-as', gens: ['op_yas1', 'op_beide', 'op_yas_ln1', 'op_yas_ln2'], html:
+        KADER(L`$A = \int_c^d \left(x_{\text{rechts}}(y) - x_{\text{links}}(y)\right)\mathrm{d}y$`)
+        + L`<p>Schrijf elke kromme als $x = g(y)$ (bv. $y = \ln x \Leftrightarrow x = e^y$), zoek de grenzen in $y$ en neem <b>rechts min links</b>. Handig als een verticale strook van onderrand of bovenrand verandert, of als de functie zich beter naar $x$ laat oplossen.</p>` + `<div class="figuur">${FIG_KERN_YAS}</div>` },
+];
+THEORIE.diff = [
+    { titel: 'Differentialen benaderen', gens: ['df_wortel', 'df_wortel3', 'df_macht', 'df_gonio'], html:
+        KADER(L`$\mathrm{d}f(a) = f'(a)\cdot\mathrm{d}x \qquad f(a + \mathrm{d}x) \approx f(a) + \mathrm{d}f(a)$`) + `<div class="figuur">${diffSchema()}</div>`
+        + L`<ol><li>Kies $f$, $a$ en $\mathrm{d}x$ zo dat $f(a)$ en $f'(a)$ mooi zijn.</li><li>Bereken $f'(a)$ en $\mathrm{d}f(a) = f'(a)\cdot\mathrm{d}x$.</li><li>Benadering: $f(a) + \mathrm{d}f(a)$.</li></ol><p>Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` },
+    { titel: 'Afwijking en toepassingen', gens: ['df_afwijking', 'df_inhoud'], html:
+        KADER(L`afwijking $= \dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$`)
+        + L`<p>Bij een toepassing is $\mathrm{d}V$ of $\mathrm{d}A$ de (bij benadering) verandering van de grootheid. De <b>relatieve</b> verandering is $\frac{\mathrm{d}V}{V}$.</p>` },
+];
+
 // ########## schermen.js ##########
 function hashTekst(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 // grootste getal in opgave, uitwerking en antwoorden (niet in de figuren)
@@ -2402,7 +2997,7 @@ function lkFoutHtml(d, w, res, opt = {}) {
     if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${antwoordHtml(d, w)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
-    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback van je leerkracht</div><div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div><p>${wis(res.msg)}</p>${jij}${juist}<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
+    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div><div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div><p>${wis(res.msg)}</p>${jij}${juist}<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
 }
 function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
     const voornaam = naam ? naam.trim().split(/\s+/)[0] : '';
@@ -2425,7 +3020,7 @@ function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
     const foutLijst = lijst.length ? '<p>Dit ging er mis:</p><ul class="lk-lijst">' + lijst.slice(0, 6).map(([c, k]) => `<li>${k}× ${wis(foutSoort(c).label)}</li>`).join('') + (leeg ? `<li>${leeg}× niet beantwoord</li>` : '') + '</ul>' : (leeg ? `<p>Je liet ${leeg} deelvra${leeg === 1 ? 'ag' : 'gen'} open.</p>` : '');
     const advies = lijst.filter(([c]) => c !== 'onbekend').slice(0, 3).map(([c]) => foutSoort(c).tip);
     const slot = zwak.length ? `<p>Oefen nog eens in <i>Vrij oefenen</i>: <b>${zwak.map(esc).join(', ')}</b>.</p>` : (pct >= 95 && soort !== 'oefen' ? '<p>Klaar voor meer? Probeer een toets op niveau <i>uitdagend</i> of een gemengde toets.</p>' : '');
-    return `<div class="leerkracht lk-groot ${pct >= 60 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback van je leerkracht</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${wis(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
+    return `<div class="leerkracht lk-groot ${pct >= 60 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${wis(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
 }
 
 // ---------- invoervelden ----------
@@ -2462,6 +3057,10 @@ function veldHtml(v, di, w, slot) {
         const n = Array.from({ length: v.kol }, (_, i) => i);
         return `<div class="tabel-vak"><table class="invultabel"><tr><th>${kt(v.kop[0])}</th>${n.map(i => cel('x' + i, v.kop[0] + ', kolom ' + (i + 1))).join('')}</tr><tr><th>${kt(v.kop[1])}</th>${n.map(i => cel('y' + i, v.kop[1] + ', kolom ' + (i + 1))).join('')}</tr></table></div>`;
     }
+    if (v.soort === 'tekens') {
+        const n = v.pts.length - 1, tekens = Array.from({ length: n }, (_, i) => (w && w['t' + i]) || '');
+        return tekentabelHtml(v.kop, v.pts, v.nul, tekens, (i, t) => `<button type="button" class="tkn ${t === '+' ? 'plus' : t === '-' ? 'min' : ''}" data-act="teken" data-i="${i}" ${dis} aria-label="teken in interval ${i + 1}">${TEKEN_TXT[t]}</button><input type="hidden" data-k="t${i}" value="${esc(t)}">`) + (slot ? '' : '<div class="klein grijs" style="margin-top:2px">Klik op een vakje om het teken te kiezen: + of −.</div>');
+    }
     const kind = KIND(v);
     return `<div class="rij vgl"><span class="lbl">${v.label ? kt(v.label) : ''}</span><input class="invoer breed" data-k="${v.key}" data-kind="${kind}" data-vars="${(v.vars || []).join(',')}" data-label="${esc(v.label || '')}" placeholder="${esc(v.ph || '')}" value="${val(v.key)}" ${dis} autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="preview" data-prev="${v.key}"></div>`;
 }
@@ -2471,7 +3070,7 @@ function deelHtml(d, i, staat = {}) {
     const cls = staat.fb ? (staat.fb.ok ? 'juist' : staat.fb.leesfout ? '' : 'fout') : '';
     let s = `<div class="deel ${cls}" data-deel="${i}"><div class="deel-kop">${d.letter ? `<span class="letter">${d.letter})</span>` : ''}<span class="vraag">${wis(d.vraag)}${d.gg ? ' ' + ggLabel(d.gg) : ''}</span><span class="ptn">${fmtPt(d.punten)} pt</span></div>`;
     velden.forEach(v => { s += veldHtml(v, i, staat.waarden, slot); });
-    if (!slot && !d.gewoon && velden.some(v => v.soort !== 'keuze')) {
+    if (!slot && !d.gewoon && velden.some(v => v.soort !== 'keuze' && v.soort !== 'tekens')) {
         const kind = { pt: 'pt', integraal: 'int', tabel: 'tabel' }[velden[0].soort] || KIND(velden[0]);
         s += `<div class="werkbalk">${WERKBALK[kind].map(([t, ins]) => `<button type="button" data-act="ins" data-t="${esc(ins)}" tabindex="-1">${t}</button>`).join('')}</div>`;
     }
@@ -2580,7 +3179,7 @@ function renderMenu() {
         <div class="modus-grid">
             <button class="modus leerpad ${m === 'leerpad' ? 'aan' : ''}" data-act="modus" data-m="leerpad"><b>🧭 Leerpad</b><span>${esc(INST.leerpadTekst)}</span></button>
             <button class="modus theorie ${m === 'theorie' ? 'aan' : ''}" data-act="modus" data-m="theorie"><b>📘 Theorie &amp; voorbeelden</b><span>De theorie uit de cursus, met telkens nieuwe, volledig uitgewerkte voorbeelden.</span></button>
-            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Zoveel nieuwe oefeningen als je wil, met hints, uitwerking en feedback van je leerkracht.</span></button>
+            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Zoveel nieuwe oefeningen als je wil, met hints, uitwerking en feedback.</span></button>
             <button class="modus toets ${m === 'toets' ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Toets</b><span>Per onderdeel of gemengd, met score, feedback en PDF-rapport.</span></button>
         </div>
         `;
@@ -2591,7 +3190,7 @@ function renderMenu() {
         s += `<div class="instel"><h3>Toets: ${esc(catNaam(ST.toetsCat))}</h3>
             <div class="keuze-rij">${ptn.map(p => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">${p} punten<small>${INST.toetsPunten.naam[p]}</small></button>`).join('')}</div>
             <div class="keuze-rij" style="margin-top:8px">${[0, 1, 2, 3].map(n => `<button class="keuze ${ST.toetsNiveau === n ? 'aan' : ''}" data-act="tniveau" data-n="${n}">${n ? NIVEAU[n] : 'gemengd niveau'}<small>${n ? 'niveau ' + n : 'van eenvoudig tot uitdagend'}</small></button>`).join('')}</div>
-            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. ${INST.toetsUitleg} Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback van je leerkracht, en kan je het rapport als PDF downloaden.</p>
+            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. ${INST.toetsUitleg} Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback, en kan je het rapport als PDF downloaden.</p>
             <div class="knop-rij" style="margin-top:8px"><button class="knop knop-rood knop-groot" data-act="starttoets">Start de toets →</button></div></div>`;
     }
     if (ST.log.length) s += `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je hebt in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'} gemaakt. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>`;
@@ -2834,6 +3433,13 @@ APP.addEventListener('click', e => {
             inp.dispatchEvent(new Event('input', { bubbles: true }));
             break;
         }
+        case 'teken': {   // tekentabel: ? → + → − → ?
+            const h = b.parentElement.querySelector('input[data-k]'), v = h.value === '' ? '+' : h.value === '+' ? '-' : '';
+            h.value = v; b.textContent = TEKEN_TXT[v]; b.classList.toggle('plus', v === '+'); b.classList.toggle('min', v === '-');
+            if (ST.scherm === 'toets') bewaarToetsWaarden();
+            const plek = b.closest('.deel') && b.closest('.deel').querySelector('.fb-plek'); if (plek && plek.firstChild && plek.firstChild.classList && plek.firstChild.classList.contains('info')) plek.innerHTML = '';
+            break;
+        }
         case 'oefenrapport': if (!ST.log.length) { const s = document.getElementById('pdf-status'); if (s) s.textContent = 'Er zijn nog geen afgewerkte oefeningen om in het rapport te zetten.'; break; } downloadPdf(oefenBlokken(), bestandsNaam('Oefenrapport')); break;
         case 'toetsrapport': downloadPdf(toetsBlokken(), bestandsNaam('Toets'), !ST.toets.toonUitw); break;
         case 'vorige': bewaarToetsWaarden(); ST.toets.huidig--; render(); window.scrollTo({ top: 0 }); break;
@@ -2886,7 +3492,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 // ########## verkennen.js ##########
 // ===================== WERKVORM: ZELF ONTDEKKEN MET SCHUIFREGELAARS =====================
 // cfg = { opdracht, schuiven:[{id, label, min, max, stap, waarde, toon?(v)}], teken(w) → svg, uit?(w) → html met $…$ (weglaten als de waarden al in teken(w) bij de figuur staan),
-//         voorspel?: { vraag, opties:[…], juist(w) → index, waarom(w) },
+//         voorspel?: { vraag, opties:[…], juist(w) → index, waarom(w), behoud? (de keuze blijft staan als je een schuif verplaatst) },
+//         teken(w, gok): gok = gekozen optie of null (dan kan de figuur pas na de keuze méér tonen),
 //         vraag?: { t, opties:[{t, j?, uitleg}] } }
 // Bij 'voorspel' verschijnt uit(w) pas nadat de leerling gekozen heeft. Nergens punten.
 function verkennen(el, cfg) {
@@ -2899,7 +3506,7 @@ function verkennen(el, cfg) {
         ${cfg.vraag ? `<div class="verken-vraag"><b>${wis(cfg.vraag.t)}</b><div class="opties">${cfg.vraag.opties.map((o, i) => `<button type="button" class="optie" data-vk="${i}"><span>${wis(o.t)}</span></button>`).join('')}</div><div data-v="antw"></div></div>` : ''}`;
     const fig = el.querySelector('[data-v="fig"]'), uit = el.querySelector('[data-v="uit"]');
     const teken = () => {
-        fig.innerHTML = cfg.teken(w);
+        fig.innerHTML = cfg.teken(w, gok);
         if (!cfg.uit) return;
         if (!p) { uit.innerHTML = wis(cfg.uit(w), true); return; }
         const j = p.juist(w);
@@ -2910,7 +3517,8 @@ function verkennen(el, cfg) {
     el.oninput = e => {
         const s = cfg.schuiven.find(q => q.id === e.target.dataset.v); if (!s) return;
         w[s.id] = +e.target.value; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]);
-        gok = null; teken();
+        if (!(p && p.behoud)) gok = null;
+        teken();
     };
     el.onclick = e => {
         const g = e.target.closest('[data-gok]'), k = e.target.closest('[data-vk]');
@@ -2930,7 +3538,7 @@ function verkenControle(x, fouten) {
         wis(c.opdracht);
         for (const s of c.schuiven) for (let v = s.min; v <= s.max + 1e-9; v += s.stap) {
             const w = { ...basis, [s.id]: +v.toFixed(6) };
-            if (/NaN|Infinity|undefined/.test(c.teken(w) + (c.uit ? c.uit(w) : ''))) fouten.push(['leerpad', x.id, `werkvorm ${s.id} = ${v}`, 'NaN of undefined']);
+            if (/NaN|Infinity|undefined/.test(c.teken(w, null) + (c.voorspel ? c.teken(w, 0) : '') + (c.uit ? c.uit(w) : ''))) fouten.push(['leerpad', x.id, `werkvorm ${s.id} = ${v}`, 'NaN of undefined']);
             if (c.uit) wis(c.uit(w));
             if (c.voorspel) { const j = c.voorspel.juist(w); if (!c.voorspel.opties[j]) fouten.push(['leerpad', x.id, 'voorspelling', j]); wis(c.voorspel.waarom(w)); }
         }
@@ -3523,8 +4131,14 @@ const APPTEST = (() => {
                 break;
             case 'integraal':
                 goed.push({ a: d.juist[1], b: d.juist[0], f: `-${s(d.juist[2])}` }, { a: d.juist[0], b: d.juist[1], f: `0 + ${s(d.juist[2])}` });
-                fout.push({ a: d.juist[1], b: d.juist[0], f: d.juist[2], _s: 'grensteken' }, { a: d.juist[0], b: d.juist[1], f: `${s(d.juist[2])} + 0.77` }, { a: d.juist[0], b: `${s(d.juist[1])} + 1`, f: d.juist[2], _s: 'intgrenzen' }, { a: d.juist[0], b: d.juist[1], f: `-${s(d.juist[2])}`, _s: 'grensteken' });
+                fout.push({ a: d.juist[1], b: d.juist[0], f: d.juist[2], _s: 'grensteken' }, { a: d.juist[0], b: d.juist[1], f: `${s(d.juist[2])} + 0.77` }, { a: d.juist[0], b: `${s(d.juist[1])} + 1`, f: d.juist[2], _s: 'intgrenzen' }, { a: d.juist[0], b: d.juist[1], f: `-${s(d.juist[2])}`, _s: d.tegenSoort || 'grensteken' });
                 break;
+            case 'tekens': {
+                const w = TYPES.tekens.invoer(d), omgekeerd = Object.fromEntries(Object.entries(w).map(([k, t]) => [k, t === '+' ? '-' : '+']));
+                fout.push({ ...w, t0: w.t0 === '+' ? '-' : '+', _s: 'tekentabel' });
+                if (d.tekens.length > 1) fout.push({ ...omgekeerd, _s: 'tekentabel' });
+                break;
+            }
             case 'tabel': {
                 const w = TYPES.tabel.invoer(d);
                 fout.push({ ...w, y0: `(${w.y0}) + 1`, _s: 'functiewaarde' }, { ...w, x0: `(${w.x0}) + 1/3`, _s: 'verdeling' });
