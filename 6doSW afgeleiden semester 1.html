@@ -827,11 +827,21 @@ function grafiek(o) {
     return g + '</svg>';
 }
 
+// lijst getallen met label: bij 'x =' wordt het x = a ; x = b ; x = c
+const lijstMetLabel = (label, l) => /=\s*$/.test(label || '') ? l.map(t => label + ' ' + t).join(L`\ ;\ `) : (label ? label + ' ' : '') + l.join(L`\ ;\ `);
 // ---------- tekentabellen ----------
 // xs: tex van de bijzondere waarden; rijen: [labelTex, cellen] met 2·k+1 cellen (interval, punt, interval, ...)
 function tabel(xs, rijen, opt = {}) {
-    const n = xs.length * 2 + 1;
-    const kop = Array.from({ length: n }, (_, i) => i % 2 ? xs[(i - 1) / 2] : '');
+    // tekenverloop altijd volledig: het interval voor de eerste en na de laatste waarde staat erbij, zonder −∞/+∞ in de kop (Tom, 21/12/2026); opt.buiten = false laat dat weg, opt.buiten = [links, rechts] geeft de domeinranden
+    if (opt.buiten) {
+        const b = opt.buiten;
+        const rand = t => (t === '' || /infty/.test(t) ? '' : '|');
+        xs = [b[0], ...xs, b[1]];
+        rijen = rijen.map(([l, cel]) => [l, [rand(b[0]), ...cel, rand(b[1])]]);
+        opt = { ...opt, buiten: false, randen: true };
+    }
+    const n = opt.randen ? xs.length * 2 - 1 : xs.length * 2 + 1;
+    const kop = Array.from({ length: n }, (_, i) => opt.randen ? (i % 2 ? '' : xs[i / 2]) : (i % 2 ? xs[(i - 1) / 2] : ''));
     const lijn = opt.lijnVoor ?? rijen.length - 1;   // horizontale lijn voor de laatste rij(en)
     const body = rijen.map(([l, cel], i) => (i === lijn && lijn > 0 ? L`\hline ` : '') + l + ' & ' + cel.map(c => c === '|' ? L`\vert` : c).join(' & ')).join(L` \\ `);
     return L`\begin{array}{c|${'c'.repeat(n)}} x & ${kop.join(' & ')} \\ \hline ${body} \end{array}`;
@@ -1085,8 +1095,8 @@ TYPES.lijst = {
         if (m > 0) return NOK(`${m} van de ${n} waarden ${m === 1 ? 'is' : 'zijn'} juist.` + (extra ? ` Je hebt ook ${extra === 1 ? 'een waarde' : extra + ' waarden'} die niet klopt.` : ` Er ontbreekt er nog ${n - m === 1 ? 'één' : n - m}.`) + (d.tip ? ' ' + d.tip : ''), d.code || 'nulwaarden', { score });
         return NOK((n > 1 ? 'Geen van je waarden is juist.' : 'Dit is niet juist.') + (d.tip ? ' ' + d.tip : ''), d.code || 'nulwaarden');
     },
-    toon: (d, w) => (d.label ? d.label + ' ' : '') + leesLijst(w.g).map(g => g.tex).join(L`\ ;\ `),
-    juist: d => (d.label ? d.label + ' ' : '') + d.juist.map(J => J.tex).join(L`\ ;\ `),
+    toon: (d, w) => lijstMetLabel(d.label, leesLijst(w.g).map(g => g.tex)),
+    juist: d => lijstMetLabel(d.label, d.juist.map(J => J.tex)),
     invoer: d => ({ g: d.juist.map(J => J.txt).join(' ; ') }),
 };
 
@@ -3324,7 +3334,7 @@ G('et-buigpunt', 'exptoep', 3, 'Buigpunten van een exp- of log-functie', r => {
     const d = r.pick(pool)();
     const domD2 = d.fT.includes('ln') ? [0.3, 2.5] : [-1.5, 1.5];
     const xs = d.bp.map(x => waardeVan(x).v);
-    const tab = tabel(d.bpT, [[L`f''(x)`, d.tek.flatMap((s, i) => i < d.bp.length ? [s, '0'] : [s])], ['f(x)', d.tek.flatMap((s, i) => i < d.bp.length ? [boog(s), lbl('B.P.')] : [boog(s)])]], { lijnVoor: 1 });
+    const tab = tabel(d.bpT, [[L`f''(x)`, d.tek.flatMap((s, i) => i < d.bp.length ? [s, '0'] : [s])], ['f(x)', d.tek.flatMap((s, i) => i < d.bp.length ? [boog(s), lbl('B.P.')] : [boog(s)])]], { lijnVoor: 1, buiten: [d.fT.includes('ln') ? '0' : L`-\infty`, L`+\infty`] });
     const holI = d.tek.length === 2 ? `$\\left]${d.bpT[0]}, +\\infty\\right[$` : `$\\left]-\\infty, ${d.bpT[0]}\\right[$ en $\\left]${d.bpT[1]}, +\\infty\\right[$`;
     const bolI = d.tek.length === 2 ? `$${d.fT.includes('ln') ? L`\left]0, ` : L`\left]-\infty, `}${d.bpT[0]}\\right[$` : `$\\left]${d.bpT[0]}, ${d.bpT[1]}\\right[$`;
     return {
@@ -3653,7 +3663,7 @@ G('gv-quotient', 'goniov', 3, 'Extrema van k/(cos x + c)', r => {
         stappen: [
             L`$f(x) = ${k}\left(\cos x + ${c}\right)^{-1} \Rightarrow f'(x) = -${k}\left(\cos x + ${c}\right)^{-2}\cdot\left(-\sin x\right) = ${fr(`${k}\\sin x`, `\\left(\\cos x + ${c}\\right)^2`)}$`,
             L`$f'(x) = 0 \iff \sin x = 0 \iff x = 0,\ x = \pi \text{ of } x = 2\pi$`,
-            `$$${tabel(['0', L`\pi`, L`2\pi`], [[L`f'(x)`, ['', '0', '+', '0', '-', '0', '']], ['f(x)', ['', mn.tex() + L`\ ` + lbl('MIN'), pijl('+'), mx.tex() + L`\ ` + lbl('MAX'), pijl('-'), mn.tex() + L`\ ` + lbl('MIN'), '']]], { lijnVoor: 1 })}$$`,
+            `$$${tabel(['0', L`\pi`, L`2\pi`], [[L`f'(x)`, ['', '0', '+', '0', '-', '0', '']], ['f(x)', ['', mn.tex() + L`\ ` + lbl('MIN'), pijl('+'), mx.tex() + L`\ ` + lbl('MAX'), pijl('-'), mn.tex() + L`\ ` + lbl('MIN'), '']]], { lijnVoor: 1, buiten: false })}$$`,
             L`!Maximum $${mx.tex()}$ in $x = \pi$; minimum $${mn.tex()}$ in $x = 0$ en $x = 2\pi$.`,
         ],
     };
@@ -3859,12 +3869,14 @@ const LOF = ['Goed zo', 'Prima', 'Knap', 'Helemaal juist', 'Mooi zo', 'Uitsteken
 const AANMOEDIGING = ['Bijna!', 'Nog even doorzetten!', 'Kijk nog eens goed.', 'Dat kan je!', 'Niet opgeven!'];
 function leerkrachtMini(res, d, opt = {}) {
     const s = foutSoort(res.code);
+    const stock = !res.code || res.code === 'onbekend';
+    if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return '';
     const kop = opt.kop || kies(AANMOEDIGING);
-    const tip = d && d.tip && !res.msg.includes(d.tip) ? d.tip : s.tip;
+    const tip = d && d.tip && !res.msg.includes(d.tip) ? d.tip : (stock ? '' : s.tip);
     return `<div class="leerkracht lk-mini"><div class="lk-kop">✍ ${esc(kop)}</div>
-        <div class="lk-fout">Gemaakte fout: <b>${esc(s.label)}</b></div>
+        ${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(s.label)}</b></div>`}
         <p>${wis(res.msg)}</p>${opt.jij ? `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${opt.jij}</span></div>` : ''}
-        <p class="lk-tip">💡 Tip: ${wis(tip)}</p></div>`;
+        ${tip ? `<p class="lk-tip">💡 Tip: ${wis(tip)}</p>` : ''}</div>`;
 }
 function feedbackHtml(res, d) {
     if (!res) return '';
@@ -3980,7 +3992,7 @@ function renderMenu() {
     let s = `<div class="kaart"><div class="kop"><div class="portaal-terug-rij" data-html2canvas-ignore><a class="portaal-terug" href="index.html">← Alle apps</a></div><h1>6doSW afgeleiden semester 1</h1><p>Oefenen en testen — limieten, afgeleiden, verloop, exponentiële, logaritmische en goniometrische functies</p></div><div class="kaart-binnen">
         <div class="modus-grid">
             <button class="modus theorie ${m === 'theorie' ? 'aan' : ''}" data-act="modus" data-m="theorie"><b>📘 Theorie &amp; voorbeelden</b><span>De leerstof uit de cursus, met telkens nieuwe volledig uitgewerkte voorbeelden.</span></button>
-            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Oefenen</b><span>Telkens nieuwe oefeningen per hoofdstuk, met hints, uitleg, uitwerking en feedback van je leerkracht.</span></button>
+            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Oefenen</b><span>Telkens nieuwe oefeningen per hoofdstuk, met hints, uitleg, uitwerking en feedback.</span></button>
             <button class="modus toets ${m === 'toets' ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Toets</b><span>Per hoofdstuk of gemengd over alles, met een rapport dat je als PDF kan downloaden.</span></button>
         </div>
         <div class="sectie-titel">${m === 'theorie' ? 'Kies een hoofdstuk om de theorie te bekijken' : m === 'oefen' ? 'Kies wat je wil oefenen' : 'Kies de leerstof van je toets'}</div>
@@ -3990,7 +4002,7 @@ function renderMenu() {
         s += `<div class="instel" id="toets-instel"><h3>Toets: ${esc(catNaam(ST.toetsCat))}</h3>
             <div class="keuze-rij">${[[10, 'korte toets'], [20, 'zoals een SO'], [40, 'examenformaat']].map(([p, t]) => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">± ${p} punten<small>${t}</small></button>`).join('')}</div>
             <div class="keuze-rij" style="margin-top:8px">${[0, 1, 2, 3].map(n => `<button class="keuze ${ST.toetsNiveau === n ? 'aan' : ''}" data-act="tniveau" data-n="${n}">${n ? NIVEAU[n] : 'gemengd niveau'}<small>${n ? 'niveau ' + n : 'van eenvoudig tot uitdagend'}</small></button>`).join('')}</div>
-            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Een rekenmachine mag je niet gebruiken: deelvragen met het label <span class="label gg">🖩 GeoGebra</span> los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback van je leerkracht, en kan je het rapport als PDF downloaden.</p>
+            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Een rekenmachine mag je niet gebruiken: deelvragen met het label <span class="label gg">🖩 GeoGebra</span> los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback, en kan je het rapport als PDF downloaden.</p>
             <div class="knop-rij" style="margin-top:8px"><button class="knop knop-rood knop-groot" data-act="starttoets">Start de toets →</button></div></div>`;
     }
     if (ST.log.length) s += `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je hebt in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'} gemaakt. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>`;
@@ -4235,7 +4247,7 @@ function leerkrachtSamenvatting(p, foutCodes, zwakkeCats, soort = 'toets') {
     const advies = lijst.filter(([c]) => c !== 'leeg').slice(0, 3).map(([c]) => foutSoort(c).tip);
     if (lijst.some(([c]) => c === 'leeg')) advies.push(FOUT.leeg.tip);
     const slot = zwakkeCats.length ? `<p>Oefen nog eens in de oefenzone: <b>${zwakkeCats.map(c => esc(CAT[c].naam)).join(', ')}</b>.</p>` : (p >= 0.9 && soort === 'toets' ? '<p>Klaar voor meer? Probeer eens een toets op niveau uitdagend of een gemengde toets over alles.</p>' : '');
-    return `<div class="leerkracht lk-groot ${p >= 0.6 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback van je leerkracht</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
+    return `<div class="leerkracht lk-groot ${p >= 0.6 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
 }
 // rapport als een lijst blokken: dezelfde blokken op het scherm en in de PDF
 function vraagBlokken(v, nr, delen, opt = {}) {
@@ -4248,7 +4260,7 @@ function vraagBlokken(v, nr, delen, opt = {}) {
         let fb = '';
         if (res && res.ok && res.msg && res.msg !== 'Juist!') fb = `<div class="fb">✔ ${wis(res.msg)}</div>`;
         else if (res && !res.ok && res.leeg) fb = `<div class="fb">✖ Niet beantwoord.</div>`;
-        else if (res && !res.ok && res.msg) fb = leerkrachtMini(res, d, { kop: 'Feedback van je leerkracht' });
+        else if (res && !res.ok && res.msg) fb = leerkrachtMini(res, d, { kop: 'Feedback' });
         B.push({ html: `<div class="vk ${cls}"><div class="antw-deel"><div class="klein">${d.letter ? `<b>${d.letter})</b> ` : ''}${wis(d.vraag)} ${ggLabel(d.gg)} <span class="grijs">(${fmtPt(res ? res.score : 0)}/${fmtPt(d.punten)} pt)</span></div><div class="antw-grid"><div><div class="tit">Jouw antwoord</div>${antwoordHtml(d, w)}</div><div><div class="tit">Juist antwoord</div>${juistHtml(d)}</div></div>${fb}</div></div>` });
     });
     const st = v.stappen.map(String);
