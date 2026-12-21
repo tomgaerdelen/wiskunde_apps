@@ -270,6 +270,7 @@
     .samenvatting-tabel { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .92rem; }
     .samenvatting-tabel th, .samenvatting-tabel td { padding: 6px 8px; border-bottom: 1px solid var(--rand); text-align: left; }
     .samenvatting-tabel th { background: #f8fafc; }
+    @media (max-width: 680px) { .rapport:not(.pdf-pagina):not(.pdf-bron) .samenvatting-tabel { font-size: .8rem; } .rapport:not(.pdf-pagina):not(.pdf-bron) .samenvatting-tabel :is(th, td) { padding: 6px 4px; overflow-wrap: anywhere; hyphens: auto; } }
     .vk { border-left: 8px solid #cbd5e1; background: #f8fafc; padding: 6px 16px; overflow-x: auto; overflow-y: hidden; }
     .vk.eerste { margin-top: 14px; border-top-right-radius: 12px; padding-top: 12px; }
     .vk.laatste { border-bottom-right-radius: 12px; padding-bottom: 12px; }
@@ -432,6 +433,18 @@ const INST = {
     ],
     extraModi: [{ cat: 'meth', naam: '🔎 Welke methode?', tekst: 'Herken de methode en zet de eerste stap, zonder uit te rekenen.' }],
     // deelonderwerpen en hun aandeel in de punten van een toets
+    // op een toets staat enkel de vraag (Tom, 21/12/2026): zie toetsVorm in toets.js
+    toets: {
+        laatste: ['ge_rechte', 'ge_stuk', 'ge_abs', 'ge_oneven', 'ge_onder', 'ho_macht', 'ho_voorwaarde', 'ho_gem3', 'ho_lim',
+            'op_nul1', 'op_tab2', 'op_grens2', 'op_gonio', 'op_exp', 'op_tussen', 'op_verschil', 'op_yas1', 'op_yas2', 'op_yas_ln1', 'op_yas_ln2', 'op_param',
+            'df_wortel', 'df_wortel3', 'df_macht', 'df_gonio', 'sp_term', 'sp_wortel', 'sp_exp', 'sp_teller', 'sp_rest', 'sp_bgsin', 'sp_gonio', 'sp_combi', 'sp_bep',
+            'su_lin', 'su_lin2', 'su_macht', 'su_wortel', 'su_ln', 'su_exp', 'su_gonio', 'su_lnx', 'su_tan', 'su_cyclo', 'su_ex', 'su_tanx', 'su_bgtan', 'su_bgsin', 'su_diep', 'su_grens1', 'su_grens2', 'su_cos2', 'su_opp', 'su_split', 'su_par',
+            'pa_exp', 'pa_gonio', 'pa_ln', 'pa_enkel', 'pa_twee', 'pa_cyc', 'pa_lnkw', 'pa_xbg', 'pa_cos2', 'pa_sub', 'pa_bep', 'pa_opp'],
+        delen: { ge_cirkel: [1, 2], ge_boven: [1, 2], df_afwijking: [1, 3], df_inhoud: [2, 3] },
+        niet: ['su_du', 'su_kies', 'su_invul', 'pa_kies'],
+        blok: ['meth'],   // daar is de eerste stap net de vraag
+        opgave: t => t.replace(' met substitutie. Pas de grenzen aan.', ' exact.').replace(' met het vorige resultaat', '').replace(' Let op het teken.', '').replace(' Voer eerst een substitutie uit en pas daarna partiële integratie toe.', ''),
+    },
     groepen: {
         geor: [
             { id: 'opp', deel: 0.45, gens: ['ge_rechte', 'ge_teken', 'ge_gebieden', 'ge_stuk', 'ge_cirkel', 'ge_abs'] },
@@ -515,6 +528,8 @@ const INST = {
         bovenonder:   { label: 'Boven en onder verwisseld', tip: 'Neem altijd boven min onder (of $h > 0$ ↔ $f$ boven $g$). Een oppervlakte is nooit negatief.' },
         rlverwisseld: { label: 'Rechts en links verwisseld', tip: 'Volgens de $y$-as neem je rechts min links: $\\int_c^d (x_{rechts} - x_{links})\\,\\mathrm{d}y$.' },
         tekentabel:   { label: 'Tekentabel niet juist ingevuld', tip: 'Kies in elk interval een $x$-waarde en bereken het teken van de functie.' },
+        difkeuze:     { label: '$f$ of $x$ niet goed gekozen', tip: 'Zoek eerst de functie. Neem dan voor $x$ een getal dicht bij het gegeven getal waarvan je $f(x)$ uit het hoofd kent.' },
+        difdx:        { label: '$\\mathrm{d}x$ fout bepaald', tip: '$\\mathrm{d}x$ = het gegeven getal $-\\ x$. Let op het teken.' },
         dxweg:        { label: 'Niet vermenigvuldigd met $\\mathrm{d}x$', tip: '$\\mathrm{d}f(a) = f\'(a) \\cdot \\mathrm{d}x$: vergeet de toename niet.' },
         difftoevoegen:{ label: '$f(a)$ niet bijgeteld', tip: 'De benadering is $f(a) + \\mathrm{d}f(a)$, niet enkel $\\mathrm{d}f(a)$.' },
         graden:       { label: 'Graden niet omgezet naar radialen', tip: 'In differentialen reken je in radialen: $1^\\circ = \\frac{\\pi}{180}$.' },
@@ -1861,6 +1876,54 @@ function piTex(d, w) {
 }
 D.pi = (vraag, q, opt = {}) => { const d = { type: 'pi', vraag, punten: 1, vak: ['u', 'dv', 'du', 'v', 'uv', 'g'], ...q, ...opt }; d.juistTex = piTex(d, TYPES.pi.invoer(d)); return d; };
 
+// ---------- benaderen met differentialen: de leerling kiest zelf f, x en dx (Tom, 21/12/2026) ----------
+// D.benader(vraag, { f, x, dx, N?, nm?, v?, graden?, ding? })
+//   N = het getal uit de opgave (x + dx); zonder N is dx gegeven in woorden (toepassing), ding = 'de ribbe'.
+//   graden: x in graden (30, 30° of pi/6 mag), dx moet in radialen.
+const BENV = (d = {}) => { const v = d.v || 'x', nm = d.nm || 'f'; return {
+    f: { label: `${nm}(${v}) =`, vars: [v], naam: `${nm}(${v})`, wat: `$${nm}(${v})$` },
+    x: { label: `${v} =`, vars: [], naam: v, wat: `$${v}$` },
+    dx: { label: `\\mathrm{d}${v} =`, vars: [], naam: `\\mathrm{d}${v}`, wat: `$\\mathrm{d}${v}$` } }; };
+const benGetal = s => { s = naGelijk(s); const g = /°/.test(s), r = leesGetal(s.replace(/°/g, ''), false); return { v: r.v, g, tex: r.tex + (g ? '^\\circ' : '') }; };
+TYPES.benader = {
+    velden: d => [{ soort: 'blok', klas: 'stel-rij', balk: 'benader', kop: 'Stel', cellen: Object.entries(BENV(d)).map(([k, c]) => ({ k, ...c })) }],
+    controleer(d, w) {
+        const V = BENV(d), v = d.v || 'x', leeg = BLOK.leeg(w, ['f', 'x', 'dx'], V), uit = [], is = (p, q) => Math.abs(p - q) < 1e-9 * Math.max(1, Math.abs(q)), rad = Math.PI / 180;
+        const zet = (k, ok, msg, soort) => uit.push({ naam: V[k].naam, ok, msg, soort }), mist = k => { if (leeg.includes(k)) zet(k, false, 'Een vakje is nog leeg.', 'leeg'); return leeg.includes(k); };
+        const J = leesGetal(d.x, false), jx = J.v, jdx = leesGetal(d.dx, false).v;
+        if (!mist('f')) {
+            const n = Ex.ontleed(naGelijk(w.f), { vars: [v] }), xs = [.3, .7, 1.1, 1.9, 2.6], W = m => xs.map(x => Ex.waarde(m, { [v]: x }));
+            zet('f', BLOK.zelfde(W(n), W(Ex.ontleed(d.f, { vars: [v] }))), !Ex.letters(n).has(v) ? `Dat is een getal, geen functie. ${d.N ? `Vervang $${d.Nt}$ door $${v}$.` : `De veranderlijke is $${v}$.`}` : d.N ? `Dit is niet de goede functie. Kijk naar wat je moet benaderen en vervang $${d.Nt}$ door $${v}$.` : `Schrijf de formule op in functie van $${v}$.`, 'difkeuze');
+        }
+        let xv = jx;
+        if (!mist('x')) {
+            const g = benGetal(w.x); xv = d.graden && !g.g && !is(g.v, jx) && Math.abs(g.v) < 3.2 ? g.v / rad : g.v;
+            const N = d.N ? leesGetal(d.N, false).v : 0;
+            zet('x', is(xv, jx), !d.N ? `$${v}$ is de waarde vóór de verandering.`
+                : is(xv, N) ? `$${d.Nt}$ is het getal waarvoor je een benadering zoekt. Neem voor $${v}$ een getal dichtbij waarvan je $f(${v})$ uit het hoofd kent.`
+                : Math.abs(N - xv) > Math.abs(N - jx) ? `Neem een waarde die dichter bij $${d.Nt}$ ligt en waarvan je $f(${v})$ uit het hoofd kent. Hoe kleiner $\\mathrm{d}${v}$, hoe beter de benadering.`
+                : `Voor deze $${v}$ ken je $f(${v})$ niet uit het hoofd. Neem een waarde dicht bij $${d.Nt}$ waarvoor $f(${v})$ een mooi getal is.`, 'difkeuze');
+        }
+        if (!mist('dx')) {
+            const g = benGetal(w.dx), juist = d.N ? (leesGetal(d.N, false).v - xv) * (d.graden ? rad : 1) : jdx, gr = d.graden && (g.g || is(Math.abs(g.v), Math.abs(juist / rad)));
+            zet('dx', !gr && is(g.v, juist), gr ? 'Schrijf $\\mathrm{d}' + v + '$ in radialen: $1^\\circ = \\frac{\\pi}{180}$.' : d.N ? `${is(g.v, -juist) ? 'Het teken klopt niet. ' : ''}$${v} + \\mathrm{d}${v}$ moet $${d.Nt}$ zijn, dus $\\mathrm{d}${v} = ${d.Nt} - ${v}$${d.graden ? ', in radialen' : ''}.` : `$\\mathrm{d}${v}$ is de verandering van ${d.ding}: positief als ze groter wordt, negatief als ze kleiner wordt.`, gr ? 'graden' : 'difdx');
+        }
+        return BLOK.besluit(d, uit);
+    },
+    toon(d, w) {
+        const V = BENV(d), h = k => String(w[k] || '').trim(), t = { f: h('f') ? Ex.tex(Ex.ontleed(naGelijk(w.f), { vars: [d.v || 'x'] })) : '?', x: h('x') ? benGetal(w.x).tex : '?', dx: h('dx') ? benGetal(w.dx).tex : '?' };
+        return ['f', 'x', 'dx'].map(k => `${V[k].label} ${t[k]}`).join(' \\qquad ');
+    },
+    invoer: d => ({ f: d.f, x: d.x + (d.graden ? '°' : ''), dx: d.dx }),
+    varianten(d) {   // voor de zelftest
+        const w = TYPES.benader.invoer(d), v = d.v || 'x', goed = [{ ...w, f: `(${d.f})*1` }], fout = [{ ...w, f: `(${d.f}) + ${v}`, _s: 'difkeuze' }, { ...w, f: '7', _s: 'difkeuze' }, { ...w, x: `${d.x} + 1`, _s: 'difkeuze' }, { ...w, dx: `-(${d.dx})`, _s: 'difdx' }, { ...w, dx: `(${d.dx})*3`, _s: 'difdx' }];
+        if (d.graden) { goed.push({ ...w, x: d.x }, { ...w, x: `${d.x}pi/180` }); const g = Math.round(leesGetal(d.dx, false).v * 180 / Math.PI); fout.push({ ...w, dx: `${g}`, _s: 'graden' }, { ...w, dx: `${g}°`, _s: 'graden' }); }
+        if (d.N) fout.push({ ...w, x: d.N, dx: '0', _s: 'difkeuze' });
+        return { goed, fout };
+    },
+};
+D.benader = (vraag, q, opt = {}) => { const d = { type: 'benader', vraag, punten: 1, ...q, ...opt }; if (d.N) d.Nt = leesGetal(d.N, false).tex + (d.graden ? '^\\circ' : ''); d.juistTex = TYPES.benader.toon(d, TYPES.benader.invoer(d)); return d; };
+
 // ---------- html van een blok en de live weergave ----------
 const blokCel = (c, w, dis) => `<div class="stel-cel ${c.smal ? 'smal' : ''} vak-${c.k}">${c.voor ? `<div class="stel-voor">${c.voor}</div>` : ''}<div class="stel-in"><span class="lbl">${kt(c.label)}</span><input class="invoer" data-k="${c.k}" data-kind="blok" data-vars="${c.vars.join(',')}" data-na="${c.na || ''}" data-haak="${c.haak ? 1 : ''}" data-diff="${c.diff || ''}" data-label="${esc(c.label)}" placeholder="${esc(c.ph || '')}" value="${esc(w && w[c.k] !== undefined ? w[c.k] : '')}" ${dis} aria-label="${esc(c.k)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="preview" data-prev="${c.k}"></div></div>`;
 function blokHtml(v, w, dis) {
@@ -1871,6 +1934,7 @@ function blokHtml(v, w, dis) {
 function blokPreview(inp, deel) {
     const s = inp.value, { na, diff } = inp.dataset, vars = inp.dataset.vars ? inp.dataset.vars.split(',') : [];
     if (!s.trim()) return '';
+    if (/°/.test(s) && !vars.length) return kt('\\displaystyle ' + inp.dataset.label + ' ' + benGetal(s).tex);
     const q = na ? DV.splits(s, na) : null;
     if (q && !q.kern) return '';
     if (!na && !diff && vars.includes('x')) BLOK.geenD(inp.dataset.k, s, {});
@@ -2902,26 +2966,33 @@ const dg = (vraag, juist, opt = {}) => { const v = leesGetal(String(juist), fals
 const hk = v => (v < 0 ? `(${v})` : String(v));
 const pl = q => `${q.n < 0 ? '-' : '+'} ${q.abs().tex()}`;
 const diffFout = (w, msg, soort) => ({ w, msg, soort });
+// Op de toets staat enkel de vraag: f, x en dx kiest de leerling zelf (Tom, 21/12/2026). Nooit in de opgave of in een label verklappen.
+const KIES = 'Kies zelf $f(x)$, $x$ en $\\dx$.', FA = 'Bereken $f\'(a)$ in de $x = a$ die je koos.';
+const kiesD = (q, vraag = KIES) => D.benader(vraag, q);
+const kiesH = (wat, N) => [`Vervang $${N}$ in $${wat}$ door $x$: zo vind je $f(x)$.`, `Neem voor $x$ een waarde dicht bij $${N}$ waarvan je $f(x)$ uit het hoofd kent. Dan is $\\dx = ${N} - x$.`];
+const omgekeerd = (f0, df) => diffFout(f0.min(df).txt(), 'Kijk het teken van $\\dx$ na: $x + \\dx$ moet het gegeven getal zijn.', 'difdx');
+// koos de leerling de macht aan de andere kant? wortel n van N, met m^n in plaats van de dichtste
+const verder = (N, k, d, n) => { const m = d < 0 ? k - 1 : k + 1; return diffFout(F(m).plus(F(N - m ** n, n * m ** (n - 1))).txt(), `Je nam $x = ${m ** n}$. Dat kan, maar $${k ** n}$ ligt dichter bij $${N}$. Hoe kleiner $\\dx$, hoe beter de benadering.`, 'difkeuze'); };
 
 // ---------- vierkantswortel: √(k² + d) ----------
 regGen({ id: 'df_wortel', cat: 'diff', niveau: 1, titel: 'Benader een vierkantswortel met differentialen', maak(r) {
     const k = r.pick([3, 4, 5, 6]), d = r.pick([-2, -1, 1, 2]), N = k * k + d, a = k * k, fa = F(k), fp = F(1, 2 * k), df = fp.maal(d), ben = fa.plus(df), ex = Math.sqrt(N);
-    return { opgave: `Bereken met behulp van differentialen een benadering van $\\sqrt{${N}}$. Neem $f(x) = \\sqrt{x}$ met $x = ${a}$ en $\\dx = ${d}$.`, figuur: diffSchema(), ints: [],
-        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [diffFout(String(k), 'Je gebruikte $f(a)$ in plaats van de afgeleide: $f\'(x) = \\frac{1}{2\\sqrt{x}}$.', 'fplaats')] }),
-            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(${a}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$: $\\df(a) = f\'(a) \\cdot \\dx$.', 'dxweg')] }),
-            dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: 2, fouten: [diffFout(df.txt(), 'Je gaf enkel $\\df(a)$. Tel er nog $f(a) = ' + k + '$ bij: $f(a + \\dx) \\approx f(a) + \\df(a)$.', 'difftoevoegen')] })],
-        hints: [REGEL(`Leid $f(x) = \\sqrt{x}$ af en vul $x = ${a}$ in.`, 'diff'), `Reken uit: $\\df(${a}) = f'(${a}) \\cdot ${hk(d)}$.`, `De benadering is $f(${a}) + \\df(${a}) = ${k} ${pl(df)}$.`],
+    return { opgave: `Bereken met behulp van differentialen een benadering van $\\sqrt{${N}}$.`, ints: [],
+        delen: [kiesD({ f: 'sqrt(x)', x: String(a), dx: String(d), N: String(N) }), dg(FA, fp.txt(), { label: `f'(a) =`, punten: 1, fouten: [diffFout(String(k), 'Je gebruikte $f(a)$ in plaats van de afgeleide: $f\'(x) = \\frac{1}{2\\sqrt{x}}$.', 'fplaats')] }),
+            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(a) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$: $\\df(a) = f\'(a) \\cdot \\dx$.', 'dxweg')] }),
+            dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: 1, fouten: [omgekeerd(fa, df), verder(N, k, d, 2), diffFout(df.txt(), 'Je gaf enkel $\\df(a)$. Tel er nog $f(a) = ' + k + '$ bij: $f(a + \\dx) \\approx f(a) + \\df(a)$.', 'difftoevoegen')] })],
+        hints: [...kiesH(`\\sqrt{${N}}`, N), REGEL(`Leid $f(x) = \\sqrt{x}$ af en vul $x = ${a}$ in.`, 'diff'), `Reken uit: $\\df(${a}) = f'(${a}) \\cdot ${hk(d)}$.`, `De benadering is $f(${a}) + \\df(${a}) = ${k} ${pl(df)}$.`],
         stappen: [`$f(x) = \\sqrt{x}$, $x = ${a}$, $\\dx = ${d}$ want $${N} = ${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}$`, `$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = \\frac{1}{2 \\cdot ${k}} = ${fp.tex()}$`, `$\\df(${a}) = f'(${a}) \\cdot \\dx = ${fp.tex()} \\cdot ${hk(d)} = ${df.tex()}$`, `$\\sqrt{${N}} = f(${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}) \\approx f(${a}) + \\df(${a}) = ${k} ${pl(df)}$`, `!$\\sqrt{${N}} \\approx ${ben.tex()}$`], _ex: ex };
 } });
 
 // ---------- derdemachtswortel: ∛(k³ + d) ----------
 regGen({ id: 'df_wortel3', cat: 'diff', niveau: 2, maxGetal: 200, titel: 'Benader een derdemachtswortel met differentialen', maak(r) {
     const k = r.pick([2, 3, 4]), d = r.pick([-2, -1, 1, 2]), a = k ** 3, N = a + d, fp = F(1, 3 * k * k), df = fp.maal(d), ben = F(k).plus(df);
-    return { opgave: `Bereken met behulp van differentialen een benadering van $\\sqrt[3]{${N}}$. Neem $f(x) = \\sqrt[3]{x}$ met $x = ${a}$ en $\\dx = ${d}$.`, figuur: diffSchema(), ints: [],
-        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [diffFout(String(k), 'Je gebruikte $f(a)$ in plaats van de afgeleide: $f\'(x) = \\frac{1}{3\\sqrt[3]{x^2}}$.', 'fplaats')] }),
-            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(${a}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$.', 'dxweg')] }),
-            dg(`Geef de benadering van $\\sqrt[3]{${N}}$.`, ben.txt(), { label: `∛${N} ≈`, punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a) = ' + k + '$ bij.', 'difftoevoegen')] })],
-        hints: [REGEL(`Schrijf $\\sqrt[3]{x} = x^{\\frac13}$ en leid af. Vul $x = ${a}$ in.`, 'diff'), `$\\df(${a}) = f'(${a}) \\cdot ${hk(d)}$.`, `De benadering is $f(${a}) + \\df(${a}) = ${k} ${pl(df)}$.`],
+    return { opgave: `Bereken met behulp van differentialen een benadering van $\\sqrt[3]{${N}}$.`, ints: [],
+        delen: [kiesD({ f: 'x^(1/3)', x: String(a), dx: String(d), N: String(N) }), dg(FA, fp.txt(), { label: `f'(a) =`, punten: 1, fouten: [diffFout(String(k), 'Je gebruikte $f(a)$ in plaats van de afgeleide: $f\'(x) = \\frac{1}{3\\sqrt[3]{x^2}}$.', 'fplaats')] }),
+            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(a) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$.', 'dxweg')] }),
+            dg(`Geef de benadering van $\\sqrt[3]{${N}}$.`, ben.txt(), { label: `∛${N} ≈`, punten: 1, fouten: [omgekeerd(F(k), df), verder(N, k, d, 3), diffFout(df.txt(), 'Tel er nog $f(a) = ' + k + '$ bij.', 'difftoevoegen')] })],
+        hints: [...kiesH(`\\sqrt[3]{${N}}`, N), REGEL(`Schrijf $\\sqrt[3]{x} = x^{\\frac13}$ en leid af. Vul $x = ${a}$ in.`, 'diff'), `$\\df(${a}) = f'(${a}) \\cdot ${hk(d)}$.`, `De benadering is $f(${a}) + \\df(${a}) = ${k} ${pl(df)}$.`],
         stappen: [`$f(x) = \\sqrt[3]{x} = x^{\\frac13}$, $x = ${a}$, $\\dx = ${d}$ want $${N} = ${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}$`, `$f'(x) = \\frac13 x^{-\\frac23} = \\frac{1}{3\\sqrt[3]{x^2}} \\Rightarrow f'(${a}) = \\frac{1}{3 \\cdot ${k * k}} = ${fp.tex()}$`, `$\\df(${a}) = ${fp.tex()} \\cdot ${hk(d)} = ${df.tex()}$`, `$\\sqrt[3]{${N}} \\approx ${k} ${pl(df)}$`, `!$\\sqrt[3]{${N}} \\approx ${ben.tex()}$`] };
 } });
 
@@ -2933,18 +3004,18 @@ regGen({ id: 'df_macht', cat: 'diff', niveau: 2, titel: 'Benader met differentia
     else if (soort === 1) { a = 1; fx = 'ln(x)'; fp = F(1); f0 = F(0); naam = `$\\ln ${String(1 + s * h / 100).replace('.', '{,}')}$`; afgTex = '\\frac{1}{x}'; }
     else if (soort === 2) { a = 0; fx = 'e^x'; fp = F(1); f0 = F(1); naam = `$e^{${String(s * h / 100).replace('.', '{,}').replace('-', '-')}}$`; afgTex = 'e^x'; }
     else { a = r.pick([10, 20, 50]); fx = '1/x'; const D2 = r.pick([1, 2, -1]); const dxx = F(D2); fp = F(-1, a * a); f0 = F(1, a); const df = fp.maal(dxx), ben = f0.plus(df); return {
-        opgave: `Bereken met behulp van differentialen een benadering van $\\frac{1}{${a + D2}}$. Neem $f(x) = \\frac1x$ met $x = ${a}$ en $\\dx = ${D2}$.`, figuur: diffSchema(), ints: [],
-        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [diffFout(fp.neg().txt(), 'Let op het teken: $D\\left(\\frac1x\\right) = -\\frac{1}{x^2}$.', 'teken'), diffFout(f0.txt(), 'Je gebruikte $f(a)$ in plaats van de afgeleide.', 'fplaats')] }),
-            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(${a}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$.', 'dxweg')] }),
-            dg(`Geef de benadering van $\\frac{1}{${a + D2}}$.`, ben.txt(), { label: `1/${a + D2} ≈`, punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a) = \\frac1' + a + '$ bij.', 'difftoevoegen')] })],
-        hints: [REGEL('Leid $f(x) = \\frac1x = x^{-1}$ af en vul $x = ' + a + '$ in.', 'diff'), `$\\df(${a}) = f'(${a}) \\cdot (${D2})$.`, `Benadering: $f(${a}) + \\df(${a})$.`],
+        opgave: `Bereken met behulp van differentialen een benadering van $\\frac{1}{${a + D2}}$.`, ints: [],
+        delen: [kiesD({ f: '1/x', x: String(a), dx: String(D2), N: String(a + D2) }), dg(FA, fp.txt(), { label: `f'(a) =`, punten: 1, fouten: [diffFout(fp.neg().txt(), 'Let op het teken: $D\\left(\\frac1x\\right) = -\\frac{1}{x^2}$.', 'teken'), diffFout(f0.txt(), 'Je gebruikte $f(a)$ in plaats van de afgeleide.', 'fplaats')] }),
+            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(a) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$.', 'dxweg')] }),
+            dg(`Geef de benadering van $\\frac{1}{${a + D2}}$.`, ben.txt(), { label: `1/${a + D2} ≈`, punten: 1, fouten: [omgekeerd(f0, df), diffFout(df.txt(), 'Tel er nog $f(a) = \\frac1' + a + '$ bij.', 'difftoevoegen')] })],
+        hints: [...kiesH(`\\frac{1}{${a + D2}}`, a + D2), REGEL('Leid $f(x) = \\frac1x = x^{-1}$ af en vul $x = ' + a + '$ in.', 'diff'), `$\\df(${a}) = f'(${a}) \\cdot (${D2})$.`, `Benadering: $f(${a}) + \\df(${a})$.`],
         stappen: [`$f(x) = \\frac1x$, $x = ${a}$, $\\dx = ${D2}$`, `$f'(x) = -\\frac{1}{x^2} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\df(${a}) = ${fp.tex()} \\cdot (${D2}) = ${df.tex()}$`, `$\\frac{1}{${a + D2}} \\approx \\frac{1}{${a}} ${pl(df)}$`, `!$\\frac{1}{${a + D2}} \\approx ${ben.tex()}$`] }; }
     const df = fp.maal(dx), ben = f0.plus(df), x0 = soort === 2 ? 0 : 1;
-    return { opgave: `Bereken met behulp van differentialen een benadering van ${naam}. Neem $f(x) = ${tx(fx)}$ met $x = ${x0}$ en $\\dx = ${String(s * h / 100).replace('.', '{,}')}$.`, figuur: diffSchema(), ints: [],
-        delen: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${x0}) =`, punten: 1, fouten: [diffFout(f0.txt(), 'Je gebruikte $f(a)$ in plaats van de afgeleide.', 'fplaats')].filter(q => q.w !== fp.txt()) }),
-            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(${x0}) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$.', 'dxweg')].filter(q => q.w !== df.txt()) }),
-            dg(`Geef de benadering van ${naam}.`, ben.txt(), { label: '\\text{benadering} =', punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a) = ' + f0.txt() + '$ bij.', 'difftoevoegen')].filter(q => q.w !== ben.txt()) })],
-        hints: [REGEL(`Leid $f(x) = ${tx(fx)}$ af en vul $x = ${x0}$ in.`, 'diff'), `$\\df(${x0}) = f'(${x0}) \\cdot \\dx$.`, `Benadering: $f(${x0}) + \\df(${x0})$.`],
+    return { opgave: `Bereken met behulp van differentialen een benadering van ${naam}.`, ints: [],
+        delen: [kiesD({ f: fx, x: String(x0), dx: String(s * h / 100), N: String(+(x0 + s * h / 100).toFixed(2)) }), dg(FA, fp.txt(), { label: `f'(a) =`, punten: 1, fouten: [diffFout(f0.txt(), 'Je gebruikte $f(a)$ in plaats van de afgeleide.', 'fplaats')].filter(q => q.w !== fp.txt()) }),
+            dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(a) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$.', 'dxweg')].filter(q => q.w !== df.txt()) }),
+            dg(`Geef de benadering van ${naam}.`, ben.txt(), { label: '\\text{benadering} =', punten: 1, fouten: [omgekeerd(f0, df), diffFout(df.txt(), 'Tel er nog $f(a) = ' + f0.txt() + '$ bij.', 'difftoevoegen')].filter(q => q.w !== ben.txt()) })],
+        hints: [...kiesH(naam.replace(/\$/g, ''), String(+(x0 + s * h / 100).toFixed(2)).replace('.', '{,}')), REGEL(`Leid $f(x) = ${tx(fx)}$ af en vul $x = ${x0}$ in.`, 'diff'), `$\\df(${x0}) = f'(${x0}) \\cdot \\dx$.`, `Benadering: $f(${x0}) + \\df(${x0})$.`],
         stappen: [`$f(x) = ${tx(fx)}$, $x = ${x0}$, $\\dx = ${String(s * h / 100).replace('.', '{,}')}$`, `$f'(x) = ${afgTex} \\Rightarrow f'(${x0}) = ${fp.tex()}$`, `$\\df(${x0}) = ${fp.tex()} \\cdot (${String(s * h / 100).replace('.', '{,}')}) = ${df.tex()}$`, `$f(${x0}) = ${f0.tex()}$`, `!benadering $= ${f0.tex()} ${pl(df)} = ${ben.tex()}$`] };
 } });
 
@@ -2963,30 +3034,29 @@ regGen({ id: 'df_gonio', cat: 'diff', niveau: 2, maxGetal: 400, titel: 'Benader 
     const dxT = piS(F(s, 180)), dfAbs = [rad ? 'sqrt(3)' : '', an !== 1 ? String(an) : '', 'pi'].filter(Boolean).join('*') + (ad === 1 ? '' : '/' + ad);
     const dfT = (neg ? '-' : '') + dfAbs, dfTexOut = tx(dfT), benT = `${g.fa} ${neg ? '-' : '+'} ${dfAbs}`, benTex = tx(benT);
     const nm = g.n, fnm = `${nm} ${hoek}°`;
-    return { opgave: `Bereken met behulp van differentialen een benadering van $\\${nm}\\,${hoek}^\\circ$. Neem $f(x) = \\${nm}\\,x$ met $x = ${g.a}^\\circ$ en $\\dx = ${s < 0 ? '-' : ''}${k === 1 ? '' : k}\\cdot 1^\\circ$. Reken in radialen: $1^\\circ = \\frac{\\pi}{180}$.`, figuur: diffSchema(), ints: [],
-        delen: [dg('Bereken $f\'(a)$ (exact).', g.fp, { label: `f'(${g.a}°) =`, punten: 1, fouten: [diffFout(g.fa, 'Je gebruikte $f(a)$ in plaats van de afgeleide: $' + `(\\${nm}\\,x)' = ${g.afg}` + '$.', 'fplaats')].filter(q => q.w !== g.fp) }),
-            dg(`Bereken $\\dx$ in radialen.`, dxT, { label: 'dx =', punten: 1, fouten: [diffFout(String(s), 'Je rekende niet om naar radialen: $1^\\circ = \\frac{\\pi}{180}$ rad.', 'graden')] }),
-            dg('Bereken de differentiaal $\\df(a)$ (exact).', dfT, { label: `\\mathrm{d}f(${g.a}°) =`, punten: 1, fouten: [diffFout(g.fp.replace(/^-/, ''), 'Je vergat te vermenigvuldigen met $\\dx$ (in radialen).', 'dxweg')].filter(q => q.w !== dfT) }),
-            dg(`Geef de benadering van $\\${nm}\\,${hoek}^\\circ$ (exact).`, benT, { label: '\\text{benadering} =', punten: 2, fouten: [diffFout(dfT, 'Tel er nog $f(a)$ bij.', 'difftoevoegen')] })],
-        hints: [REGEL(`Leid $f(x) = \\${nm}\\,x$ af: $f'(x) = ${g.afg}$. Vul $x = ${g.a}^\\circ$ in.`, 'diff'), `Reken de hoek om naar radialen: $1^\\circ = \\frac{\\pi}{180}$ rad, dus $\\dx = ${s}\\cdot\\frac{\\pi}{180}$.`, `$\\df(${g.a}^\\circ) = f'(${g.a}^\\circ) \\cdot \\dx$ en benadering $= f(${g.a}^\\circ) + \\df$.`],
+    return { opgave: `Bereken met behulp van differentialen een benadering van $\\${nm}\\,${hoek}^\\circ$.`, ints: [],
+        delen: [kiesD({ f: g.fx, x: String(g.a), dx: dxT, N: String(hoek), graden: true }), dg(FA + ' Antwoord exact.', g.fp, { label: `f'(a) =`, punten: 1, fouten: [diffFout(g.fa, 'Je gebruikte $f(a)$ in plaats van de afgeleide: $' + `(\\${nm}\\,x)' = ${g.afg}` + '$.', 'fplaats')].filter(q => q.w !== g.fp) }),
+            dg('Bereken de differentiaal $\\df(a)$ (exact).', dfT, { label: `\\mathrm{d}f(a) =`, punten: 1, fouten: [diffFout(g.fp.replace(/^-/, ''), 'Je vergat te vermenigvuldigen met $\\dx$ (in radialen).', 'dxweg')].filter(q => q.w !== dfT) }),
+            dg(`Geef de benadering van $\\${nm}\\,${hoek}^\\circ$ (exact).`, benT, { label: '\\text{benadering} =', punten: 1, fouten: [diffFout(dfT, 'Tel er nog $f(a)$ bij.', 'difftoevoegen')] })],
+        hints: [...kiesH(`\\${nm}\\,${hoek}^\\circ`, `${hoek}^\\circ`), REGEL(`Leid $f(x) = \\${nm}\\,x$ af: $f'(x) = ${g.afg}$. Vul $x = ${g.a}^\\circ$ in.`, 'diff'), `Reken de hoek om naar radialen: $1^\\circ = \\frac{\\pi}{180}$ rad, dus $\\dx = ${s}\\cdot\\frac{\\pi}{180}$.`, `$\\df(${g.a}^\\circ) = f'(${g.a}^\\circ) \\cdot \\dx$ en benadering $= f(${g.a}^\\circ) + \\df$.`],
         stappen: [`$f(x) = \\${nm}\\,x$, $x = ${g.a}^\\circ$, $\\dx = ${s} \\cdot 1^\\circ = ${tx(dxT)}$ (radialen)`, `$f'(x) = ${g.afg} \\Rightarrow f'(${g.a}^\\circ) = ${fpTex}$`, `$\\df(${g.a}^\\circ) = ${fpTex} \\cdot ${s < 0 ? '\\left(' : ''}${tx(dxT)}${s < 0 ? '\\right)' : ''} = ${dfTexOut}$`, `$\\${nm}\\,${hoek}^\\circ \\approx f(${g.a}^\\circ) + \\df(${g.a}^\\circ) = ${faTex} ${neg ? '-' : '+'} ${tx(dfAbs)}$`, `!$\\${nm}\\,${hoek}^\\circ \\approx ${benTex}$`] };
 } });
 
 // ---------- procentuele afwijking ----------
-regGen({ id: 'df_afwijking', cat: 'diff', niveau: 3, titel: 'Procentuele afwijking van de benadering', maak(r) {
+regGen({ id: 'df_afwijking', cat: 'diff', niveau: 3, maxGetal: 3000, titel: 'Procentuele afwijking van de benadering', maak(r) {
     const soort = r.int(0, 1);
     let a, d, exact, ben, fx, naam, fp, f0, afgT, opg;
-    if (soort === 0) { a = r.pick([4, 5, 8, 10, 12]); d = r.pick([1, 2, -1, -2]); fx = '1/x'; fp = F(-1, a * a); f0 = F(1, a); exact = F(1, a + d); naam = `\\frac{1}{${a + d}}`; afgT = `-\\frac{1}{x^2}`; }
+    if (soort === 0) { a = r.pick([10, 20, 50]); d = r.pick([1, 2, -1, -2]); fx = '1/x'; fp = F(-1, a * a); f0 = F(1, a); exact = F(1, a + d); naam = `\\frac{1}{${a + d}}`; afgT = `-\\frac{1}{x^2}`; }
     else { a = r.pick([10, 20, 30, 50]); d = r.pick([1, 2, -1, -2]); fx = 'x^2'; fp = F(2 * a); f0 = F(a * a); exact = F((a + d) ** 2); naam = `${a + d}^2`; afgT = '2x'; }
     const df = fp.maal(d); ben = f0.plus(df);
     const afw = ben.min(exact).abs().deel(exact).maal(100), dec = afw.v;
     const eind = (() => { let q = afw.d; while (q % 2 === 0) q /= 2; while (q % 5 === 0) q /= 5; return q === 1; })();
     if (soort === 1) return this.maak(r);   // kwadraat: afwijking is een lelijke breuk, zelden handig
-    return { opgave: `Bereken met behulp van differentialen een benadering van $${naam}$ door $f(x) = ${tx(fx)}$ te gebruiken met $x = ${a}$ en $\\dx = ${d}$. Bereken daarna de procentuele afwijking van de benadering ten opzichte van de exacte waarde.`, figuur: diffSchema(), ints: [],
-        delen: [dg(`Geef de benadering van $${naam}$.`, ben.txt(), { label: '\\text{benadering} =', punten: 2, fouten: [diffFout(df.txt(), 'Tel er nog $f(a)$ bij.', 'difftoevoegen')] }),
+    return { opgave: `Bereken met behulp van differentialen een benadering van $${naam}$. Bereken daarna de procentuele afwijking van de benadering ten opzichte van de exacte waarde.`, ints: [],
+        delen: [kiesD({ f: fx, x: String(a), dx: String(d), N: String(a + d) }), dg(`Geef de benadering van $${naam}$.`, ben.txt(), { label: '\\text{benadering} =', punten: 1, fouten: [omgekeerd(f0, df), diffFout(df.txt(), 'Tel er nog $f(a)$ bij.', 'difftoevoegen')] }),
             dg(`Wat is de exacte waarde van $${naam}$?`, exact.txt(), { label: '\\text{exact} =', punten: 1 }),
-            dg('Bereken de procentuele afwijking: $\\frac{|\\text{benadering} - \\text{exact}|}{\\text{exact}} \\cdot 100\\%$.' + (eind ? '' : ' Rond af op 3 decimalen.'), String(+dec.toFixed(3)), { label: '\\text{afwijking (in \\%)} =', punten: 2, benadering: !eind, minDec: 3, fouten: [diffFout(String(+(dec * exact.v).toFixed(3)), 'Je deelde niet door de exacte waarde: de afwijking is een percentage <i>van de exacte waarde</i>.', 'afwijkingnoemer'), diffFout(String(+(dec / 100).toFixed(5)), 'Vermenigvuldig nog met $100$ om een percentage te krijgen.', 'procent')] })],
-        hints: [REGEL(`Leid $f(x) = ${tx(fx)}$ af en bereken $\\df(${a})$.`, 'diff'), 'De exacte waarde is $f(a + \\dx)$.', 'Afwijking $= \\dfrac{|\\text{benadering} - \\text{exact}|}{\\text{exact}} \\cdot 100\\%$.'],
+            dg('Bereken de procentuele afwijking: $\\frac{|\\text{benadering} - \\text{exact}|}{\\text{exact}} \\cdot 100\\%$.' + (eind ? '' : ' Rond af op 3 decimalen.'), String(+dec.toFixed(3)), { toetsVraag: 'Bereken de procentuele afwijking.' + (eind ? '' : ' Rond af op 3 decimalen.'), label: '\\text{afwijking (in \\%)} =', punten: 2, benadering: !eind, minDec: 3, fouten: [diffFout(String(+(dec * exact.v).toFixed(3)), 'Je deelde niet door de exacte waarde: de afwijking is een percentage <i>van de exacte waarde</i>.', 'afwijkingnoemer'), diffFout(String(+(dec / 100).toFixed(5)), 'Vermenigvuldig nog met $100$ om een percentage te krijgen.', 'procent')] })],
+        hints: [...kiesH(naam, a + d), REGEL(`Leid $f(x) = ${tx(fx)}$ af en bereken $\\df(${a})$.`, 'diff'), 'De exacte waarde is de breuk uit de opgave zelf.', 'Afwijking $= \\dfrac{|\\text{benadering} - \\text{exact}|}{\\text{exact}} \\cdot 100\\%$.'],
         stappen: [`$f(x) = ${tx(fx)}$, $x = ${a}$, $\\dx = ${d}$`, `$f'(x) = ${afgT} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\df(${a}) = ${fp.tex()} \\cdot ${hk(d)} = ${df.tex()}$`, `benadering $= f(${a}) + \\df(${a}) = ${f0.tex()} ${pl(df)} = ${ben.tex()}$`, `exact $= ${exact.tex()}$`, `afwijking $= \\dfrac{|${ben.tex()} - ${exact.tex()}|}{${exact.tex()}} \\cdot 100\\% = ${afw.tex()}\\%$`.replace(/^/, eind ? '!' : ''), ...(eind ? [] : [`!$\\approx ${String(+dec.toFixed(3)).replace('.', '{,}')}\\%$`])], _ex: eind };
 } });
 
@@ -2995,18 +3065,18 @@ regGen({ id: 'df_inhoud', cat: 'diff', niveau: 3, titel: 'Differentialen in een 
     const kubus = r.bool();
     if (kubus) {
         const a = r.pick([2, 3, 4, 5]), d = r.pick([F(1, 10), F(-1, 10), F(1, 5), F(-1, 5), F(1, 20), F(-1, 20)]), V = F(a ** 3), dV = F(3 * a * a).maal(d), rel = dV.deel(V);
-        return { opgave: `De ribbe van een kubus meet $${a}$ cm. Door een meetfout verandert de ribbe met $\\dx = ${String(d.v).replace('.', '{,}')}$ cm. Bereken met differentialen de verandering van het volume en de relatieve verandering van het volume.`, ints: [], figuur: diffSchema(),
-            delen: [dg('Bepaal $V\'(x)$ als $V(x) = x^3$ en bereken $V\'(' + a + ')$.', String(3 * a * a), { label: `V'(${a}) =`, punten: 1, fouten: [diffFout(String(a ** 3), 'Je gebruikte $V(a)$ in plaats van $V\'(a)$.', 'fplaats')] }),
+        return { opgave: `De ribbe van een kubus meet $${a}$ cm. De ribbe wordt $${String(Math.abs(d.v)).replace('.', '{,}')}$ cm ${d.n < 0 ? 'korter' : 'langer'}. Bereken met differentialen de verandering van het volume en de relatieve verandering van het volume.`, ints: [],
+            delen: [kiesD({ nm: 'V', f: 'x^3', x: String(a), dx: String(d.v), ding: 'de ribbe' }, 'Noem de ribbe $x$ en het volume $V$. Schrijf $V(x)$, $x$ en $\\dx$ op.'), dg('Bereken $V\'(' + a + ')$.', String(3 * a * a), { label: `V'(${a}) =`, punten: 1, fouten: [diffFout(String(a ** 3), 'Je gebruikte $V(a)$ in plaats van $V\'(a)$.', 'fplaats')] }),
                 dg('Bereken $\\mathrm{d}V$ (in cm$^3$).', dV.txt(), { label: 'dV =', punten: 1, fouten: [diffFout(String(3 * a * a), 'Je vergat te vermenigvuldigen met $\\dx$.', 'dxweg')] }),
-                dg('Bereken de relatieve verandering $\\dfrac{\\mathrm{d}V}{V}$ als breuk of decimaal.', rel.txt(), { label: 'dV/V =', punten: 2, fouten: [diffFout(dV.txt(), 'Deel nog door het volume $V = ' + a ** 3 + '$.', 'rekenfout')] })],
+                dg('Bereken de relatieve verandering $\\dfrac{\\mathrm{d}V}{V}$ als breuk of decimaal.', rel.txt(), { label: 'dV/V =', punten: 1, fouten: [diffFout(dV.txt(), 'Deel nog door het volume $V = ' + a ** 3 + '$.', 'rekenfout')] })],
             hints: [REGEL('Het volume is $V(x) = x^3$. Leid af en gebruik $\\mathrm{d}V = V\'(x)\\,\\dx$.', 'diff'), `Vul $x = ${a}$ en $\\dx$ in.`, `De relatieve verandering is $\\frac{\\mathrm{d}V}{V(${a})}$.`],
             stappen: [`$V(x) = x^3 \\Rightarrow V'(x) = 3x^2 \\Rightarrow V'(${a}) = ${3 * a * a}$`, `$\\mathrm{d}V = V'(${a}) \\cdot \\dx = ${3 * a * a} \\cdot (${d.tex()}) = ${dV.tex()}$ cm$^3$`, `$V(${a}) = ${a}^3 = ${a ** 3}$`, `!$\\dfrac{\\mathrm{d}V}{V} = \\dfrac{${dV.tex()}}{${a ** 3}} = ${rel.tex()}$`] };
     }
     const a = r.pick([4, 5, 6, 8, 10]), d = r.pick([F(1, 10), F(-1, 10), F(1, 5), F(-1, 5), F(1, 20), F(-1, 20)]), dA = F(2 * a).maal(d), rel = dA.deel(F(a * a));
-    return { opgave: `Een cirkel heeft straal $${a}$ cm. De straal verandert met $\\mathrm{d}r = ${String(d.v).replace('.', '{,}')}$ cm. Bereken met differentialen de verandering $\\mathrm{d}A$ van de oppervlakte (exact, in functie van $\\pi$) en de relatieve verandering $\\frac{\\mathrm{d}A}{A}$.`, ints: [], figuur: diffSchema(),
-        delen: [dg('Bereken $A\'(r)$ in $r = ' + a + '$ (exact). Hierbij is $A(r) = \\pi r^2$.', `${2 * a}pi`, { label: `A'(${a}) =`, punten: 1, fouten: [diffFout(`${a * a}pi`, 'Je gebruikte $A(a)$ in plaats van de afgeleide.', 'fplaats')] }),
+    return { opgave: `Een cirkel heeft straal $${a}$ cm. De straal wordt $${String(Math.abs(d.v)).replace('.', '{,}')}$ cm ${d.n < 0 ? 'korter' : 'langer'}. Bereken met differentialen de verandering $\\mathrm{d}A$ van de oppervlakte (exact, in functie van $\\pi$) en de relatieve verandering $\\frac{\\mathrm{d}A}{A}$.`, ints: [],
+        delen: [kiesD({ nm: 'A', v: 'r', f: 'pi*r^2', x: String(a), dx: String(d.v), ding: 'de straal' }, 'Noem de straal $r$ en de oppervlakte $A$. Schrijf $A(r)$, $r$ en $\\mathrm{d}r$ op.'), dg('Bereken $A\'(' + a + ')$ (exact).', `${2 * a}pi`, { label: `A'(${a}) =`, punten: 1, fouten: [diffFout(`${a * a}pi`, 'Je gebruikte $A(a)$ in plaats van de afgeleide.', 'fplaats')] }),
             dg('Bereken $\\mathrm{d}A$ (exact).', `${dA.txt()}*pi`, { label: 'dA =', punten: 1, fouten: [diffFout(`${2 * a}pi`, 'Je vergat te vermenigvuldigen met $\\mathrm{d}r$.', 'dxweg')] }),
-            dg('Bereken de relatieve verandering $\\dfrac{\\mathrm{d}A}{A}$.', rel.txt(), { label: 'dA/A =', punten: 2, fouten: [diffFout(`${dA.txt()}*pi`, 'Deel nog door $A = ' + a * a + '\\pi$.', 'rekenfout')] })],
+            dg('Bereken de relatieve verandering $\\dfrac{\\mathrm{d}A}{A}$.', rel.txt(), { label: 'dA/A =', punten: 1, fouten: [diffFout(`${dA.txt()}*pi`, 'Deel nog door $A = ' + a * a + '\\pi$.', 'rekenfout')] })],
         hints: [REGEL('Leid $A(r) = \\pi r^2$ af en gebruik $\\mathrm{d}A = A\'(r)\\,\\mathrm{d}r$.', 'diff'), `Vul $r = ${a}$ en $\\mathrm{d}r$ in.`, `Deel $\\mathrm{d}A$ door $A(${a}) = ${a * a}\\pi$.`],
         stappen: [`$A(r) = \\pi r^2 \\Rightarrow A'(r) = 2\\pi r \\Rightarrow A'(${a}) = ${2 * a}\\pi$`, `$\\mathrm{d}A = ${2 * a}\\pi \\cdot (${d.tex()}) = ${dA.tex()}\\pi$ cm$^2$`, `$A(${a}) = \\pi \\cdot ${a}^2 = ${a * a}\\pi$`, `!$\\dfrac{\\mathrm{d}A}{A} = \\dfrac{${dA.tex()}\\pi}{${a * a}\\pi} = ${rel.tex()}$`] };
 } });
@@ -3623,6 +3693,7 @@ lpPaar('lp_tab', 'opp', 2, 'Ware oppervlakte met de x-as', r => {
             D.getal(`Bereken de oppervlakte van het eerste deel (tussen $${z[0]}$ en $${z[1]}$) als positief getal.`, d[0].I.abs().txt(), { label: 'A_1 =', gewoon: true, punten: 0.5, fouten: d[0].t < 0 ? [{ w: d[0].I.txt(), msg: 'Dit deel ligt onder de $x$-as: de integraal is negatief, de oppervlakte is positief.', soort: 'georient' }] : [] }), aDeel(s, 1.5)],
         Z: [aDeel(s, 2)] };
 });
+const KIES_TH = L`<p><b>Eerst zelf kiezen.</b> Op een toets krijg je enkel de vraag, bv. $\sqrt{50}$.</p><ol><li>$f(x) = \sqrt{x}$: vervang $50$ door $x$.</li><li>$x = 49$: dicht bij $50$, en $\sqrt{49} = 7$ ken je uit het hoofd.</li><li>$\dx = 50 - 49 = 1$</li></ol>`;
 const diffFiguurLp = () => diffSchema();
 
 lpPaar('lp_verschil', 'opp', 2, 'Oppervlakte tussen twee grafieken', r => {
@@ -3661,13 +3732,13 @@ lpPaar('lp_yas2', 'opp', 2, 'Oppervlakte volgens de y-as: twee parabolen', r => 
 // ---------- lp_diff: √(k² + d) ----------
 lpPaar('lp_diff', 'diff', 1, 'Differentialen: benaderen', r => {
     const k = r.pick([3, 4, 5, 6]), d = r.pick([-2, -1, 1, 2]), N = k * k + d, a = k * k, fp = F(1, 2 * k), df = fp.maal(d), ben = F(k).plus(df);
-    const benD = pt => dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: pt, fouten: [{ w: df.txt(), msg: `Tel er nog $f(a) = ${k}$ bij.`, soort: 'difftoevoegen' }] });
-    return { opgave: `Bereken met differentialen een benadering van $\\sqrt{${N}}$. Neem $f(x) = \\sqrt{x}$ met $x = ${a}$ en $\\mathrm{d}x = ${d}$.`, figuur: diffSchema(), ints: [],
-        hints: [REGEL('Leid $f$ af en vul $x = ' + a + '$ in.', 'diff'), `$\\df(${a}) = f'(${a}) \\cdot (${d})$`, `$f(${a}) + \\df(${a}) = ${k} + (${df.tex()})$`],
-        stappen: [`$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\df(${a}) = ${fp.tex()} \\cdot (${d}) = ${df.tex()}$`, `!$\\sqrt{${N}} \\approx ${k} + (${df.tex()}) = ${ben.tex()}$`],
-        hintsB: [['Leid $f(x) = \\sqrt{x}$ af: $f\'(x) = \\frac{1}{2\\sqrt{x}}$. Vul dan $x = ' + a + '$ in.'], [REGEL('Vermenigvuldig $f\'(a)$ met $\\dx$.', 'diff')], [`Tel $\\df(${a})$ bij $f(${a}) = \\sqrt{${a}} = ${k}$.`]],
-        uitlegB: [[`$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = \\frac{1}{2 \\cdot ${k}} = ${fp.tex()}$`], [`$\\df(${a}) = ${fp.tex()} \\cdot (${d}) = ${df.tex()}$`], [`$\\sqrt{${N}} \\approx f(${a}) + \\df(${a}) = ${k} + (${df.tex()}) = ${ben.tex()}$`]],
-        B: [dg('Bereken $f\'(a)$.', fp.txt(), { label: `f'(${a}) =`, punten: 1, fouten: [{ w: String(k), msg: 'Je gebruikte $f(a)$ in plaats van de afgeleide.', soort: 'fplaats' }] }), dg('Bereken $\\df(a)$.', df.txt(), { label: `df(${a}) =`, punten: 1, fouten: [{ w: fp.txt(), msg: 'Je vergat te vermenigvuldigen met $\\dx$.', soort: 'dxweg' }] }), benD(1)], Z: [benD(2)] };
+    const benD = pt => dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: pt, fouten: [omgekeerd(F(k), df), verder(N, k, d, 2), { w: df.txt(), msg: `Tel er nog $f(a) = ${k}$ bij.`, soort: 'difftoevoegen' }] });
+    return { opgave: `Bereken met differentialen een benadering van $\\sqrt{${N}}$.`, figuur: diffSchema(), figuurZ: null, ints: [],
+        hints: [...kiesH(`\\sqrt{${N}}`, N), REGEL('Leid $f$ af en vul $x = ' + a + '$ in.', 'diff'), `$\\df(${a}) = f'(${a}) \\cdot (${d})$`, `$f(${a}) + \\df(${a}) = ${k} + (${df.tex()})$`],
+        stappen: [`$f(x) = \\sqrt{x}$, $x = ${a}$, $\\dx = ${N} - ${a} = ${d}$`, `$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\df(${a}) = ${fp.tex()} \\cdot (${d}) = ${df.tex()}$`, `!$\\sqrt{${N}} \\approx ${k} + (${df.tex()}) = ${ben.tex()}$`],
+        hintsB: [kiesH(`\\sqrt{${N}}`, N), ['Leid $f(x) = \\sqrt{x}$ af: $f\'(x) = \\frac{1}{2\\sqrt{x}}$. Vul dan $x = ' + a + '$ in.'], [REGEL('Vermenigvuldig $f\'(a)$ met $\\dx$.', 'diff')], [`Tel $\\df(${a})$ bij $f(${a}) = \\sqrt{${a}} = ${k}$.`]],
+        uitlegB: [[`$f(x) = \\sqrt{x}$, want je zoekt $\\sqrt{${N}}$.`, `$x = ${a}$, want $${a}$ ligt dicht bij $${N}$ en $\\sqrt{${a}} = ${k}$.`, `$\\dx = ${N} - ${a} = ${d}$`], [`$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = \\frac{1}{2 \\cdot ${k}} = ${fp.tex()}$`], [`$\\df(${a}) = ${fp.tex()} \\cdot (${d}) = ${df.tex()}$`], [`$\\sqrt{${N}} \\approx f(${a}) + \\df(${a}) = ${k} + (${df.tex()}) = ${ben.tex()}$`]],
+        B: [kiesD({ f: 'sqrt(x)', x: String(a), dx: String(d), N: String(N) }), dg(FA, fp.txt(), { label: `f'(a) =`, punten: 1, fouten: [{ w: String(k), msg: 'Je gebruikte $f(a)$ in plaats van de afgeleide.', soort: 'fplaats' }] }), dg('Bereken $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(a) =`, punten: 1, fouten: [{ w: fp.txt(), msg: 'Je vergat te vermenigvuldigen met $\\dx$.', soort: 'dxweg' }] }), benD(1)], Z: [benD(2)] };
 });
 
 // ---------- werkvormen ----------
@@ -3732,7 +3803,7 @@ LP.push(
     { id: 'lp8_yas', etappe: 'opp', titel: 'Volgens de y-as', kort: 'horizontale stroken: rechts min links', ontdek: ONTDEK2.yas, B: 'lp_yas_b', Z: ['lp_yas_z', 'lp_yas2_z', 'op_beide'],
         kern: KADER(L`$A = \int_c^d \left(x_{\text{rechts}}(y) - x_{\text{links}}(y)\right)\mathrm{d}y$`) + L`<p>Schrijf elke kromme als $x$ in functie van $y$, bepaal de grenzen in $y$ en trek links af van rechts. Handig als een verticale strook van rand verandert.</p>` + `<div class="figuur">${FIG_KERN_YAS}</div>` },
     { id: 'lp9_diff', etappe: 'diff', titel: 'Differentialen', kort: 'benaderen met de raaklijn', ontdek: ONTDEK2.diff, B: 'lp_diff_b', Z: ['lp_diff_z', 'df_gonio'],
-        kern: KADER(L`$\df(a) = f'(a)\cdot\dx \qquad f(a + \dx) \approx f(a) + \df(a)$`) + L`<p>In plaats van de kromme volg je de <b>raaklijn</b>. Voor een kleine $\dx$ is $\df$ (de raaklijn) bijna gelijk aan $\Df$ (de kromme). Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` + `<div class="figuur">${diffSchema()}</div>` + L`<p>Procentuele afwijking: $\dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$.</p>` },
+        kern: KADER(L`$\df(a) = f'(a)\cdot\dx \qquad f(a + \dx) \approx f(a) + \df(a)$`) + KIES_TH + L`<p>In plaats van de kromme volg je de <b>raaklijn</b>. Voor een kleine $\dx$ is $\df$ (de raaklijn) bijna gelijk aan $\Df$ (de kromme). Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` + `<div class="figuur">${diffSchema()}</div>` + L`<p>Procentuele afwijking: $\dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$.</p>` },
 );
 
 // ########## theorie_opp.js ##########
@@ -3752,7 +3823,7 @@ THEORIE.opp = [
 THEORIE.diff = [
     { titel: 'Differentialen benaderen', gens: ['df_wortel', 'df_wortel3', 'df_macht', 'df_gonio'], html:
         KADER(L`$\df(a) = f'(a)\cdot\dx \qquad f(a + \dx) \approx f(a) + \df(a)$`) + `<div class="figuur">${diffSchema()}</div>`
-        + L`<ol><li>Kies $f$, $a$ en $\dx$ zo dat $f(a)$ en $f'(a)$ mooi zijn.</li><li>Bereken $f'(a)$ en $\df(a) = f'(a)\cdot\dx$.</li><li>Benadering: $f(a) + \df(a)$.</li></ol><p>Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` },
+        + KIES_TH + L`<p><b>Daarna rekenen</b></p><ol><li>Bereken $f'(a)$ en $\df(a) = f'(a)\cdot\dx$.</li><li>Benadering: $f(a) + \df(a)$.</li></ol><p>Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` },
     { titel: 'Afwijking en toepassingen', gens: ['df_afwijking', 'df_inhoud'], html:
         KADER(L`afwijking $= \dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$`)
         + L`<p>Bij een toepassing is $\mathrm{d}V$ of $\mathrm{d}A$ de (bij benadering) verandering van de grootheid. De <b>relatieve</b> verandering is $\frac{\mathrm{d}V}{V}$.</p>` },
@@ -3952,11 +4023,12 @@ const vandaag = () => new Date().toLocaleDateString('nl-BE', { day: 'numeric', m
 // GeoGebra-label: 'grafisch' = grafisch oplossen, 'rekenwerk' = te zwaar om uit het hoofd te rekenen (geen rekenmachine toegelaten)
 const GG_UITLEG = { grafisch: 'los dit grafisch op met GeoGebra', rekenwerk: 'reken dit uit met GeoGebra (geen rekenmachine)' };
 const ggLabel = gg => gg ? `<span class="label gg" title="${esc(GG_UITLEG[gg] || GG_UITLEG.rekenwerk)}">🖩 GeoGebra · ${gg === 'grafisch' ? 'grafisch' : 'rekenwerk'}</span>` : '';
-function labelsHtml(o, metPunten = true) {
+// toets = 'Vraag 3': dan geen titel, niveau of onderdeel, want die verklappen de methode
+function labelsHtml(o, metPunten = true, toets = '') {
     const c = CAT[o.gen.cat];
-    return `<div class="opgave-labels"><span class="opgave-titel">${esc(o.gen.titel)}</span><span class="label n${o.gen.niveau}">${NIVEAU[o.gen.niveau]}</span><span class="label">${esc(c.naam)}</span>${o.delen.some(d => d.gg) ? '<span class="label gg" title="Minstens één deelvraag los je op met GeoGebra">🖩 GeoGebra nodig</span>' : ''}${metPunten ? `<span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>` : ''}</div>`;
+    return `<div class="opgave-labels"><span class="opgave-titel">${esc(toets || o.gen.titel)}</span>${toets ? '' : `<span class="label n${o.gen.niveau}">${NIVEAU[o.gen.niveau]}</span><span class="label">${esc(c.naam)}</span>`}${o.delen.some(d => d.gg) ? '<span class="label gg" title="Minstens één deelvraag los je op met GeoGebra">🖩 GeoGebra nodig</span>' : ''}${metPunten ? `<span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>` : ''}</div>`;
 }
-function opgaveHtml(o, metPunten = true, extra = '') { return `<div class="opgave">${labelsHtml(o, metPunten)}<div class="opgave-tekst">${wis(o.opgave)}</div>${o.figuur ? `<div class="figuur">${o.figuur}</div>` : ''}${extra}</div>`; }
+function opgaveHtml(o, metPunten = true, extra = '', toets = '') { return `<div class="opgave">${labelsHtml(o, metPunten, toets)}<div class="opgave-tekst">${wis(o.opgave)}</div>${o.figuur ? `<div class="figuur">${o.figuur}</div>` : ''}${extra}</div>`; }
 function stappenHtml(o) {
     // dezelfde figuur als bij de opgave niet nog eens in de uitwerking (Tom, 21/12/2026)
     return `<ol class="stappen">${o.stappen.filter(s => !(o.figuur && String(s).slice(1) === o.figuur)).map(s => { s = String(s); const k = s[0] === '!' ? 'kader' : s[0] === '>' ? 'sub' : ''; return `<li class="${k}">${wis(k ? s.slice(1) : s, true)}</li>`; }).join('')}</ol>`;
@@ -3979,14 +4051,16 @@ function feedbackHtml(res) {
 // ---------- feedback van de leerkracht ----------
 const LOF = ['Goed gedaan!', 'Prima!', 'Knap gewerkt!', 'Helemaal juist!', 'Mooi zo!', 'Super!'];
 function lkFoutHtml(d, w, res, opt = {}) {
+    // geen antwoord = geen feedback: 'niet beantwoord' staat al bij het antwoord (Tom, 21/12/2026)
+    if (res.leeg || isLeeg(w)) return opt.slot ? `<p>${opt.slot}</p>` : '';
     const sr = foutSoort(res.soort);
     const stock = !res.soort || res.soort === 'onbekend';
     if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
     let jij = '';
-    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w)}</span></div>`;
+    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
-    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock || (wis(sr.label)) === 'Niet beantwoord' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
+    return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock || res.soort === 'leeg' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock || res.soort === 'leeg' ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
 }
 function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
     const voornaam = naam ? naam.trim().split(/\s+/)[0] : '';
@@ -4017,6 +4091,7 @@ const KIND = v => v.kind ? v.kind : v.getal ? 'getal' : v.lijst ? 'lijst' : v.pu
 const WERKBALK = {
     uitdr: [['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['^', '^'], ['eˣ', 'e^('], ['ln', 'ln('], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['Bgsin', 'Bgsin('], ['Bgtan', 'Bgtan('], ['π', 'pi'], ['(', '('], [')', ')']],
     subst: [['√', 'sqrt('], ['^', '^'], ['/', '/'], ['eˣ', 'e^('], ['ln', 'ln('], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['Bgtan', 'Bgtan('], ['π', 'pi'], ['(', '('], [')', ')']],
+    benader: [['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['^', '^'], ['/', '/'], ['eˣ', 'e^('], ['ln', 'ln('], ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['π', 'pi'], ['°', '°'], ['(', '('], [')', ')']],
     getal: [['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['^', '^'], ['e', 'e'], ['ln', 'ln('], ['π', 'pi'], ['∞', 'inf'], ['(', '('], [')', ')']],
     lijst: [[';', ' ; '], ['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['π', 'pi'], ['ln', 'ln('], ['(', '('], [')', ')']],
     punten: [['( ; )', '( ; )'], [';', ' ; '], ['√', 'sqrt('], ['π', 'pi'], ['e', 'e'], ['ln', 'ln(']],
@@ -4548,7 +4623,7 @@ function verkenControle(x, fouten) {
 // Hulpje: één bouwer geeft een begeleide (<id>_b) en een zelfstandige versie (<id>_z) van dezelfde oefening.
 function lpPaar(id, cat, niveau, titel, bouw) {
     regGen({ id: id + '_b', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgave, figuur: o.figuur, delen: o.B, hintsB: o.hintsB, uitlegB: o.uitlegB, hints: o.hintsB ? o.hintsB.flat() : o.hints, stappen: o.stappen, ints: o.ints }; } });
-    regGen({ id: id + '_z', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgaveZ || o.opgave, figuur: o.figuur, delen: o.Z, hints: o.hints, stappen: o.stappen, ints: o.ints }; } });
+    regGen({ id: id + '_z', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgaveZ || o.opgave, figuur: o.figuurZ === undefined ? o.figuur : o.figuurZ, delen: o.Z, hints: o.hints, stappen: o.stappen, ints: o.ints }; } });
 }
 const LPI = Object.fromEntries(LP.map((s, i) => [s.id, i]));
 const LP_SNELKOPPEL = 3;   // na elke 3 nieuw beheerste stappen een herhaalvraag
@@ -4889,9 +4964,21 @@ function groepVan(g) {
     const lijst = (INST.groepen || {})[g.cat] || [];
     return lijst.find(q => q.gens.includes(g.id)) || { id: g.cat, deel: 1 };
 }
+// Toetsvorm (Tom, 21/12/2026): op een toets staat enkel de vraag. Tussenstappen, invulschema's en zinnen die de methode
+// verklappen vallen weg; de punten van de weggelaten stappen gaan naar wat overblijft.
+// INST.toets = { laatste: [ids waarvan enkel het eindantwoord blijft], delen: { id: [indexen die blijven] }, niet: [ids nooit in een toets], opgave: tekst => tekst }
+function toetsVorm(o) {
+    const T = INST.toets || {}, n = o.delen.length, id = o.gen.id;
+    const blijft = (T.laatste || []).includes(id) ? [n - 1] : (T.delen || {})[id] || o.delen.map((_, i) => i);
+    const los = o.delen.reduce((s, d, i) => s + (blijft.includes(i) ? 0 : d.punten), 0), rein = T.opgave || (t => t);
+    const delen = blijft.map((i, k) => { const d = o.delen[i]; return { ...d, letter: blijft.length > 1 ? 'abcdefgh'[k] : '', punten: d.punten + (k === 0 ? los : 0),
+        vraag: d.toetsVraag || (blijft.length === 1 && n > 1 ? `Geef het eindresultaat${/exact/i.test(d.vraag) ? ' (exact)' : ''}.` : rein(d.vraag)) }; });
+    return { ...o, delen, opgave: rein(o.opgave) };
+}
+const inToets = g => !g.lp && !g.nietToets && !((INST.toets || {}).niet || []).includes(g.id);
 const puntenVan = g => g.ptn || (g.ptn = maakOefening(g, 1).punten);
 function kiesToets(cats, totaal, niveau, seed) {
-    const r = new Rnd(seed), alle = GEN.filter(g => !g.lp && !g.nietToets && cats.includes(g.cat));
+    const r = new Rnd(seed), alle = GEN.filter(g => inToets(g) && cats.includes(g.cat));
     const past = niveau ? alle.filter(g => g.niveau === niveau) : alle, basis = past.length ? past : alle;
     // streefdeel per deelonderwerp: elk onderdeel even zwaar, daarbinnen volgens 'deel'
     const doel = new Map();
@@ -4918,8 +5005,8 @@ function kiesToets(cats, totaal, niveau, seed) {
     const types = [...new Set(goed.flatMap(k => k.lijst))], kop = r.pick(types);
     const gekozen = gewogenKeuze(r, goed.filter(k => k.lijst.includes(kop)), k => Math.exp(-6 * k.afstand));
     const vragen = gekozen.lijst.map(g => {
-        for (let i = 0; i < 40; i++) { try { const o = maakOefening(g, r.int(1, 2147483646)); if (o.punten === puntenVan(g)) return o; } catch (e) { /* andere getallen */ } }
-        return maakOefening(g, 1);
+        for (let i = 0; i < 40; i++) { try { const o = maakOefening(g, r.int(1, 2147483646)); if (o.punten === puntenVan(g)) return toetsVorm(o); } catch (e) { /* andere getallen */ } }
+        return toetsVorm(maakOefening(g, 1));
     });
     vragen.sort((a, b) => CATS.findIndex(c => c.id === a.gen.cat) - CATS.findIndex(c => c.id === b.gen.cat) || a.gen.niveau - b.gen.niveau);
     return vragen;
@@ -4941,7 +5028,7 @@ function renderToets() {
     const t = ST.toets, i = t.huidig, v = t.vragen[i], n = t.vragen.length;
     let s = `<div class="kaart"><div class="balk toets"><button class="terug" data-act="stoptoets">✕ Stoppen</button><h2>Toets · ${esc(catNaam(t.cat))} · op ${t.totaal}</h2><span class="teller">Vraag ${i + 1} van ${n}</span></div>
         <div class="voortgang"><div style="width:${Math.round((i + 1) / n * 100)}%"></div></div><div class="kaart-binnen">`;
-    s += opgaveHtml(v);
+    s += opgaveHtml(v, true, '', `Vraag ${i + 1}`);
     v.delen.forEach((d, di) => { s += deelHtml(d, di, { waarden: t.waarden[i][di] }); });
     s += `<div class="actie-rij"><button class="knop knop-licht" data-act="vorige" ${i === 0 ? 'disabled' : ''}>← Vorige</button><button class="knop knop-donker" data-act="volgendevraag" ${i === n - 1 ? 'disabled' : ''}>Volgende →</button><button class="knop knop-rood" data-act="inleveren">Inleveren</button></div>`;
     s += `<div class="toets-nav">${t.vragen.map((q, qi) => `<button data-act="gaNaar" data-i="${qi}" class="${qi === i ? 'huidig' : ''} ${t.waarden[qi].some(w => !isLeeg(w)) ? 'ingevuld' : ''}" title="vraag ${qi + 1}">${qi + 1}</button>`).join('')}</div>`;
@@ -5134,7 +5221,7 @@ const APPTEST = (() => {
                 fout.push({ a: d.juist[1], b: d.juist[0], f: `${s(d.juist[2])} ${dv}`, _s: 'grensteken' }, { a: d.juist[0], b: d.juist[1], f: `(${s(d.juist[2])} + 0.77) ${dv}` }, { a: d.juist[0], b: `${s(d.juist[1])} + 1`, f: `${s(d.juist[2])} ${dv}`, _s: 'intgrenzen' }, { a: d.juist[0], b: d.juist[1], f: `-${s(d.juist[2])} ${dv}`, _s: d.tegenSoort || 'grensteken' });
                 break;
             }
-            case 'subst': case 'pi': { const v = TYPES[d.type].varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
+            case 'subst': case 'pi': case 'benader': { const v = TYPES[d.type].varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
             case 'tekens': {
                 const w = TYPES.tekens.invoer(d), omgekeerd = Object.fromEntries(Object.entries(w).map(([k, t]) => [k, t === '+' ? '-' : '+']));
                 fout.push({ ...w, t0: w.t0 === '+' ? '-' : '+', _s: 'tekentabel' });
@@ -5188,6 +5275,8 @@ const APPTEST = (() => {
                     const v = simpson(I.f, getalVan(I.a), getalVan(I.b)), w = getalVan(I.w);
                     if (!(Math.abs(v - w) <= (I.tol || 1e-5) * Math.max(1, Math.abs(w)))) meld('integraal klopt niet', `${I.f} van ${I.a} tot ${I.b}: ${v} i.p.v. ${w}`);
                 });
+                // vaste regel (Tom, 21/12/2026): een leeg antwoord krijgt nooit een feedbackblok, enkel 'niet beantwoord'
+                if (k === 1) { const leeg = { ok: false, score: 0, msg: 'Niet beantwoord.', soort: 'leeg', leeg: true }, h = vraagBlokken(o, 'Vraag 1', o.delen.map(d => ({ d, w: {}, res: leeg }))).map(b => b.html).join(''); if (/class="(leerkracht|fb|feedback)/.test(h) || h.includes('Niet beantwoord.')) meld('leeg antwoord', 'er staat toch feedback bij'); }
                 o.delen.forEach((d, j) => {
                     const proef = (w, moet, wat) => {
                         const { _s, ...ww } = w; let r;
@@ -5207,6 +5296,9 @@ const APPTEST = (() => {
                         PRIM.doms(d).flatMap(PRIM.punten).forEach(x => { const a = afg(F, x), b = Ex.waarde(f, { x }); if (!(Math.abs(a - b) <= 1e-4 * Math.max(1, Math.abs(b)))) meld('primitieve klopt niet', d.f + ' → ' + d.juist); });
                     }
                 });
+                if (inToets(g)) {   // de toetsvorm: zelfde punten, geen invulschema's
+                    try { const t = toetsVorm(o); wis(t.opgave); t.delen.forEach(d => wis(d.vraag)); if (Math.abs(t.delen.reduce((s, d) => s + d.punten, 0) - o.punten) > 1e-9) meld('toets', 'punten kloppen niet'); if (INST.toets && !(INST.toets.blok || []).includes(g.cat) && t.delen.some(d => ['subst', 'pi', 'benader', 'tekens'].includes(d.type))) meld('toets', 'nog een invulschema'); } catch (e) { meld('toets', e.message); }
+                }
                 if (INST.controle) { try { INST.controle(o, meld); } catch (e) { meld('app-controle', e.message); } }
             }
             if (tellers[g.id].size < Math.min(8, n)) fouten.push([g.id, '', 'te weinig variatie', tellers[g.id].size]);
