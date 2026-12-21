@@ -110,6 +110,9 @@
     .cat:hover { border-color: #94a3b8; }
     .cat.aan { border-color: var(--blauw); background: var(--blauw-licht); }
     .cat .ico { flex: none; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 800; color: #fff; font-family: "Times New Roman", serif; font-style: italic; }
+    .ico-int { position: relative; display: block; width: 30px; height: 36px; font-size: 1.75rem; line-height: 36px; font-weight: 400; text-align: left; padding-left: 5px; }
+    .ico-int sup, .ico-int sub { position: absolute; font-size: .8rem; line-height: 1; font-weight: 700; }
+    .ico-int sup { top: 1px; left: 20px; } .ico-int sub { bottom: 1px; left: 14px; }
     .cat b { display: block; font-size: .98rem; }
     .cat small { display: block; color: var(--zacht); font-size: .8rem; margin-top: 2px; }
     .cat .so { display: inline-block; font-size: .7rem; font-weight: 800; color: #475569; background: #f1f5f9; border-radius: 6px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; font-style: normal; }
@@ -366,6 +369,11 @@
     @media (max-width: 680px) { .stel-pi { gap: 6px 10px; padding-left: 8px; } .stel-pi .vak-uv, .stel-pi .vak-g { grid-column: 1 / -1; } .stel-pi .invoer { padding: 8px 6px; } }
     .stel-toon { border-left: 4px solid #5eead4; background: #f0fdfa; padding: 8px 14px; margin: 6px 0; border-radius: 0 10px 10px 0; line-height: 2.1; overflow-x: auto; }
     .stel-toon b { color: #0f766e; } .stel-gr { margin-top: 4px; border-top: 1px dashed #99f6e4; padding-top: 4px; }
+    /* het vakje met de fout: rood = klopt niet, geel = niet leesbaar of leeg */
+    .invoer.fout-vak, .invoer.fout-vak:focus { border-color: #e11d48; background: #fff1f2; box-shadow: 0 0 0 3px #fecdd3; }
+    .invoer.lees-vak, .invoer.lees-vak:focus { border-color: #d97706; background: #fffbeb; box-shadow: 0 0 0 3px #fde68a; }
+    .stel-in:has(.fout-vak)::after { content: '✖'; color: #e11d48; font-weight: 800; } .stel-in:has(.lees-vak)::after { content: '⚠'; color: #b45309; font-weight: 800; }
+    .tkn.fout-vak, .tk-teken.fout-vak { box-shadow: 0 0 0 3px #fb7185; border-radius: 8px; } .tk-teken.fout-vak { padding: 0 7px; } .tkn.lees-vak { box-shadow: 0 0 0 3px #fcd34d; }
     .duo-lijn { margin: 8px 0; overflow-x: auto; overflow-y: hidden; }
     .lk-omcirkeld.lk-blok { border-radius: 14px; transform: none; padding: 10px 16px; }
 </style>
@@ -422,7 +430,7 @@ const INST = {
     maxGetal: { lp: 40, 1: 40, 2: 80, 3: 130 }, // grootste getal in opgave en uitwerking (Tom, 19/12/2026: leerpad = klein rekenwerk)
     mix: { 1: 0.15, 2: 0.40, 3: 0.45 },         // aandeel per niveau bij "gemengd"
     onderdelen: [
-        { id: 'geor', so: 'SO 1', naam: 'Georiënteerde oppervlakte en eigenschappen', kort: 'grafisch berekenen, teken verklaren, onder- en bovensom, herleiden tot één integraal', ico: '∫', kleur: '#2563eb' },
+        { id: 'geor', so: 'SO 1', naam: 'Georiënteerde oppervlakte en eigenschappen', kort: 'grafisch berekenen, teken verklaren, onder- en bovensom, herleiden tot één integraal', ico: '<span class="ico-int">∫<sup>b</sup><sub>a</sub></span>', kleur: '#2563eb' },
         { id: 'hoofd', so: 'SO 1', naam: 'Primitieven, hoofdstelling en gemiddelde waarde', kort: 'primitieven met + c, bepaalde integraal, parameter, gemiddelde waarde, limiet met een integraal', ico: 'F', kleur: '#7c3aed' },
         { id: 'opp', naam: 'Ware oppervlakte', so: 'SO 2', kort: 'tekentabel van f, tussen twee grafieken, volgens de y-as', ico: 'A', kleur: '#0d9488' },
         { id: 'diff', naam: 'Differentialen', so: 'SO 2', kort: 'benaderen met df, procentuele afwijking, toepassingen', ico: 'd', kleur: '#d97706' },
@@ -710,7 +718,7 @@ const Ex = (() => {
     const NAAM_TXT = { bgsin: 'Bgsin', bgcos: 'Bgcos', bgtan: 'Bgtan', bgcot: 'Bgcot' };
     const naamTxt = n => NAAM_TXT[n] || n;
 
-    class LeesFout extends Error { constructor(m, onvolledig) { super(m); this.leesfout = true; this.onvolledig = !!onvolledig; } }
+    class LeesFout extends Error { constructor(m, onvolledig, vak) { super(m); this.leesfout = true; this.onvolledig = !!onvolledig; if (vak) this.vak = vak; } }
 
     function voorbereid(invoer) {
         // n-demachtswortel zoals op papier: ³√(x), ∛x → ((x)^(1/3)) (zie wortel.js; tex toont het weer als wortel)
@@ -989,6 +997,20 @@ const tx = s => Ex.texVan(s);
 // ########## nakijken.js ##########
 const OK = (msg = 'Juist!', extra = {}) => Object.assign({ ok: true, msg }, extra);
 const NOK = (msg, extra = {}) => Object.assign({ ok: false, msg }, extra);
+// ---------- nakijken + weten in welk invulvak de fout zit (Tom, 21/12/2026) ----------
+// Altijd nakijk(d, w) gebruiken, nooit rechtstreeks TYPES[..].controleer.
+// Fout antwoord: res.vak = de foute vakjes (elk type met meer vakjes geeft ze zelf mee aan NOK).
+// Leesfout: e.vak = het vakje dat het laatst gelezen werd, tenzij de leesfout zelf zegt welke vakjes het zijn.
+function nakijk(d, w) {
+    let laatst = null;
+    const spoor = new Proxy(w, { get: (o, k) => { if (typeof k === 'string') laatst = k; return o[k]; } });
+    try { return TYPES[d.type].controleer(d, spoor); }
+    catch (e) { if (e.leesfout && !e.vak && laatst) e.vak = [laatst]; throw e; }
+}
+// zelfde, voor een vakje dat via een kopie gelezen wordt
+const inVak = (k, fn) => { try { return fn(); } catch (e) { if (e.leesfout && !e.vak) e.vak = [k]; throw e; } };
+// een foute plaats in een getoond antwoord rood kleuren
+const roodTex = (rood, k, t) => (rood && rood.includes(k) ? `\\textcolor{#be123c}{${t}}` : t);
 const naGelijk = s => { s = String(s == null ? '' : s); const i = s.lastIndexOf('='); return i >= 0 ? s.slice(i + 1) : s; };
 function aantalDec(str) { const m = String(str).match(/\d[.,](\d+)/g); return m ? Math.max(...m.map(x => x.split(/[.,]/)[1].length)) : 0; }
 
@@ -1315,15 +1337,15 @@ TYPES.punt = {
     controleer(d, w) {
         const gx = leesGetal(w.px, false), gy = leesGetal(w.py, false);
         const sx = getalStatus(gx, d.juist[0], d), sy = getalStatus(gy, d.juist[1], d);
-        const goed = s => s === 'exact' || s === 'afgerond';
+        const goed = s => s === 'exact' || s === 'afgerond', mis = [...(goed(sx) ? [] : ['px']), ...(goed(sy) ? [] : ['py'])];
         if (goed(sx) && goed(sy)) return OK();
-        if ((sx === 'benaderd' || goed(sx)) && (sy === 'benaderd' || goed(sy))) return NOK('Je afgeronde waarden kloppen, maar hier wordt de exacte coördinaat gevraagd.', { soort: 'exact', score: d.punten / 2 });
-        for (const f of d.fouten || []) if (getalStatus(gx, f.v[0], d) && getalStatus(gy, f.v[1], d)) return NOK(f.msg, { soort: f.soort || 'onbekend' });
-        if (getalStatus(gx, d.juist[1], d) && getalStatus(gy, d.juist[0], d)) return NOK('Je verwisselde de $x$- en de $y$-coördinaat.', { soort: 'coordinaat', score: d.punten / 2 });
-        if (goed(sx)) return NOK(d.tipY || 'De $x$-coördinaat klopt, de $y$-coördinaat niet. Vul de $x$-waarde in in het voorschrift van $f$.', { soort: 'functiewaarde', score: d.punten / 2 });
-        return NOK(d.tip || 'De $x$-coördinaat klopt niet.', { soort: d.soort || 'onbekend' });
+        if ((sx === 'benaderd' || goed(sx)) && (sy === 'benaderd' || goed(sy))) return NOK('Je afgeronde waarden kloppen, maar hier wordt de exacte coördinaat gevraagd.', { vak: mis, soort: 'exact', score: d.punten / 2 });
+        for (const f of d.fouten || []) if (getalStatus(gx, f.v[0], d) && getalStatus(gy, f.v[1], d)) return NOK(f.msg, { vak: mis, soort: f.soort || 'onbekend' });
+        if (getalStatus(gx, d.juist[1], d) && getalStatus(gy, d.juist[0], d)) return NOK('Je verwisselde de $x$- en de $y$-coördinaat.', { vak: mis, soort: 'coordinaat', score: d.punten / 2 });
+        if (goed(sx)) return NOK(d.tipY || 'De $x$-coördinaat klopt, de $y$-coördinaat niet. Vul de $x$-waarde in in het voorschrift van $f$.', { vak: mis, soort: 'functiewaarde', score: d.punten / 2 });
+        return NOK(d.tip || 'De $x$-coördinaat klopt niet.', { vak: mis, soort: d.soort || 'onbekend' });
     },
-    toon: (d, w) => puntTex(d.naam, leesGetal(w.px, false).tex, leesGetal(w.py, false).tex),
+    toon: (d, w, rood) => puntTex(d.naam, roodTex(rood, 'px', leesGetal(w.px, false).tex), roodTex(rood, 'py', leesGetal(w.py, false).tex)),
     invoer: d => ({ px: d.txt[0], py: d.txt[1] }),
 };
 
@@ -1501,6 +1523,34 @@ function intTex(a, b, f, v = 'x') { return L`\int_{${a}}^{${b}} ` + (moetHaak(f)
 // hetzelfde, vertrekkend van invoernotatie
 const intT = (a, b, f, v = 'x') => intTex(tx(String(a)), tx(String(b)), tx(f), v);
 const onbT = (f, v = 'x') => L`\int ` + (moetHaak(tx(f)) ? L`\left(${tx(f)}\right)` : tx(f)) + L`\,\mathrm{d}${v}`;
+// ---------- getal vóór de integraal (Tom, 21/12/2026) ----------
+// '-(1/3)(2x + 4) cos(3x)' → { k: -1/3, rest: '(2x + 4) \\cdot \\cos(3x)' }; rest = null als alles een getal is. Een som blijft staan.
+const getalUit = (f, v = 'x') => getalUitBoom(Ex.ontleed(String(f), { vars: [v], vrij: true }));
+function getalUitBoom(boom) {
+    const EEN = { t: 'num', v: 1 }, is1 = n => n.t === 'num' && n.v === 1;
+    const uit = n => {
+        if (n.t === 'num' && Number.isInteger(n.v)) return { k: F(n.v), n: EEN };
+        if (n.t === 'neg') { const q = uit(n.a); return { k: q.k.neg(), n: q.n }; }
+        if (n.t === 'mul') { const p = uit(n.a), q = uit(n.b); return { k: p.k.maal(q.k), n: is1(p.n) ? q.n : is1(q.n) ? p.n : { ...n, a: p.n, b: q.n } }; }
+        if (n.t === 'div') { const p = uit(n.a), q = uit(n.b); return q.k.nul ? { k: F(1), n } : { k: p.k.deel(q.k), n: is1(q.n) ? p.n : { ...n, a: p.n, b: q.n } }; }
+        return { k: F(1), n };
+    };
+    const q = uit(boom); return { k: q.k, rest: is1(q.n) ? null : Ex.tex(q.n), n: q.n };
+}
+const kaleInt = (t, v = 'x', gr = '') => `\\int${gr} ${moetHaak(t) ? `\\left(${t}\\right)` : t}\\,\\mathrm{d}${v}`;
+// een getal vóór iets: 1 → '', -1 → '-', 1/3 → '\\frac{1}{3}'
+const voorT = k => (k.gelijk(1) ? '' : k.gelijk(-1) ? '-' : k.tex());
+const plusMin = k => (k.n < 0 ? '- ' : '+ ') + voorT(k.abs());
+// de integraal van f met het getal ervoor, of null als er niets naar voren te halen valt
+function intVoorop(f, v = 'x', gr = '') { const q = getalUit(f, v); return q.k.gelijk(1) || q.rest === null ? null : voorT(q.k) + kaleInt(q.rest, v, gr); }
+// een som van termen: elke integraal apart, met het getal ervoor ('1 + 3/(x^2 + 4)' → ∫dx + 3∫…); null als geen enkele term een getal heeft
+function intApart(som, v = 'x') {
+    const T = [], loop = (n, s) => { if (n.t === 'add' || n.t === 'sub') { loop(n.a, s); loop(n.b, n.t === 'add' ? s : -s); } else T.push([n, s]); };
+    loop(Ex.ontleed(som, { vars: [v], vrij: true }), 1);
+    const Q = T.map(([n, s]) => { const q = getalUitBoom(n); return { k: s < 0 ? q.k.neg() : q.k, rest: q.rest }; });
+    if (Q.length < 2 || Q.every(q => q.k.gelijk(1))) return null;
+    return Q.map((q, i) => { const t = q.rest === null ? `\\int \\mathrm{d}${v}` : kaleInt(q.rest, v); return i ? plusMin(q.k) + t : voorT(q.k) + t; }).join(' ');
+}
 // Toms notatie: [F(x)] van a tot b, en [(…) − (…)]
 const vakT = (F, a, b) => L`\left[${tx(F)}\right]_{${tx(String(a))}}^{${tx(String(b))}}`;
 const invul = (Fb, Fa) => L`\left[\left(${Fb}\right) - \left(${Fa}\right)\right]`;
@@ -1614,35 +1664,36 @@ TYPES.integraal = {
         const q = DV.lees(w.f, v), r = TYPES.integraal.kern(d, { ...w, f: q.kern });
         if (q.st === 'ja') return r;
         const zin = q.st === 'andere' ? DV.andere(q, v) + L` Je integreert naar $${v}$.` : L`$\mathrm{d}${v}$ ontbreekt achter de functie. Die hoort bij het integraalteken en zegt naar welke letter je integreert.`;
-        return r.ok ? NOK('De grenzen en de functie kloppen. ' + zin, { soort: 'dxint', score: Math.max(0, d.punten - 0.5) }) : { ...r, msg: r.msg + ' En ook: ' + zin };
+        return r.ok ? NOK('De grenzen en de functie kloppen. ' + zin, { vak: ['f'], soort: 'dxint', score: Math.max(0, d.punten - 0.5) }) : { ...r, vak: [...new Set([...(r.vak || []), 'f'])], msg: r.msg + ' En ook: ' + zin };
     },
     kern(d, w) {
         const v = d.v || 'x', leeg = k => !String(w[k] || '').trim();
-        const mist = [['a', 'de ondergrens'], ['b', 'de bovengrens'], ['f', 'de functie']].filter(([k]) => leeg(k)).map(x => x[1]);
-        if (mist.length && !TOETSMODUS) throw new LeesFout('Vul ook ' + mist.join(' en ') + ' in.');
-        const gr = (k, j) => !leeg(k) && getalStatus(leesGetal(w[k], false), j, {}) === 'exact';
+        const mist = [['a', 'de ondergrens'], ['b', 'de bovengrens'], ['f', 'de functie']].filter(([k]) => leeg(k));
+        if (mist.length && !TOETSMODUS) throw new LeesFout('Vul ook ' + mist.map(x => x[1]).join(' en ') + ' in.', false, mist.map(x => x[0]));
+        const gr = (k, j) => !leeg(k) && getalStatus(inVak(k, () => leesGetal(w[k], false)), j, {}) === 'exact';
         const [a, b, f] = d.juist, A = leesGetal(a, false).v, B = leesGetal(b, false).v;
         const nj = Ex.ontleed(f, { vars: [v] }), envs = envsVan({ vars: [v], dom: d.dom });
-        const nu = leeg('f') ? null : Ex.ontleed(w.f, { vars: [v] });
+        const nu = leeg('f') ? null : inVak('f', () => Ex.ontleed(w.f, { vars: [v] }));
         const is = n => !!nu && vergelijk(nu, n, envs).gelijk, tegen = { t: 'neg', a: nj };
         const om = gr('a', B) && gr('b', A) && A !== B;
         if (gr('a', A) && gr('b', B) && is(nj)) return OK();
         if (om && is(tegen)) return OK('Juist! Je wisselde de grenzen om én veranderde het teken van de functie: dat is gelijkwaardig.');
         const goed = [gr('a', A), gr('b', B), is(nj)].filter(Boolean).length, score = Math.floor(2 * goed / 3) / 2 * d.punten;
-        if (om && is(nj)) return NOK('De grenzen staan omgekeerd. Als je grenzen omwisselt, verandert het teken van de integraal.', { soort: 'grensteken', score });
+        const vak = [...(gr('a', A) ? [] : ['a']), ...(gr('b', B) ? [] : ['b']), ...(is(nj) ? [] : ['f'])];
+        if (om && is(nj)) return NOK('De grenzen staan omgekeerd. Als je grenzen omwisselt, verandert het teken van de integraal.', { vak, soort: 'grensteken', score });
         if (gr('a', A) && gr('b', B)) {
-            if (!nu) return NOK('De grenzen kloppen, maar de functie ontbreekt.', { soort: 'leeg', score });
-            if (is(tegen)) return NOK(d.tegenMsg || 'De grenzen kloppen, maar het teken van de functie niet.', { soort: d.tegenSoort || 'grensteken', score });
-            for (const q of d.fouten || []) if (is(Ex.ontleed(q.w, { vars: [v] }))) return NOK(q.msg, { soort: q.soort || 'onbekend', score });
-            return NOK('De grenzen kloppen, maar de functie niet.', { soort: d.soort || 'integrand', score });
+            if (!nu) return NOK('De grenzen kloppen, maar de functie ontbreekt.', { vak, soort: 'leeg', score });
+            if (is(tegen)) return NOK(d.tegenMsg || 'De grenzen kloppen, maar het teken van de functie niet.', { vak, soort: d.tegenSoort || 'grensteken', score });
+            for (const q of d.fouten || []) if (is(Ex.ontleed(q.w, { vars: [v] }))) return NOK(q.msg, { vak, soort: q.soort || 'onbekend', score });
+            return NOK('De grenzen kloppen, maar de functie niet.', { vak, soort: d.soort || 'integrand', score });
         }
-        if (is(nj)) return NOK('De functie klopt, maar de grenzen niet.', { soort: 'intgrenzen', score });
-        return NOK(d.tip || 'De grenzen en de functie kloppen nog niet.', { soort: d.soort || 'integrand', score });
+        if (is(nj)) return NOK('De functie klopt, maar de grenzen niet.', { vak, soort: 'intgrenzen', score });
+        return NOK(d.tip || 'De grenzen en de functie kloppen nog niet.', { vak, soort: d.soort || 'integrand', score });
     },
-    toon(d, w) {
-        const t = (k, o) => String(w[k] || '').trim() ? Ex.tex(Ex.ontleed(w[k], o)) : '?';
+    toon(d, w, rood) {
+        const t = (k, o) => roodTex(rood, k, String(w[k] || '').trim() ? Ex.tex(Ex.ontleed(w[k], o)) : '?');
         const v = d.v || 'x', q = DV.splits(w.f || '', v);
-        return L`\displaystyle \int_{${t('a', { vars: [], inf: true })}}^{${t('b', { vars: [], inf: true })}} ` + (q.kern ? DV.tex(q, Ex.tex(Ex.ontleed(q.kern, { vars: [v] })), blokHaak) : '?');
+        return L`\displaystyle \int_{${t('a', { vars: [], inf: true })}}^{${t('b', { vars: [], inf: true })}} ` + roodTex(rood, 'f', q.kern ? DV.tex(q, Ex.tex(Ex.ontleed(q.kern, { vars: [v] })), blokHaak) : '?');
     },
     invoer: d => ({ a: d.juist[0], b: d.juist[1], f: DV.met(d.juist[2], d.v || 'x') }),
 };
@@ -1655,19 +1706,21 @@ TYPES.tabel = {
     controleer(d, w) {
         const n = d.xs.length, vakjes = [...d.xs.map((_, i) => 'x' + i), ...d.ys.map((_, i) => 'y' + i)];
         const leeg = vakjes.filter(k => !String(w[k] || '').trim());
-        if (leeg.length && !TOETSMODUS) throw new LeesFout(leeg.length === 1 ? 'Er is nog één vakje leeg.' : `Er zijn nog ${leeg.length} vakjes leeg.`);
+        if (leeg.length && !TOETSMODUS) throw new LeesFout(leeg.length === 1 ? 'Er is nog één vakje leeg.' : `Er zijn nog ${leeg.length} vakjes leeg.`, false, leeg);
         const zelfde = (k, t) => !!String(w[k] || '').trim() && getalStatus(leesGetal(w[k], false), leesGetal(t, false).v, {}) === 'exact';
         const jx = d.xs.map((t, i) => zelfde('x' + i, t)), jy = d.ys.map((t, i) => zelfde('y' + i, t));
+        // zolang een x-waarde fout is, markeren we enkel de x-rij: de functiewaarden volgen eruit
+        const fx = jx.flatMap((q, i) => (q ? [] : ['x' + i])), vak = fx.length ? fx : jy.flatMap((q, i) => (q ? [] : ['y' + i]));
         const tel = jx.filter(Boolean).length + jy.filter(Boolean).length;
         if (tel === 2 * n) return OK();
-        if (d.andereX && d.andereX.every((t, i) => zelfde('x' + i, t))) return NOK(d.andereMsg, { soort: 'linksrechts', score: 0 });
+        if (d.andereX && d.andereX.every((t, i) => zelfde('x' + i, t))) return NOK(d.andereMsg, { vak, soort: 'linksrechts', score: 0 });
         const score = Math.floor(tel / n) / 2 * d.punten;
-        if (jx.every(Boolean)) { const f = jy.filter(q => !q).length; return NOK(`De $x$-waarden kloppen, maar ${f === 1 ? 'één functiewaarde klopt' : f + ' functiewaarden kloppen'} niet (kolom ${jy.map((q, i) => q ? 0 : i + 1).filter(Boolean).join(', ')}).`, { soort: 'functiewaarde', score }); }
-        return NOK('De $x$-waarden kloppen nog niet. Deel het interval in stukken met breedte $\\Delta x$.', { soort: 'verdeling', score });
+        if (jx.every(Boolean)) { const f = jy.filter(q => !q).length; return NOK(`De $x$-waarden kloppen, maar ${f === 1 ? 'één functiewaarde klopt' : f + ' functiewaarden kloppen'} niet (kolom ${jy.map((q, i) => q ? 0 : i + 1).filter(Boolean).join(', ')}).`, { vak, soort: 'functiewaarde', score }); }
+        return NOK('De $x$-waarden kloppen nog niet. Deel het interval in stukken met breedte $\\Delta x$.', { vak, soort: 'verdeling', score });
     },
     toon: () => null,
-    toonHtml(d, w) {
-        const t = k => { const s = String(w[k] || '').trim(); return s ? Ex.tex(Ex.ontleed(s, { vars: [] })) : L`\ldots`; };
+    toonHtml(d, w, rood) {
+        const t = k => { const s = String(w[k] || '').trim(); return roodTex(rood, k, s ? Ex.tex(Ex.ontleed(s, { vars: [] })) : L`\ldots`); };
         return tabelHtml(d.kop, d.xs.map((_, i) => t('x' + i)), d.ys.map((_, i) => t('y' + i)));
     },
     invoer: d => Object.fromEntries([...d.xs.map((t, i) => ['x' + i, t]), ...d.ys.map((t, i) => ['y' + i, t])]),
@@ -1700,11 +1753,12 @@ const BLOK = {
     lees(k, s, V) { const o = V[k]; s = naGelijk(s); return o.diff ? Ex.ontleed(BLOK.diff(s, o.diff), { vars: ['x', 'd'] }) : Ex.ontleed(o.na ? DV.lees(s, o.na).kern : o.vars.includes('x') ? BLOK.geenD(k, s, V) : s, { vars: o.vars }); },
     tex(k, s, V) { const o = V[k]; if (o.na) { const r = DV.splits(s, o.na); return DV.tex(r, Ex.tex(Ex.ontleed(r.kern, { vars: o.vars })), o.haak ? blokHaak : duHaak); } const t = Ex.tex(BLOK.lees(k, s, V)); return o.diff ? BLOK.dTex(t, o.diff) : t; },
     // één beoordeling toevoegen; een vergeten dx maakt het vakje fout, met eigen uitleg
-    zet(uit, V, w, k, ok, msg, soort) {
+    // volg = dit vakje is enkel fout door een eerder fout vakje: niet markeren
+    zet(uit, V, w, k, ok, msg, soort, volg = false) {
         const o = V[k], r = o.na && String(w[k] || '').trim() ? DV.splits(w[k], o.na) : null;
-        if (!r || r.st === 'ja') return uit.push({ naam: o.naam, ok, msg, soort });
+        if (!r || r.st === 'ja') return uit.push({ k, naam: o.naam, ok, msg, soort, volg });
         const zin = r.st === 'andere' ? DV.andere(r, o.na) : o.mist(Ex.tex(Ex.ontleed(r.kern, { vars: o.vars })));
-        uit.push({ naam: o.naam, ok: false, mist: true, msg: ok ? zin : msg + ` En ook: er ontbreekt $\\mathrm{d}${o.na}$.`, soort: ok ? 'dxmist' : soort });
+        uit.push({ k, naam: o.naam, ok: false, mist: true, msg: ok ? zin : msg + ` En ook: er ontbreekt $\\mathrm{d}${o.na}$.`, soort: ok ? 'dxmist' : soort });
     },
     punten: d => PRIM.doms(d).flatMap(PRIM.punten),
     afg: (n, xs) => xs.map(x => { const h = 1e-5 * Math.max(1, Math.abs(x)); return (Ex.waarde(n, { x: x + h }) - Ex.waarde(n, { x: x - h })) / (2 * h); }),
@@ -1714,14 +1768,21 @@ const BLOK = {
     verhouding(p, q) { const r = p.map((y, i) => (Math.abs(q[i]) > 1e-7 ? y / q[i] : null)).filter(y => y !== null); return r.length >= 4 && r.every(y => Number.isFinite(y) && Math.abs(y - r[0]) <= 1e-4 * Math.max(1, Math.abs(r[0]))) && Math.abs(r[0]) > 1e-7 ? r[0] : null; },
     // p = m·q + n met m ≠ 0? geeft m, anders null
     affien(p, q) { let i = 0, j = 0; q.forEach((y, k) => { if (y < q[i]) i = k; if (y > q[j]) j = k; }); const m = (p[j] - p[i]) / (q[j] - q[i]); return Number.isFinite(m) && Math.abs(m) > 1e-9 && BLOK.zelfde(p, q.map(y => p[i] + m * (y - q[i]))) ? m : null; },
-    leeg(w, vak, V) { const l = vak.filter(k => !String(w[k] || '').trim()); if (l.length && !TOETSMODUS) throw new LeesFout('Vul ook ' + l.map(k => V[k].wat).join(' en ') + ' in.'); return l; },
-    // de beoordelingen per vakje samenvoegen
-    besluit(d, uit) {
+    leeg(w, vak, V) { const l = vak.filter(k => !String(w[k] || '').trim()); if (l.length && !TOETSMODUS) throw new LeesFout('Vul ook ' + l.map(k => V[k].wat).join(' en ') + ' in.', false, l); return l; },
+    // staat in vakje k precies wat in de sleutel staat? (dan komt de fout van een eerder vakje)
+    alsSleutel(d, w, V, xs, uw) {
+        const J = TYPES[d.type].invoer(d), op = (k, s) => { const n = BLOK.lees(k, s, V); return xs.map((x, i) => Ex.waarde(n, { x, u: uw[i], d: 1 })); };
+        return k => { try { return BLOK.zelfde(op(k, w[k]), op(k, J[k])); } catch (e) { return false; } };
+    },
+    // de beoordelingen per vakje samenvoegen; vak = de vakjes die gemarkeerd worden
+    besluit(d, uit, sleutel = () => false) {
         const goed = uit.filter(r => r.ok).length, i = uit.findIndex(r => !r.ok);
         if (i < 0) return OK();
         const ok = uit.slice(0, i).map(r => `$${r.naam}$`);
+        const mis = uit.filter((r, j) => !r.ok && (j === i || r.mist || !(r.volg || sleutel(r.k)))), nm = r => (r.naam === 'I' ? 'de integraal' : `$${r.naam}$`), en = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' : '') + l[l.length - 1];
+        const nog = mis.filter((r, j) => j > 0 && !r.mist && r.soort !== 'leeg').map(nm);
         const ook = uit.filter((r, j) => j > i && r.mist).map(r => (r.naam === 'I' ? 'de integraal' : `$${r.naam}$`));
-        return NOK((ok.length ? `${ok.length > 1 ? ok.slice(0, -1).join(', ') + ' en ' + ok[ok.length - 1] + ' kloppen' : ok[0] + ' klopt'}. ` : '') + uit[i].msg + (ook.length ? ` Ook bij ${ook.join(' en ')} ontbreekt de differentiaal.` : ''), { soort: uit[i].soort, score: Math.floor(2 * goed / uit.length) / 2 * d.punten });
+        return NOK((ok.length ? `${ok.length > 1 ? ok.slice(0, -1).join(', ') + ' en ' + ok[ok.length - 1] + ' kloppen' : ok[0] + ' klopt'}. ` : '') + uit[i].msg + (ook.length ? ` Ook bij ${ook.join(' en ')} ontbreekt de differentiaal.` : '') + (nog.length ? ` Ook ${en(nog)} ${nog.length > 1 ? 'kloppen' : 'klopt'} nog niet.` : ''), { vak: mis.flatMap(r => r.vakjes || [r.k]), soort: uit[i].soort, score: Math.floor(2 * goed / uit.length) / 2 * d.punten });
     },
 };
 
@@ -1741,7 +1802,7 @@ TYPES.subst = {
     velden: d => [{ soort: 'blok', klas: 'stel-rij', balk: 'subst', kop: d.vak.includes('u') ? 'Stel' : '', cellen: subVakjes(d).map(k => ({ k, ...SUBV[k], ...(k === 'g' && d.naam ? { label: SUBV.g.label.replace('I', d.naam) } : k === 'ua' ? { label: subGrens(tx(d.a)), smal: true, voor: 'Grenzen aanpassen:' } : k === 'ub' ? { label: subGrens(tx(d.b)), smal: true } : {}) })) }],
     controleer(d, w) {
         const vak = subVakjes(d), leeg = BLOK.leeg(w, vak, SUBV), xs = BLOK.punten(d), X = { vars: ['x'] }, W = t => BLOK.w(Ex.ontleed(t, X), xs), uit = [];
-        const zet = (k, ok, msg, soort) => BLOK.zet(uit, SUBV, w, k, ok, msg, soort);
+        const zet = (k, ok, msg, soort, volg) => BLOK.zet(uit, SUBV, w, k, ok, msg, soort, volg);
         // vakje dat niet gevraagd wordt of (in een toets) leeg is
         const mist = k => { if (leeg.includes(k)) { zet(k, false, 'Een vakje is nog leeg.', 'leeg'); return true; } return !vak.includes(k); };
         const jw = W(d.u), f0 = W(d.f);
@@ -1770,20 +1831,21 @@ TYPES.subst = {
             else zet('dx', BLOK.zelfde(e, omg) && BLOK.zelfde(t, omg.map(q => 2 * q)), BLOK.zelfde(e, Du) ? 'Je vermenigvuldigde. Je moet delen: uit $\\mathrm{d}u = u\'\\,\\mathrm{d}x$ volgt $\\mathrm{d}x = \\frac{\\mathrm{d}u}{u\'}$.' : 'Zonder $\\mathrm{d}x$ af uit $\\mathrm{d}u = u\'\\,\\mathrm{d}x$: deel door $u\'$.', 'dxafzonderen');
         }
         if (vak.includes('ua')) {
-            if (leeg.includes('ua') || leeg.includes('ub')) zet('ua', false, 'Pas allebei de grenzen aan.', 'leeg');
+            if (leeg.includes('ua') || leeg.includes('ub')) { zet('ua', false, 'Pas allebei de grenzen aan.', 'leeg'); uit[uit.length - 1].vakjes = ['ua', 'ub'].filter(k => leeg.includes(k)); }
             else {
                 const A = leesGetal(d.a, false).v, B = leesGetal(d.b, false).v, a = leesGetal(w.ua).v, b = leesGetal(w.ub).v, op = x => Ex.waarde(nU, { x }), is = (p, q) => Math.abs(p - q) < 1e-9 * Math.max(1, Math.abs(q));
                 const oud = is(a, A) && is(b, B);
-                zet('ua', is(a, op(A)) && is(b, op(B)), oud ? 'Dit zijn nog de grenzen van $x$. Vul ze in in $u$: zo vind je de grenzen van $u$.' : is(a, op(B)) && is(b, op(A)) ? 'De grenzen staan omgewisseld. Wat onderaan stond, blijft onderaan, ook als het getal groter is.' : 'Vul de grenzen van $x$ in in $u$.', oud ? 'grensniet' : 'grensu');
+                zet('ua', is(a, op(A)) && is(b, op(B)), oud ? 'Dit zijn nog de grenzen van $x$. Vul ze in in $u$: zo vind je de grenzen van $u$.' : is(a, op(B)) && is(b, op(A)) ? 'De grenzen staan omgewisseld. Wat onderaan stond, blijft onderaan, ook als het getal groter is.' : 'Vul de grenzen van $x$ in in $u$.', oud ? 'grensniet' : 'grensu', !uOk);
+                uit[uit.length - 1].vakjes = [...(is(a, op(A)) ? [] : ['ua']), ...(is(b, op(B)) ? [] : ['ub'])];
             }
         }
         if (!mist('g')) {
             const n = BLOK.lees('g', w.g, SUBV), gw = Uw.map((u, i) => Ex.waarde(n, { u }) * Du[i]), ok = BLOK.zelfde(gw, f0), r = ok ? null : BLOK.verhouding(gw, f0), min = r !== null && Math.abs(r + 1) < 1e-4;
-            zet('g', ok && uOk, !uOk ? 'Kies eerst een goede $u$.' : min ? 'Het teken van de integraal in $u$ klopt niet.' : r !== null ? 'De constante factor in de integraal in $u$ klopt niet. Vul $\\mathrm{d}x$ volledig in, met het getal erbij.' : 'De functie in $u$ klopt niet. Vervang de binnenste functie door $u$ en $\\mathrm{d}x$ door wat je vond, en schrap wat er in $x$ overblijft.', !uOk ? 'ukeuze' : min ? 'teken' : r !== null ? 'dufactor' : 'invullen');
+            zet('g', ok && uOk, !uOk ? 'Kies eerst een goede $u$.' : min ? 'Het teken van de integraal in $u$ klopt niet.' : r !== null ? 'De constante factor in de integraal in $u$ klopt niet. Vul $\\mathrm{d}x$ volledig in, met het getal erbij.' : 'De functie in $u$ klopt niet. Vervang de binnenste functie door $u$ en $\\mathrm{d}x$ door wat je vond, en schrap wat er in $x$ overblijft.', !uOk ? 'ukeuze' : min ? 'teken' : r !== null ? 'dufactor' : 'invullen', !uOk);
         }
-        return BLOK.besluit(d, uit);
+        return BLOK.besluit(d, uit, BLOK.alsSleutel(d, w, SUBV, xs, jw));
     },
-    toon: (d, w) => subTex(d, w),
+    toon: (d, w, rood) => subTex(d, w, rood),
     invoer: d => Object.fromEntries(subVakjes(d).map(k => [k, SUBV[k].na ? DV.met(d[k], SUBV[k].na) : String(d[k])])),
     varianten(d) {   // voor de zelftest
         const w = TYPES.subst.invoer(d), goed = [], fout = [], h = k => k in w, p = t => `(${t})`;
@@ -1799,8 +1861,8 @@ TYPES.subst = {
 };
 const blokHaak = t => (moetHaak(t) ? `\\left(${t}\\right)` : t);
 const duHaak = t => (t[0] === '-' && !moetHaak(t.slice(1)) ? t : blokHaak(t));   // du = -2x dx: enkel een som krijgt haakjes
-function subTex(d, w) {
-    const r = subVakjes(d), t = k => (String(w[k] || '').trim() ? (['ua', 'ub'].includes(k) ? leesGetal(w[k]).tex : BLOK.tex(k, w[k], SUBV)) : '?');
+function subTex(d, w, rood) {
+    const r = subVakjes(d), t = k => roodTex(rood, k, String(w[k] || '').trim() ? (['ua', 'ub'].includes(k) ? leesGetal(w[k]).tex : BLOK.tex(k, w[k], SUBV)) : '?');
     const lijn = {
         u: () => `u = ${t('u')}`, du: () => `\\mathrm{d}u = ${t('du')}`, dx: () => `\\mathrm{d}x = ${t('dx')}`,
         ua: () => `x = ${tx(d.a)} \\text{ wordt } u = ${t('ua')}`, ub: () => `x = ${tx(d.b)} \\text{ wordt } u = ${t('ub')}`,
@@ -1824,7 +1886,7 @@ TYPES.pi = {
     velden: d => [{ soort: 'blok', klas: 'stel-pi', balk: 'uitdr', kop: d.vak.includes('u') ? 'Stel' : '', pijl: d.vak.includes('u') && d.vak.includes('v'), cellen: d.vak.map(k => ({ k, ...PIV[k], ...(k === 'uv' && d.naam ? { label: d.naam + ' =' } : {}) })) }],
     controleer(d, w) {
         const vak = d.vak, leeg = BLOK.leeg(w, vak, PIV), xs = BLOK.punten(d), X = { vars: ['x'] }, W = t => BLOK.w(Ex.ontleed(t, X), xs), f = W(d.f), uit = [];
-        const lees = k => BLOK.lees(k, w[k], PIV), zet = (k, ok, msg, soort) => BLOK.zet(uit, PIV, w, k, ok, msg, soort);
+        const lees = k => BLOK.lees(k, w[k], PIV), zet = (k, ok, msg, soort, volg) => BLOK.zet(uit, PIV, w, k, ok, msg, soort, volg);
         const mist = k => { if (leeg.includes(k)) { zet(k, false, 'Een vakje is nog leeg.', 'leeg'); return true; } return !vak.includes(k); };
         let nu = Ex.ontleed(d.u, X), nv = Ex.ontleed(d.dv, X), keuzeOk = true;
         if (!mist('u')) {
@@ -1835,7 +1897,7 @@ TYPES.pi = {
             zet('u', keuzeOk, d.waarom || 'Kies $u$ zo dat ze eenvoudiger wordt als je ze afleidt.', 'ukeuzepi');
         }
         const uw = BLOK.w(nu, xs);
-        if (!mist('dv')) { nv = lees('dv'); const y = BLOK.w(nv, xs); zet('dv', keuzeOk && BLOK.zelfde(uw.map((q, i) => q * y[i]), f), keuzeOk ? '$u$ en $\\mathrm{d}v$ samen moeten de hele integraal geven: $\\mathrm{d}v$ is alles wat overblijft als je $u$ wegneemt.' : 'Kies eerst een goede $u$.', 'ukeuzepi'); }
+        if (!mist('dv')) { nv = lees('dv'); const y = BLOK.w(nv, xs); zet('dv', keuzeOk && BLOK.zelfde(uw.map((q, i) => q * y[i]), f), keuzeOk ? '$u$ en $\\mathrm{d}v$ samen moeten de hele integraal geven: $\\mathrm{d}v$ is alles wat overblijft als je $u$ wegneemt.' : 'Kies eerst een goede $u$.', 'ukeuzepi', !keuzeOk); }
         if (!mist('du')) zet('du', BLOK.zelfde(BLOK.w(lees('du'), xs), BLOK.afg(nu, xs)), 'Voor $\\mathrm{d}u$ leid je $u$ <b>af</b>.', 'pidu');
         let vw = W(d.v);
         if (!mist('v')) {
@@ -1847,11 +1909,11 @@ TYPES.pi = {
             const nuv = lees('uv'), y = BLOK.w(nuv, xs), dy = BLOK.afg(nuv, xs), g = BLOK.w(lees('g'), xs), uvOk = BLOK.zelfde(y, uw.map((q, i) => q * vw[i]));
             const ok = BLOK.zelfde(dy.map((q, i) => q - g[i]), f, 5e-5), min = !ok && BLOK.zelfde(dy.map((q, i) => q + g[i]), f, 5e-5);
             zet('uv', uvOk, 'De eerste term is $u \\cdot v$: vermenigvuldig $u$ met $v$ (niet met $\\mathrm{d}v$).', 'piformule');
-            zet('g', uvOk && ok, min ? 'Het minteken staat al vóór het integraalteken. In het vakje komt enkel $v$ maal de afgeleide van $u$.' : 'In de nieuwe integraal staat $v\\,\\mathrm{d}u$: vermenigvuldig $v$ met de afgeleide van $u$.', min ? 'pimin' : 'piformule');
+            zet('g', uvOk && ok, min ? 'Het minteken staat al vóór het integraalteken. In het vakje komt enkel $v$ maal de afgeleide van $u$.' : 'In de nieuwe integraal staat $v\\,\\mathrm{d}u$: vermenigvuldig $v$ met de afgeleide van $u$.', min ? 'pimin' : 'piformule', !uvOk && BLOK.zelfde(g, BLOK.afg(nu, xs).map((q, i) => q * vw[i]), 5e-5));
         }
-        return BLOK.besluit(d, uit);
+        return BLOK.besluit(d, uit, BLOK.alsSleutel(d, w, PIV, xs, xs));
     },
-    toon: (d, w) => piTex(d, w),
+    toon: (d, w, rood) => piTex(d, w, rood),
     invoer: d => Object.fromEntries(d.vak.map(k => [k, PIV[k].na ? DV.met(d[k], 'x') : String(d[k])])),
     varianten(d) {
         const w = TYPES.pi.invoer(d), goed = [], fout = [], h = k => k in w, p = t => `(${t})`;
@@ -1868,8 +1930,8 @@ TYPES.pi = {
         return { goed, fout };
     },
 };
-function piTex(d, w) {
-    const h = k => d.vak.includes(k), t = k => (String(w[k] || '').trim() ? BLOK.tex(k, w[k], PIV) : '?');
+function piTex(d, w, rood) {
+    const h = k => d.vak.includes(k), t = k => roodTex(rood, k, String(w[k] || '').trim() ? BLOK.tex(k, w[k], PIV) : '?');
     const rij = [[h('u') ? `u = ${t('u')}` : '', h('dv') ? `\\mathrm{d}v = ${t('dv')}` : ''], [h('du') ? `\\mathrm{d}u = ${t('du')}` : '', h('v') ? `v = ${t('v')}` : '']].filter(r => r[0] || r[1]).map(r => r.join(' & '));
     const reg = h('uv') ? `${d.naam || 'I'} = \\displaystyle ${t('uv')} - \\int ${t('g')}` : '';
     return (rij.length ? `\\begin{array}{l|l}${rij.join('\\\\[6pt] ')}\\end{array}` : '') + (rij.length && reg ? '\\qquad ' : '') + reg;
@@ -1889,7 +1951,7 @@ TYPES.benader = {
     velden: d => [{ soort: 'blok', klas: 'stel-rij', balk: 'benader', kop: 'Stel', cellen: Object.entries(BENV(d)).map(([k, c]) => ({ k, ...c })) }],
     controleer(d, w) {
         const V = BENV(d), v = d.v || 'x', leeg = BLOK.leeg(w, ['f', 'x', 'dx'], V), uit = [], is = (p, q) => Math.abs(p - q) < 1e-9 * Math.max(1, Math.abs(q)), rad = Math.PI / 180;
-        const zet = (k, ok, msg, soort) => uit.push({ naam: V[k].naam, ok, msg, soort }), mist = k => { if (leeg.includes(k)) zet(k, false, 'Een vakje is nog leeg.', 'leeg'); return leeg.includes(k); };
+        const zet = (k, ok, msg, soort, volg) => uit.push({ k, naam: V[k].naam, ok, msg, soort, volg }), mist = k => { if (leeg.includes(k)) zet(k, false, 'Een vakje is nog leeg.', 'leeg'); return leeg.includes(k); };
         const J = leesGetal(d.x, false), jx = J.v, jdx = leesGetal(d.dx, false).v;
         if (!mist('f')) {
             const n = Ex.ontleed(naGelijk(w.f), { vars: [v] }), xs = [.3, .7, 1.1, 1.9, 2.6], W = m => xs.map(x => Ex.waarde(m, { [v]: x }));
@@ -1906,13 +1968,13 @@ TYPES.benader = {
         }
         if (!mist('dx')) {
             const g = benGetal(w.dx), juist = d.N ? (leesGetal(d.N, false).v - xv) * (d.graden ? rad : 1) : jdx, gr = d.graden && (g.g || is(Math.abs(g.v), Math.abs(juist / rad)));
-            zet('dx', !gr && is(g.v, juist), gr ? 'Schrijf $\\mathrm{d}' + v + '$ in radialen: $1^\\circ = \\frac{\\pi}{180}$.' : d.N ? `${is(g.v, -juist) ? 'Het teken klopt niet. ' : ''}$${v} + \\mathrm{d}${v}$ moet $${d.Nt}$ zijn, dus $\\mathrm{d}${v} = ${d.Nt} - ${v}$${d.graden ? ', in radialen' : ''}.` : `$\\mathrm{d}${v}$ is de verandering van ${d.ding}: positief als ze groter wordt, negatief als ze kleiner wordt.`, gr ? 'graden' : 'difdx');
+            zet('dx', !gr && is(g.v, juist), gr ? 'Schrijf $\\mathrm{d}' + v + '$ in radialen: $1^\\circ = \\frac{\\pi}{180}$.' : d.N ? `${is(g.v, -juist) ? 'Het teken klopt niet. ' : ''}$${v} + \\mathrm{d}${v}$ moet $${d.Nt}$ zijn, dus $\\mathrm{d}${v} = ${d.Nt} - ${v}$${d.graden ? ', in radialen' : ''}.` : `$\\mathrm{d}${v}$ is de verandering van ${d.ding}: positief als ze groter wordt, negatief als ze kleiner wordt.`, gr ? 'graden' : 'difdx', is(g.v, jdx));
         }
         return BLOK.besluit(d, uit);
     },
-    toon(d, w) {
+    toon(d, w, rood) {
         const V = BENV(d), h = k => String(w[k] || '').trim(), t = { f: h('f') ? Ex.tex(Ex.ontleed(naGelijk(w.f), { vars: [d.v || 'x'] })) : '?', x: h('x') ? benGetal(w.x).tex : '?', dx: h('dx') ? benGetal(w.dx).tex : '?' };
-        return ['f', 'x', 'dx'].map(k => `${V[k].label} ${t[k]}`).join(' \\qquad ');
+        return ['f', 'x', 'dx'].map(k => `${V[k].label} ${roodTex(rood, k, t[k])}`).join(' \\qquad ');
     },
     invoer: d => ({ f: d.f, x: d.x + (d.graden ? '°' : ''), dx: d.dx }),
     varianten(d) {   // voor de zelftest
@@ -1959,13 +2021,13 @@ function vormSom(n) {
 // d = { pts: [invoer-tekst van elk punt, van klein naar groot], nul: [true als daar f = 0], tekens: ['+', '-', …] (één per interval tussen twee punten) }
 // De leerling klikt elk intervalvakje aan: ? → + → − → ?
 const TEKEN_TXT = { '': '?', '+': '+', '-': '−' };
-function tekentabelHtml(kop, pts, nul, tekens, klik = null) {
+function tekentabelHtml(kop, pts, nul, tekens, klik = null, rood = []) {
     const k0 = kt(kop[0]), k1 = kt(kop[1]);
     let r1 = `<th>${k0}</th>`, r2 = `<th>${k1}</th>`;
     pts.forEach((p, i) => {
         // de uiteinden (-oneindig, +oneindig) krijgen geen kolom: enkel het interval ervoor of erna
         if (!/infty/.test(String(p))) { r1 += `<td class="tk-pt">${kt(tx(p))}</td>`; r2 += `<td class="tk-pt">${nul[i] ? '0' : ''}</td>`; }
-        if (i < pts.length - 1) { r1 += '<td class="tk-iv"></td>'; r2 += `<td class="tk-iv">${klik ? klik(i, tekens[i]) : `<b class="tk-teken ${tekens[i] === '+' ? 'plus' : tekens[i] === '-' ? 'min' : ''}">${TEKEN_TXT[tekens[i] || '']}</b>`}</td>`; }
+        if (i < pts.length - 1) { r1 += '<td class="tk-iv"></td>'; r2 += `<td class="tk-iv">${klik ? klik(i, tekens[i]) : `<b class="tk-teken ${tekens[i] === '+' ? 'plus' : tekens[i] === '-' ? 'min' : ''}${rood.includes('t' + i) ? ' fout-vak' : ''}">${TEKEN_TXT[tekens[i] || '']}</b>`}</td>`; }
     });
     return `<div class="tabel-vak"><table class="tekentabel tk-tabel"><tr>${r1}</tr><tr>${r2}</tr></table></div>`;
 }
@@ -1974,16 +2036,17 @@ TYPES.tekens = {
     controleer(d, w) {
         const n = d.tekens.length, gek = d.tekens.map((_, i) => w['t' + i] || '');
         const leeg = gek.filter(g => !g).length;
-        if (leeg && !TOETSMODUS) throw new LeesFout(leeg === 1 ? 'Er is nog één vakje leeg.' : `Er zijn nog ${leeg} vakjes leeg.`);
+        if (leeg && !TOETSMODUS) throw new LeesFout(leeg === 1 ? 'Er is nog één vakje leeg.' : `Er zijn nog ${leeg} vakjes leeg.`, false, gek.flatMap((g, i) => (g ? [] : ['t' + i])));
         const goed = gek.filter((g, i) => g === d.tekens[i]).length;
         if (goed === n) return OK();
+        const vak = gek.flatMap((g, i) => (g === d.tekens[i] ? [] : ['t' + i]));
         const score = Math.floor(2 * goed / n) / 2 * d.punten;
-        if (n > 1 && gek.every((g, i) => g && g !== d.tekens[i])) return NOK('Alle tekens zijn omgekeerd. Controleer één interval: vul een $x$-waarde in het voorschrift in.', { soort: 'tekentabel', score: 0 });
+        if (n > 1 && gek.every((g, i) => g && g !== d.tekens[i])) return NOK('Alle tekens zijn omgekeerd. Controleer één interval: vul een $x$-waarde in het voorschrift in.', { vak, soort: 'tekentabel', score: 0 });
         const mis = gek.map((g, i) => (g === d.tekens[i] ? 0 : i + 1)).filter(Boolean);
-        return NOK(d.tip || `${mis.length === 1 ? 'Eén vakje klopt' : mis.length + ' vakjes kloppen'} niet (interval ${mis.join(', ')}). Vul in dat interval een $x$-waarde in het voorschrift in.`, { soort: d.soort || 'tekentabel', score });
+        return NOK(d.tip || `${mis.length === 1 ? 'Eén vakje klopt' : mis.length + ' vakjes kloppen'} niet (interval ${mis.join(', ')}). Vul in dat interval een $x$-waarde in het voorschrift in.`, { vak, soort: d.soort || 'tekentabel', score });
     },
     toon: () => null,
-    toonHtml: (d, w) => tekentabelHtml(d.kop, d.pts, d.nul, d.tekens.map((_, i) => w['t' + i] || '')),
+    toonHtml: (d, w, rood) => tekentabelHtml(d.kop, d.pts, d.nul, d.tekens.map((_, i) => w['t' + i] || ''), null, rood),
     invoer: d => Object.fromEntries(d.tekens.map((t, i) => ['t' + i, t])),
 };
 // pts: de punten (invoer-tekst), nul: welke punten nulwaarden zijn, tekens: het teken per interval
@@ -3128,7 +3191,9 @@ const SPF = {
             () => ({ f: `${a}/(sin(x)^2*cos(x)^2)`, s: `${a}/cos(x)^2 + ${a}/sin(x)^2`, F: `${a}tan(x) - ${a}cot(x)`, dom: [.3, 1.3], hint: 'Vervang in de teller $1$ door $\\sin^2 x + \\cos^2 x$ (hoofdformule) en deel elke term.' }),
         ])(); },
 };
-const splStap = q => [q.hint, `$I = ${onbT(q.s)}$`, `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`];
+// integralen apart, met het getal ervoor (Tom, 21/12/2026)
+const apart = s => { const t = intApart(s); return t ? [`Zet de integralen apart, met het getal ervoor:\n$I = ${t}$`] : []; };
+const splStap = q => [q.hint, `$I = ${onbT(q.s)}$`, ...apart(q.s), `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`];
 const sOpg = q => `Bereken $\\displaystyle I = ${onbT(q.f)}$.`;
 const sPrim = (q, punten = 1, vraag = 'Bereken de integraal.') => D.prim(vraag, q.f, q.F, q.dom, { label: 'I =', punten, fouten: q.fouten || [] });
 const splDeel = (q, punten = 1) => D.uitdr('Schrijf de functie als een som van termen die je kan integreren.', `\\displaystyle ${tx(q.f)} =`, q.s, { dom: q.dom, punten, vorm: vormSom });
@@ -3149,7 +3214,7 @@ regGen({ id: 'sp_bep', cat: 'split', niveau: 2, titel: 'Splitsen met grenzen', m
         () => { const a = r.int(2, 5), b = r.nz(-4, 4); return { f: `(${S.som([String(a), S.cf(b, 'cos(x)^2')])})/cos(x)^2`, s: S.som([`${a}/cos(x)^2`, String(b)]), F: S.som([`${a}tan(x)`, S.cf(b, 'x')]), a: 0, b: 'pi/4', w: S.som([String(a), breukT(F(b, 4), 'pi')]), h: 1 }; },
     ])();
     return { opgave: `Bereken $\\displaystyle I = ${intT(q.a, q.b, q.f)}$ exact.`, ints: [{ f: q.f, a: q.a, b: q.b, w: q.w }], delen: [D.uitdr('Schrijf de functie als een som van termen die je kan integreren.', `\\displaystyle ${tx(q.f)} =`, q.s, { dom: [.1, .7], vorm: vormSom }), D.getal('Bereken de integraal.', q.w, { label: 'I =' })],
-        hints: ['Splits eerst de breuk. Maak zo nodig eerst de noemer in de teller.', `$${tx(q.f)} = ${tx(q.s)}$`, 'Integreer elke term en vul de grenzen in.'], stappen: [`$${tx(q.f)} = ${tx(q.s)}$`, `$I = ${vakT(q.F, q.a, q.b)}$`, `!$I = ${tx(q.w)}$`] };
+        hints: ['Splits eerst de breuk. Maak zo nodig eerst de noemer in de teller.', `$${tx(q.f)} = ${tx(q.s)}$`, 'Integreer elke term en vul de grenzen in.'], stappen: [`$${tx(q.f)} = ${tx(q.s)}$`, ...apart(q.s).map(t => t.replace(/\\int/g, `\\int_{${tx(String(q.a))}}^{${tx(String(q.b))}}`)), `$I = ${vakT(q.F, q.a, q.b)}$`, `!$I = ${tx(q.w)}$`] };
 } });
 regGen({ id: 'sp_fout', cat: 'split', niveau: 2, titel: 'Zoek de fout bij splitsen', maak(r) {
     const a = r.int(2, 6), k = r.int(1, 7), A = a * a, t = r.int(0, 2);
@@ -3286,7 +3351,8 @@ const SGF = {
 const stelTekst = q => `<div class="stel-toon">${['u = ' + tx(q.u), `\\mathrm{d}u = ${q.du === '1' ? '' : duHaak(tx(q.du))}\\,\\mathrm{d}x`, '\\mathrm{d}x = ' + BLOK.tex('dx', q.dx, SUBV)].map((t, i) => `<div>${i ? '' : '<b>Stel</b> '}$${t}$</div>`).join('')}${q.a === undefined ? '' : `<div class="stel-gr"><b>Grenzen aanpassen:</b><br>$x = ${tx(String(q.a))}$ wordt $u = ${tx(String(q.ua))}$<br>$x = ${tx(String(q.b))}$ wordt $u = ${tx(String(q.ub))}$</div>`}</div>`;
 const inU = q => (q.a === undefined ? onbT(q.g, 'u') : intT(q.ua, q.ub, q.g, 'u'));
 const vulT = q => (q.a === undefined ? q.vul : `\\int_{${tx(String(q.ua))}}^{${tx(String(q.ub))}} ${q.vul}`);
-const subStap = q => [...(q.pre ? [q.pre] : []), '>' + stelTekst(q), `${q.vul.includes('cancel') ? 'Vul in en schrap wat wegvalt' : 'Vul in'}:\n$I = ${vulT(q)}$`, `$I = ${inU(q)}$`,
+const voorop = (q, L0 = 'I') => { const t = intVoorop(q.g, 'u', q.a === undefined ? '' : `_{${tx(String(q.ua))}}^{${tx(String(q.ub))}}`); return t ? [`Zet het getal voor de integraal:\n$${L0} = ${t}$`] : []; };
+const subStap = q => [...(q.pre ? [q.pre] : []), '>' + stelTekst(q), `${q.vul.includes('cancel') ? 'Vul in en schrap wat wegvalt' : 'Vul in'}:\n$I = ${vulT(q)}$`, `$I = ${inU(q)}$`, ...voorop(q),
     ...(q.a === undefined ? [`$I = ${tx(q.G)} + c$`, 'Terug naar $x$:', `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`] : [`$I = \\left[${tx(q.G)}\\right]_{${tx(String(q.ua))}}^{${tx(String(q.ub))}}$`, `!$I = ${tx(q.w)}$`])];
 const subHint = q => [q.pre || 'Zoek een binnenste functie waarvan de afgeleide (op een getal na) ook in de opgave staat.', `Stel $u = ${tx(q.u)}$ en bereken $\\mathrm{d}u = u'\\,\\mathrm{d}x$.`, `$\\mathrm{d}x = ${BLOK.tex('dx', q.dx, SUBV)}$. Vul in en schrap wat in teller en noemer staat.`, ...(q.a === undefined ? ['Integreer naar $u$ en vervang op het einde $u$ weer door de functie van $x$.'] : ['De grenzen horen bij $x$. Vul ze in in $u$: dan moet je op het einde niet terug naar $x$.'])];
 const subVelden = q => ({ f: q.f, u: q.u, du: q.du, dx: q.dx, g: q.g, dom: q.dom, ufouten: q.ufouten, ...(q.a === undefined ? {} : { a: String(q.a), b: String(q.b), ua: String(q.ua), ub: String(q.ub) }) });
@@ -3326,7 +3392,7 @@ const geenKwadraat = n => { const z = m => !!m && typeof m === 'object' && ((m.t
 regGen({ id: 'su_cos2', cat: 'subst', niveau: 2, titel: 'Kwadraat van sinus of cosinus', maak(r) {
     const a = r.int(2, 6), k = r.pick([1, 2, 3, 4, 6, 8]), c = r.bool(), t = c ? 'cos' : 'sin', m = c ? 1 : -1, f = S.cf(k, `${t}(${a}x)^2`), s = S.som([F(k, 2).txt(), fC(m * k, 2, `cos(${2 * a}x)`)]), G = S.som([fC(k, 2, 'x'), fC(m * k, 4 * a, `sin(${2 * a}x)`)]), RG = c ? '\\cos^2 \\alpha = \\frac{1 + \\cos 2\\alpha}{2}' : '\\sin^2 \\alpha = \\frac{1 - \\cos 2\\alpha}{2}';
     return { opgave: `Bereken $\\displaystyle I = ${onbT(f)}$.`, delen: [D.uitdr('Herschrijf de functie zonder kwadraat.', `${tx(f)} =`, s, { dom: [-2, 2], vorm: geenKwadraat }), D.prim('Bereken de integraal.', f, G, [-2, 2], { label: 'I =', fouten: [{ w: S.som([fC(k, 2, 'x'), fC(m * k, 2, `sin(${2 * a}x)`)]), msg: `De factor $\\frac{1}{${2 * a}}$ ontbreekt: $\\int \\cos ${2 * a}x\\,\\mathrm{d}x = \\frac{1}{${2 * a}}\\sin ${2 * a}x + c$.`, soort: 'dufactor' }] })],
-        hints: [`$${RG}$`, `Hier is $\\alpha = ${a}x$, dus $2\\alpha = ${2 * a}x$.`, `Voor $\\cos ${2 * a}x$ stel je $u = ${2 * a}x$.`], stappen: [`$${RG}$ met $\\alpha = ${a}x$`, `$I = ${onbT(s)}$`, `!$I = ${tx(G)} + c, \\quad c \\in IR$`] };
+        hints: [`$${RG}$`, `Hier is $\\alpha = ${a}x$, dus $2\\alpha = ${2 * a}x$.`, `Voor $\\cos ${2 * a}x$ stel je $u = ${2 * a}x$.`], stappen: [`$${RG}$ met $\\alpha = ${a}x$`, `$I = ${onbT(s)}$`, ...apart(s), `!$I = ${tx(G)} + c, \\quad c \\in IR$`] };
 } });
 regGen({ id: 'su_opp', cat: 'subst', niveau: 3, titel: 'Oppervlakte met substitutie', maak(r) {
     const k = r.int(1, 5), x = SCHRAP('x'), q = r.pick([
@@ -3345,7 +3411,7 @@ regGen({ id: 'su_split', cat: 'subst', niveau: 3, titel: 'Eerst splitsen, dan su
     const q = t ? SQ({ f: `${S.cf(p, 'x')}/(${N})`, u: N, du: '2x', g: S.cf(F(p, 2), '(1/u)'), G: fC(p, 2, 'ln(|u|)'), dom, vul: `\\int \\frac{${cfTex(p)}${x}}{u} \\cdot ${DU('2' + x)}` }) : SQ({ f: `${S.cf(p, 'x')}/${N}`, u: `${a * a} - x^2`, du: '-2x', g: S.cf(F(-p, 2), '(1/sqrt(u))'), G: S.cf(-p, 'sqrt(u)'), dom, vul: `\\int \\frac{${cfTex(p)}${x}}{\\sqrt{u}} \\cdot ${DU('-2' + x)}` });
     const f = `(${T})/${t ? `(${N})` : N}`, s = S.som([q.f, `${k}/${t ? `(${N})` : N}`]), G = S.som([q.F, bg]);
     return { opgave: `Bereken $\\displaystyle I = ${onbT(f)}$.`, fs: [f], delen: [D.uitdr('Splits de breuk.', `\\displaystyle ${tx(f)} =`, s, { dom, vorm: vormSom, punten: .5 }), D.subst(`Bereken $\\displaystyle I_1 = ${onbT(q.f)}$ met substitutie: schrijf $I_1$ in $u$.`, subVelden(q), { naam: 'I_1' }), D.prim('Bereken de volledige integraal $I$.', f, G, dom, { label: 'I =', punten: 1.5 })],
-        hints: ['Splits de teller: de term met $x$ en de constante term elk in een eigen breuk.', `Bij $${tx(q.f)}$ staat de afgeleide van $${tx(q.u)}$ (op een getal na) in de teller.`, `De tweede breuk is een basisformule: ${t ? 'Bgtan' : 'Bgsin'}.`], stappen: [`$${tx(f)} = ${tx(s)}$`, `Eerste integraal $I_1 = ${onbT(q.f)}$:`, '>' + stelTekst(q), `$I_1 = ${q.vul} = ${inU(q)} = ${tx(q.F)} + c$`, `Tweede integraal, basisformule: $${onbT(`${k}/${t ? `(${N})` : N}`)} = ${tx(bg)} + c$`, `!$I = ${tx(G)} + c, \\quad c \\in IR$`] };
+        hints: ['Splits de teller: de term met $x$ en de constante term elk in een eigen breuk.', `Bij $${tx(q.f)}$ staat de afgeleide van $${tx(q.u)}$ (op een getal na) in de teller.`, `De tweede breuk is een basisformule: ${t ? 'Bgtan' : 'Bgsin'}.`], stappen: [`$${tx(f)} = ${tx(s)}$`, `Eerste integraal $I_1 = ${onbT(q.f)}$:`, '>' + stelTekst(q), `$I_1 = ${q.vul} = ${inU(q)}$`, ...voorop(q, 'I_1'), `$I_1 = ${tx(q.F)} + c$`, `Tweede integraal, basisformule:\n$${onbT(`${k}/${t ? `(${N})` : N}`)}${k === 1 ? '' : ` = ${intVoorop(`${k}/${t ? `(${N})` : N}`)}`} = ${tx(bg)} + c$`, `!$I = ${tx(G)} + c, \\quad c \\in IR$`] };
 } });
 regGen({ id: 'su_par', cat: 'subst', niveau: 3, titel: 'Een onbekende grens', maak(r) {
     const m = r.int(2, 5), x = SCHRAP('x'), p = r.int(1, 4), [f, u, du, dx, I, w, k, vul, Gu, ga] = r.pick([
@@ -3392,45 +3458,54 @@ const PAF = {
     enkel(r) { const a = r.pick([2, 4, 5]), b = r.pick([2, 3, 4, 5]), k = r.pick([2, 3, 5, 6]);
         return r.pick([
             () => ({ f: `ln(${k}x)`, u: `ln(${k}x)`, du: '1/x', uv: `x*ln(${k}x)`, g: '1', F: `x*ln(${k}x) - x`, dom: [.4, 4], slot: [`$D(\\ln ${k}x) = \\frac{${k}}{${k}x} = \\frac1x$`] }),
-            () => ({ f: `Bgtan(${a}x)`, u: `Bgtan(${a}x)`, du: `${a}/(1 + ${a * a}x^2)`, uv: `x*Bgtan(${a}x)`, g: `${a}x/(1 + ${a * a}x^2)`, F: `x*Bgtan(${a}x) - (1/${2 * a})ln(1 + ${a * a}x^2)`, dom: [-1.5, 2], slot: [`Voor de nieuwe integraal: stel $t = 1 + ${a * a}x^2$, dan $\\mathrm{d}t = ${2 * a * a}x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{${2 * a * a}x}$.`], H: `(1/${2 * a})ln(1 + ${a * a}x^2)` }),
-            () => ({ f: `Bgtan(x/${b})`, u: `Bgtan(x/${b})`, du: `${b}/(${b * b} + x^2)`, uv: `x*Bgtan(x/${b})`, g: `${b}x/(${b * b} + x^2)`, F: `x*Bgtan(x/${b}) - ${pf(b, 2, `ln(${b * b} + x^2)`)}`, dom: [-1.5, 2], slot: [`Voor de nieuwe integraal: stel $t = ${b * b} + x^2$, dan $\\mathrm{d}t = 2x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{2x}$.`], H: pf(b, 2, `ln(${b * b} + x^2)`) }),
-            () => ({ f: `Bgsin(${a}x)`, u: `Bgsin(${a}x)`, du: `${a}/sqrt(1 - ${a * a}x^2)`, uv: `x*Bgsin(${a}x)`, g: `${a}x/sqrt(1 - ${a * a}x^2)`, F: `x*Bgsin(${a}x) + (1/${a})sqrt(1 - ${a * a}x^2)`, dom: [-.8 / a, .8 / a], slot: [`Voor de nieuwe integraal: stel $t = 1 - ${a * a}x^2$, dan $\\mathrm{d}t = -${2 * a * a}x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{-${2 * a * a}x}$.`], H: `-(1/${a})sqrt(1 - ${a * a}x^2)` }),
-            () => ({ f: `Bgsin(x/${b})`, u: `Bgsin(x/${b})`, du: `1/sqrt(${b * b} - x^2)`, uv: `x*Bgsin(x/${b})`, g: `x/sqrt(${b * b} - x^2)`, F: `x*Bgsin(x/${b}) + sqrt(${b * b} - x^2)`, dom: [-.8 * b, .8 * b], slot: [`Voor de nieuwe integraal: stel $t = ${b * b} - x^2$, dan $\\mathrm{d}t = -2x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{-2x}$.`], H: `-sqrt(${b * b} - x^2)` }),
+            () => ({ f: `Bgtan(${a}x)`, u: `Bgtan(${a}x)`, du: `${a}/(1 + ${a * a}x^2)`, uv: `x*Bgtan(${a}x)`, g: `${a}x/(1 + ${a * a}x^2)`, F: `x*Bgtan(${a}x) - (1/${2 * a})ln(1 + ${a * a}x^2)`, dom: [-1.5, 2], slot: [`Voor de nieuwe integraal: stel $t = 1 + ${a * a}x^2$, dan $\\mathrm{d}t = ${2 * a * a}x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{${2 * a * a}x}$.`], Ht: `\\frac{1}{${2 * a}}\\int \\frac1t\\,\\mathrm{d}t`, H: `(1/${2 * a})ln(1 + ${a * a}x^2)` }),
+            () => ({ f: `Bgtan(x/${b})`, u: `Bgtan(x/${b})`, du: `${b}/(${b * b} + x^2)`, uv: `x*Bgtan(x/${b})`, g: `${b}x/(${b * b} + x^2)`, F: `x*Bgtan(x/${b}) - ${pf(b, 2, `ln(${b * b} + x^2)`)}`, dom: [-1.5, 2], slot: [`Voor de nieuwe integraal: stel $t = ${b * b} + x^2$, dan $\\mathrm{d}t = 2x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{2x}$.`], Ht: `${voorT(F(b, 2))}\\int \\frac1t\\,\\mathrm{d}t`, H: pf(b, 2, `ln(${b * b} + x^2)`) }),
+            () => ({ f: `Bgsin(${a}x)`, u: `Bgsin(${a}x)`, du: `${a}/sqrt(1 - ${a * a}x^2)`, uv: `x*Bgsin(${a}x)`, g: `${a}x/sqrt(1 - ${a * a}x^2)`, F: `x*Bgsin(${a}x) + (1/${a})sqrt(1 - ${a * a}x^2)`, dom: [-.8 / a, .8 / a], slot: [`Voor de nieuwe integraal: stel $t = 1 - ${a * a}x^2$, dan $\\mathrm{d}t = -${2 * a * a}x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{-${2 * a * a}x}$.`], Ht: `-\\frac{1}{${2 * a}}\\int \\frac{1}{\\sqrt t}\\,\\mathrm{d}t`, H: `-(1/${a})sqrt(1 - ${a * a}x^2)` }),
+            () => ({ f: `Bgsin(x/${b})`, u: `Bgsin(x/${b})`, du: `1/sqrt(${b * b} - x^2)`, uv: `x*Bgsin(x/${b})`, g: `x/sqrt(${b * b} - x^2)`, F: `x*Bgsin(x/${b}) + sqrt(${b * b} - x^2)`, dom: [-.8 * b, .8 * b], slot: [`Voor de nieuwe integraal: stel $t = ${b * b} - x^2$, dan $\\mathrm{d}t = -2x\\,\\mathrm{d}x$ en $\\mathrm{d}x = \\frac{\\mathrm{d}t}{-2x}$.`], Ht: '-\\frac12\\int \\frac{1}{\\sqrt t}\\,\\mathrm{d}t', H: `-sqrt(${b * b} - x^2)` }),
         ].map(h => () => ({ ...h(), dv: '1', v: 'x', waarom: 'Er staat maar één functie. Neem ze volledig als $u$ en neem $\\mathrm{d}v = \\mathrm{d}x$.' })))(); },
     // tweemaal: x^2 (+ px) maal e-macht of goniometrie
-    twee(r) { const p = r.int(-4, 4), t = r.int(0, 2), k = t ? r.int(1, 3) : r.pick([-2, -1, 1, 2, 3]), u = S.poly([1, p, 0]), U = p ? `(${u})` : u, d = S.lin(2, p), D1 = p ? `(${d})` : d, K = k === 1 ? 'x' : k === -1 ? '-x' : `${k}x`, k2 = k * k, k3 = k2 * k;
+    twee(r) { const p = r.int(-4, 4), t = r.int(0, 2), k = t ? r.int(1, p ? 3 : 2) : r.pick(p ? [-2, -1, 1, 2, 3] : [-2, -1, 1, 2]), u = S.poly([1, p, 0]), U = p ? `(${u})` : u, d = S.lin(2, p), h = p ? 1 : 2, D1 = p ? `(${d})` : 'x', K = k === 1 ? 'x' : k === -1 ? '-x' : `${k}x`, k2 = k * k, k3 = k2 * k;
         const E = k === 1 ? 'e^x' : `e^(${K})`, s = `sin(${K})`, c = `cos(${K})`, [T, V, W, z1, z2, z3] = t === 0 ? [E, E, E, 1, 1, 1] : t === 1 ? [s, c, s, -1, 1, -1] : [c, s, c, 1, -1, -1];
+        // zonder x-term gaat de 2 van 2x mee vóór de integraal (h)
         // T: functie; ∫T = z1/k V; ∫V = z2/k W; ∫W = (t ? z1/k : 1/k) V
-        const z4 = t === 0 ? 1 : z1, uv = pf(z1, k, `${U}*${V}`), g = pf(z1, k, `${D1}*${V}`), uv2 = pf(z1 * z2, k2, `${D1}*${W}`), g2 = pf(2 * z1 * z2, k2, W);
-        const F0 = S.som([uv, pf(-z1 * z2, k2, `${D1}*${W}`), pf(2 * z1 * z2 * z4, k3, V)]);
+        const z4 = t === 0 ? 1 : z1, uv = pf(z1, k, `${U}*${V}`), g = pf(z1 * h, k, `${D1}*${V}`);
+        const F0 = S.som([uv, pf(-z1 * z2 * h, k2, `${D1}*${W}`), pf(2 * z1 * z2 * z4, k3, V)]);
         return { f: `${U} ${T}`, u, dv: T, du: d, v: pf(z1, k, V), uv, g, F: F0, dom: [-1, 1.2], waarom: PIW.veel, slot: [],
-            J: { f: g, u: z1 === 1 && k === 1 ? d : d, dv: pf(z1, k, V), du: '2', v: pf(z1 * z2, k2, W), uv: uv2, g: g2, F: S.som([uv2, pf(-2 * z1 * z2 * z4, k3, V)]), dom: [-1, 1.2], waarom: PIW.veel } }; },
+            J: { K: F(z1 * h, k), f: `${D1}*${V}`, u: p ? d : 'x', dv: V, du: String(2 / h), v: pf(z2, k, W), uv: pf(z2, k, `${D1}*${W}`), g: pf(2 / h * z2, k, W), F: S.som([pf(z2, k, `${D1}*${W}`), pf(-2 / h * z2 * z4, k2, V)]), dom: [-1, 1.2], waarom: PIW.veel } }; },
+    // uitgesloten: toets- en cursusopgaven, ook als ze pas als tweede integraal (J) verschijnen
     // cyclisch: 1ste manier u = e-macht, 2de manier u = sin of cos
-    cyc(r) { let a, b, s; do { a = r.pick([-3, -2, -1, 1, 2, 3]); b = r.int(1, 5); s = r.bool(); } while ([[-3, 4, 0], [2, 3, 1], [4, 2, 0], [-1, 4, 0], [-1, 3, 0], [-1, 3, 1], [1, 1, 1], [1, 1, 0]].some(q => q[0] === a && q[1] === b && !!q[2] === s) || Math.abs(a) === b && b > 1);
+    cyc(r) { let a, b, s; do { a = r.pick([-3, -2, -1, 1, 2, 3]); b = r.int(1, 5); s = r.bool(); } while ([[-3, 4], [2, 3], [4, 2], [-1, 4], [-1, 3], [1, 1]].some(q => q[0] === a && q[1] === b) || Math.abs(a) === b && b > 1);
         const E = a === 1 ? 'e^x' : a === -1 ? 'e^(-x)' : `e^(${a}x)`, B = b === 1 ? 'x' : `${b}x`, S1 = `sin(${B})`, C = `cos(${B})`, T = s ? S1 : C, V = s ? C : S1, z = s ? -1 : 1, N = a * a + b * b, dT = S.cf(s ? b : -b, V);
         // ∫T = z/b V, ∫V = -z/b T; I = z/b E V − z a/b ∫ E V; ∫ E V = −z/b E T + z a/b I  → I = z/b E V + a/b² E T − a²/b² I
         return { f: `${E} ${T}`, u: E, dv: T, du: S.cf(a, E), v: pf(z, b, V), uv: pf(z, b, `${E}*${V}`), g: pf(z * a, b, `${E}*${V}`), F: `(${E}/${N})*(${S.som([S.cf(z * b, V), S.cf(a, T)])})`, dom: [-1, 1.2], waarom: PIW.cyc, a, b, E, T, V, z, N,
             alts: [{ u: T, dv: E, du: dT, v: pf(1, a, E), uv: pf(1, a, `${E}*${T}`), g: pf(s ? b : -b, a, `${E}*${V}`) }],
-            J: { f: pf(z * a, b, `${E}*${V}`), u: E, dv: pf(z * a, b, V), du: S.cf(a, E), v: pf(-a, b * b, T), uv: pf(-a, b * b, `${E}*${T}`), g: pf(-a * a, b * b, `${E}*${T}`), F: '0', dom: [-1, 1.2], waarom: `Hou je eerste keuze vol: neem opnieuw $u = ${tx(E)}$. Anders kom je terug bij je beginopgave.`, alts: [] },
+            J: { K: F(z * a, b), f: `${E}*${V}`, u: E, dv: V, du: S.cf(a, E), v: pf(-z, b, T), uv: pf(-z, b, `${E}*${T}`), g: pf(-z * a, b, `${E}*${T}`), F: '0', dom: [-1, 1.2], waarom: `Hou je eerste keuze vol: neem opnieuw $u = ${tx(E)}$. Anders kom je terug bij je beginopgave.`, alts: [] },
             tussen: S.som([pf(z, b, `${E}*${V}`), pf(a, b * b, `${E}*${T}`)]) }; },
     lnkw(r) { const n = r.pick([0, 2, 3]), k = r.int(1, 5), m = n + 1, X = machtX(m);
         return { f: `${n ? S.cf(k, machtX(n)) + ' ' : k === 1 ? '' : k}ln(x)^2`, u: 'ln(x)^2', dv: n ? S.cf(k, machtX(n)) : String(k), du: '2ln(x)/x', v: pf(k, m, X), uv: `${pf(k, m, X)} ln(x)^2`, g: n ? `${pf(2 * k, m, machtX(n))} ln(x)` : `${2 * k}ln(x)`, F: S.som([`${pf(k, m, X)} ln(x)^2`, `${pf(-2 * k, m * m, X)} ln(x)`, pf(2 * k, m ** 3, X)]), dom: [1.2, 4], waarom: PIW.log, slot: [],
-            J: { f: n ? `${pf(2 * k, m, machtX(n))} ln(x)` : `${2 * k}ln(x)`, u: 'ln(x)', dv: n ? pf(2 * k, m, machtX(n)) : String(2 * k), du: '1/x', v: pf(2 * k, m * m, X), uv: `${pf(2 * k, m * m, X)} ln(x)`, g: n ? pf(2 * k, m * m, machtX(n)) : String(2 * k), F: S.som([`${pf(2 * k, m * m, X)} ln(x)`, pf(-2 * k, m ** 3, X)]), dom: [1.2, 4], waarom: PIW.log } }; },
+            J: { K: F(2 * k, m), f: n ? `${machtX(n)} ln(x)` : 'ln(x)', u: 'ln(x)', dv: n ? machtX(n) : '1', du: '1/x', v: pf(1, m, X), uv: `${pf(1, m, X)} ln(x)`, g: n ? pf(1, m, machtX(n)) : '1', F: S.som([`${pf(1, m, X)} ln(x)`, pf(-1, m * m, X)]), dom: [1.2, 4], waarom: PIW.log } }; },
     xbg(r) { const a = r.int(2, 5), k = r.int(1, 4);
-        return r.bool() ? { f: `${S.cf(k, 'x')} Bgtan(${a}x)`, u: `Bgtan(${a}x)`, dv: S.cf(k, 'x'), du: `${a}/(1 + ${a * a}x^2)`, v: pf(k, 2, 'x^2'), uv: `${pf(k, 2, 'x^2')} Bgtan(${a}x)`, g: S.cf(F(k * a, 2), `(x^2/(1 + ${a * a}x^2))`), F: S.som([`${pf(k, 2, 'x^2')} Bgtan(${a}x)`, pf(-k, 2 * a, 'x'), pf(k, 2 * a * a, `Bgtan(${a}x)`)]), dom: [-1.5, 2], waarom: PIW.log, slot: [`Splits de nieuwe breuk: $\\frac{x^2}{1 + ${a * a}x^2} = \\frac{1}{${a * a}}\\left(1 - \\frac{1}{1 + ${a * a}x^2}\\right)$.`], H: S.som([pf(k, 2 * a, 'x'), pf(-k, 2 * a * a, `Bgtan(${a}x)`)]) }
-            : { f: `ln(x^2 + ${a * a})`, u: `ln(x^2 + ${a * a})`, dv: '1', du: `2x/(x^2 + ${a * a})`, v: 'x', uv: `x*ln(x^2 + ${a * a})`, g: `2x^2/(x^2 + ${a * a})`, F: `x*ln(x^2 + ${a * a}) - 2x + ${2 * a}Bgtan(x/${a})`, dom: [-2, 2], waarom: 'Er staat maar één functie. Neem ze volledig als $u$ en neem $\\mathrm{d}v = \\mathrm{d}x$.', slot: [`Splits de nieuwe breuk: $\\frac{2x^2}{x^2 + ${a * a}} = 2 - \\frac{${2 * a * a}}{x^2 + ${a * a}}$.`], H: `2x - ${2 * a}Bgtan(x/${a})` }; },
+        return r.bool() ? { f: `${S.cf(k, 'x')} Bgtan(${a}x)`, u: `Bgtan(${a}x)`, dv: S.cf(k, 'x'), du: `${a}/(1 + ${a * a}x^2)`, v: pf(k, 2, 'x^2'), uv: `${pf(k, 2, 'x^2')} Bgtan(${a}x)`, g: S.cf(F(k * a, 2), `(x^2/(1 + ${a * a}x^2))`), F: S.som([`${pf(k, 2, 'x^2')} Bgtan(${a}x)`, pf(-k, 2 * a, 'x'), pf(k, 2 * a * a, `Bgtan(${a}x)`)]), dom: [-1.5, 2], waarom: PIW.log, slot: [`Splits de nieuwe breuk: $\\frac{x^2}{1 + ${a * a}x^2} = \\frac{1}{${a * a}}\\left(1 - \\frac{1}{1 + ${a * a}x^2}\\right)$.`], Ht: `${voorT(F(k, 2 * a))}\\int \\left(1 - \\frac{1}{1 + ${a * a}x^2}\\right)\\mathrm{d}x`, H: S.som([pf(k, 2 * a, 'x'), pf(-k, 2 * a * a, `Bgtan(${a}x)`)]) }
+            : { f: `ln(x^2 + ${a * a})`, u: `ln(x^2 + ${a * a})`, dv: '1', du: `2x/(x^2 + ${a * a})`, v: 'x', uv: `x*ln(x^2 + ${a * a})`, g: `2x^2/(x^2 + ${a * a})`, F: `x*ln(x^2 + ${a * a}) - 2x + ${2 * a}Bgtan(x/${a})`, dom: [-2, 2], waarom: 'Er staat maar één functie. Neem ze volledig als $u$ en neem $\\mathrm{d}v = \\mathrm{d}x$.', slot: [`Splits de nieuwe breuk: $\\frac{x^2}{x^2 + ${a * a}} = 1 - \\frac{${a * a}}{x^2 + ${a * a}}$.`], Ht: `2\\int \\left(1 - \\frac{${a * a}}{x^2 + ${a * a}}\\right)\\mathrm{d}x`, H: `2x - ${2 * a}Bgtan(x/${a})` }; },
     cos2(r) { const a = r.int(2, 5), k = r.int(1, 5), m = 1.2 / a;
-        return { f: `${S.cf(k, 'x')}/cos(${a}x)^2`, u: S.cf(k, 'x'), dv: `1/cos(${a}x)^2`, du: String(k), v: `(1/${a})tan(${a}x)`, uv: `${pf(k, a, 'x')} tan(${a}x)`, g: pf(k, a, `tan(${a}x)`), F: S.som([`${pf(k, a, 'x')} tan(${a}x)`, pf(k, a * a, `ln(|cos(${a}x)|)`)]), dom: [-m, m], waarom: 'Neem $u$ de veelterm: ze wordt een constante. Van $\\frac{1}{\\cos^2 (\\ldots)}$ ken je de primitieve.', slot: [`Voor $\\int \\tan ${a}x\\,\\mathrm{d}x$: schrijf $\\frac{\\sin ${a}x}{\\cos ${a}x}$ en stel $t = \\cos ${a}x$.`], H: pf(-k, a * a, `ln(|cos(${a}x)|)`) }; },
+        return { f: `${S.cf(k, 'x')}/cos(${a}x)^2`, u: S.cf(k, 'x'), dv: `1/cos(${a}x)^2`, du: String(k), v: `(1/${a})tan(${a}x)`, uv: `${pf(k, a, 'x')} tan(${a}x)`, g: pf(k, a, `tan(${a}x)`), F: S.som([`${pf(k, a, 'x')} tan(${a}x)`, pf(k, a * a, `ln(|cos(${a}x)|)`)]), dom: [-m, m], waarom: 'Neem $u$ de veelterm: ze wordt een constante. Van $\\frac{1}{\\cos^2 (\\ldots)}$ ken je de primitieve.', slot: [`Voor $\\int \\tan ${a}x\\,\\mathrm{d}x$: schrijf $\\frac{\\sin ${a}x}{\\cos ${a}x}$ en stel $t = \\cos ${a}x$.`], Ht: `${voorT(F(-k, a * a))}\\int \\frac1t\\,\\mathrm{d}t`, H: pf(-k, a * a, `ln(|cos(${a}x)|)`) }; },
 };
 // ---------- uitwerking ----------
 const piDx = t => `${t === '1' ? '' : duHaak(tx(t))}\\,\\mathrm{d}x`;
 const stelPi = q => `<div class="stel-toon"><b>Stel</b> $\\begin{array}{l|l} u = ${tx(q.u)} & \\mathrm{d}v = ${piDx(q.dv)} \\\\[6pt] \\mathrm{d}u = ${piDx(q.du)} & v = ${tx(q.v)} \\end{array}$</div>`;
 const min = (uv, g) => `${tx(uv)} - \\int ${g === '1' ? '' : blokHaak(tx(g))}\\,\\mathrm{d}x`;
 const PIS = '\\overset{\\text{P.I.}}{=}';
-// min maal min wordt plus: aparte stap
-const plusStap = (uv, g) => (g[0] === '-' && !moetHaak(tx(g.slice(1))) ? [`Min maal min is plus:\n$I = ${tx(uv)} + \\int ${tx(g.slice(1))}\\,\\mathrm{d}x$`] : []);
-const cycStap = q => [q.waarom, `<b>1ste manier</b>: neem $u = ${tx(q.E)}$.`, '>' + stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, 'Pas opnieuw P.I. toe, met dezelfde soort $u$:', '>' + stelPi(q.J), `$I ${PIS} ${tx(q.uv)} - \\left(${min(q.J.uv, q.J.g)}\\right)$`, `Daar staat $I$ opnieuw:\n$I = ${tx(q.tussen)} - ${tx(F(q.a * q.a, q.b * q.b).txt())}${q.a * q.a === q.b * q.b ? '\\,' : '\\,'}I$`, `Breng $I$ naar links${q.b > 1 ? ` en vermenigvuldig met $${q.b * q.b}$` : ''}:\n$${q.N}\\,I = ${tx(S.som([S.cf(q.z * q.b, `${q.E}*${q.V}`), S.cf(q.a, `${q.E}*${q.T}`)]))}$`, `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`, `<b>2de manier</b>: neem eerst $u = ${tx(q.T)}$ en daarna $u = ${tx(q.V)}$, telkens met de exp. functie in $\\mathrm{d}v$. Je vindt hetzelfde resultaat.`];
-const piStap = q => (q.E ? cycStap(q) : [q.waarom, '>' + stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, ...(q.J ? ['Pas opnieuw P.I. toe op de nieuwe integraal:', '>' + stelPi(q.J), `$I ${PIS} ${tx(q.uv)} - \\left(${min(q.J.uv, q.J.g)}\\right)$`] : [...plusStap(q.uv, q.g), ...q.slot, ...(q.H ? [`$${onbT(q.g)} = ${tx(q.H)} + c$`] : [])]), `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`]);
+// na P.I.: extra stap met het getal vóór de nieuwe integraal (Tom, 21/12/2026); min maal min wordt plus
+const zin = k => (k.gelijk(-1) ? 'Min maal min is plus:' : `Zet het getal voor de integraal${k.n < 0 ? ' (min maal min is plus)' : ''}:`);
+const minK = (uv, g) => { const q = getalUit(g); return q.rest === null ? null : `${tx(uv)} ${plusMin(q.k.neg())}${kaleInt(q.rest)}`; };
+const getalStap = (uv, g, links = 'I = ') => { const k = getalUit(g).k, t = k.gelijk(1) ? null : minK(uv, g); return t ? [`${zin(k)}\n$${links}${t}$`] : []; };
+// de tweede P.I. invullen: I = uv - K·( ... )
+const inJ = (q, t) => `$I ${PIS} ${tx(q.uv)} ${plusMin(q.J.K.neg())}\\left(${t}\\right)$`;
+const jStap = q => { const k = getalUit(q.J.g).k, t = k.gelijk(1) ? null : minK(q.J.uv, q.J.g); return [inJ(q, min(q.J.uv, q.J.g)), ...(t ? [`${zin(k)}\n${inJ(q, t).replace(PIS, '=')}`] : [])]; };
+// de I die terugkomt: a²/b² keer I, zonder '1' ervoor
+const kI = q => (q.a * q.a === q.b * q.b ? 'I' : `${F(q.a * q.a, q.b * q.b).tex()}\\,I`);
+const cycStap = q => [q.waarom, `<b>1ste manier</b>: neem $u = ${tx(q.E)}$.`, '>' + stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, ...getalStap(q.uv, q.g), 'Pas opnieuw P.I. toe, met dezelfde soort $u$:', '>' + stelPi(q.J), ...jStap(q), `Daar staat $I$ opnieuw:\n$I = ${tx(q.tussen)} - ${kI(q)}$`, `Breng $I$ naar links${q.b > 1 ? ` en vermenigvuldig met $${q.b * q.b}$` : ''}:\n$${q.N}\\,I = ${tx(S.som([S.cf(q.z * q.b, `${q.E}*${q.V}`), S.cf(q.a, `${q.E}*${q.T}`)]))}$`, `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`, `<b>2de manier</b>: neem eerst $u = ${tx(q.T)}$ en daarna $u = ${tx(q.V)}$, telkens met de exp. functie in $\\mathrm{d}v$. Je vindt hetzelfde resultaat.`];
+const piStap = q => (q.E ? cycStap(q) : [q.waarom, '>' + stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, ...getalStap(q.uv, q.g), ...(q.J ? ['Pas opnieuw P.I. toe op de nieuwe integraal:', '>' + stelPi(q.J), ...jStap(q)] : [...q.slot, ...(q.H ? [`$${intVoorop(q.g) || onbT(q.g)} = ${q.Ht} = ${tx(q.H)} + c$`] : [])]), `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`]);
 const piHint = q => [q.waarom, `Stel $u = ${tx(q.u)}$ en $\\mathrm{d}v = ${piDx(q.dv)}$. Leid $u$ af en integreer $\\mathrm{d}v$.`, '$\\int u\\,\\mathrm{d}v = u \\cdot v - \\int v\\,\\mathrm{d}u$', ...(q.J ? ['De nieuwe integraal vraagt opnieuw partiële integratie, met dezelfde soort keuze.'] : q.slot), ...(q.E ? ['Na twee keer komt $I$ terug. Breng alle $I$ naar links en deel.'] : [])];
 const piVelden = q => ({ f: q.f, u: q.u, dv: q.dv, du: q.du, v: q.v, uv: q.uv, g: q.g, dom: q.dom, waarom: q.waarom, alts: q.alts });
 const piOef = (q, p = 1) => ({ opgave: sOpg(q), delen: [D.pi(q.J ? 'Pas een eerste keer partiële integratie toe.' : 'Pas partiële integratie toe.', piVelden(q)), sPrim(q, p, q.J ? 'Werk verder en geef het eindresultaat.' : 'Bereken de integraal.')], hints: piHint(q), stappen: piStap(q) });
@@ -3440,16 +3515,18 @@ regGen({ id: 'pa_kies', cat: 'part', niveau: 1, titel: 'u en dv kiezen', maak(r)
     const qs = r.kies(['exp', 'gonio', 'ln', 'enkel', 'twee', 'lnkw'], 3).map(k => PAF[k](r));
     return { opgave: 'Je moet niets uitrekenen. Kies bij elke integraal een goede $u$ en $\\mathrm{d}v$ voor partiële integratie.', delen: qs.map(q => D.pi(`$\\displaystyle ${onbT(q.f)}$`, piVelden(q), { vak: ['u', 'dv'], punten: .5 })), hints: ['$u$ moet eenvoudiger worden als je ze afleidt; $\\mathrm{d}v$ moet je kunnen integreren.', PIW.veel, PIW.log], stappen: qs.map(q => `$${onbT(q.f)}$: $u = ${tx(q.u)}$ en $\\mathrm{d}v = ${piDx(q.dv)}$.`) };
 } });
+// P.I. in de letter u, met het getal ervoor: K(u·v − ∫v du)
+const subPiT = q => { const K = getalUit(q.g, 'u').k, v = tx(q.pi.v), t = `u \\cdot ${blokHaak(v)} - ${kaleInt(v, 'u')}`; return `$I ${PIS} ${K.gelijk(1) ? t : `${voorT(K)}\\left(${t}\\right)`}$`; };
 regGen({ id: 'pa_sub', cat: 'part', niveau: 3, titel: 'Eerst substitutie, dan P.I.', maak(r) {
     const k = r.int(1, 6), x = SCHRAP('x'), q = r.pick([
-        () => { const a = r.pick([1, 2, 3, -1, -2]), E = a === 1 ? 'e^(x^2)' : a === -1 ? 'e^(-x^2)' : `e^(${a}x^2)`, e = a === 1 ? 'e^u' : a === -1 ? 'e^(-u)' : `e^(${a}u)`; return { ...SQ({ f: `${S.cf(k, 'x^3')} ${E}`, u: 'x^2', du: '2x', g: `${fC(k, 2, 'u')} ${e}`, G: S.som([`${fC(k, 2 * a, 'u')} ${e}`, fC(-k, 2 * a * a, e)]), dom: [.2, 1.2], vul: `\\int ${cfTex(k)}${x}\\,u\\,${tx(e)} \\cdot ${DU('2' + x)}` }), pi: { u: 'u', dv: tx(e) } }; },
-        () => ({ ...SQ({ f: S.cf(k, 'e^(sqrt(x))'), u: 'sqrt(x)', du: '1/(2sqrt(x))', dx: '2sqrt(x) du', g: `${2 * k}u e^u`, G: `${2 * k}u e^u - ${2 * k}e^u`, dom: [.3, 4], vul: `\\int ${cfTex(k)}e^u \\cdot 2u\\,\\mathrm{d}u` }), pi: { u: 'u', dv: 'e^u' }, extra: 'Hier valt $\\sqrt{x}$ niet weg, maar je kan hem vervangen door $u$.' }),
-        () => ({ ...SQ({ f: S.cf(k, 'sin(sqrt(x))'), u: 'sqrt(x)', du: '1/(2sqrt(x))', dx: '2sqrt(x) du', g: `${2 * k}u sin(u)`, G: `-${2 * k}u cos(u) + ${2 * k}sin(u)`, dom: [.3, 4], vul: `\\int ${cfTex(k)}\\sin u \\cdot 2u\\,\\mathrm{d}u` }), pi: { u: 'u', dv: '\\sin u' }, extra: 'Hier valt $\\sqrt{x}$ niet weg, maar je kan hem vervangen door $u$.' }),
-        () => { const s = r.bool(); return { ...SQ({ f: `${S.cf(k, 'x^3')} ${s ? 'sin' : 'cos'}(x^2)`, u: 'x^2', du: '2x', g: `${fC(k, 2, 'u')} ${s ? 'sin' : 'cos'}(u)`, G: s ? `${fC(-k, 2, 'u')} cos(u) + ${fC(k, 2, 'sin(u)')}` : `${fC(k, 2, 'u')} sin(u) + ${fC(k, 2, 'cos(u)')}`, dom: [.2, 1.2], vul: `\\int ${cfTex(k)}${x}\\,u\\,${s ? '\\sin' : '\\cos'} u \\cdot ${DU('2' + x)}` }), pi: { u: 'u', dv: s ? '\\sin u' : '\\cos u' }, extra: 'Schrijf $x^3 = x^2 \\cdot x$: dan is $x^2 = u$ en valt één $x$ weg.' }; },
+        () => { const a = r.pick([1, 2, 3, -1, -2]), E = a === 1 ? 'e^(x^2)' : a === -1 ? 'e^(-x^2)' : `e^(${a}x^2)`, e = a === 1 ? 'e^u' : a === -1 ? 'e^(-u)' : `e^(${a}u)`; return { ...SQ({ f: `${S.cf(k, 'x^3')} ${E}`, u: 'x^2', du: '2x', g: `${fC(k, 2, 'u')} ${e}`, G: S.som([`${fC(k, 2 * a, 'u')} ${e}`, fC(-k, 2 * a * a, e)]), dom: [.2, 1.2], vul: `\\int ${cfTex(k)}${x}\\,u\\,${tx(e)} \\cdot ${DU('2' + x)}` }), pi: { u: 'u', dv: tx(e), v: fC(1, a, e) } }; },
+        () => ({ ...SQ({ f: S.cf(k, 'e^(sqrt(x))'), u: 'sqrt(x)', du: '1/(2sqrt(x))', dx: '2sqrt(x) du', g: `${2 * k}u e^u`, G: `${2 * k}u e^u - ${2 * k}e^u`, dom: [.3, 4], vul: `\\int ${cfTex(k)}e^u \\cdot 2u\\,\\mathrm{d}u` }), pi: { u: 'u', dv: 'e^u', v: 'e^u' }, extra: 'Hier valt $\\sqrt{x}$ niet weg, maar je kan hem vervangen door $u$.' }),
+        () => ({ ...SQ({ f: S.cf(k, 'sin(sqrt(x))'), u: 'sqrt(x)', du: '1/(2sqrt(x))', dx: '2sqrt(x) du', g: `${2 * k}u sin(u)`, G: `-${2 * k}u cos(u) + ${2 * k}sin(u)`, dom: [.3, 4], vul: `\\int ${cfTex(k)}\\sin u \\cdot 2u\\,\\mathrm{d}u` }), pi: { u: 'u', dv: '\\sin u', v: '-cos(u)' }, extra: 'Hier valt $\\sqrt{x}$ niet weg, maar je kan hem vervangen door $u$.' }),
+        () => { const s = r.bool(); return { ...SQ({ f: `${S.cf(k, 'x^3')} ${s ? 'sin' : 'cos'}(x^2)`, u: 'x^2', du: '2x', g: `${fC(k, 2, 'u')} ${s ? 'sin' : 'cos'}(u)`, G: s ? `${fC(-k, 2, 'u')} cos(u) + ${fC(k, 2, 'sin(u)')}` : `${fC(k, 2, 'u')} sin(u) + ${fC(k, 2, 'cos(u)')}`, dom: [.2, 1.2], vul: `\\int ${cfTex(k)}${x}\\,u\\,${s ? '\\sin' : '\\cos'} u \\cdot ${DU('2' + x)}` }), pi: { u: 'u', dv: s ? '\\sin u' : '\\cos u', v: s ? '-cos(u)' : 'sin(u)' }, extra: 'Schrijf $x^3 = x^2 \\cdot x$: dan is $x^2 = u$ en valt één $x$ weg.' }; },
     ])(), z = q.extra || 'Schrijf $x^3 = x^2 \\cdot x$: dan is $x^2 = u$ en valt één $x$ weg.';
     const n = `Pas nu P.I. toe (in de letter $u$): de factor $u$ leid je af, $${q.pi.dv}$ integreer je.`;
     return { opgave: `Bereken $\\displaystyle I = ${onbT(q.f)}$. Voer eerst een substitutie uit en pas daarna partiële integratie toe.`, delen: [D.subst('Voer de substitutie uit.', subVelden(q)), sPrim(q, 2, 'Werk verder met partiële integratie en keer terug naar $x$.')],
-        hints: [`Stel $u = ${tx(q.u)}$.`, z, n], stappen: ['>' + stelTekst(q), z, `$I = ${q.vul} = ${inU(q)}$`, n, `$I = ${tx(q.G)} + c$`, `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`] };
+        hints: [`Stel $u = ${tx(q.u)}$.`, z, n], stappen: ['>' + stelTekst(q), z, `$I = ${q.vul} = ${inU(q)}$`, ...voorop(q), n, subPiT(q), `$I = ${tx(q.G)} + c$`, `!$I = ${tx(q.F)} + c, \\quad c \\in IR$`] };
 } });
 const PGF = r => { const a = r.int(1, 6), n = r.int(1, 3), m = n + 1;
     return r.pick([
@@ -3459,7 +3536,7 @@ const PGF = r => { const a = r.int(1, 6), n = r.int(1, 3), m = n + 1;
         () => ({ f: `${S.cf(a, 'x')} sin(x)`, F: `-${S.cf(a, 'x')} cos(x) + ${S.cf(a, 'sin(x)')}`, a: 0, b: 'pi', w: breukT(a, 'pi'), dom: [-1, 1], q: { u: S.cf(a, 'x'), dv: 'sin(x)', du: String(a), v: '-cos(x)', uv: `-${S.cf(a, 'x')} cos(x)`, g: S.cf(-a, 'cos(x)') }, waarom: PIW.veel }),
         () => ({ f: `${S.cf(a, 'x')} e^(-x)`, F: `-${S.cf(a, 'x')} e^(-x) - ${S.cf(a, 'e^(-x)')}`, a: 0, b: n, w: S.som([String(a), `-${a * (n + 1)}/${n === 1 ? 'e' : `e^${n}`}`]), dom: [-1, 1], q: { u: S.cf(a, 'x'), dv: 'e^(-x)', du: String(a), v: '-e^(-x)', uv: `-${S.cf(a, 'x')} e^(-x)`, g: S.cf(-a, 'e^(-x)') }, waarom: PIW.veel }),
     ])(); };
-const pgStap = o => ['<b>* Eerst onbepaald!</b>', '>' + stelPi(o.q), `$${onbT(o.f)} ${PIS} ${min(o.q.uv, o.q.g)}$`, `$= ${tx(o.F)} + c$`, `Vul nu de grenzen in:\n$I = ${vakT(o.F, o.a, o.b)}$`, `!$I = ${tx(o.w)}$`];
+const pgStap = o => ['<b>* Eerst onbepaald!</b>', '>' + stelPi(o.q), `$${onbT(o.f)} ${PIS} ${min(o.q.uv, o.q.g)}$`, ...getalStap(o.q.uv, o.q.g, '= '), `$= ${tx(o.F)} + c$`, `Vul nu de grenzen in:\n$I = ${vakT(o.F, o.a, o.b)}$`, `!$I = ${tx(o.w)}$`];
 regGen({ id: 'pa_bep', cat: 'part', niveau: 2, titel: 'P.I. met grenzen', maak(r) {
     const o = PGF(r);
     return { opgave: `Bereken $\\displaystyle I = ${intT(o.a, o.b, o.f)}$ exact.`, ints: [{ f: o.f, a: o.a, b: o.b, w: o.w }], delen: [D.prim('Bereken eerst de onbepaalde integraal.', o.f, o.F, o.dom), D.getal('Vul de grenzen in.', o.w, { label: 'I =' })],
@@ -3834,7 +3911,7 @@ THEORIE.diff = [
 const LP_KLEIN = { sub: ['macht', 'wortel', 'ln', 'exp', 'gonio', 'lnx'] };
 lpPaar('lp_split', 'split', 1, 'Splitsen', r => {
     const q = SPF[r.pick(['termen', 'teller', 'wortel'])](r);
-    return { opgave: sOpg(q), hints: splOef(q).hints, stappen: splStap(q), hintsB: [[q.hint], ['Integreer nu elke term apart met de basisformules. Vergeet $+\\,c$ niet.']], uitlegB: [[q.hint, `$${tx(q.f)} = ${tx(q.s)}$`], [`$I = ${onbT(q.s)}$`, `$I = ${tx(q.F)} + c$`]], B: [splDeel(q), sPrim(q)], Z: [sPrim(q, 2)] };
+    return { opgave: sOpg(q), hints: splOef(q).hints, stappen: splStap(q), hintsB: [[q.hint], ['Integreer nu elke term apart met de basisformules. Vergeet $+\\,c$ niet.']], uitlegB: [[q.hint, `$${tx(q.f)} = ${tx(q.s)}$`], [`$I = ${onbT(q.s)}$`, ...apart(q.s), `$I = ${tx(q.F)} + c$`]], B: [splDeel(q), sPrim(q)], Z: [sPrim(q, 2)] };
 });
 lpPaar('lp_ukies', 'subst', 1, 'u herkennen, du en dx berekenen', r => {
     const q = SUF[r.pick(LP_KLEIN.sub)](r), v = subVelden(q), dxT = BLOK.tex('dx', q.dx, SUBV), duT = duHaak(tx(q.du));
@@ -3847,14 +3924,14 @@ lpPaar('lp_subst', 'subst', 2, 'Substitutie uitwerken', r => {
     const q = SUF[r.pick(LP_KLEIN.sub)](r), v = subVelden(q);
     return { opgave: sOpg(q), hints: subHint(q), stappen: subStap(q),
         hintsB: [subHint(q).slice(0, 2), [`Vervang $${tx(q.u)}$ door $u$ en $\\mathrm{d}x$ door $${BLOK.tex('dx', q.dx, SUBV)}$. Schrap daarna wat in teller en noemer staat.`], ['Integreer naar $u$. Vervang op het einde $u$ weer door de functie van $x$ en schrijf $+\\,c$.']],
-        uitlegB: [[stelTekst(q)], [`$I = ${q.vul}$`, `$I = ${inU(q)}$`], [`$I = ${tx(q.G)} + c$`, `$I = ${tx(q.F)} + c$`]],
+        uitlegB: [[stelTekst(q)], [`$I = ${q.vul}$`, `$I = ${inU(q)}$`, ...voorop(q)], [`$I = ${tx(q.G)} + c$`, `$I = ${tx(q.F)} + c$`]],
         B: [D.subst('Bepaal eerst $u$, dan $\\mathrm{d}u$, dan $\\mathrm{d}x$.', v, { vak: ['u', 'du', 'dx'], vervolg: true }), D.subst('Vul in: schrijf de integraal volledig in $u$. De $x$ moet wegvallen.', v, { vak: ['I'], punten: .5 }), subPrim(q)], Z: [subPrim(q, 2)] };
 });
 lpPaar('lp_grens', 'subst', 2, 'Grenzen aanpassen', r => {
     const q = SGF[r.pick(['eenv', 'moeilijk'])](r), v = subVelden(q);
     return { opgave: `Bereken $\\displaystyle I = ${intT(q.a, q.b, q.f)}$ met substitutie. Pas de grenzen aan.`, ints: [{ f: q.f, a: q.a, b: q.b, w: q.w }], hints: subHint(q), stappen: subStap(q),
         hintsB: [subHint(q).slice(0, 2), [`Vul $x = ${tx(String(q.a))}$ in in $u = ${tx(q.u)}$, en daarna $x = ${tx(String(q.b))}$.`, 'Vervang in de integraal alles door $u$, met de nieuwe grenzen.'], [`Een primitieve naar $u$ is $${tx(q.G)}$. Vul de nieuwe grenzen in, niet terug naar $x$.`]],
-        uitlegB: [[stelTekst({ ...q, a: undefined })], [`$x = ${tx(String(q.a))}$ wordt $u = ${tx(String(q.ua))}$ en $x = ${tx(String(q.b))}$ wordt $u = ${tx(String(q.ub))}$`, `$I = ${inU(q)}$`], [`$I = \\left[${tx(q.G)}\\right]_{${tx(String(q.ua))}}^{${tx(String(q.ub))}} = ${tx(q.w)}$`]],
+        uitlegB: [[stelTekst({ ...q, a: undefined })], [`$x = ${tx(String(q.a))}$ wordt $u = ${tx(String(q.ua))}$ en $x = ${tx(String(q.b))}$ wordt $u = ${tx(String(q.ub))}$`, `$I = ${inU(q)}$`, ...voorop(q)], [`$I = \\left[${tx(q.G)}\\right]_{${tx(String(q.ua))}}^{${tx(String(q.ub))}} = ${tx(q.w)}$`]],
         B: [D.subst('Bepaal $u$, $\\mathrm{d}u$ en $\\mathrm{d}x$.', v, { vak: ['u', 'du', 'dx'], vervolg: true }), D.subst('Pas de grenzen aan en schrijf de integraal in $u$.', v, { vak: ['gr', 'I'] }), subGetal(q)], Z: [subGetal(q, 2)] };
 });
 lpPaar('lp_pikies', 'part', 1, 'u en dv kiezen', r => {
@@ -3863,25 +3940,27 @@ lpPaar('lp_pikies', 'part', 1, 'u en dv kiezen', r => {
         uitlegB: [[q.waarom, `$u = ${tx(q.u)}$ en $\\mathrm{d}v = ${piDx(q.dv)}$`], [`$\\mathrm{d}u = ${piDx(q.du)}$ en $v = ${tx(q.v)}$`]],
         B: [D.pi('Kies $u$ en $\\mathrm{d}v$.', v, { vak: ['u', 'dv'], vervolg: true, punten: .5 }), D.pi('Leid $u$ af en integreer $\\mathrm{d}v$.', v, { vak: ['du', 'v'] })], Z: [D.pi('Vul het volledige blok in.', v, { vak: ['u', 'dv', 'du', 'v'] })] };
 });
-const piB = q => ({ h: [piHint(q).slice(0, 2), ['$I = u \\cdot v - \\int v\\,\\mathrm{d}u$. Vul de vier delen van je blok in.']], u: [[q.waarom, stelPi(q)], [`$I ${PIS} ${min(q.uv, q.g)}$`]] });
+const piB = q => ({ h: [piHint(q).slice(0, 2), ['$I = u \\cdot v - \\int v\\,\\mathrm{d}u$. Vul de vier delen van je blok in.']], u: [[q.waarom, stelPi(q)], [`$I ${PIS} ${min(q.uv, q.g)}$`, ...getalStap(q.uv, q.g)]] });
 lpPaar('lp_pi', 'part', 2, 'P.I. uitwerken', r => {
     const q = PAF[r.pick(['exp', 'gonio', 'ln', 'enkel'])](r), v = piVelden(q), b = piB(q);
     return { opgave: sOpg(q), hints: piHint(q), stappen: piStap(q), hintsB: [...b.h, [...q.slot, 'Bereken de nieuwe integraal. Let op het minteken ervoor.']], uitlegB: [...b.u, [...q.slot, `$I = ${tx(q.F)} + c$`]],
         B: [D.pi('Vul het blok in.', v, { vak: ['u', 'dv', 'du', 'v'], vervolg: true }), D.pi('Pas de formule toe: $I = u \\cdot v - \\int v\\,\\mathrm{d}u$.', v, { vak: ['uv', 'g'], punten: .5 }), sPrim(q)], Z: [sPrim(q, 2)] };
 });
+// het getal staat vóór J: I = uv − K·J
+const jZin = q => (q.J.K.gelijk(1) ? '' : `${q.J.K.gelijk(-1) ? 'Min maal min is plus' : 'Zet eerst het getal voor de nieuwe integraal'}: $I = ${tx(q.uv)} ${plusMin(q.J.K.neg())}J$.`);
 lpPaar('lp_pi2', 'part', 2, 'Twee keer P.I.', r => {
-    const q = PAF.twee(r), v = piVelden(q), J = `$\\displaystyle J = ${onbT(q.g)}$`;
-    return { opgave: sOpg(q), hints: piHint(q), stappen: piStap(q), hintsB: [piHint(q).slice(0, 3), ['De graad van de veelterm is met 1 gezakt. Neem opnieuw de veelterm als $u$.'], [`$I = ${tx(q.uv)} - J$: zet $J$ tussen haakjes, want er staat een minteken voor.`]],
-        uitlegB: [[stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`], [stelPi(q.J), `$J ${PIS} ${min(q.J.uv, q.J.g)}$`], [`$I = ${tx(q.uv)} - \\left(${tx(q.J.F)}\\right) + c$`, `$I = ${tx(q.F)} + c$`]],
-        B: [D.pi('Pas een eerste keer P.I. toe.', v, { vervolg: true }), D.pi(`Pas opnieuw P.I. toe op ${J}.`, piVelden(q.J), { naam: 'J' }), sPrim(q, 1, 'Vul $J$ in en geef het eindresultaat.')], Z: [sPrim(q, 2)] };
+    const q = PAF.twee(r), v = piVelden(q), J = `$\\displaystyle J = ${onbT(q.J.f)}$`;
+    return { opgave: sOpg(q), hints: piHint(q), stappen: piStap(q), hintsB: [piHint(q).slice(0, 3), ['De graad van de veelterm is met 1 gezakt. Neem opnieuw de veelterm als $u$.'], [`$I = ${tx(q.uv)} ${plusMin(q.J.K.neg())}J$: zet $J$ tussen haakjes, want ${q.J.K.gelijk(1) ? 'het minteken' : 'wat ervoor staat,'} geldt voor alle termen.`]],
+        uitlegB: [[stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, ...getalStap(q.uv, q.g)], [stelPi(q.J), `$J ${PIS} ${min(q.J.uv, q.J.g)}$`, ...getalStap(q.J.uv, q.J.g, 'J = ')], [`$I = ${tx(q.uv)} ${plusMin(q.J.K.neg())}\\left(${tx(q.J.F)}\\right) + c$`, `$I = ${tx(q.F)} + c$`]],
+        B: [D.pi('Pas een eerste keer P.I. toe.', v, { vervolg: true }), D.pi(`${jZin(q)} Pas opnieuw P.I. toe op ${J}.`, piVelden(q.J), { naam: 'J' }), sPrim(q, 1, 'Vul $J$ in en geef het eindresultaat.')], Z: [sPrim(q, 2)] };
 });
 lpPaar('lp_cyc', 'part', 3, 'Cyclische P.I.', r => {
     const q = PAF.cyc(r), v = piVelden(q), k = F(q.N, q.b * q.b), eis = { vervolg: true, alts: [] };
     return { opgave: sOpg(q), hints: piHint(q), stappen: piStap(q),
-        hintsB: [[`1ste manier: neem $u = ${tx(q.E)}$ en $\\mathrm{d}v = ${piDx(q.dv)}$.`], [`Neem opnieuw $u = ${tx(q.E)}$. Kies je nu omgekeerd, dan draai je de eerste stap terug.`], [`Breng $-${F(q.a * q.a, q.b * q.b).tex()}\\,I$ naar het linkerlid: links staat dan $I + ${F(q.a * q.a, q.b * q.b).tex()}\\,I$.`], [`Deel door $${k.tex()}$ en schrijf $+\\,c$.`]],
-        uitlegB: [[stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`], [stelPi(q.J), `$J ${PIS} ${min(q.J.uv, q.J.g)}$`], [`$I + ${F(q.a * q.a, q.b * q.b).tex()}\\,I = ${k.tex()}\\,I$`], [`$${k.tex()}\\,I = ${tx(q.tussen)}$`, `$I = ${tx(q.F)} + c$`]],
-        B: [D.pi(`1ste manier: neem $u = ${tx(q.E)}$ en pas P.I. toe.`, v, eis), D.pi(`Pas opnieuw P.I. toe op $\\displaystyle J = ${onbT(q.g)}$, met dezelfde $u$.`, piVelden(q.J), { naam: 'J', vervolg: true, punten: 1 }),
-            D.getal(`Je vindt $I = ${tx(q.tussen)} - ${F(q.a * q.a, q.b * q.b).tex()}\\,I$. Breng alle $I$ naar links. Hoeveel keer $I$ staat daar dan?`, k.txt(), { label: '\\text{aantal keer } I =', punten: .5, fouten: k.gelijk(2) || q.b * q.b === q.a * q.a ? [] : [{ w: F(q.b * q.b - q.a * q.a, q.b * q.b).txt(), msg: 'De term met $I$ staat rechts met een minteken. Links wordt dat een plus.', soort: 'teken' }] }), sPrim(q, 1, 'Geef het eindresultaat.')], Z: [sPrim(q, 3)] };
+        hintsB: [[`1ste manier: neem $u = ${tx(q.E)}$ en $\\mathrm{d}v = ${piDx(q.dv)}$.`], [`Neem opnieuw $u = ${tx(q.E)}$. Kies je nu omgekeerd, dan draai je de eerste stap terug.`], [`Breng $-${kI(q)}$ naar het linkerlid: links staat dan $I + ${kI(q)}$.`], [`Deel door $${k.tex()}$ en schrijf $+\\,c$.`]],
+        uitlegB: [[stelPi(q), `$I ${PIS} ${min(q.uv, q.g)}$`, ...getalStap(q.uv, q.g)], [stelPi(q.J), `$J ${PIS} ${min(q.J.uv, q.J.g)}$`, ...getalStap(q.J.uv, q.J.g, 'J = ')], [`$I + ${kI(q)} = ${k.tex()}\\,I$`], [`$${k.tex()}\\,I = ${tx(q.tussen)}$`, `$I = ${tx(q.F)} + c$`]],
+        B: [D.pi(`1ste manier: neem $u = ${tx(q.E)}$ en pas P.I. toe.`, v, eis), D.pi(`${jZin(q)} Pas opnieuw P.I. toe op $\\displaystyle J = ${onbT(q.J.f)}$, met dezelfde $u$.`, piVelden(q.J), { naam: 'J', vervolg: true, punten: 1 }),
+            D.getal(`Vul $J$ in. Je vindt $I = ${tx(q.tussen)} - ${kI(q)}$. Breng alle $I$ naar links. Hoeveel keer $I$ staat daar dan?`, k.txt(), { label: '\\text{aantal keer } I =', punten: .5, fouten: k.gelijk(2) || q.b * q.b === q.a * q.a ? [] : [{ w: F(q.b * q.b - q.a * q.a, q.b * q.b).txt(), msg: 'De term met $I$ staat rechts met een minteken. Links wordt dat een plus.', soort: 'teken' }] }), sPrim(q, 1, 'Geef het eindresultaat.')], Z: [sPrim(q, 3)] };
 });
 
 // ---------- zelf ontdekken ----------
@@ -3939,10 +4018,10 @@ THEORIE.subst = [
     { titel: 'Welke u?', gens: ['su_gonio', 'su_lnx', 'su_tan', 'su_cyclo', 'su_ex', 'su_tanx'], html: L`<table class="th-tabel"><tr><th>je ziet</th><th>stel</th><th>want $\mathrm{d}u$ is</th></tr><tr><td>$\sin^n x \cdot \cos x$</td><td>$u = \sin x$</td><td>$\cos x\,\mathrm{d}x$</td></tr><tr><td>$\cos^n x \cdot \sin x$</td><td>$u = \cos x$</td><td>$-\sin x\,\mathrm{d}x$</td></tr><tr><td>$\ln x$ en $\frac1x$</td><td>$u = \ln x$</td><td>$\frac1x\,\mathrm{d}x$</td></tr><tr><td>$\tan x$ en $\frac{1}{\cos^2 x}$</td><td>$u = \tan x$</td><td>$\frac{1}{\cos^2 x}\,\mathrm{d}x$</td></tr><tr><td>$\operatorname{Bgtan} x$ en $\frac{1}{1 + x^2}$</td><td>$u = \operatorname{Bgtan} x$</td><td>$\frac{1}{1 + x^2}\,\mathrm{d}x$</td></tr><tr><td>$e^x$ en een functie van $e^x$</td><td>$u = e^x$ (of $e^x + a$)</td><td>$e^x\,\mathrm{d}x$</td></tr></table><p>$\tan x = \frac{\sin x}{\cos x}$: stel $u = \cos x$.</p>` },
     { titel: 'Naar Bgtan en Bgsin', gens: ['su_bgtan', 'su_bgsin', 'su_diep', 'su_split'], html: KADER(L`$\displaystyle\int \frac{\mathrm{d}u}{a^2 + u^2} = \frac1a\operatorname{Bgtan}\frac{u}{a} + c \qquad \int \frac{\mathrm{d}u}{\sqrt{a^2 - u^2}} = \operatorname{Bgsin}\frac{u}{a} + c$`) + L`<p>Schrijf de tweede term als een kwadraat en neem wat gekwadrateerd wordt als $u$:</p><ul><li>$9x^2 = (3x)^2$, dus $u = 3x$</li><li>$x^4 = (x^2)^2$, dus $u = x^2$ (als er $x$ in de teller staat)</li><li>$e^{2x} = (e^x)^2$, dus $u = e^x$</li></ul><p>Staat er een som in de teller, <b>splits dan eerst</b>.</p>` },
     { titel: 'Kwadraat van sinus of cosinus', gens: ['su_cos2'], html: KADER(L`$\cos^2 x = \dfrac{1 + \cos 2x}{2} \qquad \sin^2 x = \dfrac{1 - \cos 2x}{2}$`) + L`<p>Daarna splits je en integreer je $\cos 2x$ met $u = 2x$: $\int \cos 2x\,\mathrm{d}x = \frac12\sin 2x + c$.</p>` },
-    { titel: 'Grenzen aanpassen', gens: ['su_grens1', 'su_grens2', 'su_opp', 'su_par'], html: L`<p>De grenzen horen bij $x$. Ga je over op $u$, pas dan de grenzen aan.</p>` + KADER(L`$I = \displaystyle\int_0^2 \frac{x}{x^2 + 1}\,\mathrm{d}x$, met $u = x^2 + 1$ en $\mathrm{d}x = \dfrac{\mathrm{d}u}{2x}$`) + L`<p><b>Grenzen aanpassen:</b> $x = 0$ wordt $u = 1$ en $x = 2$ wordt $u = 5$.</p><p>$I = \displaystyle\int_1^5 \frac{1}{2u}\,\mathrm{d}u = \left[\frac12\ln|u|\right]_1^5 = \frac12\ln 5$</p><p>Je moet niet meer terug naar $x$.</p>` },
+    { titel: 'Grenzen aanpassen', gens: ['su_grens1', 'su_grens2', 'su_opp', 'su_par'], html: L`<p>De grenzen horen bij $x$. Ga je over op $u$, pas dan de grenzen aan.</p>` + KADER(L`$I = \displaystyle\int_0^2 \frac{x}{x^2 + 1}\,\mathrm{d}x$, met $u = x^2 + 1$ en $\mathrm{d}x = \dfrac{\mathrm{d}u}{2x}$`) + L`<p><b>Grenzen aanpassen:</b> $x = 0$ wordt $u = 1$ en $x = 2$ wordt $u = 5$.</p><p>$I = \displaystyle\int_1^5 \frac{1}{2u}\,\mathrm{d}u = \frac12\int_1^5 \frac1u\,\mathrm{d}u = \left[\frac12\ln|u|\right]_1^5 = \frac12\ln 5$</p><p>Je moet niet meer terug naar $x$.</p>` },
 ];
 THEORIE.part = [
-    { titel: 'De formule en het blok', gens: ['pa_exp', 'pa_gonio', 'pa_ln', 'pa_enkel', 'pa_kies', 'pa_fout'], html: T_BLOK + L`<ol><li>Bovenaan: kies $u$ en $\mathrm{d}v$. Samen zijn ze de volledige integraal.</li><li>Daaronder: leid $u$ af en integreer $\mathrm{d}v$.</li><li>Vul de formule in: $u \cdot v - \int v\,\mathrm{d}u$.</li></ol><p>$\mathrm{d}v$ en $\mathrm{d}u$ zijn <b>differentialen</b>: daar staat altijd $\dx$ achter. $u$ en $v$ zijn functies: zonder $\mathrm{d}x$.</p>` + T_KEUZE },
+    { titel: 'De formule en het blok', gens: ['pa_exp', 'pa_gonio', 'pa_ln', 'pa_enkel', 'pa_kies', 'pa_fout'], html: T_BLOK + L`<ol><li>Bovenaan: kies $u$ en $\mathrm{d}v$. Samen zijn ze de volledige integraal.</li><li>Daaronder: leid $u$ af en integreer $\mathrm{d}v$.</li><li>Vul de formule in: $u \cdot v - \int v\,\mathrm{d}u$.</li><li>Zet het <b>getal voor</b> de nieuwe integraal: $-\int\left(-\frac13\cos 3x\right)\mathrm{d}x = +\frac13\int \cos 3x\,\mathrm{d}x$.</li></ol><p>$\mathrm{d}v$ en $\mathrm{d}u$ zijn <b>differentialen</b>: daar staat altijd $\dx$ achter. $u$ en $v$ zijn functies: zonder $\mathrm{d}x$.</p>` + T_KEUZE },
     { titel: 'Twee keer P.I.', gens: ['pa_twee', 'pa_lnkw'], html: L`<p>Bij $x^2 \cdot e^x$, $x^2 \cdot \sin x$ of $\ln^2 x$ is de nieuwe integraal opnieuw een P.I. Maak dezelfde soort keuze en zet het tweede resultaat tussen <b>haakjes</b>: er staat een minteken voor.</p>` },
     { titel: 'Cyclische P.I.', gens: ['pa_cyc'], html: L`<p>Bij een exp. functie maal een goniom. functie komt de opgave $I$ na twee keer P.I. terug.</p>` + KADER(L`$I = (\ldots) - k\,I \quad\Rightarrow\quad (1 + k)\,I = (\ldots)$`) + L`<p><b>1ste manier</b>: twee keer de exp. functie als $u$. <b>2de manier</b>: twee keer de goniom. functie als $u$. Wissel nooit van keuze.</p>` },
     { titel: 'P.I. combineren', gens: ['pa_xbg', 'pa_cos2', 'pa_sub'], html: L`<p>De nieuwe integraal vraagt soms splitsen of substitutie. Bij $e^{\sqrt{x}}$ of $x^3 e^{x^2}$ doe je <b>eerst</b> de substitutie en daarna P.I.</p>` },
@@ -4037,9 +4116,10 @@ function stappenHtml(o) {
 function juistHtml(d) { return d.juistTex ? kt(L`\displaystyle ` + d.juistTex) : d.juistHtml; }
 // de uitwerking bevat al alle antwoorden: dan geen tweede lijst "Juiste antwoorden" (Tom, 21/12/2026); enkel zonder stappen wel
 const antwoordenLijst = o => o.delen.length < 2 || (o.stappen && o.stappen.length) ? '' : `<div class="klein grijs" style="margin-top:8px">Juiste antwoorden:</div>${o.delen.map(d => `<div style="margin:6px 0">${d.letter ? `<b>${d.letter})</b> ` : ''}${juistHtml(d)}</div>`).join('')}`;
-function antwoordHtml(d, w) {
+function antwoordHtml(d, w, res) {   // res: kleurt de foute vakjes rood
+    const rood = (res && !res.ok && res.vak) || [];
     if (isLeeg(w)) return '<em class="grijs">niet beantwoord</em>';
-    try { const t = TYPES[d.type].toon(d, w); return t ? kt(t, true) : TYPES[d.type].toonHtml(d, w); }
+    try { const t = TYPES[d.type].toon(d, w, rood); return t ? kt(t, true) : TYPES[d.type].toonHtml(d, w, rood); }
     catch (e) { return `<code>${esc(Object.values(w).filter(Boolean).join(' ; '))}</code>`; }
 }
 function feedbackHtml(res) {
@@ -4057,7 +4137,7 @@ function lkFoutHtml(d, w, res, opt = {}) {
     const stock = !res.soort || res.soort === 'onbekend';
     if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
     let jij = '';
-    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w)}</span></div>`;
+    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w, res)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
     return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock || res.soort === 'leeg' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock || res.soort === 'leeg' ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
@@ -4130,12 +4210,31 @@ function veldHtml(v, di, w, slot) {
     const kind = KIND(v);
     return `<div class="rij vgl"><span class="lbl">${v.label ? kt(v.label) : ''}</span><input class="invoer breed" data-k="${v.key}" data-kind="${kind}" data-vars="${(v.vars || []).join(',')}" data-label="${esc(v.label || '')}" placeholder="${esc(v.ph || '')}" value="${val(v.key)}" ${dis} autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="preview" data-prev="${v.key}"></div>`;
 }
+// ---------- het foute invulvak laten opvallen (Tom, 21/12/2026) ----------
+// Na Controleer: rood = klopt niet, geel = kan niet gelezen worden of is nog leeg. Verdwijnt zodra de leerling dat vakje wijzigt.
+// Enkel als er meer dan één vakje is: anders is het al duidelijk.
+const vakkenVan = d => TYPES[d.type].velden(d).flatMap(v => (v.cellen ? v.cellen.map(c => c.k) : v.soort === 'pt' ? ['px', 'py'] : v.soort === 'integraal' ? ['a', 'b', 'f'] : v.soort === 'tabel' ? [...d.xs.map((_, i) => 'x' + i), ...d.ys.map((_, i) => 'y' + i)] : v.soort === 'tekens' ? d.tekens.map((_, i) => 't' + i) : [v.key]));
+function merkVakken(html, d, staat) {
+    const fb = staat.fb;
+    if (!fb || fb.ok || !fb.vak || vakkenVan(d).length < 2) return html;
+    const toen = staat.na ? JSON.parse(staat.na) : staat.waarden, nu = staat.waarden || {}, kl = fb.leesfout ? 'lees-vak' : 'fout-vak';
+    fb.vak.filter(k => (toen[k] || '') === (nu[k] || '')).forEach(k => {
+        html = k[0] === 't' && d.type === 'tekens' ? html.replace(new RegExp(`class="(tkn[^"]*)" data-act="teken" data-i="${k.slice(1)}"`), `class="$1 ${kl}" data-act="teken" data-i="${k.slice(1)}"`)
+            : html.replace(new RegExp(`class="(invoer[^"]*)" data-k="${k}"`), `class="$1 ${kl}" aria-invalid="true" data-k="${k}"`);
+    });
+    return html;
+}
+// leesfout in een blok: zeg erbij in welk vakje ("Bij du: zet haakjes ...")
+function leesMelding(d, e) {
+    const c = e.vak && e.vak.length === 1 && !/^Vul ook/.test(e.message) && TYPES[d.type].velden(d).flatMap(v => v.cellen || []).find(q => q.k === e.vak[0]);
+    return c && c.wat ? `Bij ${c.wat}: ${e.message[0].toLowerCase()}${e.message.slice(1)}` : e.message;
+}
 function deelHtml(d, i, staat = {}) {
     const velden = TYPES[d.type].velden(d);
     const slot = !!staat.slot;
     const cls = staat.fb ? (staat.fb.ok ? 'juist' : staat.fb.leesfout ? '' : 'fout') : '';
     let s = `<div class="deel ${cls}" data-deel="${i}"><div class="deel-kop">${d.letter ? `<span class="letter">${d.letter})</span>` : ''}<span class="vraag">${wis(d.vraag)}${d.gg ? ' ' + ggLabel(d.gg) : ''}</span><span class="ptn">${fmtPt(d.punten)} pt</span></div>`;
-    velden.forEach(v => { s += veldHtml(v, i, staat.waarden, slot); });
+    velden.forEach(v => { s += slot ? veldHtml(v, i, staat.waarden, slot) : merkVakken(veldHtml(v, i, staat.waarden, slot), d, staat); });
     if (!slot && !d.gewoon && velden.some(v => v.soort !== 'keuze' && v.soort !== 'tekens')) {
         const kind = { pt: 'pt', integraal: 'int', tabel: 'tabel', blok: velden[0].balk }[velden[0].soort] || KIND(velden[0]);
         s += `<div class="werkbalk">${WERKBALK[kind].map(([t, ins]) => `<button type="button" data-act="ins" data-t="${esc(ins)}" tabindex="-1">${t}</button>`).join('')}</div>`;
@@ -4344,8 +4443,8 @@ function controleerOefening(enkel = null) {
         if (enkel !== null && i !== enkel) { alleJuist = false; if (st.fb && st.na !== JSON.stringify(st.waarden)) { st.fb = null; st.lk = false; } return; }   // ander deel: niet nakijken
         st.na = JSON.stringify(st.waarden);
         let res;
-        try { res = TYPES[d.type].controleer(d, st.waarden); }
-        catch (e) { res = e.leesfout ? { ok: false, leesfout: true, msg: e.message } : { ok: false, msg: 'Er liep iets mis bij het nakijken van dit antwoord.', soort: 'onbekend' }; if (!e.leesfout) console.error(e); }
+        try { res = nakijk(d, st.waarden); }
+        catch (e) { res = e.leesfout ? { ok: false, leesfout: true, msg: leesMelding(d, e), vak: e.vak } : { ok: false, msg: 'Er liep iets mis bij het nakijken van dit antwoord.', soort: 'onbekend' }; if (!e.leesfout) console.error(e); }
         st.fb = res; if (!res.ok && !res.leesfout && !o.inst._f) o.inst._f = { i, msg: res.msg, w: { ...st.waarden } }; st.lk = true;
         if (res.ok) st.ok = true; else { alleJuist = false; if (!res.leesfout) { ergensFout = true; o.fouten.push(res.soort || 'onbekend'); } }
     });
@@ -4354,11 +4453,11 @@ function controleerOefening(enkel = null) {
     render();
     const deel = enkel === null ? null : APP.querySelector(`.deel[data-deel="${enkel}"]`);
     if (deel && !o.klaar) {   // fout: blijf hier; juist: naar de volgende open deelvraag
-        const doel = o.staat[enkel].ok ? APP.querySelector('.deel:not(.juist) input:not([disabled])') : deel.querySelector('input:not([disabled])');
+        const doel = o.staat[enkel].ok ? APP.querySelector('.deel:not(.juist) input:not([disabled])') : deel.querySelector('input:is(.fout-vak, .lees-vak)') || deel.querySelector('input:not([disabled])');
         if (doel) { if (doel.type !== 'radio') doel.focus({ preventScroll: true }); doel.closest('.deel').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
         return;
     }
-    const eersteFout = APP.querySelector('.deel.fout input:not([disabled])');
+    const eersteFout = APP.querySelector('input:is(.fout-vak, .lees-vak)') || APP.querySelector('.deel.fout input:not([disabled])');
     if (eersteFout) eersteFout.focus();
     else if (o.lp && !o.klaar) { const nieuw = APP.querySelector('.deel:not(.juist) input:not([disabled])'); if (nieuw) { nieuw.focus(); nieuw.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
 }
@@ -4437,6 +4536,7 @@ APP.addEventListener('input', e => {
     const inp = e.target;
     if (inp.matches('input.invoer')) {
         splitsPunt(inp);
+        inp.classList.remove('fout-vak', 'lees-vak'); inp.removeAttribute('aria-invalid');
         werkPreviewBij(inp);
         if (ST.scherm === 'toets') bewaarToetsWaarden();
         const deel = inp.closest('.deel');
@@ -4506,7 +4606,7 @@ APP.addEventListener('click', e => {
         }
         case 'teken': {   // tekentabel: ? → + → − → ?
             const h = b.parentElement.querySelector('input[data-k]'), v = h.value === '' ? '+' : h.value === '+' ? '-' : '';
-            h.value = v; b.textContent = TEKEN_TXT[v]; b.classList.toggle('plus', v === '+'); b.classList.toggle('min', v === '-');
+            h.value = v; b.textContent = TEKEN_TXT[v]; b.classList.remove('fout-vak', 'lees-vak'); b.classList.toggle('plus', v === '+'); b.classList.toggle('min', v === '-');
             if (ST.scherm === 'toets') bewaarToetsWaarden();
             const plek = b.closest('.deel') && b.closest('.deel').querySelector('.fb-plek'); if (plek && plek.firstChild && plek.firstChild.classList && plek.firstChild.classList.contains('info')) plek.innerHTML = '';
             break;
@@ -4663,8 +4763,8 @@ const LP_TEKST = {
     'b-hulp': ['👍', false, 'Goed verbeterd! Doe nog één <b>gelijkaardige</b> oefening met tussenstappen: lukt die meteen?'],
     'b-hulp-door': ['👍', true, 'Je verbeterde jezelf telkens. Probeer nu dezelfde soort vraag <b>zonder tussenstappen</b>.'],
     'b-fout': ['🔁', false, 'Geen probleem. Bekijk de uitwerking nog eens rustig: je krijgt een <b>gelijkaardige</b> oefening met tussenstappen.'],
-    'z-ok': ['🎉', true, 'Meteen juist zonder tussenstappen: <b>deze stap beheers je!</b>'],
-    'snel-ok': ['⚡', true, 'Meteen juist: <b>deze stap beheers je al!</b>'],
+    'z-ok': ['🎉', true, 'Meteen juist zonder tussenstappen: <b>deze stap is afgewerkt!</b>'],
+    'snel-ok': ['⚡', true, 'Meteen juist: <b>deze stap is afgewerkt!</b>'],
     'z-hulp': ['👍', false, 'Juist na een verbetering. Nog één <b>gelijkaardige</b> zonder tussenstappen: lukt die meteen?'],
     'z-hulp-door': ['✔', true, 'Gelukt, maar met wat hulp. Je mag verder; deze stap komt later nog eens terug als <b>herhaling</b>.'],
     'z-fout': ['🔁', false, 'Dat lukte nog niet zonder tussenstappen. We nemen de versie <b>met tussenstappen</b> nog eens.'],
@@ -4852,18 +4952,18 @@ function lpKaartHtml() {
     const begonnen = LP.some(x => d.st[x.id] && d.st[x.id].n);
     const volg = lpVolgendeId(d, null);
     let s = `<div class="lp-intro"><p>Het leerpad neemt je stap voor stap door de basis. Elke stap: soms eerst iets <b>zelf ontdekken</b>, dan een kort <b>kernidee</b>, een oefening <b>met tussenstappen</b> en dan dezelfde soort vraag <b>zonder tussenstappen</b>. Lukt het meteen, dan ga je meteen verder. Maak je een fout, dan krijg je eerst een gelijkaardige oefening. Ken je een stap al? Klik dan op <i>⚡ Ik ken dit al</i>. Met <b>Volgende</b> kan je altijd verder, ook als je de oefening niet oplost. Met <b>Vorige</b> keer je terug.</p>
-        <div class="lp-voortgang"><span style="width:${Math.round(100 * aantal / LP.length)}%"></span></div><div class="klein grijs">${aantal} van de ${LP.length} stappen beheerst</div>
+        <div class="lp-voortgang"><span style="width:${Math.round(100 * aantal / LP.length)}%"></span></div><div class="klein grijs">${aantal} van de ${LP.length} stappen afgewerkt</div>
         <div class="knop-rij" style="margin-top:12px">`;
     if (volg) s += `<button class="knop knop-groen knop-groot" data-act="lp-start" data-id="${volg}">▶ ${begonnen ? 'Ga verder' : 'Start het leerpad'}: stap ${LPI[volg] + 1} · ${esc(LP[LPI[volg]].titel)}</button>`;
-    else s += `<div class="feedback juist" style="margin:0"><span class="ico">🏆</span><div><b>Alle stappen beheerst!</b> Houd het warm met herhaalvragen, of oefen verder in <i>Vrij oefenen</i> en <i>Toets</i>.</div></div>`;
+    else s += `<div class="feedback juist" style="margin:0"><span class="ico">🏆</span><div><b>Alle stappen afgewerkt!</b> Houd het warm met herhaalvragen, of oefen verder in <i>Vrij oefenen</i> en <i>Toets</i>.</div></div>`;
     if (aantal) s += `<button class="knop knop-licht" data-act="lp-herhaal">🔁 Herhaalvraag</button>`;
     s += `</div></div>`;
     for (const e of LP_ETAPPES) {
         const stappen = LP.filter(x => x.etappe === e.id), klaarN = stappen.filter(x => d.st[x.id] && d.st[x.id].klaar).length;
-        s += `<details class="lp-etappe" data-e="${e.id}" ${(ST.lpOpen || {})[e.id] ? 'open' : ''} ontoggle="(ST.lpOpen = ST.lpOpen || {})[this.dataset.e] = this.open"><summary><h3>${esc(e.naam)}</h3><span class="lp-etappe-tel">${klaarN}/${stappen.length} beheerst</span></summary>`;
+        s += `<details class="lp-etappe" data-e="${e.id}" ${(ST.lpOpen || {})[e.id] ? 'open' : ''} ontoggle="(ST.lpOpen = ST.lpOpen || {})[this.dataset.e] = this.open"><summary><h3>${esc(e.naam)}</h3><span class="lp-etappe-tel">${klaarN}/${stappen.length} afgewerkt</span></summary>`;
         stappen.forEach(x => {
             const st = lpStatus(d, x.id), i = LPI[x.id], ss = d.st[x.id];
-            const badge = st === 'klaar' ? '✓ beheerst' : st === 'wankel' ? '⚑ nog eens herhalen' : st === 'over' ? '↷ overgeslagen' : st === 'bezig' ? (ss.fase === 'Z' ? 'bezig · zonder tussenstappen' : 'bezig') : '';
+            const badge = st === 'klaar' ? '✓ afgewerkt' : st === 'wankel' ? '⚑ nog eens herhalen' : st === 'over' ? '↷ overgeslagen' : st === 'bezig' ? (ss.fase === 'Z' ? 'bezig · zonder tussenstappen' : 'bezig') : '';
             s += `<button class="lp-stap ${st} ${x.id === volg ? 'volgende' : ''}" data-act="lp-start" data-id="${x.id}"><span class="lp-nr">${st === 'klaar' ? '✓' : i + 1}</span><span><b>${esc(x.titel)}</b><small>${esc(x.kort)}</small></span><span class="lp-badge">${badge}</span></button>`;
         });
         s += '</details>';
@@ -5042,7 +5142,7 @@ function nakijkenToets() {
     t.res = t.vragen.map((v, qi) => v.delen.map((d, di) => {
         const w = t.waarden[qi][di] || {};
         if (isLeeg(w)) return { ok: false, score: 0, msg: 'Niet beantwoord.', soort: 'leeg', leeg: true };
-        try { const r = TYPES[d.type].controleer(d, w); if (r.ok && r.aftrek) return { ...r, ok: false, let: false, score: Math.max(0, d.punten - r.aftrek) }; return { ...r, score: r.ok ? d.punten : (r.score || 0) }; }
+        try { const r = nakijk(d, w); if (r.ok && r.aftrek) return { ...r, ok: false, let: false, score: Math.max(0, d.punten - r.aftrek) }; return { ...r, score: r.ok ? d.punten : (r.score || 0) }; }
         catch (e) { return { ok: false, score: 0, msg: e.leesfout ? 'Je antwoord kon niet gelezen worden: ' + e.message : 'Er liep iets mis bij het nakijken.', soort: 'onbekend', lees: true }; }
     }));
     TOETSMODUS = false;
@@ -5074,7 +5174,7 @@ function vraagBlokken(v, nr, delen, opt = {}) {
     B.push({ vast: true, html: `<div class="vk eerste ${cls}"><div class="vraag-kop"><h3>${nr} · ${esc(v.gen.titel)} <span class="label n${v.gen.niveau}">${NIVEAU[v.gen.niveau]}</span></h3><span class="stempel">${stempel}</span></div><div class="opgave-tekst">${wis(v.opgave)}</div>${v.figuur ? `<div class="figuur">${v.figuur}</div>` : ''}</div>` });
     delen.forEach(({ d, w, res }) => {
         const lk = res && !res.ok && res.soort ? lkFoutHtml(d, w, res, {}) : '';
-        B.push({ html: `<div class="vk ${cls}"><div class="antw-deel"><div class="klein">${d.letter ? `<b>${d.letter})</b> ` : ''}${wis(d.vraag)} ${ggLabel(d.gg)} <span class="grijs">(${fmtPt(res ? res.score : 0)}/${fmtPt(d.punten)} pt)</span></div><div class="antw-grid"><div><div class="tit">Jouw antwoord</div>${antwoordHtml(d, w)}</div><div><div class="tit">Juist antwoord</div>${juistHtml(d)}</div></div>${res && res.ok && res.msg && res.msg !== 'Juist!' ? `<div class="fb">✔ ${wis(res.msg)}</div>` : ''}${lk}</div></div>` });
+        B.push({ html: `<div class="vk ${cls}"><div class="antw-deel"><div class="klein">${d.letter ? `<b>${d.letter})</b> ` : ''}${wis(d.vraag)} ${ggLabel(d.gg)} <span class="grijs">(${fmtPt(res ? res.score : 0)}/${fmtPt(d.punten)} pt)</span></div><div class="antw-grid"><div><div class="tit">Jouw antwoord</div>${antwoordHtml(d, w, res)}</div><div><div class="tit">Juist antwoord</div>${juistHtml(d)}</div></div>${res && res.ok && res.msg && res.msg !== 'Juist!' ? `<div class="fb">✔ ${wis(res.msg)}</div>` : ''}${lk}</div></div>` });
     });
     const st = v.stappen.map(String);
     for (let i = 0; i < st.length; i += 4) {
@@ -5278,13 +5378,24 @@ const APPTEST = (() => {
                 // vaste regel (Tom, 21/12/2026): een leeg antwoord krijgt nooit een feedbackblok, enkel 'niet beantwoord'
                 if (k === 1) { const leeg = { ok: false, score: 0, msg: 'Niet beantwoord.', soort: 'leeg', leeg: true }, h = vraagBlokken(o, 'Vraag 1', o.delen.map(d => ({ d, w: {}, res: leeg }))).map(b => b.html).join(''); if (/class="(leerkracht|fb|feedback)/.test(h) || h.includes('Niet beantwoord.')) meld('leeg antwoord', 'er staat toch feedback bij'); }
                 o.delen.forEach((d, j) => {
+                    const sleutel = TYPES[d.type].invoer(d), vks = vakkenVan(d);
+                    if (k === 1 && vks.length > 1) vks.forEach(q => ['', '2 + (', ...(PIV[q] && d.type === 'pi' && PIV[q].na ? ['2x + 3 dx'] : [])].forEach(t => {   // leeg of onleesbaar: precies dat vakje
+                        if (d.type === 'tekens' && t) return;
+                        try { nakijk(d, { ...sleutel, [q]: t }); meld('leesfout verwacht', d.type, q, t); } catch (e) { if (!e.leesfout || String(e.vak) !== q) meld('leesfout bij verkeerd vakje', d.type, `${e.vak} i.p.v. ${q}`, t, e.message); }
+                    }));
                     const proef = (w, moet, wat) => {
                         const { _s, ...ww } = w; let r;
-                        try { r = TYPES[d.type].controleer(d, ww); } catch (e) { r = { ok: false, soort: 'leesfout', msg: 'LEESFOUT: ' + e.message }; }
+                        try { r = nakijk(d, ww); } catch (e) { r = { ok: false, soort: 'leesfout', msg: 'LEESFOUT: ' + e.message }; }
                         const st = r.ok ? (r.let ? 'laat' : 'goed') : 'fout';
                         if (st !== moet || r.soort === 'leesfout') { meld(`${wat}, deel ${j} (${d.type})`, r.msg, JSON.stringify(ww)); return; }
                         if (!r.ok && !FOUT[r.soort]) meld('onbekende foutsoort', String(r.soort));
                         if (!r.ok && _s && r.soort !== _s) meld('andere foutsoort dan bedoeld', `${r.soort} i.p.v. ${_s}`, JSON.stringify(ww));
+                        // het vakje dat fout is, moet gemarkeerd worden (Tom, 21/12/2026)
+                        if (!r.ok && vks.length > 1) {
+                            const anders = vks.filter(q => String(ww[q] || '') !== String(sleutel[q] || ''));
+                            if (!r.vak || !r.vak.length || r.vak.some(q => !vks.includes(q))) meld('fout vakje ontbreekt', d.type, JSON.stringify(ww), JSON.stringify(r.vak));
+                            else if (anders.length === 1 && (r.vak.length !== 1 || r.vak[0] !== anders[0])) meld('verkeerd vakje gemarkeerd', `${r.vak} i.p.v. ${anders}`, JSON.stringify(ww));
+                        }
                         if (/\+ c$/.test(ww.g || '')) return;
                         try { wis(r.msg); const t = TYPES[d.type].toon(d, ww); if (t) kt(t); else TYPES[d.type].toonHtml(d, ww); } catch (e) { meld('tonen ' + j, e.message); }
                     };
