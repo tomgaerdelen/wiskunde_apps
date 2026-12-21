@@ -1570,7 +1570,8 @@ function tekentabelHtml(kop, pts, nul, tekens, klik = null) {
     const k0 = kt(kop[0]), k1 = kt(kop[1]);
     let r1 = `<th>${k0}</th>`, r2 = `<th>${k1}</th>`;
     pts.forEach((p, i) => {
-        r1 += `<td class="tk-pt">${/infty/.test(String(p)) ? kt(p) : kt(tx(p))}</td>`; r2 += `<td class="tk-pt">${nul[i] ? '0' : ''}</td>`;
+        // de uiteinden (-oneindig, +oneindig) krijgen geen kolom: enkel het interval ervoor of erna
+        if (!/infty/.test(String(p))) { r1 += `<td class="tk-pt">${kt(tx(p))}</td>`; r2 += `<td class="tk-pt">${nul[i] ? '0' : ''}</td>`; }
         if (i < pts.length - 1) { r1 += '<td class="tk-iv"></td>'; r2 += `<td class="tk-iv">${klik ? klik(i, tekens[i]) : `<b class="tk-teken ${tekens[i] === '+' ? 'plus' : tekens[i] === '-' ? 'min' : ''}">${TEKEN_TXT[tekens[i] || '']}</b>`}</td>`; }
     });
     return `<div class="tabel-vak"><table class="tekentabel tk-tabel"><tr>${r1}</tr><tr>${r2}</tr></table></div>`;
