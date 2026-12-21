@@ -3113,9 +3113,9 @@ function lpVerder() {
     } else lpStart(v.id, v.soort === 'herhaal' ? 'herhaal' : null);
 }
 // altijd dezelfde twee knoppen, op elk scherm van het leerpad
-function lpBladerKnoppen(tekst, groen) {
+function lpBladerKnoppen(tekst) {
     const w = ST.lpWeg, terug = w.i > 0 || !!lpErvoor(), t = w.i < w.rij.length - 1 ? 'Volgende' : tekst;
-    return `<div class="blader-rij"><button class="knop knop-licht" data-act="lp-vorige" ${terug ? '' : 'disabled'}>← Vorige</button><button class="knop ${groen ? 'knop-groen' : 'knop-donker'}" data-act="lp-volgende">${esc(t)} →</button></div>`;
+    return `<div class="blader-rij"><button class="knop knop-licht" data-act="lp-vorige" ${terug ? '' : 'disabled'}>← Vorige</button><button class="knop knop-donker" data-act="lp-volgende">${esc(t)} →</button></div>`;
 }
 // rechtstreeks naar ontdekken (O), kernidee (K), met (B) of zonder tussenstappen (Z)
 // Elke knop is een echt scherm: de aangeklikte knop kleurt altijd, en terugkeren naar je oefening behoudt je antwoorden (Tom, 21/12/2026).
@@ -3202,7 +3202,7 @@ function renderOntdek() {
     const x = LP[LPI[ST.ontdek.id]];
     APP.innerHTML = `<div class="kaart"><div class="balk leerpad"><button class="terug" data-act="lp-kaart">← Leerpad</button><h2>Stap ${LPI[x.id] + 1}/${LP.length} · ${esc(x.titel)}</h2></div>
         <div class="lp-fasen">${lpFasen(x, 'O')}<button class="linkknop" style="margin-left:auto" data-act="lp-snel">⚡ Ik ken dit al: test me meteen</button></div>
-        <div class="kaart-binnen"><div id="verken"></div>${lpBladerKnoppen('Volgende', true)}<p class="klein grijs" style="margin:8px 0 0">Dit is om te ontdekken: je krijgt er geen punten op.</p></div></div>`;
+        <div class="kaart-binnen"><div id="verken"></div>${lpBladerKnoppen('Volgende')}<p class="klein grijs" style="margin:8px 0 0">Dit is om te ontdekken: je krijgt er geen punten op.</p></div></div>`;
     verkennen(document.getElementById('verken'), x.ontdek);
 }
 // kernidee: een eigen scherm; in de oefening zelf blijft het als uitklapkader beschikbaar
@@ -3211,7 +3211,7 @@ function renderLpKern() {
     const o = ST.oefen, x = LP[LPI[o.lp.id]];
     APP.innerHTML = `<div class="kaart"><div class="balk leerpad"><button class="terug" data-act="lp-kaart">← Leerpad</button><h2>Stap ${LPI[x.id] + 1}/${LP.length} · ${esc(x.titel)}</h2></div>
         <div class="lp-fasen">${lpFasen(x, 'K')}<button class="linkknop" style="margin-left:auto" data-act="lp-snel">⚡ Ik ken dit al: test me meteen</button></div>
-        <div class="kaart-binnen"><div class="kern"><h3>📌 Kernidee: ${esc(x.titel)}</h3>${wis(x.kern)}</div>${lpBladerKnoppen('Volgende', true)}</div></div>`;
+        <div class="kaart-binnen"><div class="kern"><h3>📌 Kernidee: ${esc(x.titel)}</h3>${wis(x.kern)}</div>${lpBladerKnoppen('Volgende')}</div></div>`;
 }
 function renderLpOefening() {
     if (ST.oefen.lp.kern) return renderLpKern();
@@ -3234,7 +3234,7 @@ function renderLpOefening() {
             <button class="knop knop-geel" data-act="hint" ${hint.n >= hint.lijst.length ? 'disabled' : ''}>💡 Hint (${hint.n}/${hint.lijst.length})</button>
             <button class="knop knop-blauw-licht" data-act="uitwerking">${o.uitwerking ? 'Verberg' : 'Toon'} uitwerking</button>
             <button class="knop knop-licht" data-act="voorbeeld">📘 Voorbeeld</button></div>`;
-    s += lpBladerKnoppen(o.klaar && o.lp.na ? o.lp.na.knop : 'Volgende', o.klaar);
+    s += lpBladerKnoppen(o.klaar && o.lp.na ? o.lp.na.knop : 'Volgende');
     if (hint.n) s += `<div class="hulp"><h3>Hints${hint.stap >= 0 ? ` bij ${inst.delen[hint.stap].letter})` : ''}</h3><ol>${hint.lijst.slice(0, hint.n).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
     if (o.uitwerking || o.klaar && o.lp.na && !o.lp.na.ok) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}${antwoordenLijst(inst)}</div>`;
     if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
