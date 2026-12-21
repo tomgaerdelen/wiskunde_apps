@@ -4582,7 +4582,7 @@ function leerkrachtHtml(res, opt = {}) {
     const stock = codes.every(c => c === 'onbekend');
     if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return '';
     return `<div class="leerkracht"><div class="lk-kop">✍ ${deels ? 'Bijna! ' : ''}Feedback</div>
-        ${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => foutSoort(c).label).join(' + '))}</b>${deels ? ` (je krijgt ${fmtPt(res.score)} pt)` : ''}</div>`}
+        ${stock || (esc(codes.map(c => foutSoort(c).label).join(' + '))) === 'Niet beantwoord' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => foutSoort(c).label).join(' + '))}</b>${deels ? ` (je krijgt ${fmtPt(res.score)} pt)` : ''}</div>`}
         <p>${wis(res.msg)}</p>${opt.jij ? `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${opt.jij}</span></div>` : ''}${opt.juist ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${opt.juist}</span></div>` : ''}
         ${stock ? '' : `<p class="lk-tip">💡 Tip: ${wis(foutSoort(codes[0]).tip)}</p>`}</div>`;
 }
