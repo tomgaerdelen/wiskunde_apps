@@ -3874,7 +3874,7 @@ function leerkrachtMini(res, d, opt = {}) {
     const kop = opt.kop || kies(AANMOEDIGING);
     const tip = d && d.tip && !res.msg.includes(d.tip) ? d.tip : (stock ? '' : s.tip);
     return `<div class="leerkracht lk-mini"><div class="lk-kop">✍ ${esc(kop)}</div>
-        ${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(s.label)}</b></div>`}
+        ${stock || (esc(s.label)) === 'Niet beantwoord' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(s.label)}</b></div>`}
         <p>${wis(res.msg)}</p>${opt.jij ? `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${opt.jij}</span></div>` : ''}
         ${tip ? `<p class="lk-tip">💡 Tip: ${wis(tip)}</p>` : ''}</div>`;
 }
