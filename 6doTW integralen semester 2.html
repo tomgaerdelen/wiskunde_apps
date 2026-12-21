@@ -390,6 +390,20 @@ const INST = {
         { id: 'geor', naam: 'Georiënteerde oppervlakte en eigenschappen', kort: 'grafisch berekenen, teken verklaren, onder- en bovensom, herleiden tot één integraal', ico: '∫', kleur: '#2563eb' },
         { id: 'hoofd', naam: 'Primitieven, hoofdstelling en gemiddelde waarde', kort: 'primitieven met + c, bepaalde integraal, parameter, gemiddelde waarde, limiet met een integraal', ico: 'F', kleur: '#7c3aed' },
     ],
+    // deelonderwerpen en hun aandeel in de punten van een toets
+    groepen: {
+        geor: [
+            { id: 'opp', deel: 0.45, gens: ['ge_rechte', 'ge_teken', 'ge_gebieden', 'ge_stuk', 'ge_cirkel', 'ge_abs'] },
+            { id: 'som', deel: 0.2, gens: ['ge_onder', 'ge_boven'] },
+            { id: 'eig', deel: 0.35, gens: ['ge_oneven', 'ge_her1', 'ge_her2', 'ge_her3', 'ge_regels', 'ge_fout'] },
+        ],
+        hoofd: [
+            { id: 'prim', deel: 0.3, gens: ['ho_veelterm', 'ho_basis', 'ho_macht', 'ho_product', 'ho_voorwaarde'] },
+            { id: 'bep', deel: 0.3, gens: ['ho_bep1', 'ho_bep2', 'ho_bep3', 'ho_par', 'ho_fout'] },
+            { id: 'gem', deel: 0.25, gens: ['ho_gem1', 'ho_gem2', 'ho_gem3', 'ho_gempar'] },
+            { id: 'hst', deel: 0.15, gens: ['ho_afg', 'ho_lim'] },
+        ],
+    },
     toetsPunten: { mix: [10, 20], een: [10, 20], naam: { 10: 'zoals een SO', 20: 'lange toets' } },
     toetsUitleg: 'Je werkt zonder laptop en rekenmachine. Vergeet je $+\\,c$, dan verlies je een half punt.'.replace(/\$[^$]*\$/, '+ c'),
     leerpadTekst: 'Stap voor stap door de basis: zelf ontdekken, kernidee, oefenen met en zonder tussenstappen.',
@@ -1828,7 +1842,7 @@ function herleid3(r) {
     const [a, b, c] = grens3(r), p = r.int(1, 2), q = r.nz(-5, 5), f = [F(p), F(q), F(0)], prod = `x(${S.lin(p, q)})`, g = kleinePoly(r), k = r.pick([1, 2]), t = r.teken();
     return { a, b, c, f, prod, g, k, t, h: P.plus(f, g, 1, t * k), fout: P.plus(f, g, 1, -t * k), opg: `${intTerm(1, a, b, P.t(f), true)}${intTerm(-1, c, b, prod)}${intTerm(t * k, a, c, P.t(g))}` };
 }
-regGen({ id: 'ge_her3', cat: 'geor', niveau: 3, titel: 'Herleiden: drie integralen', maak(r) {
+regGen({ id: 'ge_her3', cat: 'geor', niveau: 2, titel: 'Herleiden: drie integralen', maak(r) {
     const o = herleid3(r), { a, b, c, f, prod, g, k, t, h } = o; if (P.nul(h)) return this.maak(r);
     const gf = t > 0 ? '+' : '-';
     return { opgave: `Schrijf met één integraal (niet uitrekenen): $\\displaystyle ${o.opg}$`, ints: [{ f: P.t(h), a, b: c }],
@@ -3148,23 +3162,44 @@ function gewogenKeuze(r, lijst, gewicht) {
     for (let i = 0; i < lijst.length; i++) { x -= w[i]; if (x <= 0) return lijst[i]; }
     return lijst[lijst.length - 1];
 }
+// Mix (Tom, 21/12/2026): ook een korte toets verdeelt de punten over de deelonderwerpen van INST.groepen.
+// Er worden veel samenstellingen vergeleken (enkel de punten, dus snel); één van de evenwichtigste wordt de toets.
+function groepVan(g) {
+    const lijst = (INST.groepen || {})[g.cat] || [];
+    return lijst.find(q => q.gens.includes(g.id)) || { id: g.cat, deel: 1 };
+}
+const puntenVan = g => g.ptn || (g.ptn = maakOefening(g, 1).punten);
 function kiesToets(cats, totaal, niveau, seed) {
-    const r = new Rnd(seed);
-    const vragen = [], gebruikt = new Set(), perCat = {};
-    let rest = totaal;
-    const GEWICHT = INST.mix;
-    for (let poging = 0; rest > 0 && poging < 3000; poging++) {
-        let pool = GEN.filter(g => !g.lp && cats.includes(g.cat) && !gebruikt.has(g.id));
-        if (niveau) { const p = pool.filter(g => g.niveau === niveau); if (p.length) pool = p; }
-        if (!pool.length) { gebruikt.clear(); continue; }
-        if (cats.length > 1) { const min = Math.min(...cats.map(c => perCat[c] || 0)); const p = pool.filter(g => (perCat[g.cat] || 0) === min); if (p.length) pool = p; }
-        const g = gewogenKeuze(r, pool, x => niveau ? 1 : GEWICHT[x.niveau] / Math.max(1, pool.filter(y => y.niveau === x.niveau).length));
-        let o;
-        try { o = maakOefening(g, r.int(1, 2147483646)); } catch (e) { gebruikt.add(g.id); continue; }
-        if (o.punten > rest) { gebruikt.add(g.id); continue; }
-        vragen.push(o); rest -= o.punten; gebruikt.add(g.id);
-        perCat[g.cat] = (perCat[g.cat] || 0) + 1;
-    }
+    const r = new Rnd(seed), alle = GEN.filter(g => !g.lp && cats.includes(g.cat));
+    const past = niveau ? alle.filter(g => g.niveau === niveau) : alle, basis = past.length ? past : alle;
+    // streefdeel per deelonderwerp: elk onderdeel even zwaar, daarbinnen volgens 'deel'
+    const doel = new Map();
+    cats.forEach(c => { const gr = [...new Set(basis.filter(g => g.cat === c).map(groepVan))], som = gr.reduce((t, q) => t + q.deel, 0); gr.forEach(q => doel.set(q, q.deel / som / cats.length)); });
+    const stel = dubbel => {
+        const lijst = []; let rest = totaal;
+        while (rest > 0) {
+            const kan = g => puntenVan(g) <= rest && (dubbel || !lijst.includes(g));
+            let pool = basis.filter(kan); if (!pool.length) pool = alle.filter(kan); if (!pool.length) return null;
+            const g = gewogenKeuze(r, pool, x => niveau ? 1 : INST.mix[x.niveau] / pool.filter(y => y.niveau === x.niveau).length);
+            lijst.push(g); rest -= puntenVan(g);
+        }
+        const per = new Map(); let naast = 0;
+        lijst.forEach(g => { const q = groepVan(g); per.set(q, (per.get(q) || 0) + puntenVan(g) / totaal); if (!basis.includes(g)) naast += puntenVan(g) / totaal; });
+        let afstand = 3 * naast; new Set([...doel.keys(), ...per.keys()]).forEach(q => { afstand += Math.abs((per.get(q) || 0) - (doel.get(q) || 0)); });
+        return { lijst, afstand };
+    };
+    let kand = [];
+    for (const dubbel of [false, true]) { for (let i = 0; i < 400; i++) { const k = stel(dubbel); if (k) kand.push(k); } if (kand.length) break; }
+    // elke samenstelling telt één keer mee, ook als ze vaker gevonden is
+    kand = [...new Map(kand.map(k => [k.lijst.map(g => g.id).sort().join(), k])).values()];
+    const best = Math.min(...kand.map(k => k.afstand)), goed = kand.filter(k => k.afstand <= best + 0.3);
+    // afwisseling: eerst één oefentype loten, dan een evenwichtige toets waar dat type in zit
+    const types = [...new Set(goed.flatMap(k => k.lijst))], kop = r.pick(types);
+    const gekozen = gewogenKeuze(r, goed.filter(k => k.lijst.includes(kop)), k => Math.exp(-6 * k.afstand));
+    const vragen = gekozen.lijst.map(g => {
+        for (let i = 0; i < 40; i++) { try { const o = maakOefening(g, r.int(1, 2147483646)); if (o.punten === puntenVan(g)) return o; } catch (e) { /* andere getallen */ } }
+        return maakOefening(g, 1);
+    });
     vragen.sort((a, b) => CATS.findIndex(c => c.id === a.gen.cat) - CATS.findIndex(c => c.id === b.gen.cat) || a.gen.niveau - b.gen.niveau);
     return vragen;
 }
@@ -3451,6 +3486,8 @@ const APPTEST = (() => {
                 b.gens.forEach(id => { if (!GEN.some(g => g.id === id)) fouten.push(['theorie', b.titel, 'oefening bestaat niet', id]); });
             });
         }
+        // elke oefening zit in precies één deelonderwerp voor de mix van de toets
+        if (INST.groepen) GEN.filter(g => !g.lp).forEach(g => { const n = (INST.groepen[g.cat] || []).filter(q => q.gens.includes(g.id)).length; if (n !== 1) fouten.push([g.id, '', 'deelonderwerp (INST.groepen)', n]); });
         KATEX_STRIKT = false;
         return { types: Object.keys(tellers).length, oefeningen: aantal, problemen: fouten.length, ms: Math.round(performance.now() - t0), aantallen: Object.fromEntries(Object.entries(tellers).map(([k, v]) => [k, v.size])), fouten };
     }
