@@ -3584,6 +3584,8 @@ function feedbackHtml(res) {
 // ---------- feedback van de leerkracht ----------
 const LOF = ['Goed gedaan!', 'Prima!', 'Knap gewerkt!', 'Helemaal juist!', 'Mooi zo!', 'Super!'];
 function lkFoutHtml(d, w, res, opt = {}) {
+    // geen antwoord = geen feedback: 'niet beantwoord' staat al bij het antwoord (Tom, 21/12/2026)
+    if (res.leeg || isLeeg(w)) return opt.slot ? `<p>${opt.slot}</p>` : '';
     const sr = foutSoort(res.soort);
     const stock = !res.soort || res.soort === 'onbekend';
     if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
