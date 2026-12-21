@@ -4780,7 +4780,7 @@ function werkPreviewBij(inp) {
         let t;
         if (pv === 'uitdr') t = Ontleder.ontleed(strip(s)).map(a => Ontleder.tex(a)).join(' = ');
         else if (pv === 'getal') t = NIET_BESTAAN.test(s) ? L`\text{bestaat niet}` : leesGetal(schoonGetal(s)).tex;
-        else if (pv === 'lijst') { const l = leesLijst(s); t = l.length ? l.map(g => g.tex).join(L`\;;\; `) : L`\text{geen}`; }
+        else if (pv === 'lijst') { const l = leesLijst(s); t = l.length ? l.map(g => (/=\s*$/.test(inp.dataset.label || '') ? lbl : '') + g.tex).join(L`\;;\; `) : L`\text{geen}`; }
         else if (pv === 'verz') t = vzTex(leesVerz(s));
         vak.innerHTML = kt(lbl + t);
     } catch (e) { vak.innerHTML = `<span class="lees-fout">${esc(e.leesfout ? e.message : 'Kan dit niet lezen.')}</span>`; }
