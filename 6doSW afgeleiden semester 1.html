@@ -3972,7 +3972,7 @@ function werkPreviewBij(inp) {
     switch (d.type) {
         case 'getal': zet(vak, () => lab + leesGetal(v).tex + (d.eenheid ? L`\ \text{${d.eenheid}}` : '')); break;
         case 'lim': zet(vak, () => lab + limAntwTex(leesLim(v))); break;
-        case 'lijst': zet(vak, () => lab + leesLijst(v).map(g => g.tex).join(L`\ ;\ `)); break;
+        case 'lijst': zet(vak, () => lijstMetLabel(d.label, leesLijst(v).map(g => g.tex))); break;
         case 'rechte': zet(vak, () => L`t \leftrightarrow ` + leesRechte(v).tex); break;
         case 'expr': zet(vak, () => lab + Expr.tex(Expr.ontleed(v, d.vars))); break;
     }
