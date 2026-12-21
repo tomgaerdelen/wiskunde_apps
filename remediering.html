@@ -86,9 +86,6 @@
   table.tt td { border:1px solid #cbd5e1; padding:4px 6px; text-align:center; min-width:42px; background:#fff; }
   table.tt td.kop { font-weight:700; background:#f1f5f9; }
   table.tt select { padding:3px 2px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; font-size:1rem; }
-  .zeker { margin-top:12px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:.92rem; color:var(--grijs); }
-  .zeker button { border:1px solid var(--rand); background:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; }
-  .zeker button.aan { border-color:#93c5fd; background:#eff6ff; color:var(--blauw); font-weight:700; }
   .tipvak { margin-top:10px; background:#fefce8; border:1px solid #fde68a; color:#713f12; border-radius:10px; padding:10px 12px; line-height:1.5; overflow-x:auto; overflow-y:hidden; }
   .knoppenrij { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:16px; }
   textarea.reflectie { width:100%; min-height:70px; padding:8px 10px; border:2px solid #cbd5e1; border-radius:8px; }
@@ -131,7 +128,6 @@
   .tv-uitw { margin-top:10px; } .tv-uitw summary { cursor:pointer; color:var(--blauw); }
   .veld-blok.tv-slot { opacity:.85; } .tv-veldmerk { float:right; font-size:1.1rem; }
   .navbol.tv-goed { background:#dcfce7; border-color:#22c55e; } .navbol.tv-fout { background:#fee2e2; border-color:#ef4444; } .navbol.tv-bezig { background:#fef3c7; border-color:#f59e0b; }
-  .zeker button:disabled { opacity:.6; cursor:default; }
   body.tv .katex { white-space:nowrap; }  /* controlelijst: geen formule over twee regels */
   .tv-z { padding:4px 0; overflow-x:auto; overflow-y:hidden; }  /* één regel van de uitwerking; lange formule schuift op een gsm */
   @media print { .naam-app, .knoppenrij, .navbollen { display:none !important; } body { background:#fff; } }
@@ -679,7 +675,7 @@ let KLAS = '';
 const sleutel = () => `${SOORT === 'tv' ? 'tv_v1' : 'rem_v1'}|${leerlingCode() || 'zonder-code'}|${SET.klas}|${SET.id}`;
 function laadST() {
   try { ST = JSON.parse(localStorage.getItem(sleutel()) || 'null'); } catch (e) { ST = null; }
-  if (!ST || !ST.antw) ST = { antw: {}, zeker: {}, tips: {}, poging: 1, start: Date.now(), actief: 0, reflectie: '' };
+  if (!ST || !ST.antw) ST = { antw: {}, tips: {}, poging: 1, start: Date.now(), actief: 0, reflectie: '' };
 }
 function bewaar() { try { localStorage.setItem(sleutel(), JSON.stringify(ST)); } catch (e) { /* opslag vol of geblokkeerd */ } }
 function statusVan(klas, id) {
@@ -841,7 +837,6 @@ function toonIntro() {
     <h2>Zo werkt het</h2>
     <ol style="line-height:1.7;margin-top:0">
       <li>Je krijgt <b>${SET.vragen.length} oefeningen</b>, samen op <b>${setMax()} punten</b>. Maak ze eerst op papier, typ dan je antwoord in.</li>
-      <li>Duid bij elke oefening aan <b>hoe zeker</b> je bent. Zo zie je straks of je jezelf goed inschat.</li>
       <li>Vast? Bij sommige oefeningen staat een <b>💡 tip</b>. Je verliest er geen punten door, maar het rapport vermeldt het.</li>
       <li>Je ziet <b>pas je resultaat</b> als je het <b>pdf-rapport</b> maakt. In dat rapport staan ook alle uitwerkingen.</li>
       ${ST.opdracht ? '<li>Je rapport gaat <b>automatisch</b> naar je leerkracht.</li>' : '<li>Stuur het rapport door via <b>Smartschool of Teams</b>.</li>'}
@@ -912,7 +907,6 @@ const INT_FOCUS = {};
 function intVoorbeeld(vid, i, vi) { const el = document.getElementById(`vb_${vid}_${i}`); if (el) el.innerHTML = voorbeeldTex(SET.vragen[vi].velden[i], (ST.antw[vid] || {})[i]); }
 function zetAntw(vid, i, w) { if (!ST.antw[vid]) ST.antw[vid] = {}; ST.antw[vid][i] = w; bewaar(); }
 function zetCel(vid, i, c, w) { if (!ST.antw[vid]) ST.antw[vid] = {}; const a = Array.isArray(ST.antw[vid][i]) ? ST.antw[vid][i] : []; a[c] = w; ST.antw[vid][i] = a; bewaar(); tekenNav(); }
-function zetZeker(vid, z) { ST.zeker[vid] = z; bewaar(); toonVraag(); }
 function toonTip(vid) { ST.tips[vid] = true; bewaar(); toonVraag(); }
 function tekenNav() {
   if (SOORT === 'tv') return tvTekenNav();
@@ -923,7 +917,6 @@ function ggBadge(v) { return v.gg ? `<span class="badge gg">🖩 GeoGebra · ${e
 function toonVraag() {
   if (SOORT === 'tv') return tvToonVraag();
   const v = SET.vragen[HUIDIG], n = SET.vragen.length;
-  const zeker = ST.zeker[v.id];
   const actiefVeld = document.activeElement && document.activeElement.id;
   scherm().innerHTML = `<div class="kaart accent">
     <div class="rij" style="justify-content:space-between"><div><span class="badge">${esc(SET.klas)}</span> <b>Remediëring ${esc(SET.titel)}</b></div><button class="knop licht klein" onclick="toonOverzicht()">Klaar? Rapport maken</button></div>
@@ -933,8 +926,6 @@ function toonVraag() {
     <div class="opgave">${tx(v.opgave)}</div>
     ${v.fig ? `<div class="figuur">${grafiek(v.fig)}</div>` : ''}
     ${v.velden.map((f, i) => veldHtml(v, f, i)).join('')}
-    <div class="zeker">Hoe zeker ben je van je antwoord?
-      ${['🤔 Gok', '🙂 Twijfel', '😎 Zeker'].map((t, z) => `<button class="${zeker === z + 1 ? 'aan' : ''}" onclick="zetZeker('${v.id}',${z + 1})">${t}</button>`).join('')}</div>
     ${v.tip ? (ST.tips[v.id] ? `<div class="tipvak">💡 ${tx(v.tip)}</div>` : `<div style="margin-top:10px"><button class="knop licht klein" onclick="toonTip('${v.id}')">💡 Toon een tip</button></div>`) : ''}
     <div class="knoppenrij">
       <button class="knop licht" ${HUIDIG === 0 ? 'disabled' : ''} onclick="HUIDIG--;toonVraag()">← Vorige</button>
@@ -950,12 +941,10 @@ function toonVraag() {
    ===================================================================== */
 function toonOverzicht() {
   const open = SET.vragen.map((v, j) => isIngevuld(v) ? null : j + 1).filter(Boolean);
-  const zonderZeker = SET.vragen.map((v, j) => ST.zeker[v.id] ? null : j + 1).filter(Boolean);
   scherm().innerHTML = `<div class="kaart accent">
     <h1>Klaar om je rapport te maken?</h1>
     ${opdrachtBalk()}
     ${open.length ? `<p class="waarschuwing">Nog niet ingevuld: oefening ${open.join(', ')}. Een lege oefening telt als 0.</p>` : '<p>Je hebt alle oefeningen ingevuld. 👍</p>'}
-    ${zonderZeker.length ? `<p class="sub">Nog geen zekerheid aangeduid bij oefening ${zonderZeker.join(', ')}.</p>` : ''}
     <div class="veld-blok"><div class="veld-label">Wat wil je nog vragen aan je leerkracht? (niet verplicht, komt in je rapport)</div>
       <textarea class="reflectie" maxlength="500" oninput="ST.reflectie=this.value;bewaar()">${esc(ST.reflectie || '')}</textarea>
       <p class="rem-privacy">Je leerkracht leest dit. Schrijf hier geen persoonlijke gegevens (geen namen, adres, gezondheid …).</p></div>
@@ -982,21 +971,18 @@ function rapportHtml(res, score) {
   const code = leerlingCode() || 'zonder code';
   const datum = new Date(ST.ingediend ? ST.ingediend.datum : Date.now()).toLocaleString('nl-BE', { dateStyle: 'long', timeStyle: 'short' });
   const duur = Math.max(1, Math.round(((ST.ingediend ? ST.ingediend.datum : Date.now()) - (ST.start || Date.now())) / 60000));
-  const zekerTxt = ['—', '🤔 gok', '🙂 twijfel', '😎 zeker'];
-  const zekerFout = res.filter(r => ST.zeker[r.v.id] === 3 && r.pt < maxPt(r.v));
   const tips = res.filter(r => ST.tips[r.v.id]).length;
   let h = `<div class="rapport" id="rapport">
   <div class="pdf-blok"><div class="r-kop"><h1>Remediëring ${esc(SET.titel)}</h1>
     <div class="r-meta">Klas ${esc(SET.klas)} · leerlingcode <b>${esc(code)}</b> · ${esc(datum)} · poging ${ST.poging || 1} · ±${duur} min</div></div>
     <div class="rij" style="margin-top:10px;gap:28px;align-items:flex-end">
       <div><div class="r-meta">Score</div><div class="r-score">${fmtPt(score)} / ${setMax()}</div>${setMax() === 10 ? '' : `<div class="r-meta">= ${fmtPt(Math.round(score / setMax() * 100) / 10)} / 10</div>`}</div>
-      <div class="r-meta" style="line-height:1.6">Tips gebruikt: ${tips}<br>Zeker maar fout: ${zekerFout.length ? 'oefening ' + zekerFout.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') : 'geen'}</div>
+      <div class="r-meta" style="line-height:1.6">Tips gebruikt: ${tips}</div>
     </div>
     <p class="r-meta" style="margin:8px 0 0">${tx(SET.leerstof || '')}</p></div>
-  <div class="pdf-blok"><table class="r-tabel"><tr><th>Nr</th><th>Onderwerp</th><th>Punten</th><th>Zekerheid</th><th>Tip</th></tr>
-    ${res.map((r, j) => `<tr><td>${j + 1}</td><td>${tx(r.v.onderwerp || '')}</td><td class="${r.pt >= maxPt(r.v) ? 'ok-kleur' : r.pt > 0 ? 'half-kleur' : 'fout-kleur'}">${fmtPt(r.pt)} / ${maxPt(r.v)}</td><td>${zekerTxt[ST.zeker[r.v.id] || 0]}</td><td>${ST.tips[r.v.id] ? '💡' : ''}</td></tr>`).join('')}
+  <div class="pdf-blok"><table class="r-tabel"><tr><th>Nr</th><th>Onderwerp</th><th>Punten</th><th>Tip</th></tr>
+    ${res.map((r, j) => `<tr><td>${j + 1}</td><td>${tx(r.v.onderwerp || '')}</td><td class="${r.pt >= maxPt(r.v) ? 'ok-kleur' : r.pt > 0 ? 'half-kleur' : 'fout-kleur'}">${fmtPt(r.pt)} / ${maxPt(r.v)}</td><td>${ST.tips[r.v.id] ? '💡' : ''}</td></tr>`).join('')}
   </table>
-  ${zekerFout.length ? `<p class="pen" style="margin:8px 0 0">Let op: bij ${zekerFout.length === 1 ? 'oefening ' + (SET.vragen.indexOf(zekerFout[0].v) + 1) + ' was' : 'oefeningen ' + zekerFout.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') + ' was'} je zeker, maar het was niet (helemaal) juist. Bekijk die uitwerking eerst!</p>` : ''}
   ${ST.reflectie ? `<p style="margin:8px 0 0"><b>Vraag aan de leerkracht:</b> ${esc(ST.reflectie)}</p>` : ''}</div>`;
   res.forEach((r, j) => {
     const kl = r.pt >= maxPt(r.v) ? 'goed' : r.pt > 0 ? 'half' : 'fout';
@@ -1084,7 +1070,7 @@ function logResultaat(res, score) {
   const module = `${SET.klas}_${SET.id}`;
   res.forEach(r => {
     const a = ST.antw[r.v.id] || {};
-    const det = { oef: `${module}_${r.v.id}`, pt: r.pt, max: maxPt(r.v), zk: ST.zeker[r.v.id] || 0, tip: ST.tips[r.v.id] ? 1 : 0, poging: ST.poging || 1 };
+    const det = { oef: `${module}_${r.v.id}`, pt: r.pt, max: maxPt(r.v), tip: ST.tips[r.v.id] ? 1 : 0, poging: ST.poging || 1 };
     det.opg = (r.v.onderwerp ? r.v.onderwerp + ': ' : '') + String(r.v.opgave).slice(0, 200);
     if (r.pt < maxPt(r.v)) {
       const i = r.per.findIndex(p => p < 1), f = r.v.velden[i];
@@ -1129,7 +1115,7 @@ function opnieuw() {
   if (!confirm('Opnieuw beginnen? Je vorige antwoorden worden gewist (je pdf heb je al). Het nieuwe rapport vermeldt "poging ' + ((ST.poging || 1) + 1) + '".')) return;
   // de opdracht gaat enkel mee als ze met dit rapport nog niet ingediend werd
   const opdracht = ST.opdracht && (!ST.ingediend || ST.ingediend.opdrachtId !== ST.opdracht.id) ? ST.opdracht : null;
-  ST = { antw: {}, zeker: {}, tips: {}, poging: (ST.poging || 1) + 1, start: Date.now(), reflectie: '' };
+  ST = { antw: {}, tips: {}, poging: (ST.poging || 1) + 1, start: Date.now(), reflectie: '' };
   if (opdracht) ST.opdracht = opdracht;
   bewaar(); HUIDIG = 0; toonVraag();
 }
@@ -1231,7 +1217,7 @@ window.TV_ST = () => ST;
 const tvSleutel = (klas, id) => `tv_v1|${leerlingCode() || 'zonder-code'}|${klas}|${id}`;
 function tvStatus(klas, id) { try { return JSON.parse(localStorage.getItem(tvSleutel(klas, id)) || 'null'); } catch (e) { return null; } }
 function tvNieuweST(oud) {
-  return { poging: oud ? (oud.poging || 1) + 1 : 1, start: Date.now(), antw: {}, zeker: {}, tips: {}, ctl: {}, reflectie: '', gemaakt: oud ? (oud.gemaakt || []) : [] };
+  return { poging: oud ? (oud.poging || 1) + 1 : 1, start: Date.now(), antw: {}, tips: {}, ctl: {}, reflectie: '', gemaakt: oud ? (oud.gemaakt || []) : [] };
 }
 function tvLaadScript(src) {
   return new Promise((ok, nok) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => nok(new Error('niet gevonden: ' + src)); document.head.appendChild(sc); });
@@ -1343,7 +1329,7 @@ function tvToonIntro() {
     <h2>Zo werkt het</h2>
     <ol style="line-height:1.7;margin-top:0">
       <li>Je krijgt <b>${SET.vragen.length} oefeningen</b>, samen op <b>${setMax()} punten</b>${SET.minuten ? `, ongeveer <b>${SET.minuten} minuten</b>` : ''}. Werk zoals op een toets: eerst op papier, dan je antwoord intypen.</li>
-      <li>Duid aan <b>hoe zeker</b> je bent en klik op <b>Controleer</b>. Je ziet meteen of het juist is.</li>
+      <li>Klik op <b>Controleer</b>. Je ziet meteen of het juist is.</li>
       <li>Fout? Dan krijg je een <b>💡 tip</b> en een <b>tweede kans</b>. Daarna zie je het juiste antwoord en de uitwerking.</li>
       <li>Je score is die van je <b>eerste poging</b>. Op het einde gaat je rapport <b>automatisch</b> naar je leerkracht.</li>
       <li>Je mag de toetsvoorbereiding <b>zo vaak opnieuw maken</b> als je wil.</li>
@@ -1366,7 +1352,6 @@ function tvControleer(vid) {
   const c = ST.ctl[vid];
   if (c && c.klaar) return;
   ST.tvMelding = null;
-  if (!ST.zeker[vid]) { ST.tvMelding = { vid, t: 'Duid eerst aan hoe zeker je bent van je antwoord.' }; toonVraag(); return; }
   if (!c && !isIngevuld(v)) { ST.tvMelding = { vid, t: 'Vul eerst je antwoord in.' }; toonVraag(); return; }
   const a = ST.antw[vid] || {}, per = v.velden.map((f, i) => puntenVeld(f, a[i]));
   if (!c) {
@@ -1382,7 +1367,7 @@ function tvControleer(vid) {
 function tvLogVraag(v) {
   const c = ST.ctl[v.id], module = `${SET.klas}_TV_${SET.id}`, pt = tvPunten(v, c.p1), juist = pt >= maxPt(v);
   const tweede = !juist && c.p2 && tvVolledig(c.p2) ? 1 : 0;
-  const det = { oef: `${module}_${v.id}`, pt, max: maxPt(v), zk: ST.zeker[v.id] || 0, tip: ST.tips[v.id] ? 1 : 0, poging: ST.poging || 1, poging2: tweede };
+  const det = { oef: `${module}_${v.id}`, pt, max: maxPt(v), tip: ST.tips[v.id] ? 1 : 0, poging: ST.poging || 1, poging2: tweede };
   det.opg = (v.onderwerp ? v.onderwerp + ': ' : '') + String(v.opgave).slice(0, 200);
   if (!juist) {
     const i = c.p1.findIndex(p => p < 1), f = v.velden[i], w = (c.a1 || {})[i];
@@ -1400,7 +1385,7 @@ function tvTekenNav() {
   }).join('');
 }
 function tvToonVraag() {
-  const v = SET.vragen[HUIDIG], n = SET.vragen.length, c = ST.ctl[v.id], zeker = ST.zeker[v.id];
+  const v = SET.vragen[HUIDIG], n = SET.vragen.length, c = ST.ctl[v.id];
   const actiefVeld = document.activeElement && document.activeElement.id;
   const klaar = !!(c && c.klaar), tweedeKans = !!(c && !c.klaar);
   const melding = ST.tvMelding && ST.tvMelding.vid === v.id ? `<p class="waarschuwing">${esc(ST.tvMelding.t)}</p>` : '';
@@ -1423,8 +1408,6 @@ function tvToonVraag() {
     <div class="opgave">${tx(v.opgave)}</div>
     ${v.fig ? `<div class="figuur">${grafiek(v.fig)}</div>` : ''}
     ${v.velden.map((f, i) => veldHtml(v, f, i)).join('')}
-    <div class="zeker">Hoe zeker ben je van je antwoord?
-      ${['🤔 Gok', '🙂 Twijfel', '😎 Zeker'].map((t, z) => `<button class="${zeker === z + 1 ? 'aan' : ''}" ${c ? 'disabled' : ''} onclick="zetZeker('${v.id}',${z + 1})">${t}</button>`).join('')}</div>
     ${tipKnop}${melding}${feedback}
     ${klaar ? '' : `<div style="margin-top:12px"><button class="knop groen" onclick="tvControleer('${v.id}')">${tweedeKans ? 'Controleer opnieuw' : 'Controleer'}</button></div>`}
     <div class="knoppenrij">
@@ -1469,18 +1452,17 @@ function tvRapportHtml(res, score) {
   const code = leerlingCode() || 'zonder code', ing = ST.ingediend || {};
   const datum = new Date(ing.datum || Date.now()).toLocaleString('nl-BE', { dateStyle: 'long', timeStyle: 'short' });
   const duur = Math.max(1, Math.round(((ing.datum || Date.now()) - (ST.start || Date.now())) / 60000));
-  const zekerTxt = ['—', '🤔 gok', '🙂 twijfel', '😎 zeker'];
-  const zekerFout = res.filter(r => ST.zeker[r.v.id] === 3 && !r.eerst), tweede = res.filter(r => r.tweede);
+  const tweede = res.filter(r => r.tweede);
   let h = `<div class="rapport" id="rapport">
   <div class="pdf-blok"><div class="r-kop"><h1>Toetsvoorbereiding ${esc(SET.titel)}</h1>
     <div class="r-meta">Klas ${esc(SET.klas)} · leerlingcode <b>${esc(code)}</b> · ${esc(datum)} · poging ${ST.poging || 1} · ±${duur} min</div></div>
     <div class="rij" style="margin-top:10px;gap:28px;align-items:flex-end">
       <div><div class="r-meta">Score (eerste poging)</div><div class="r-score">${fmtPt(score)} / ${setMax()}</div>${setMax() === 10 ? '' : `<div class="r-meta">= ${fmtPt(Math.round(score / setMax() * 100) / 10)} / 10</div>`}</div>
-      <div class="r-meta" style="line-height:1.6">Pas bij de tweede poging juist: ${tweede.length ? 'oefening ' + tweede.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') : 'geen'}<br>Zeker maar fout: ${zekerFout.length ? 'oefening ' + zekerFout.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') : 'geen'}<br>Tips vooraf gevraagd: ${res.filter(r => ST.tips[r.v.id]).length}</div>
+      <div class="r-meta" style="line-height:1.6">Pas bij de tweede poging juist: ${tweede.length ? 'oefening ' + tweede.map(r => SET.vragen.indexOf(r.v) + 1).join(', ') : 'geen'}<br>Tips vooraf gevraagd: ${res.filter(r => ST.tips[r.v.id]).length}</div>
     </div>
     <p class="r-meta" style="margin:8px 0 0">${tx(SET.leerstof || '')}</p></div>
-  <div class="pdf-blok"><table class="r-tabel"><tr><th>Nr</th><th>Onderwerp</th><th>Punten</th><th>2de poging</th><th>Zekerheid</th><th>Tip</th></tr>
-    ${res.map((r, j) => `<tr><td>${j + 1}</td><td>${tx(r.v.onderwerp || '')}</td><td class="${r.pt >= maxPt(r.v) ? 'ok-kleur' : r.pt > 0 ? 'half-kleur' : 'fout-kleur'}">${fmtPt(r.pt)} / ${maxPt(r.v)}</td><td>${r.eerst ? '—' : r.tweede ? '✔ juist' : r.c.p2 ? '✘' : 'niet gebruikt'}</td><td>${zekerTxt[ST.zeker[r.v.id] || 0]}</td><td>${ST.tips[r.v.id] ? '💡' : ''}</td></tr>`).join('')}
+  <div class="pdf-blok"><table class="r-tabel"><tr><th>Nr</th><th>Onderwerp</th><th>Punten</th><th>2de poging</th><th>Tip</th></tr>
+    ${res.map((r, j) => `<tr><td>${j + 1}</td><td>${tx(r.v.onderwerp || '')}</td><td class="${r.pt >= maxPt(r.v) ? 'ok-kleur' : r.pt > 0 ? 'half-kleur' : 'fout-kleur'}">${fmtPt(r.pt)} / ${maxPt(r.v)}</td><td>${r.eerst ? '—' : r.tweede ? '✔ juist' : r.c.p2 ? '✘' : 'niet gebruikt'}</td><td>${ST.tips[r.v.id] ? '💡' : ''}</td></tr>`).join('')}
   </table>
   ${ST.reflectie ? `<p style="margin:8px 0 0"><b>Vraag aan de leerkracht:</b> ${esc(ST.reflectie)}</p>` : ''}</div>`;
   res.forEach((r, j) => {
