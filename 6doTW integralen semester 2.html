@@ -91,6 +91,9 @@
     .lp-fase.aan { background: #0f766e; border-color: #0f766e; color: #fff; }
     .lp-fase.ok { background: var(--groen-licht); border-color: var(--groen-rand); color: var(--groen-donker); }
     .kern { margin: 0 0 14px; border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 12px; padding: 10px 14px; }
+    .fb-uitleg { margin: 10px 0 0; color: var(--tekst); overflow-x: auto; overflow-y: hidden; } .feedback > div { min-width: 0; }
+    .kern h3 { margin: 0 0 8px; color: #0f766e; }
+    .knop-groen-licht { background: var(--groen-licht); border: 1px solid var(--groen-rand); color: var(--groen-donker); }
     .kern summary { cursor: pointer; font-weight: 800; color: #0f766e; }
     .kern ul { margin: 8px 0 0 18px; padding: 0; } .kern li { margin: 5px 0; }
     .lp-slot { margin-top: 10px; padding: 8px 12px; border: 1px dashed #cbd5e1; border-radius: 10px; color: var(--zacht); font-size: .88rem; display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; }
@@ -434,7 +437,7 @@ const INST = {
         tekenwaarom:  { label: 'Teken van de integraal verklaren', tip: 'Kijk naar twee dingen: ligt er meer oppervlakte boven of onder de $x$-as, en gaan de grenzen van klein naar groot of van groot naar klein?' },
         linksrechts:  { label: 'Linker- en rechtergrenzen verwisseld', tip: 'Ondersom: neem in elk deelinterval de kleinste functiewaarde. Bij een stijgende functie is dat de linkergrens, bij een dalende de rechtergrens.' },
         verdeling:    { label: 'Interval fout verdeeld', tip: 'De breedte van elk deelinterval is $\\Delta x = \\frac{b - a}{n}$. Begin bij $a$ en tel er telkens $\\Delta x$ bij.' },
-        deltax:       { label: 'Vergeten te vermenigvuldigen met $\\Delta x$', tip: 'Elke rechthoek heeft als oppervlakte breedte maal hoogte: $s_n = \\Delta x \\cdot (\\ldots)$.' },
+        deltax:       { label: 'Vergeten te vermenigvuldigen met $\\Delta x$', tip: 'Elke rechthoek heeft als oppervlakte breedte maal hoogte: $\\Delta x \\cdot f(x_i)$.' },
         oneven:       { label: 'Oneven functie niet herkend', tip: 'Vervang elke $x$ door $(-x)$ en vereenvoudig. Krijg je $-f(x)$, dan is $f$ oneven en is $\\int_{-a}^a f(x)\\,\\mathrm{d}x = 0$.' },
         gembreedte:   { label: 'Gedeeld door $b$ in plaats van door $b - a$', tip: 'De gemiddelde waarde is de integraal gedeeld door de breedte van het interval: $\\frac{1}{b - a}\\int_a^b f(x)\\,\\mathrm{d}x$.' },
         gemvergeten:  { label: 'Niet gedeeld door de breedte van het interval', tip: 'De integraal is de oppervlakte; de gemiddelde waarde is de hoogte van de rechthoek met die oppervlakte: deel nog door $b - a$.' },
@@ -1802,6 +1805,13 @@ const somDelen = (g, pt = {}) => ({
 const somStappen = g => [`$\\Delta x = \\frac{${g.b} - ${g.a}}{${g.n}} = ${g.d}$`, `$f$ is ${g.da ? 'dalend' : 'stijgend'} op $[${g.a}, ${g.b}]$: voor een ${g.so}som neem je telkens de ${g.links ? 'linker' : 'rechter'}grens (de ${g.so === 'onder' ? 'kleinste' : 'grootste'} functiewaarde).`,
     '>' + tabelHtml(['x', 'f(x)'], g.xs.map(String), g.ys.map(y => y.tex())), '>' + g.figuur(), `$${g.symbool}_{${g.n}} = ${g.xs.map(x => `{\\Delta x \\cdot f(${x})}`).join(' + ')}$`, `$= ${somGetallen(g)}$`, `$= ${g.w.tex()}$`, `!$${intT(g.a, g.b, g.f)} \\approx ${g.w.tex()}$`];
 const somHints = g => [REGEL(`Bereken eerst hoe breed elke rechthoek is. Hier is $n = ${g.n}$.`, 'breedte'), `Is $f$ stijgend of dalend op het interval? Voor een ${g.so}som heb je in elk deelinterval de ${g.so === 'onder' ? 'kleinste' : 'grootste'} functiewaarde nodig.`, `Vermenigvuldig elke functiewaarde met de breedte $\\Delta x$ en tel de ${g.n} oppervlakten op.`];
+// leerpad: korte uitleg per tussenstap bij 'Toon antwoord' (Tom, 21/12/2026)
+const somUitlegB = g => { const st = somStappen(g), v = x => String(+fnVan(g.f)(x).toFixed(2)).replace('.', '{,}');
+    return [[st[0]], [`$f(${g.a}) = ${v(g.a)}$ en $f(${g.b}) = ${v(g.b)}$: de functiewaarden worden ${g.da ? 'kleiner' : 'groter'}.`, st[1]],
+        [`Je gebruikt de ${g.links ? 'linker' : 'rechter'}grenzen. Vul ze in het voorschrift in:`, g.xs.map((x, i) => `$f(${x}) = ${g.ys[i].tex()}$`).join(', &nbsp;')], [st[4], st[5], st[6]]]; };
+// leerpad: hints per tussenstap (breedte, grenzen, tabel, som)
+const somHintsB = g => { const h = somHints(g); return [[h[0]], [h[1]],
+    [`Begin bij $x = ${g.xs[0]}$ en tel er telkens $\\Delta x = ${g.d}$ bij.`, `Vul elke $x$-waarde in het voorschrift in: $f(${g.xs[0]}) = ${g.ys[0].tex()}$, enzovoort.`], [h[2]]]; };
 const somOpgave = g => `Benader $\\displaystyle ${intT(g.a, g.b, g.f)}$ met een **${g.so}som** met $${g.n}$ deelintervallen.`.replace(/\*\*(.+?)\*\*/, '<b>$1</b>');
 
 regGen({ id: 'ge_onder', cat: 'geor', niveau: 2, maxGetal: 130, titel: 'Ondersom van een stijgende functie', maak(r) {
@@ -2141,8 +2151,8 @@ const THEORIE = {
             + `<div class="figuur">${grafiek({ x: [-3, 3], y: [-3, 3], krommen: [{ f: 'x^3/4 - x', a: -2.6, b: 2.6 }], vlak: [{ f: 'x^3/4 - x', a: -2.4, b: 2.4 }], hoog: 210, titel: 'oneven functie' })}</div>`
             + L`<p>De grafiek is symmetrisch om de oorsprong: elk gebied rechts komt links terug met het tegengestelde teken. Toon altijd eerst aan dat $f(-x) = -f(x)$.</p>` },
         { titel: 'Onder- en bovensom', gens: ['ge_onder', 'ge_boven'], html:
-            L`<p>Verdeel $[a, b]$ in $n$ deelintervallen met breedte $\Delta x$ en teken op elk deelinterval een rechthoek.</p>` + KADER(L`$\Delta x = \dfrac{b - a}{n} \qquad s_n = \Delta x \cdot \left(f(x_1) + f(x_2) + \ldots + f(x_n)\right)$`)
-            + L`<table class="th-tabel"><tr><th></th><th>ondersom $s_n$ (kleinste waarde)</th><th>bovensom $S_n$ (grootste waarde)</th></tr><tr><td>$f$ stijgend</td><td>linkergrenzen</td><td>rechtergrenzen</td></tr><tr><td>$f$ dalend</td><td>rechtergrenzen</td><td>linkergrenzen</td></tr></table>`
+            L`<p>Verdeel $[a, b]$ in $n$ deelintervallen met breedte $\Delta x$ en teken op elk deelinterval een rechthoek.</p>` + KADER(L`$\Delta x = \dfrac{b - a}{n}$`) + L`<p>De deelpunten zijn $x_0 = a$, $\mathord{x_1 = a + \Delta x}$, …, $x_n = b$.</p>` + KADER(L`<b>$f$ stijgend op $[a, b]$</b><br>ondersom: $s_n = {\Delta x \cdot \left(f(x_0) + f(x_1) + \ldots + f(x_{n-1})\right)}$<br>bovensom: $S_n = {\Delta x \cdot \left(f(x_1) + f(x_2) + \ldots + f(x_n)\right)}$`)
+            + L`<table class="th-tabel"><tr><th></th><th>ondersom $s_n$ (kleinste waarde)</th><th>bovensom $S_n$ (grootste waarde)</th></tr><tr><td>$f$ stijgend</td><td>linkergrenzen: $x_0, \ldots, x_{n-1}$</td><td>rechtergrenzen: $x_1, \ldots, x_n$</td></tr><tr><td>$f$ dalend</td><td>rechtergrenzen: $x_1, \ldots, x_n$</td><td>linkergrenzen: $x_0, \ldots, x_{n-1}$</td></tr></table>`
             + L`<p>Altijd geldt $s_n \leq \int_a^b f(x)\,\mathrm{d}x \leq S_n$. Laat je $n$ toenemen, dan naderen beide sommen hetzelfde getal:</p>` + KADER(L`$\displaystyle\lim_{n \to +\infty} s_n = \lim_{n \to +\infty} S_n = \int_a^b f(x)\,\mathrm{d}x$`) },
         { titel: 'Herleiden tot één integraal', gens: ['ge_her1', 'ge_her2', 'ge_her3', 'ge_fout'], html:
             L`<p>Werk altijd in deze volgorde:</p><ol><li><b>Grenzen omwisselen</b> waar nodig, het teken verandert: $-\int_c^b f(x)\,\mathrm{d}x = \int_b^c f(x)\,\mathrm{d}x$</li><li><b>Aaneensluitende intervallen</b> met dezelfde functie samenvoegen: $\int_a^b f(x)\,\mathrm{d}x + \int_b^c f(x)\,\mathrm{d}x = \int_a^c f(x)\,\mathrm{d}x$</li><li><b>Zelfde grenzen</b>: de functies samennemen: $\int_a^b f(x)\,\mathrm{d}x + \int_a^b g(x)\,\mathrm{d}x = \int_a^b \left(f(x) + g(x)\right)\mathrm{d}x$</li></ol><p>De regel voor aaneensluitende intervallen geldt ook als $b$ niet tussen $a$ en $c$ ligt. Werk producten eerst uit: misschien staat er twee keer dezelfde functie.</p>` },
@@ -2172,7 +2182,7 @@ const THEORIE = {
 // ===================== LEERPAD ETAPPE 1 (SO 1) =====================
 lpPaar('lp_som', 'geor', 1, 'Onder- en bovensom', r => {
     const g = somGegevens(r, { licht: true }), d = somDelen(g);
-    return { opgave: somOpgave(g), ints: [{ f: g.f, a: g.a, b: g.b }], hints: somHints(g), stappen: somStappen(g),
+    return { opgave: somOpgave(g), ints: [{ f: g.f, a: g.a, b: g.b }], hints: somHints(g), hintsB: somHintsB(g), uitlegB: somUitlegB(g), stappen: somStappen(g),
         B: [d.dx, D.keuzeR(r, `Welke grenzen gebruik je voor deze ${g.so}som?`, { t: `De functie is ${g.da ? 'dalend' : 'stijgend'}, dus de ${g.links ? 'linker' : 'rechter'}grenzen.`, uitleg: `Daar is de functiewaarde telkens het ${g.so === 'onder' ? 'kleinst' : 'grootst'}.` }, [
             { t: `De functie is ${g.da ? 'dalend' : 'stijgend'}, dus de ${g.links ? 'rechter' : 'linker'}grenzen.`, uitleg: `Daar is de functiewaarde telkens het ${g.so === 'onder' ? 'grootst' : 'kleinst'}. Dat geeft een ${g.so === 'onder' ? 'boven' : 'onder'}som.`, soort: 'linksrechts' },
             { t: `De functie is ${g.da ? 'stijgend' : 'dalend'}, dus de ${g.links ? 'linker' : 'rechter'}grenzen.`, uitleg: `Vul twee $x$-waarden in: $f(${g.a})$ en $f(${g.b})$. Wordt de functiewaarde groter of kleiner?`, soort: 'linksrechts' }], { punten: 0.5 }), d.tabel, d.som],
@@ -2182,8 +2192,17 @@ lpPaar('lp_graf', 'geor', 1, 'Grafisch berekenen met teken', r => {
     const g = rechteGegevens(r), om = r.bool(0.65), [van, naar] = om ? [g.b, g.a] : [g.a, g.b], w = om ? g.I.neg() : g.I;
     const getal = p => D.getal('Bereken de integraal.', w.txt(), { punten: p, label: L`\displaystyle ${intT(van, naar, g.f)} =`, fouten: [{ w: w.neg().txt(), msg: om ? 'De grenzen gaan van groot naar klein: de uitkomst verandert van teken.' : 'Het teken klopt niet: boven de $x$-as is positief, eronder negatief.', soort: om ? 'grensteken' : 'teken' }, { w: g.boven.plus(g.onder).txt(), msg: 'Je telde de twee oppervlakten op. Het gebied onder de $x$-as telt negatief mee.', soort: 'ware' }] });
     const teken = D.keuze('Voorspel eerst: wat is het teken van de integraal?', [{ t: 'positief', uitleg: 'Vergelijk de twee driehoeken én kijk naar de volgorde van de grenzen.', soort: 'tekenwaarom' }, { t: 'negatief', uitleg: 'Vergelijk de twee driehoeken én kijk naar de volgorde van de grenzen.', soort: 'tekenwaarom' }].map((o, i) => (i === (w.v > 0 ? 0 : 1) ? { t: o.t } : o)), w.v > 0 ? 0 : 1, { janee: true, punten: 0.5 });
+    const vlak = boven => { const l = (P.w(g.c, g.a).v > 0) === boven, h = P.w(g.c, l ? g.a : g.b).abs().tex(), basis = l ? g.p : g.s;
+        return [`De driehoek ${l ? 'links' : 'rechts'} van $x = ${g.z}$ ligt ${boven ? 'boven' : 'onder'} de $x$-as: basis $${basis}$, hoogte $|f(${l ? g.a : g.b})| = ${h}$.`, `$\\frac{${basis} \\cdot ${h}}{2} = ${(boven ? g.boven : g.onder).tex()}$`]; };
     return { opgave: `Bereken grafisch $\\displaystyle ${intT(van, naar, g.f)}$.`, figuur: g.figuur(false), ints: [{ f: g.f, a: van, b: naar, w: w.txt(), ber: true }],
         hints: ['Zoek de nulwaarde en bereken de twee driehoeken.', 'Boven de $x$-as plus, eronder min.', REGEL('Grenzen van groot naar klein: minteken vóór het haakje.', 'om')], stappen: rechteStappen(g, van, naar, w),
+        uitlegB: [[`De driehoek ${g.boven.v > g.onder.v ? 'boven' : 'onder'} de $x$-as is de grootste.`, om ? `Met grenzen van klein naar groot zou de integraal dus ${g.I.v > 0 ? 'positief' : 'negatief'} zijn. Hier gaan ze van groot naar klein: het teken verandert.` : 'De grenzen gaan van klein naar groot: het teken verandert niet.', `De integraal is dus ${w.v > 0 ? 'positief' : 'negatief'}.`],
+            [`Nulwaarde: $${tx(g.f)} = 0 \\Leftrightarrow x = ${g.z}$.`, ...vlak(true)], vlak(false),
+            [om ? 'Boven min onder, met een minteken ervoor: de grenzen gaan van groot naar klein.' : 'Boven min onder: de grenzen gaan van klein naar groot.', `$${intT(van, naar, g.f)} = ${om ? `-\\left(${g.boven.tex()} - ${g.onder.tex()}\\right)` : `${g.boven.tex()} - ${g.onder.tex()}`} = ${w.tex()}$`]],
+        hintsB: [['Welke driehoek is het grootst: die boven of die onder de $x$-as?', REGEL('Kijk daarna naar de grenzen. Gaan ze van groot naar klein, dan verandert het teken.', 'om')],
+            ['Zoek de nulwaarde: daar snijdt de rechte de $x$-as.', 'Oppervlakte driehoek $= \\frac{\\text{basis} \\cdot \\text{hoogte}}{2}$'],
+            ['Gebruik dezelfde formule. De hoogte is de afstand tot de $x$-as, dus een positief getal.'],
+            ['Trek de oppervlakte onder de $x$-as af van de oppervlakte boven de $x$-as.', REGEL('Grenzen van groot naar klein: minteken vóór het haakje.', 'om')]],
         B: [teken, D.getal('Bepaal de oppervlakte van de driehoek boven de $x$-as.', g.boven.txt(), { gewoon: true, punten: 0.5 }), D.getal('Bepaal de oppervlakte van de driehoek onder de $x$-as (als positief getal).', g.onder.txt(), { gewoon: true, punten: 0.5 }), getal(1)], Z: [getal(1.5), waaromDeel(r, g, van, naar, w, { punten: 0.5 })] };
 });
 lpPaar('lp_her', 'geor', 2, 'Herleiden tot één integraal', r => {
@@ -2191,6 +2210,10 @@ lpPaar('lp_her', 'geor', 2, 'Herleiden tot één integraal', r => {
     const eind = p => D.integraal('Schrijf alles met één integraal.', a, c, P.t(h), [-2, 3], { punten: p, label: '=', fouten: [{ w: P.t(o.fout), msg: 'Kijk het teken van de derde integraal na.', soort: 'teken' }] });
     return { opgave: `Schrijf met één integraal (niet uitrekenen): $\\displaystyle ${opg}$`, ints: [{ f: P.t(h), a, b: c }],
         hints: [REGEL('Stap 1: wissel de grenzen om waar een minteken staat.', 'om'), REGEL('Stap 2: voeg aaneensluitende intervallen met dezelfde functie samen.', 'samen'), REGEL('Stap 3: breng een constante factor in de functie en neem bij gelijke grenzen de functies samen.', 'factor', 'som')],
+        uitlegB: [['Wissel je de grenzen om, dan verandert het teken.', `$${intTerm(-1, c, b, P.t(f), true)} = ${intTerm(1, b, c, P.t(f), true)}$`],
+            [`De functie is dezelfde en de intervallen sluiten aan bij $x = ${b}$.`, `$${intTerm(1, a, b, P.t(f), true)}${intTerm(1, b, c, P.t(f))} = ${intTerm(1, a, c, P.t(f), true)}$`],
+            ['De grenzen zijn nu gelijk, dus je mag de functies samennemen.', `$${intTerm(1, a, c, P.t(f), true)}${intTerm(t * k, a, c, P.t(g))}$`, `$= ${intTex(a, c, `${tx(P.t(f))} ${t > 0 ? '+' : '-'} ${k === 1 ? '' : k}\\left(${tx(P.t(g))}\\right)`)}$`, `$= ${intT(a, c, P.t(h))}$`]],
+        hintsB: [[REGEL('Wissel de grenzen om: het minteken valt weg.', 'om')], [REGEL('De functie is dezelfde en de intervallen sluiten aan: neem de eerste ondergrens en de laatste bovengrens.', 'samen')], [REGEL('Breng de constante factor in de functie en neem dan de functies samen, want de grenzen zijn gelijk.', 'factor', 'som')]],
         stappen: [`Grenzen omwisselen: $= ${intTerm(1, a, b, P.t(f), true)}${intTerm(1, b, c, P.t(f))}${intTerm(t * k, a, c, P.t(g))}$`, `Aaneensluitende intervallen: $= ${intTerm(1, a, c, P.t(f), true)}${intTerm(t * k, a, c, P.t(g))}$`, `Zelfde grenzen: $= ${intTex(a, c, `${tx(P.t(f))} ${t > 0 ? '+' : '-'} ${k === 1 ? '' : k}\\left(${tx(P.t(g))}\\right)`)}$`, `!$= ${intT(a, c, P.t(h))}$`],
         B: [D.integraal('Werk het minteken van de tweede integraal weg door de grenzen om te wisselen.', b, c, P.t(f), [-2, 3], { punten: 0.5, label: `\\displaystyle ${intTerm(-1, c, b, P.t(f), true)} =` }), D.integraal('Voeg nu de eerste twee integralen samen.', a, c, P.t(f), [-2, 3], { punten: 0.5, label: `\\displaystyle ${intTerm(1, a, b, P.t(f), true)}${intTerm(1, b, c, P.t(f))} =`, fouten: [{ w: P.t(P.maal(f, 2)), msg: 'De intervallen sluiten aan: de functie blijft dezelfde.', soort: 'integrand' }] }), eind(1)], Z: [eind(2)] };
 });
@@ -2198,12 +2221,21 @@ lpPaar('lp_prim', 'hoofd', 1, 'Primitieve en bepaalde integraal', r => {
     const c = polyMetPrim(r, 2), G = P.prim(c), a = r.nz(-2, 2), b = a + r.int(1, 3), f = P.t(c), w = P.bep(c, a, b), A = P.w(G, a), B_ = P.w(G, b);
     const getal = p => D.getal('Bereken de bepaalde integraal.', w.txt(), { punten: p, label: L`\displaystyle ${intT(a, b, f)} =`, fouten: bepFouten(w.txt()) }), prim = p => D.prim('Bereken de onbepaalde integraal.', f, P.t(G), [-2, 2], { punten: p });
     return { opgave: `Bereken $\\displaystyle ${onbT(f)}$ en daarna $\\displaystyle ${intT(a, b, f)}$.`, ints: [{ f, a, b, w: w.txt(), ber: true }], hints: [REGEL('Integreer term per term: exponent plus 1 en delen door de nieuwe exponent.', 'macht'), 'De constante $c$ heb je voor de bepaalde integraal niet nodig.', REGEL('Vul de grenzen in, eerst de bovengrens.', 'hoofd')],
+        uitlegB: [[`$${onbT(f)} = ${tx(P.t(G))} + c$`, `Controle: $D\\left(${tx(P.t(G))} + c\\right) = ${tx(f)}$`],
+            [`$F(x) = ${tx(P.t(G))}$`, `$F(${b}) = ${tx(P.vul(G, b))} = ${B_.tex()}$`], [`$F(${a}) = ${tx(P.vul(G, a))} = ${A.tex()}$`],
+            [`$F(${b}) - F(${a}) = ${B_.tex()} - ${A.n < 0 ? `\\left(${A.tex()}\\right)` : A.tex()} = ${w.tex()}$`]],
+        hintsB: [[REGEL('Integreer term per term: exponent plus 1 en delen door de nieuwe exponent.', 'macht')], [`Vervang elke $x$ in de primitieve door $${b}$. De constante $c$ heb je hier niet nodig.`],
+            [`Vervang elke $x$ in de primitieve door $${a}$.${a < 0 ? ` Zet haakjes rond $${a}$ bij de machten.` : ''}`], [REGEL('Trek de waarde in de ondergrens af van de waarde in de bovengrens.', 'hoofd')]],
         stappen: [`$${onbT(f)} = ${tx(P.t(G))} + c, \\quad c \\in IR$`, ...bepStappen(c, a, b)],
         B: [prim(1), D.getal(`Vul de bovengrens in, in $F(x) = ${tx(P.t(G))}$.`, B_.txt(), { label: `F(${b}) =`, gewoon: true, punten: 0.5 }), D.getal('Vul de ondergrens in.', A.txt(), { label: `F(${a}) =`, gewoon: true, punten: 0.5 }), getal(1)].map((d, i) => (i === 1 ? { ...d, vraag: 'Neem de primitieve met $c = 0$. Vul de bovengrens in.' } : d)), Z: [prim(1), getal(1.5)] };
 });
 lpPaar('lp_gem', 'hoofd', 2, 'Gemiddelde waarde', r => {
     const g = gemGegevens(r, r.int(0, 1)), gem = p => D.getal('Bereken de gemiddelde waarde.', g.gem.txt(), { label: 'f_{gem} =', punten: p, fouten: gemFouten(g) });
     return { opgave: `Gegeven: $f(x) = ${tx(g.f)}$ op $[${g.a}, ${g.b}]$. Bereken de gemiddelde waarde en de bijbehorende $c$.`, ints: [{ f: g.f, a: g.a, b: g.b, w: g.I.txt(), ber: true }], hints: gemHints(g), stappen: gemStappen(g),
+        uitlegB: [bepStappen(g.c, g.a, g.b), [`$b - a = ${g.b} - ${g.a < 0 ? `(${g.a})` : g.a} = ${g.b - g.a}$`],
+            [`$f_{gem} = \\frac{1}{b - a}\\int_a^b f(x)\\,\\mathrm{d}x$`, `$= \\frac{1}{${g.b - g.a}} \\cdot ${g.I.n < 0 ? `\\left(${g.I.tex()}\\right)` : g.I.tex()} = ${g.gem.tex()}$`],
+            gemStappen(g).filter((_, i, l) => i >= l.findIndex(q => q.startsWith('Los op')) && i < l.findIndex(q => q.startsWith('>'))).map(q => q.replace(/^!/, ''))],
+        hintsB: [[REGEL('Zoek een primitieve en vul de grenzen in, eerst de bovengrens.', 'hoofd')], [`De breedte is de bovengrens min de ondergrens. Hier is $a = ${g.a}$ en $b = ${g.b}$.`], [REGEL('Deel de integraal door de breedte van het interval.', 'gem')], gemHints(g).slice(1)],
         B: [D.getal('Bereken eerst de integraal.', g.I.txt(), { label: L`\displaystyle ${intT(g.a, g.b, g.f)} =`, fouten: bepFouten(g.I.txt()) }), D.getal('Bepaal de breedte van het interval.', String(g.b - g.a), { label: 'b - a =', gewoon: true, punten: 0.5 }), gem(0.5), gemDeelC(g, 1)], Z: [gem(2), gemDeelC(g, 1)] };
 });
 
@@ -2245,7 +2277,7 @@ const ONTDEK = {
 const LP_ETAPPES = [{ id: 'geor', naam: 'Etappe 1 · Bepaalde integraal en hoofdstelling (SO 1)' }];
 const LP = [
     { id: 'lp1_som', etappe: 'geor', titel: 'Onder- en bovensom', kort: 'een oppervlakte benaderen met rechthoeken', ontdek: ONTDEK.som, B: 'lp_som_b', Z: ['lp_som_z'],
-        kern: KADER(L`$\Delta x = \dfrac{b - a}{n} \qquad s_n = \Delta x \cdot (\text{som van de functiewaarden})$`) + L`<p><b>Ondersom</b>: in elk deelinterval de kleinste functiewaarde. <b>Bovensom</b>: de grootste. Is $f$ stijgend, dan is de kleinste waarde telkens links; is $f$ dalend, dan rechts.</p><p>Hoe meer rechthoeken, hoe dichter beide sommen bij $\int_a^b f(x)\,\mathrm{d}x$ komen.</p>` },
+        kern: KADER(L`$\Delta x = \dfrac{b - a}{n}$`) + L`<p>De deelpunten zijn $x_0 = a$, $\mathord{x_1 = a + \Delta x}$, …, $x_n = b$.</p><p><b>Ondersom</b> $s_n$: neem in elk deelinterval de kleinste functiewaarde. <b>Bovensom</b> $S_n$: neem de grootste.</p>` + KADER(L`<b>$f$ stijgend op $[a, b]$</b><br>ondersom: $s_n = {\Delta x \cdot \left(f(x_0) + f(x_1) + \ldots + f(x_{n-1})\right)}$<br>bovensom: $S_n = {\Delta x \cdot \left(f(x_1) + f(x_2) + \ldots + f(x_n)\right)}$`) + L`<p>Is $f$ <b>dalend</b>, dan is het omgekeerd: de ondersom gebruikt $x_1, \ldots, x_n$ en de bovensom $x_0, \ldots, x_{n-1}$.</p><p>Hoe meer rechthoeken, hoe dichter beide sommen bij $\int_a^b f(x)\,\mathrm{d}x$ komen.</p>` },
     { id: 'lp2_graf', etappe: 'geor', titel: 'Grafisch berekenen met teken', kort: 'georiënteerde oppervlakte, volgorde van de grenzen', ontdek: ONTDEK.graf, B: 'lp_graf_b', Z: ['lp_graf_z'],
         kern: KADER(L`boven de $x$-as: $+ \qquad$ onder de $x$-as: $- \qquad \int_b^a f(x)\,\mathrm{d}x = -\int_a^b f(x)\,\mathrm{d}x$`) + L`<p>Zoek de nulwaarde, bereken elke driehoek apart en geef elk gebied zijn teken. Gaan de grenzen van groot naar klein, zet dan een <b>minteken vóór het haakje</b>.</p>` },
     { id: 'lp3_her', etappe: 'geor', titel: 'Herleiden tot één integraal', kort: 'grenzen omwisselen, intervallen samenvoegen, functies samennemen', B: 'lp_her_b', Z: ['lp_her_z', 'ge_fout'],
@@ -2432,7 +2464,7 @@ function deelHtml(d, i, staat = {}) {
         s += `<div class="werkbalk">${WERKBALK[kind].map(([t, ins]) => `<button type="button" data-act="ins" data-t="${esc(ins)}" tabindex="-1">${t}</button>`).join('')}</div>`;
     }
     const fb = staat.fb;
-    s += `<div class="fb-plek">${fb && fb.ok && fb.let ? `<div class="feedback info"><span class="ico">✔</span><div>${wis(fb.msg)}</div></div>` : fb && !fb.ok && !fb.leesfout && staat.lk ? lkFoutHtml(d, staat.waarden, fb, { metJij: true }) : feedbackHtml(fb)}</div></div>`;
+    s += `<div class="fb-plek">${fb && fb.ok && fb.let ? `<div class="feedback info"><span class="ico">✔</span><div>${wis(fb.msg)}${(fb.uitleg || []).map(u => `<p class="fb-uitleg">${wis(u, true)}</p>`).join('')}</div></div>` : fb && !fb.ok && !fb.leesfout && staat.lk ? lkFoutHtml(d, staat.waarden, fb, { metJij: true }) : feedbackHtml(fb)}</div></div>`;
     return s;
 }
 function leesDeel(el) {
@@ -2762,7 +2794,7 @@ APP.addEventListener('click', e => {
         case 'types-alle': ST.oefen.uit.clear(); ST.oefen.typesOpen = true; render(); break;
         case 'types-geen': GEN.filter(g => !g.lp && (ST.oefen.cat === 'mix' || g.cat === ST.oefen.cat)).forEach(g => ST.oefen.uit.add(g.id)); ST.oefen.typesOpen = true; nieuweOefening(); break;
         case 'controleer': controleerOefening(); break;
-        case 'hint': bewaarOefenWaarden(); ST.oefen.hints++; render(); { const hl = APP.querySelector('.hulp'); if (hl) hl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } break;
+        case 'hint': bewaarOefenWaarden(); if (ST.oefen.lp) lpHintErbij(ST.oefen); else ST.oefen.hints++; render(); { const hl = APP.querySelector('.hulp'); if (hl) hl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } break;
         case 'uitwerking': bewaarOefenWaarden(); ST.oefen.uitwerking = !ST.oefen.uitwerking; render(); if (ST.oefen.uitwerking) { const u = APP.querySelector('.uitwerking'); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } break;
         case 'voorbeeld': bewaarOefenWaarden(); { const o = ST.oefen; o.voorbeeld = o.voorbeeld ? null : maakOefening(o.inst.gen, nieuwZaad()); render(); const v = APP.querySelector('.voorbeeld-vak'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break;
         case 'uitleg': bewaarOefenWaarden(); ST.oefen.uitlegOpen = !ST.oefen.uitlegOpen; render(); { const u = APP.querySelector('.theorie-blok'); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break;
@@ -2803,7 +2835,7 @@ APP.addEventListener('click', e => {
         case 'tvoorbeeld-opnieuw': ST.tvb.inst = maakOefening(ST.tvb.inst.gen, nieuwZaad()); renderTheorie(); { const v = APP.querySelector('.voorbeeld-vak'); if (v) v.scrollIntoView({ block: 'start' }); } break;
         case 'lp-start': bewaarOefenWaarden(); lpStart(b.dataset.id); break;
         case 'lp-snel': lpStart(ST.scherm === 'ontdek' ? ST.ontdek.id : ST.oefen.lp.id, 'snel'); break;
-        case 'lp-ontdekt': { const d = lpLees(); lpStaat(d, ST.ontdek.id).ontdekt = true; lpBewaar(d); if (ST.ontdek.terug) { ST.ontdek = null; ST.scherm = 'oefen'; render(); } else lpStart(ST.ontdek.id); break; }
+        case 'lp-ontdekt': { const d = lpLees(); lpStaat(d, ST.ontdek.id).ontdekt = true; lpBewaar(d); if (!ST.ontdek.terug) lpStart(ST.ontdek.id); else if (ST.oefen.lp.soort === 'herhaal') { ST.ontdek = null; ST.scherm = 'oefen'; render(); } else lpNaarFase(ST.ontdek.id, 'K'); break; }
         case 'lp-ontdek': bewaarOefenWaarden(); ST.ontdek = { id: ST.oefen.lp.id, terug: true }; ST.scherm = 'ontdek'; render(); window.scrollTo({ top: 0 }); break;
         case 'lp-stapdoor': lpStapDoor(); break;
         case 'lp-over': lpSlaOver(); break;
@@ -2822,7 +2854,7 @@ APP.addEventListener('click', e => {
             if (!v) { ST.scherm = 'menu'; ST.modus = 'leerpad'; render(); window.scrollTo({ top: 0 }); break; }
             if (v.id === o.lp.id && v.fase) {
                 if (o.lp.fase !== v.fase) o.lp.vorigeZ = null;
-                o.lp.fase = v.fase; o.lp.soort = 'leer'; o.lp.kernOpen = false;
+                o.lp.fase = v.fase; o.lp.soort = 'leer'; o.lp.kern = false; o.lp.kernOpen = false;
                 lpNieuweOefening();
             } else lpStart(v.id, v.soort === 'herhaal' ? 'herhaal' : null);
             break;
@@ -2900,7 +2932,7 @@ function verkenControle(x, fouten) {
 // De app levert LP_ETAPPES en LP (stap: id, etappe, titel, kort, ontdek?, kern, B, Z).
 // Hulpje: één bouwer geeft een begeleide (<id>_b) en een zelfstandige versie (<id>_z) van dezelfde oefening.
 function lpPaar(id, cat, niveau, titel, bouw) {
-    regGen({ id: id + '_b', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgave, figuur: o.figuur, delen: o.B, hints: o.hints, stappen: o.stappen, ints: o.ints }; } });
+    regGen({ id: id + '_b', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgave, figuur: o.figuur, delen: o.B, hintsB: o.hintsB, uitlegB: o.uitlegB, hints: o.hintsB ? o.hintsB.flat() : o.hints, stappen: o.stappen, ints: o.ints }; } });
     regGen({ id: id + '_z', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgaveZ || o.opgave, figuur: o.figuur, delen: o.Z, hints: o.hints, stappen: o.stappen, ints: o.ints }; } });
 }
 const LPI = Object.fromEntries(LP.map((s, i) => [s.id, i]));
@@ -3001,7 +3033,7 @@ function lpStapDoor() {
     const o = ST.oefen, i = lpStapGrens(o); if (i < 0) return;
     const d = o.inst.delen[i], st = o.staat[i];
     st.waarden = TYPES[d.type].invoer(d); st.ok = true; st.over = true; st.lk = false;
-    st.fb = { ok: true, let: true, msg: 'Overgeslagen. Hier staat het juiste antwoord ingevuld.' };
+    st.fb = { ok: true, let: true, msg: 'Dit is het juiste antwoord.', uitleg: (o.inst.uitlegB || [])[i] };
     if (o.staat.every(s => s.ok)) { o.klaar = true; const status = o.staat.every(s => s.over) ? 'f' : 'h'; logOefening(status); lpVerwerk(status); }
     render();
     const nieuw = APP.querySelector('.deel:not(.juist)') || APP.querySelector('.actie-rij'); if (nieuw) nieuw.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3019,17 +3051,20 @@ function lpSlaOver() {
     if (na) lpStart(na); else { ST.scherm = 'menu'; ST.modus = 'leerpad'; render(); window.scrollTo({ top: 0 }); }
 }
 // rechtstreeks naar ontdekken (O), kernidee (K), met (B) of zonder tussenstappen (Z)
+// Elke knop is een echt scherm: de aangeklikte knop kleurt altijd, en terugkeren naar je oefening behoudt je antwoorden (Tom, 21/12/2026).
 function lpNaarFase(id, f) {
-    const o = ST.oefen, zelfde = ST.scherm === 'oefen' && o && o.lp && o.lp.id === id;
-    if (f === 'O') { if (ST.scherm === 'ontdek') return; bewaarOefenWaarden(); ST.ontdek = { id, terug: true }; ST.scherm = 'ontdek'; render(); window.scrollTo({ top: 0 }); return; }
-    if (f === 'K' && zelfde) { bewaarOefenWaarden(); o.lp.kernOpen = true; render(); const k = APP.querySelector('[data-kern]'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (zelfde && !o.klaar && o.lp.fase === f) return;
-    lpLogOnaf();
-    const d = lpLees(), s = lpStaat(d, id); s.ontdekt = true; s.fase = f === 'Z' ? 'Z' : 'B'; lpBewaar(d);
-    ST.oefen = lpOefenStaat(id, s.fase, 'leer', f === 'K'); ST.scherm = 'oefen';
+    const o = ST.oefen, zelfde = o && o.inst && o.lp && o.lp.id === id, inOefening = ST.scherm === 'oefen' && zelfde && !o.lp.kern;
+    const toon = () => { ST.ontdek = null; ST.scherm = 'oefen'; render(); window.scrollTo({ top: 0 }); };
+    if (inOefening) bewaarOefenWaarden();
+    if (f === 'O') { if (ST.scherm === 'ontdek') return; ST.ontdek = { id, terug: true }; ST.scherm = 'ontdek'; render(); window.scrollTo({ top: 0 }); return; }
+    if (f === 'K' && zelfde) { o.lp.kern = true; toon(); return; }
+    if (zelfde && o.lp.fase === f && (!o.klaar || !inOefening)) { if (!inOefening) { o.lp.kern = false; toon(); } return; }
+    if (inOefening) lpLogOnaf();
+    const d = lpLees(), s = lpStaat(d, id); s.ontdekt = true; if (f !== 'K') s.fase = f; lpBewaar(d);
+    ST.oefen = lpOefenStaat(id, s.fase === 'Z' ? 'Z' : 'B', 'leer', f === 'K'); ST.scherm = 'oefen'; ST.ontdek = null;
     lpNieuweOefening();
 }
-const lpOefenStaat = (id, fase, soort, kernOpen) => ({ cat: LP[LPI[id]].etappe, niveau: 0, uit: new Set(), inst: null, staat: [], recent: [], typesOpen: false, lp: { id, fase, soort, vorigeZ: null, kernOpen } });
+const lpOefenStaat = (id, fase, soort, kern) => ({ cat: LP[LPI[id]].etappe, niveau: 0, uit: new Set(), inst: null, staat: [], recent: [], typesOpen: false, lp: { id, fase, soort, vorigeZ: null, kern, kernOpen: false } });
 function lpNieuweOefening() {
     const o = ST.oefen, x = LP[LPI[o.lp.id]];
     let ids;
@@ -3045,10 +3080,21 @@ function lpNieuweOefening() {
     if (o.lp.fase === 'Z') o.lp.vorigeZ = inst.gen.id;
     o.inst = inst; o.voorbeeld = null; o.lp.na = null;
     o.staat = inst.delen.map(() => ({ waarden: {}, fb: null, ok: false }));
-    o.pogingen = 0; o.hints = 0; o.uitwerking = false; o.klaar = false; o.gelogd = false; o.fouten = []; o.uitlegOpen = false;
+    o.pogingen = 0; o.hints = 0; o.hintPer = {}; o.uitwerking = false; o.klaar = false; o.gelogd = false; o.fouten = []; o.uitlegOpen = false;
     render();
     window.scrollTo({ top: 0 });
 }
+// hints met tussenstappen (vraag van Tom, 21/12/2026): elke tussenstap heeft eigen hints (hintsB: één lijst per deel).
+// Je ziet enkel die van de stap waar je nu aan werkt, nooit die van een volgende stap.
+function lpHints(o) {
+    const per = o.inst.hintsB;
+    if (!per) return { lijst: o.inst.hints, n: o.hints, stap: -1 };
+    const grens = lpStapGrens(o), open = per.map((_, i) => i).filter(i => !o.staat[i].ok && (grens < 0 || i <= grens)), nu = o.hintPer || {};
+    if (!open.length) return { lijst: [], n: 0, stap: -1 };
+    const bij = open[0];
+    return { lijst: per[bij], n: nu[bij] || 0, stap: bij };
+}
+function lpHintErbij(o) { const h = lpHints(o); if (h.n >= h.lijst.length) return; o.hints++; if (h.stap >= 0) { o.hintPer = o.hintPer || {}; o.hintPer[h.stap] = h.n + 1; } }
 // index van de stap die nu zichtbaar is (-1 = alles tonen)
 function lpStapGrens(o) {
     if (!o || !o.lp || o.lp.fase !== 'B' || o.uitwerking || o.klaar) return -1;
@@ -3088,13 +3134,21 @@ function renderOntdek() {
     const x = LP[LPI[ST.ontdek.id]];
     APP.innerHTML = `<div class="kaart"><div class="balk leerpad"><button class="terug" data-act="lp-kaart">← Leerpad</button><h2>Stap ${LPI[x.id] + 1}/${LP.length} · ${esc(x.titel)}</h2></div>
         <div class="lp-fasen">${lpFasen(x, 'O')}<button class="linkknop" style="margin-left:auto" data-act="lp-snel">⚡ Ik ken dit al: test me meteen</button></div>
-        <div class="kaart-binnen"><div id="verken"></div><div class="actie-rij"><button class="knop knop-groen knop-groot" data-act="lp-ontdekt">Verder naar het kernidee →</button></div><p class="klein grijs" style="margin:8px 0 0">Dit is om te ontdekken: je krijgt er geen punten op.</p></div></div>`;
+        <div class="kaart-binnen"><div id="verken"></div><div class="actie-rij"><button class="knop knop-groen knop-groot" data-act="lp-ontdekt">${ST.oefen && ST.oefen.lp && ST.oefen.lp.soort === 'herhaal' && ST.ontdek.terug ? 'Terug naar de oefening' : 'Verder naar het kernidee'} →</button></div><p class="klein grijs" style="margin:8px 0 0">Dit is om te ontdekken: je krijgt er geen punten op.</p></div></div>`;
     verkennen(document.getElementById('verken'), x.ontdek);
 }
+// kernidee: een eigen scherm; in de oefening zelf blijft het als uitklapkader beschikbaar
+function renderLpKern() {
+    const o = ST.oefen, x = LP[LPI[o.lp.id]];
+    APP.innerHTML = `<div class="kaart"><div class="balk leerpad"><button class="terug" data-act="lp-kaart">← Leerpad</button><h2>Stap ${LPI[x.id] + 1}/${LP.length} · ${esc(x.titel)}</h2></div>
+        <div class="lp-fasen">${lpFasen(x, 'K')}<button class="linkknop" style="margin-left:auto" data-act="lp-snel">⚡ Ik ken dit al: test me meteen</button></div>
+        <div class="kaart-binnen"><div class="kern"><h3>📌 Kernidee: ${esc(x.titel)}</h3>${wis(x.kern)}</div><div class="actie-rij"><button class="knop knop-groen knop-groot" data-act="lp-fase" data-f="${o.lp.fase}">Verder naar de oefening →</button></div></div></div>`;
+}
 function renderLpOefening() {
+    if (ST.oefen.lp.kern) return renderLpKern();
     const o = ST.oefen, inst = o.inst, x = LP[LPI[o.lp.id]];
     const d = lpLees(), ss = lpStaat(d, x.id);
-    const grens = lpStapGrens(o);
+    const grens = lpStapGrens(o), hint = lpHints(o);
     let s = `<div class="kaart"><div class="balk leerpad"><button class="terug" data-act="lp-kaart">← Leerpad</button><h2>Stap ${LPI[x.id] + 1}/${LP.length} · ${esc(x.titel)}</h2><button class="terug" data-act="oefenrapport">⬇ Rapport (PDF)</button></div>`;
     const fasen = o.lp.soort === 'herhaal' ? `<span class="lp-fase aan">🔁 Herhaalvraag</span>`
         : lpFasen(x, o.lp.fase);
@@ -3105,7 +3159,7 @@ function renderLpOefening() {
     inst.delen.forEach((dd, i) => { if (grens >= 0 && i > grens) return; s += deelHtml(dd, i, { waarden: o.staat[i].waarden, fb: o.staat[i].fb, slot: o.staat[i].ok, lk: o.staat[i].lk }); });
     if (grens >= 0) {
         const rest = inst.delen.length - 1 - grens;
-        s += `<div class="lp-slot"><span>${rest ? `Nog ${rest} ${rest === 1 ? 'tussenstap' : 'tussenstappen'} na deze.` : 'Dit is de laatste tussenstap.'}</span><button class="linkknop" data-act="lp-stapdoor">Toon dit antwoord en ga verder →</button></div>`;
+        s += `<div class="lp-slot"><span>${rest ? `Nog ${rest} ${rest === 1 ? 'tussenstap' : 'tussenstappen'} na deze.` : 'Dit is de laatste tussenstap.'}</span></div>`;
     }
     if (o.lp.na) s += `<div class="feedback ${o.lp.na.ok ? 'juist' : 'info'}" style="margin-top:14px"><span class="ico">${o.lp.na.ico}</span><div>${o.lp.na.tekst}</div></div>`;
     else if (o.pogingen >= 2 && !o.uitwerking) s += `<div class="feedback info" style="margin-top:14px"><span class="ico">💡</span><div>Lukt het niet? Vraag een hint of bekijk de uitwerking stap voor stap.</div></div>`;
@@ -3113,14 +3167,15 @@ function renderLpOefening() {
     if (o.klaar) s += `<button class="knop knop-groen knop-groot" data-act="lp-verder">${esc(o.lp.na ? o.lp.na.knop : 'Verder')} →</button>`;
     else {
         s += `<button class="knop knop-groen" data-act="controleer">✔ Controleer</button>
-            <button class="knop knop-geel" data-act="hint" ${o.hints >= inst.hints.length ? 'disabled' : ''}>💡 Hint (${o.hints}/${inst.hints.length})</button>
+            ${grens >= 0 ? '<button class="knop knop-groen-licht" data-act="lp-stapdoor">Toon antwoord</button>' : ''}
+            <button class="knop knop-geel" data-act="hint" ${hint.n >= hint.lijst.length ? 'disabled' : ''}>💡 Hint (${hint.n}/${hint.lijst.length})</button>
             <button class="knop knop-blauw-licht" data-act="uitwerking">${o.uitwerking ? 'Verberg' : 'Toon'} uitwerking</button>
             <button class="knop knop-licht" data-act="voorbeeld">📘 Voorbeeld</button>`;
         // na het tonen van de uitwerking volgt een gelijkaardige oefening, anders gaat het leerpad gewoon verder
         s += `<button class="knop knop-donker" data-act="${o.uitwerking ? 'lp-verder' : 'lp-over'}">Volgende oefening →</button>`;
     }
     s += `</div>`;
-    if (o.hints) s += `<div class="hulp"><h3>Hints</h3><ol>${inst.hints.slice(0, o.hints).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
+    if (hint.n) s += `<div class="hulp"><h3>Hints${hint.stap >= 0 ? ` bij ${inst.delen[hint.stap].letter})` : ''}</h3><ol>${hint.lijst.slice(0, hint.n).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
     if (o.uitwerking || o.klaar && o.lp.na && !o.lp.na.ok) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}${antwoordenLijst(inst)}</div>`;
     if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
     s += typhulpHtml() + sessieHtml();
@@ -3441,6 +3496,8 @@ const APPTEST = (() => {
                 tellers[g.id].add(o.opgave + (o.figuur || '') + JSON.stringify(o.delen.map(d => [d.vraag, d.juistTex, d.juistHtml])));
                 try {
                     if (/undefined|NaN|\[object/.test([o.opgave, ...o.hints, ...o.stappen, o.figuur || '', ...o.delen.map(d => d.vraag + (d.juistTex || ''))].join(' '))) meld('tekst', 'undefined of NaN');
+                    if (g.lp && g.id.endsWith('_b') && !(o.hintsB && o.hintsB.length === o.delen.length && o.hintsB.every(h => h.length))) meld('inhoud', 'niet elke tussenstap heeft een eigen hint');
+                    if (g.lp && g.id.endsWith('_b')) { if (!(o.uitlegB && o.uitlegB.length === o.delen.length && o.uitlegB.every(u => u.length))) meld('inhoud', 'niet elke tussenstap heeft uitleg'); else o.uitlegB.flat().forEach(u => { if (/undefined|NaN|\[object/.test(u)) meld('uitleg', u); wis(u, true); }); }
                     if (!o.hints.length || !o.stappen.length) meld('inhoud', 'hint of uitwerking ontbreekt');
                     wis(o.opgave); o.hints.forEach(h => wis(h)); o.stappen.forEach(x => wis(String(x).replace(/^[!>]/, '')));
                     o.delen.forEach(d => {
