@@ -3164,7 +3164,7 @@ function werkPreviewBij(inp) {
             const v = Ex.leesVoorbeeld(naGelijk(s), { vars: [], inf: true });
             if (v.fout) throw new LeesFout(v.fout);
             t = lab + Ex.tex(v.boom) + (v.bezig ? L`\;\ldots` : '');
-        } else if (kind === 'lijst') t = lab + leesLijst(s).map(x => x.tex).join(L`\;;\; `);
+        } else if (kind === 'lijst') t = /=\s*$/.test(inp.dataset.label || '') ? leesLijst(s).map(x => lab + x.tex).join(L`\;;\; `) : lab + leesLijst(s).map(x => x.tex).join(L`\;;\; `);
         else if (kind === 'punten') t = leesPunten(s).map(p => puntTex('', p[0].tex, p[1].tex)).join(L`,\quad `);
         else if (kind === 'rechte') t = leesRechte(s).tex;
         else if (kind === 'rechten') t = leesRechten(s).map(x => x.tex).join(L`\quad\text{en}\quad `);
