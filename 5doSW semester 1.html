@@ -92,9 +92,6 @@
     .doel-res { display: inline-block; margin: 4px 0 0 6px; padding: 1px 7px; border-radius: 6px; font-size: .78rem; font-weight: 700; }
     .doel-res.goed { background: #dcfce7; color: #166534; } .doel-res.matig { background: #fef3c7; color: #92400e; } .doel-res.zwak { background: #fee2e2; color: #991b1b; }
     .doel-tip { display: block; font-size: .78rem; color: #b91c1c; margin-top: 2px; } .doel-tip.goed { color: #166534; }
-    .zeker-rij { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; font-size: .9rem; color: #334155; }
-    .zeker-fb { margin-top: 12px; padding: 8px 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; font-size: .9rem; }
-    .zeker-fb.goed { background: var(--groen-licht); border-color: var(--groen-rand); }
     .sectie-titel { font-size: 1.05rem; color: #334155; margin: 20px 0 10px; font-weight: 800; }
     .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
     .cat { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: #fff; border: 2px solid var(--rand); border-radius: 14px; padding: 12px 14px; }
@@ -1475,7 +1472,7 @@ TYPES.getallen = {
         else msg = `${gevonden.length} van de ${J.length} ${d.wat || 'getallen'} ${gevonden.length === 1 ? 'is' : 'zijn'} juist${extra.length ? ` en er ${teVeel}` : ''}.`;
         return NOK(msg + (d.tip ? ' ' + d.tip : ''), d.code || 'rekenfout', { score: Math.round(score * 2) / 2 });
     },
-    toon: (d, w) => { const l = leesLijst(w.g); return (d.label ? d.label + ' ' : '') + (l.length ? l.map(g => g.tex).join(' ;\\ ') : L`\text{geen}`); },
+    toon: (d, w) => { const l = leesLijst(w.g); if (!l.length) return (d.label ? d.label + ' ' : '') + L`\text{geen}`; return /=\s*$/.test(d.label || '') ? l.map(g => d.label + ' ' + g.tex).join(' ;\\ ') : (d.label ? d.label + ' ' : '') + l.map(g => g.tex).join(' ;\\ '); },
     invoer: d => ({ g: d.juistTxt }),
 };
 
@@ -4582,10 +4579,12 @@ function leerkrachtHtml(res, opt = {}) {
     if (res.leeg) return `<div class="leerkracht"><div class="lk-kop">✍ Niet beantwoord</div><p class="lk-tip">💡 ${wis(foutSoort('leeg').tip)}</p></div>`;
     const codes = codesVan(res);
     const deels = res.score > 0;
-    return `<div class="leerkracht"><div class="lk-kop">✍ ${deels ? 'Bijna! ' : ''}Feedback van je leerkracht</div>
-        <div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => foutSoort(c).label).join(' + '))}</b>${deels ? ` (je krijgt ${fmtPt(res.score)} pt)` : ''}</div>
+    const stock = codes.every(c => c === 'onbekend');
+    if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return '';
+    return `<div class="leerkracht"><div class="lk-kop">✍ ${deels ? 'Bijna! ' : ''}Feedback</div>
+        ${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => foutSoort(c).label).join(' + '))}</b>${deels ? ` (je krijgt ${fmtPt(res.score)} pt)` : ''}</div>`}
         <p>${wis(res.msg)}</p>${opt.jij ? `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${opt.jij}</span></div>` : ''}${opt.juist ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${opt.juist}</span></div>` : ''}
-        <p class="lk-tip">💡 Tip: ${wis(foutSoort(codes[0]).tip)}</p></div>`;
+        ${stock ? '' : `<p class="lk-tip">💡 Tip: ${wis(foutSoort(codes[0]).tip)}</p>`}</div>`;
 }
 // algemene feedback bovenaan een rapport
 function samenvattingHtml(items, soort) {
@@ -4613,7 +4612,7 @@ function samenvattingHtml(items, soort) {
     let slot = '';
     if (zwak.length) slot = `<p>Oefen nog eens in <i>Vrij oefenen</i>: <b>${zwak.map(esc).join(', ')}</b>.</p>`;
     else if (pct >= 90) slot = '<p>Klaar voor meer? Probeer een toets op niveau <i>uitdagend</i> of een gemengde toets over alle hoofdstukken.</p>';
-    return `<div class="leerkracht lk-groot ${pct >= 60 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback van je leerkracht</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${wis(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
+    return `<div class="leerkracht lk-groot ${pct >= 60 ? 'goed' : ''}"><div class="lk-kop">✍ Feedback</div><p>${opening}</p>${foutLijst}${advies.length ? '<p>Mijn advies:</p><ul class="lk-lijst">' + advies.map(t => `<li>${wis(t)}</li>`).join('') + '</ul>' : ''}${slot}</div>`;
 }
 
 // ===================== bouwstenen voor het scherm =====================
@@ -4814,7 +4813,7 @@ function renderMenu() {
         <div class="modus-grid vier">
             <button class="modus examen ${m === 'examen' ? 'aan' : ''}" data-act="modus" data-m="examen"><b>🎯 Examentraining</b><span>Wat kan je al? Test jezelf per examenvraag, werk je foutenbak weg en doe een examensimulatie.</span></button>
             <button class="modus theorie ${m === 'theorie' ? 'aan' : ''}" data-act="modus" data-m="theorie"><b>📘 Theorie &amp; voorbeelden</b><span>De werkwijze uit de cursus, met telkens nieuwe uitgewerkte voorbeelden.</span></button>
-            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Telkens nieuwe oefeningen per hoofdstuk, met hints, feedback van je leerkracht en de volledige uitwerking.</span></button>
+            <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Telkens nieuwe oefeningen per hoofdstuk, met hints, feedback en de volledige uitwerking.</span></button>
             <button class="modus toets ${m === 'toets' ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Toets</b><span>Per hoofdstuk of gemengd over alles, op 10, 20 of 30 punten, met PDF-rapport.</span></button>
         </div>`;
     if (m === 'examen') s += examenHtml();
@@ -4828,7 +4827,7 @@ function renderMenu() {
         s += `<div class="instel"><h3>Toets: ${esc(ST.toetsCat === 'mix' ? mixNaam(ST.mixCats) : catNaam(ST.toetsCat))}</h3>${mixKeuze}
             <div class="keuze-rij">${[10, 20, 30].map(p => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">${p} punten<small>${p === 10 ? 'korte toets' : p === 20 ? 'volledige toets' : 'lange toets'}</small></button>`).join('')}</div>
             <div class="keuze-rij" style="margin-top:8px">${[0, 1, 2, 3].map(n => `<button class="keuze ${ST.toetsNiveau === n ? 'aan' : ''}" data-act="tniveau" data-n="${n}">${n ? NIVEAU[n] : 'gemengd niveau'}<small>${n ? 'niveau ' + n : 'van eenvoudig tot uitdagend'}</small></button>`).join('')}</div>
-            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Werk zoals op een echte toets: met pen en papier, zonder rekenmachine. Bij een vraag met het label <b>GeoGebra</b> mag (en moet) je GeoGebra gebruiken. Na het inleveren zie je je score, de feedback van je leerkracht, de juiste antwoorden en de uitwerkingen, en kan je het rapport als PDF downloaden. Een echte examensimulatie vind je bij <b>🎯 Examentraining</b>.</p>
+            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Werk zoals op een echte toets: met pen en papier, zonder rekenmachine. Bij een vraag met het label <b>GeoGebra</b> mag (en moet) je GeoGebra gebruiken. Na het inleveren zie je je score, de feedback, de juiste antwoorden en de uitwerkingen, en kan je het rapport als PDF downloaden. Een echte examensimulatie vind je bij <b>🎯 Examentraining</b>.</p>
             <div class="knop-rij" style="margin-top:8px"><button class="knop knop-rood knop-groot" data-act="starttoets">Start de toets →</button></div></div>`;
     }
     if (ST.log.length) s += `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je hebt in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'} gemaakt. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>`;
@@ -4921,7 +4920,7 @@ function nieuweOefening(vasteGen = null) {
     o.recent = [g.id, ...o.recent].slice(0, Math.min(4, Math.max(0, kand.length - 1)));
     o.staat = inst.delen.map(() => ({ waarden: {}, fb: null, ok: false }));
     o.pogingen = 0; o.hints = 0; o.uitwerking = false; o.klaar = false; o.gelogd = false; o.start = new Date(); o.codes = new Set();
-    o.zeker = 0; o.pt1 = null; o.zekerFb = null; o.tweeling = !!vasteGen;
+    o.pt1 = null; o.tweeling = !!vasteGen;
     render();
     window.scrollTo({ top: 0 });
 }
@@ -4972,7 +4971,7 @@ function logOefening(status) {
     // dashboard: één rij per oefening (g = meteen juist, h = juist met hulp, f = met uitwerking)
     if (IN_PORTAAL && typeof portaalLogOpgave === 'function') {
         const codes = [...o.codes].filter(x => typeof x === 'string' && x);
-        portaalLogOpgave(status === 'g', gen.cat, codes[0], { oef: gen.id, niv: gen.niveau, st: status, pog: o.pogingen, hints: o.hints, ...(status === 'g' ? { opg: portaalFoutDetails(o.inst).opg } : portaalFoutDetails(o.inst)), pt, max: o.inst.punten, zk: o.zeker || 0, m: o.tag || 'v', doel: o.doel || undefined });
+        portaalLogOpgave(status === 'g', gen.cat, codes[0], { oef: gen.id, niv: gen.niveau, st: status, pog: o.pogingen, hints: o.hints, ...(status === 'g' ? { opg: portaalFoutDetails(o.inst).opg } : portaalFoutDetails(o.inst)), pt, max: o.inst.punten, m: o.tag || 'v', doel: o.doel || undefined });
     }
 }
 function controleerOefening() {
@@ -4991,11 +4990,6 @@ function controleerOefening() {
     // de eerste echte controle telt voor de punten en voor de zelfinschatting
     if (o.pt1 === null && (ergensFout || alleJuist)) {
         o.pt1 = o.hints || o.uitwerking ? 0 : pt;
-        if (o.zeker) {
-            const z = o.zeker;
-            o.zekerFb = alleJuist ? (z === 3 ? { ok: true, t: 'Je was zeker en het klopt. 💪' } : { ok: true, t: 'Je twijfelde, maar het was juist! Vertrouw meer op je eigen werk.' })
-                : (z === 3 ? { ok: false, t: 'Je was zeker, maar er zit een fout in. Net daarom is dit interessant: lees de feedback goed, hier zit een denkfout die je op het examen punten kan kosten.' } : { ok: false, t: 'Goed ingeschat: je voelde al dat het nog niet zat. Lees de feedback en probeer opnieuw.' });
-        }
     }
     if (ergensFout) o.pogingen++;
     if (alleJuist) {
@@ -5011,10 +5005,6 @@ function sessieHtml() {
     const t = { g: 0, h: 0, f: 0 };
     ST.log.forEach(l => t[l.status]++);
     return `<div class="sessie"><span>Deze sessie:</span>${ST.log.slice(-40).map(l => `<span class="bolletje ${l.status}" title="${esc(l.inst.gen.titel)}"></span>`).join('')}<span>— ${t.g} meteen juist, ${t.h} juist met hulp, ${t.f} met uitwerking</span></div>`;
-}
-function zekerHtml(o) {
-    if (o.klaar || o.pt1 !== null) return o.zekerFb ? `<div class="zeker-fb ${o.zekerFb.ok ? 'goed' : ''}">🧠 ${esc(o.zekerFb.t)}</div>` : '';
-    return `<div class="zeker-rij"><span>Hoe zeker ben je van je antwoord?</span>${[[1, '😟 gok'], [2, '🤔 twijfel'], [3, '😎 zeker']].map(([z, t]) => `<button class="keuze ${o.zeker === z ? 'aan' : ''}" data-act="zeker" data-z="${z}">${t}</button>`).join('')}</div>`;
 }
 function doelEindeHtml(o) {
     const d = DOEL[o.doel], x = ikKan()[o.doel] || {}, sc = o.doelRes.reduce((a, b) => a + b, 0);
@@ -5042,7 +5032,6 @@ function renderOefen() {
         if (o.tweeling) s += `<div class="feedback info"><span class="ico">🔁</span><div><b>Tweeling-oefening:</b> dezelfde soort, andere getallen. Probeer het nu helemaal zelf, zonder hints.</div></div>`;
         s += opgaveHtml(inst);
         inst.delen.forEach((d, i) => { s += deelHtml(d, i, { waarden: o.staat[i].waarden, fb: o.staat[i].fb, slot: o.staat[i].ok }); });
-        s += zekerHtml(o);
         if (o.klaar) {
             const st = ST.log[ST.log.length - 1].status;
             s += st === 'g' ? `<div class="leerkracht goed"><div class="lk-kop">✍ ${kies(LOF)}</div><p>Meteen helemaal juist, zonder hulp.${ST.reeks >= 3 ? ` Al ${ST.reeks} keer na elkaar! 🔥` : ''} Klik op <i>Volgende oefening</i> voor een nieuwe opgave.</p></div>`
@@ -5398,7 +5387,6 @@ APP.addEventListener('click', e => {
             nieuweOefening(); break;
         }
         case 'tweeling': { const g = ST.oefen.inst.gen; nieuweOefening(g); break; }
-        case 'zeker': bewaarOefenWaarden(); ST.oefen.zeker = +b.dataset.z; render(); break;
         case 'zelf': {
             const ik = ikKan(), x = ik[b.dataset.d] || {};
             x.zelf = +b.dataset.z; ik[b.dataset.d] = x; opslag.schrijf('ikkan', ik);
