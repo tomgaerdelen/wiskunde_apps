@@ -3246,7 +3246,7 @@ const Afgeleiden = (() => {
         const jij = metJij && r.boom ? `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld">${wiskunde("f'(x) = " + W.tex(r.boom), true)}</span></div>` : '';
         const juist = metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${wiskunde("f'(x) = " + o.dTex, true)}</span></div>` : '';
         return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>
-            ${stock ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => soortVan(c).label).join(' + '))}</b></div>`}
+            ${stock || (esc(codes.map(c => soortVan(c).label).join(' + '))) === 'Niet beantwoord' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${esc(codes.map(c => soortVan(c).label).join(' + '))}</b></div>`}
             ${uitleg}${jij}${juist}
             ${stock ? '' : `<p class="lk-tip">💡 Tip: ${esc(soortVan(codes[0]).tip)}</p>`}${slot ? `<p>${slot}</p>` : ''}</div>`;
     }
