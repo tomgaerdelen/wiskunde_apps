@@ -4720,8 +4720,8 @@ const LP_TEKST = {
     'b-hulp': ['👍', false, 'Goed verbeterd! Doe nog één <b>gelijkaardige</b> oefening met tussenstappen: lukt die meteen?', 'Gelijkaardige oefening'],
     'b-hulp-door': ['👍', true, 'Je verbeterde jezelf telkens. Probeer nu dezelfde soort vraag <b>zonder tussenstappen</b>.', 'Nu zonder tussenstappen'],
     'b-fout': ['🔁', false, 'Geen probleem. Bekijk de uitwerking nog eens rustig: je krijgt een <b>gelijkaardige</b> oefening met tussenstappen.', 'Gelijkaardige oefening'],
-    'z-ok': ['🎉', true, 'Meteen juist zonder tussenstappen: <b>deze stap beheers je!</b>', null],
-    'snel-ok': ['⚡', true, 'Meteen juist: <b>deze stap beheers je al!</b>', null],
+    'z-ok': ['🎉', true, 'Meteen juist zonder tussenstappen: <b>deze stap is afgewerkt!</b>', null],
+    'snel-ok': ['⚡', true, 'Meteen juist: <b>deze stap is afgewerkt!</b>', null],
     'z-hulp': ['👍', false, 'Juist na een verbetering. Nog één <b>gelijkaardige</b> zonder tussenstappen: lukt die meteen?', 'Gelijkaardige oefening'],
     'z-hulp-door': ['✔', true, 'Gelukt, maar met wat hulp. Je mag verder; deze stap komt later nog eens terug als <b>herhaling</b>.', null],
     'z-fout': ['🔁', false, 'Dat lukte nog niet zonder tussenstappen. We nemen de versie <b>met tussenstappen</b> nog eens.', 'Met tussenstappen'],
@@ -4797,17 +4797,17 @@ function lpKaartHtml() {
     const begonnen = LP.some(x => d.st[x.id] && d.st[x.id].n);
     const volg = lpVolgendeId(d, null);
     let s = `<div class="lp-intro"><p>Het leerpad neemt je stap voor stap door de basis. Elke stap: een kort <b>kernidee</b>, een oefening <b>met tussenstappen</b> en dan dezelfde soort vraag <b>zonder tussenstappen</b>. Lukt het meteen, dan ga je meteen verder. Maak je een fout, dan krijg je eerst een gelijkaardige oefening. Ken je een stap al? Klik dan op <i>⚡ Ik ken dit al</i>.</p>
-        <div class="lp-voortgang"><span style="width:${Math.round(100 * aantal / LP.length)}%"></span></div><div class="klein grijs">${aantal} van de ${LP.length} stappen beheerst</div>
+        <div class="lp-voortgang"><span style="width:${Math.round(100 * aantal / LP.length)}%"></span></div><div class="klein grijs">${aantal} van de ${LP.length} stappen afgewerkt</div>
         <div class="knop-rij" style="margin-top:12px">`;
     if (volg) s += `<button class="knop knop-groen knop-groot" data-act="lp-start" data-id="${volg}">▶ ${begonnen ? 'Ga verder' : 'Start het leerpad'}: stap ${LPI[volg] + 1} · ${esc(LP[LPI[volg]].titel)}</button>`;
-    else s += `<div class="feedback juist" style="margin:0"><span class="ico">🏆</span><div><b>Alle stappen beheerst!</b> Houd het warm met herhaalvragen, of oefen verder in <i>Vrij oefenen</i> en <i>Toets</i>.</div></div>`;
+    else s += `<div class="feedback juist" style="margin:0"><span class="ico">🏆</span><div><b>Alle stappen afgewerkt!</b> Houd het warm met herhaalvragen, of oefen verder in <i>Vrij oefenen</i> en <i>Toets</i>.</div></div>`;
     if (aantal) s += `<button class="knop knop-licht" data-act="lp-herhaal">🔁 Herhaalvraag</button>`;
     s += `</div></div>`;
     for (const e of LP_ETAPPES) {
         s += `<div class="lp-etappe"><h3>${esc(e.naam)}</h3>`;
         LP.filter(x => x.etappe === e.id).forEach(x => {
             const st = lpStatus(d, x.id), i = LPI[x.id], ss = d.st[x.id];
-            const badge = st === 'klaar' ? '✓ beheerst' : st === 'wankel' ? '⚑ nog eens herhalen' : st === 'bezig' ? (ss.fase === 'Z' ? 'bezig · zonder tussenstappen' : 'bezig') : '';
+            const badge = st === 'klaar' ? '✓ afgewerkt' : st === 'wankel' ? '⚑ nog eens herhalen' : st === 'bezig' ? (ss.fase === 'Z' ? 'bezig · zonder tussenstappen' : 'bezig') : '';
             s += `<button class="lp-stap ${st} ${x.id === volg ? 'volgende' : ''}" data-act="lp-start" data-id="${x.id}"><span class="lp-nr">${st === 'klaar' ? '✓' : i + 1}</span><span><b>${esc(x.titel)}</b><small>${esc(x.kort)}</small></span><span class="lp-badge">${badge}</span></button>`;
         });
         s += '</div>';
