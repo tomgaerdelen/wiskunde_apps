@@ -4259,7 +4259,7 @@ function vraagBlokken(v, nr, delen, opt = {}) {
     delen.forEach(({ d, w, res }) => {
         let fb = '';
         if (res && res.ok && res.msg && res.msg !== 'Juist!') fb = `<div class="fb">✔ ${wis(res.msg)}</div>`;
-        else if (res && !res.ok && res.leeg) fb = `<div class="fb">✖ Niet beantwoord.</div>`;
+        else if (res && !res.ok && res.leeg) fb = '';   // staat al bij het antwoord (Tom, 21/12/2026)
         else if (res && !res.ok && res.msg) fb = leerkrachtMini(res, d, { kop: 'Feedback' });
         B.push({ html: `<div class="vk ${cls}"><div class="antw-deel"><div class="klein">${d.letter ? `<b>${d.letter})</b> ` : ''}${wis(d.vraag)} ${ggLabel(d.gg)} <span class="grijs">(${fmtPt(res ? res.score : 0)}/${fmtPt(d.punten)} pt)</span></div><div class="antw-grid"><div><div class="tit">Jouw antwoord</div>${antwoordHtml(d, w)}</div><div><div class="tit">Juist antwoord</div>${juistHtml(d)}</div></div>${fb}</div></div>` });
     });
