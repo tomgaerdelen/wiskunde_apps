@@ -1610,7 +1610,7 @@ const tekensVan = (f, pts) => { const g = fnVan(f); return pts.slice(1).map((p, 
 
 // ########## grafiek.js ##########
 // ===================== GRAFIEKEN (svg; alle stijl in de attributen, zodat ze ook in de pdf kloppen) =====================
-// grafiek({ x:[min,max], y:[min,max], krommen:[{f, a, b, kleur, streep}], vlak:[{f, a, b, kleur}], rechthoeken:[{a, b, h, van?, kleur}],
+// grafiek({ x:[min,max], y:[min,max], krommen:[{f, a, b, kleur, streep, naam}], vlak:[{f, a, b, kleur}], rechthoeken:[{a, b, h, van?, kleur}],
 //           tussen:[{f, g, a, b, kleur?}] (gebied tussen twee krommen), lijnen:[{van:[x,y], naar:[x,y], streep, kleur}], punten:[[x, y, {open, kleur}]], tekst:[{op:[x,y], t, kleur}],
 //           breed, hoog, eenheidX:{stap, tekst(x)}, titel })      f = invoernotatie ('x^2 - 1') of een functie
 const KLEUR = { boven: '#378ADD', onder: '#D85A30', kromme: '#1e3a8a', extra: '#1D9E75', grijs: '#64748b' };
@@ -1658,10 +1658,22 @@ function grafiek(o) {
     if (x0 <= 0 && x1 >= 0) s += lijn(X(0), Y(y0), X(0), Y(y1), as, 1.3) + `<path d="M${X(0)} ${Y(y1) - 3}l-4 8h8z" fill="${as}"/><text x="${X(0) + 8}" y="${Y(y1) + 8}" font-size="12" font-style="italic" fill="${as}">y</text>`;
     reeks(x0, x1, sx).forEach(x => { if (Math.abs(x) > 1e-9 && X(x) > m + 4 && X(x) < B - m - 16) s += lijn(X(x), Y(0) - 3, X(x), Y(0) + 3, as, 1) + `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#475569">${naam(x)}</text>`; });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { if (Math.abs(y) > 1e-9 && Y(y) > m + 12 && Y(y) < H - m - 2) s += lijn(X(0) - 3, Y(y), X(0) + 3, Y(y), as, 1) + `<text x="${X(0) + (X(0) < 34 ? 6 : -6)}" y="${Y(y) + 4}" font-size="11" text-anchor="${X(0) < 34 ? 'start' : 'end'}" fill="#475569">${gTekst(y)}</text>`; });
-    (o.krommen || []).forEach(k => {
+    // een figuur met één kromme zonder eigen naam: die kromme heet f (naam: '' om dat uit te zetten)
+    const enkel = !o.schema && (o.krommen || []).length === 1;
+    (o.krommen || []).forEach(k0 => {
+        const k = enkel && k0.naam === undefined ? { ...k0, naam: 'f' } : k0;
         const f = fnVan(k.f), a = k.a ?? x0, b = k.b ?? x1, N = 240; let p = '', pen = false;
         for (let i = 0; i <= N; i++) { const x = a + (b - a) * i / N, y = f(x); if (!Number.isFinite(y) || y < y0 - 1e-6 || y > y1 + 1e-6) { pen = false; continue; } p += `${pen ? 'L' : 'M'}${X(x)} ${Y(y)}`; pen = true; }
         if (p) s += `<path d="${p}" fill="none" stroke="${k.kleur || KLEUR.kromme}" stroke-width="2.2" ${k.streep ? 'stroke-dasharray="6 4"' : ''}/>`;
+        // naam van de kromme (f, g, P, r, ...): bij het rechteruiteinde, boven of onder de kromme
+        if (p && k.naam) {
+            let xe = null; for (let i = N; i >= 0; i--) { const x = a + (b - a) * i / N, y = f(x); if (Number.isFinite(y) && y >= y0 && y <= y1) { xe = x; break; } }
+            if (xe !== null) {
+                const xl = Math.min(xe, x1 - (x1 - x0) * .04), h = (x1 - x0) / 400, hel = (f(xl + h) - f(xl - h)) / (2 * h), py = Y(f(xl)), px = X(xl);
+                const ty = Math.max(m + 10, Math.min(H - m - 2, hel > 0 ? py - 9 : py + 17));
+                s += `<text x="${Math.min(B - m - 4, px + 4)}" y="${ty}" font-size="14" font-style="italic" font-weight="700" text-anchor="${hel > 0 ? 'end' : 'start'}" fill="${k.kleur || KLEUR.kromme}" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(k.naam)}</text>`;
+            }
+        }
     });
     (o.lijnen || []).forEach(l => { s += lijn(X(l.van[0]), Y(l.van[1]), X(l.naar[0]), Y(l.naar[1]), l.kleur || KLEUR.grijs, 1.6, l.streep === false ? '' : 'stroke-dasharray="5 4"'); });
     (o.punten || []).forEach(([x, y, q = {}]) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="${q.open ? '#fff' : q.kleur || KLEUR.kromme}" stroke="${q.kleur || KLEUR.kromme}" stroke-width="2"/>`; });
@@ -2265,7 +2277,7 @@ const buitenP = (c, pts) => { const g = numP(c); return [g(Math.min(...pts.map(N
 const tekenTabel = (c, pts, nul, kop = ['x', 'f(x)']) => { const v = tekenVol(pts.map(String), nul, oppDelen(c, pts).map(d => (d.t > 0 ? '+' : '-')), buitenP(c, pts)); return tekentabelHtml(kop, v.pts, v.nul, v.tekens); };
 function oppFig(c, a, b, opt = {}) {
     const f = P.t(c), y = yBereik(f, a, b, .8);
-    return grafiek({ x: [Math.min(a, 0) - 1, Math.max(b, 0) + 1], y, hoog: 220, krommen: [{ f, a: a - .7, b: b + .7 }], vlak: [{ f, a, b }], titel: 'grafiek van f met het gebied', ...opt });
+    return grafiek({ x: [Math.min(a, 0) - 1, Math.max(b, 0) + 1], y, hoog: 220, krommen: [{ f, a: a - .7, b: b + .7, naam: 'f' }], vlak: [{ f, a, b }], titel: 'grafiek van f met het gebied', ...opt });
 }
 const ligt = t => (t > 0 ? 'boven' : 'onder');
 const oppUitleg = (del) => del.map(d => `Op $[${d.a}, ${d.b}]$ ligt de grafiek ${ligt(d.t)} de $x$-as.`);
@@ -2365,7 +2377,7 @@ function tussenGeg(r, soort) {
 }
 function tussenFig(t) {
     const lo = Math.min(t.s1, 0) - 1, hi = Math.max(t.s2, 0) + 1, y = yBereik([numP(t.f), numP(t.g)], t.s1 - .5, t.s2 + .5, .8);
-    return grafiek({ x: [lo, hi], y, hoog: 230, krommen: [{ f: t.fx, a: lo, b: hi, kleur: KLEUR.kromme }, { f: t.gx, a: lo, b: hi, kleur: '#b45309' }], tussen: [{ f: t.fx, g: t.gx, a: t.s1, b: t.s2 }], tekst: [{ op: [hi - .5, numP(t.f)(hi - .5) + (t.k < 0 ? -.5 : .5)], t: 'f', kleur: KLEUR.kromme }, { op: [lo + .5, numP(t.g)(lo + .5) + .6], t: 'g', kleur: '#b45309' }], titel: 'twee grafieken met het gebied ertussen' });
+    return grafiek({ x: [lo, hi], y, hoog: 230, krommen: [{ f: t.fx, a: lo, b: hi, kleur: KLEUR.kromme, naam: 'f' }, { f: t.gx, a: lo, b: hi, kleur: '#b45309', naam: 'g' }], tussen: [{ f: t.fx, g: t.gx, a: t.s1, b: t.s2 }], titel: 'twee grafieken met het gebied ertussen' });
 }
 regGen({ id: 'op_tussen', cat: 'opp', niveau: 2, titel: 'Oppervlakte tussen twee grafieken (met schets)', maak(r) {
     const t = tussenGeg(r, 0), fig = tussenFig(t), bovenN = t.k < 0 ? 'f' : 'g', onderN = t.k < 0 ? 'g' : 'f';
@@ -2408,7 +2420,7 @@ function yasGeg(r, lp = false) {
 function yasFig(g, extra = {}) {
     const { p, q, s, k, xmax } = g, L = x => (x - k) / s;
     const top = s > 0 ? x => Math.sqrt(x) : x => Math.min(Math.sqrt(x), L(x)), bot0 = s > 0 ? x => Math.max(-Math.sqrt(x), L(x)) : x => -Math.sqrt(x), bot = x => Math.min(bot0(x), top(x));
-    return grafiek({ x: [-1, xmax + 1], y: [Math.min(p, -1) - 1, Math.max(q, 1) + 1], hoog: 230, krommen: [{ f: x => Math.sqrt(x), a: 0, b: xmax + .5 }, { f: x => -Math.sqrt(x), a: 0, b: xmax + .5 }, { f: L, a: -.5, b: xmax + .5, kleur: '#b45309' }], tussen: [{ f: top, g: bot, a: 0, b: xmax, kleur: KLEUR.extra }], titel: 'gebied tussen de parabool en de rechte', ...extra });
+    return grafiek({ x: [-1, xmax + 1], y: [Math.min(p, -1) - 1, Math.max(q, 1) + 1], hoog: 230, krommen: [{ f: x => Math.sqrt(x), a: 0, b: xmax + .5, naam: 'P' }, { f: x => -Math.sqrt(x), a: 0, b: xmax + .5 }, { f: L, a: -.5, b: xmax + .5, kleur: '#b45309', naam: 'r' }], tussen: [{ f: top, g: bot, a: 0, b: xmax, kleur: KLEUR.extra }], titel: 'gebied tussen de parabool en de rechte', ...extra });
 }
 const yIntegraal = (g, vraag, opt = {}) => D.integraal(vraag, g.p, g.q, `${g.rechteX} - y^2`, [g.p + .3, g.q - .3], { v: 'y', label: 'A =', tegenMsg: 'Links en rechts verwisseld: je trok de rechter kromme van de linker af. Rechts is hier de rechte, links de parabool: rechts min links.', tegenSoort: 'rlverwisseld', ...opt });
 regGen({ id: 'op_yas1', cat: 'opp', niveau: 2, titel: 'Oppervlakte volgens de y-as: parabool en rechte', maak(r) {
@@ -2428,7 +2440,7 @@ regGen({ id: 'op_yas1', cat: 'opp', niveau: 2, titel: 'Oppervlakte volgens de y-
 // ---------- op 2 manieren: y = x² en y = m·x ----------
 regGen({ id: 'op_beide', cat: 'opp', niveau: 2, maxGetal: 140, titel: 'Oppervlakte op twee manieren: volgens de x-as en de y-as', maak(r) {
     const m = r.pick([1, 2, 3, 4, -1, -2, -3, -4]), M = Math.abs(m), A = F(M ** 3, 6), lo = Math.min(0, m), hi = Math.max(0, m), fx = `${m === 1 ? '' : m === -1 ? '-' : m}x - x^2`, fy = M === 1 ? 'sqrt(y) - y' : `sqrt(y) - y/${M}`;
-    const fig = grafiek({ x: [lo - 1, hi + 1], y: [-1, M * M + 1], hoog: 230, krommen: [{ f: 'x^2', a: lo - .4, b: hi + .4 }, { f: `${m}x`, a: lo - .4, b: hi + .4, kleur: '#b45309' }], tussen: [{ f: `${m}x`, g: 'x^2', a: lo, b: hi }], titel: 'parabool en rechte' });
+    const fig = grafiek({ x: [lo - 1, hi + 1], y: [-1, M * M + 1], hoog: 230, krommen: [{ f: 'x^2', a: lo - .4, b: hi + .4, naam: 'P' }, { f: `${m}x`, a: lo - .4, b: hi + .4, kleur: '#b45309', naam: 'r' }], tussen: [{ f: `${m}x`, g: 'x^2', a: lo, b: hi }], titel: 'parabool en rechte' });
     const yb = M === 1 ? (m > 0 ? 'y' : '-y') : `${m < 0 ? '-' : ''}\\frac{y}{${M}}`;
     const lijn = M === 1 ? (m === 1 ? 'x' : '-x') : `${m}x`;
     return { opgave: `Gegeven: de parabool $P \\leftrightarrow y = x^2$ en de rechte $r \\leftrightarrow y = ${tx(lijn)}$. Bereken de oppervlakte van het gebied tussen $P$ en $r$ op twee manieren.`, figuur: fig, ints: [{ f: fx, a: lo, b: hi, w: A.txt(), ber: true }, { f: M === 1 ? 'sqrt(x) - x' : `sqrt(x) - x/${M}`, a: 0, b: M * M, w: A.txt(), ber: true }],
@@ -2844,7 +2856,7 @@ const ONTDEK2 = {
     verschil: { opdracht: 'Twee grafieken: $f(x) = -x^2 + 4$ en $g(x) = x^2 - 4$. Links verandert $f - g$ <b>niet</b> van teken op het interval, rechts <b>wel</b>.',
         schuiven: [],
         teken() {
-            const f = '-x^2 + 4', g = 'x^2 - 4', fig = b => grafiek({ x: [-3, 3.6], y: [-5, 5], hoog: 230, krommen: [{ f, a: -2.8, b: 3.4 }, { f: g, a: -2.8, b: 3.4, kleur: '#b45309' }], tussen: [{ f, g, a: -1, b }], lijnen: [{ van: [-1, 0], naar: [-1, 3] }, { van: [b, 0], naar: [b, P.w([F(-1), F(0), F(4)], F(b)).v] }], titel: `gebied op [−1, ${b}]` });
+            const f = '-x^2 + 4', g = 'x^2 - 4', fig = b => grafiek({ x: [-3, 3.6], y: [-5, 5], hoog: 230, krommen: [{ f, a: -2.8, b: 3.4, naam: 'f' }, { f: g, a: -2.8, b: 3.4, kleur: '#b45309', naam: 'g' }], tussen: [{ f, g, a: -1, b }], lijnen: [{ van: [-1, 0], naar: [-1, 3] }, { van: [b, 0], naar: [b, P.w([F(-1), F(0), F(4)], F(b)).v] }], titel: `gebied op [−1, ${b}]` });
             return `<div class="duo"><div><div class="duo-kop">${wis('Op $[-1, 1]$: geen snijpunt in het interval')}</div>${fig(1)}<div class="duo-uit">${wis('$f$ ligt overal boven $g$: <b>één</b> integraal.<br>$A = \\displaystyle\\int_{-1}^{1} (f - g)\\,\\mathrm{d}x = \\frac{44}{3}$', true)}</div></div>`
                 + `<div><div class="duo-kop">${wis('Op $[-1, 3]$: snijpunt bij $x = 2$')}</div>${fig(3)}<div class="duo-uit">${wis('Bij $x = 2$ wisselen $f$ en $g$ van plaats: <b>splitsen</b>.<br>$A = \\displaystyle\\int_{-1}^{2} (f - g)\\,\\mathrm{d}x + \\int_{2}^{3} (g - f)\\,\\mathrm{d}x = 18 + \\frac{14}{3}$', true)}</div></div></div>`;
         },
@@ -2855,7 +2867,7 @@ const ONTDEK2 = {
         voorspel: { vraag: 'Welke strook is handiger?', opties: ['verticale strook (volgens de x-as)', 'horizontale strook (volgens de y-as)'], juist: () => 1, behoud: true, waarom: () => 'Een horizontale strook loopt altijd van de parabool naar de rechte: één integraal. Een verticale strook verandert van onderrand bij $x = 1$: twee integralen.' },
         teken(w, gok) {
             const sq = x => Math.sqrt(x), L = x => x - 2, top = sq, bot = x => Math.max(-sq(x), L(x));
-            const basis = lijnen => grafiek({ x: [-.5, 4.8], y: [-2, 2.8], hoog: 250, krommen: [{ f: sq, a: 0, b: 4.4 }, { f: x => -sq(x), a: 0, b: 4.4 }, { f: L, a: 0, b: 4.7, kleur: '#b45309' }], tussen: [{ f: top, g: bot, a: 0, b: 4, kleur: KLEUR.extra }], lijnen: lijnen || [], titel: 'gebied tussen parabool en rechte' });
+            const basis = lijnen => grafiek({ x: [-.5, 4.8], y: [-2, 2.8], hoog: 250, krommen: [{ f: sq, a: 0, b: 4.4, naam: 'P' }, { f: x => -sq(x), a: 0, b: 4.4 }, { f: L, a: 0, b: 4.7, kleur: '#b45309', naam: 'r' }], tussen: [{ f: top, g: bot, a: 0, b: 4, kleur: KLEUR.extra }], lijnen: lijnen || [], titel: 'gebied tussen parabool en rechte' });
             if (gok === null) return basis();
             const v = [{ van: [w.x, bot(w.x)], naar: [w.x, top(w.x)], streep: false, kleur: KLEUR.onder }, ...(w.x > 1 ? [] : [])], h = [{ van: [w.y * w.y, w.y], naar: [w.y + 2, w.y], streep: false, kleur: KLEUR.boven }];
             return `<div class="duo"><div><div class="duo-kop" style="color:${KLEUR.onder}">Verticale strook</div>${basis([...v, { van: [1, -2], naar: [1, 2.8] }])}<div class="duo-uit">${wis('Bij $x = 1$ verandert de onderrand: <b>twee</b> integralen.<br>$A = \\displaystyle\\int_0^1 2\\sqrt{x}\\,\\mathrm{d}x + \\int_1^4 \\left(\\sqrt{x} - x + 2\\right)\\mathrm{d}x$', true)}</div></div>`
@@ -2993,8 +3005,8 @@ function stappenHtml(o) {
 }
 // in de regel (niet gecentreerd), zodat het links staat en een lange uitwerking op gsm afbreekt
 function juistHtml(d) { return d.juistTex ? kt(L`\displaystyle ` + d.juistTex) : d.juistHtml; }
-// bij één vraag staat het antwoord al op het einde van de uitwerking: dan geen aparte lijst
-const antwoordenLijst = o => o.delen.length < 2 ? '' : `<div class="klein grijs" style="margin-top:8px">Juiste antwoorden:</div>${o.delen.map(d => `<div style="margin:6px 0">${d.letter ? `<b>${d.letter})</b> ` : ''}${juistHtml(d)}</div>`).join('')}`;
+// de uitwerking bevat al alle antwoorden: dan geen tweede lijst "Juiste antwoorden" (Tom, 21/12/2026); enkel zonder stappen wel
+const antwoordenLijst = o => o.delen.length < 2 || (o.stappen && o.stappen.length) ? '' : `<div class="klein grijs" style="margin-top:8px">Juiste antwoorden:</div>${o.delen.map(d => `<div style="margin:6px 0">${d.letter ? `<b>${d.letter})</b> ` : ''}${juistHtml(d)}</div>`).join('')}`;
 function antwoordHtml(d, w) {
     if (isLeeg(w)) return '<em class="grijs">niet beantwoord</em>';
     try { const t = TYPES[d.type].toon(d, w); return t ? kt(t, true) : TYPES[d.type].toonHtml(d, w); }
