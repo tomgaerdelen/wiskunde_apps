@@ -73,6 +73,8 @@
     /* examentraining en actief leren (2026-11-25) */
     .modus-grid.vier { grid-template-columns: repeat(4, 1fr); }
     .modus.examen { border-color: #fcd34d; background: #fffbeb; } .modus.examen b { color: #b45309; }
+    .modus.duel { border-color: #f0abfc; background: #fdf4ff; } .modus.duel b { color: #a21caf; }
+    @media (min-width: 681px) { .modus-grid:has(.duel) { grid-template-columns: repeat(3, 1fr); } }   /* toernooi naast Toets */
     .dagdoel { margin-top: 12px; font-size: .9rem; color: #334155; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .klaar { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: #475569; margin-top: 4px; }
     .klaar-balk { display: inline-block; width: 70px; height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; vertical-align: middle; }
@@ -4810,12 +4812,12 @@ function renderMenu() {
     const n = vandaagTeller();
     let s = `<div class="kaart">${kopHtml()}<div class="kaart-binnen">${naamRij}
         <div class="dagdoel">🎯 Vandaag: <b>${n}</b> / ${DAGDOEL} oefeningen<span class="klaar-balk groot"><span style="width:${Math.min(100, 100 * n / DAGDOEL)}%;background:${n >= DAGDOEL ? '#16a34a' : '#2563eb'}"></span></span>${n >= DAGDOEL ? ' Dagdoel gehaald! 🎉' : ''}</div>
-        ${IN_PORTAAL && window.toonDuel ? '<button class="duelknopstart" onclick="toonDuel()"><span>⚔️ 1v1-toernooi<br><small>Speel live tegen een klasgenoot: machten met breuken en n-demachtswortels.</small></span><span>Speel ›</span></button>' : ''}
         <div class="modus-grid vier">
             <button class="modus examen ${m === 'examen' ? 'aan' : ''}" data-act="modus" data-m="examen"><b>🎯 Examentraining</b><span>Wat kan je al? Test jezelf per examenvraag, werk je foutenbak weg en doe een examensimulatie.</span></button>
             <button class="modus theorie ${m === 'theorie' ? 'aan' : ''}" data-act="modus" data-m="theorie"><b>📘 Theorie &amp; voorbeelden</b><span>De werkwijze uit de cursus, met telkens nieuwe uitgewerkte voorbeelden.</span></button>
             <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Telkens nieuwe oefeningen per hoofdstuk, met hints, feedback en de volledige uitwerking.</span></button>
             <button class="modus toets ${m === 'toets' ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Toets</b><span>Per hoofdstuk of gemengd over alles, op 10, 20 of 30 punten, met PDF-rapport.</span></button>
+            ${IN_PORTAAL && window.toonDuel ? '<button class="modus duel" onclick="toonDuel()"><b>⚔️ 1v1-toernooi</b><span>Speel live tegen een klasgenoot: machten met breuken en n-demachtswortels.</span></button>' : ''}
         </div>`;
     if (m === 'examen') s += examenHtml();
     else {
