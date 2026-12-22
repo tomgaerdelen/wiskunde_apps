@@ -382,7 +382,10 @@
     @media (max-width: 680px) { .breuk-voor { flex-basis: 100%; padding-top: 0; } .breuk-cel .stel-in .invoer { flex-basis: 66px; width: 66px; padding: 8px 4px; } .breuk-noemer { min-width: 68px; padding: 5px 2px 0; } .stel-breuk { gap: 8px 5px; padding-left: 8px; } }
     /* staartdeling, drie kolommen, driehoek naast de berekening */
     .staart { display: flex; align-items: flex-start; overflow-x: auto; } .staart > div + div { border-left: 2px solid #334155; padding-left: 10px; margin-left: 8px; } .staart .q { border-top: 2px solid #334155; margin-top: 2px; padding-top: 4px; }
-    .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .trio > div { border: 1px solid var(--rand); border-radius: 12px; padding: 10px; overflow-x: auto; } svg.meetfig { max-width: 100%; height: auto; }
+    .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .trio > div { border: 1px solid var(--rand); border-radius: 12px; padding: 10px; overflow-x: auto; } svg.meetfig { max-width: 100%; height: auto; display: block; } .meetkader { max-width: 100%; container-type: inline-size; } .meetbin { position: relative; } .meetlab { position: absolute; white-space: nowrap; line-height: 1; font-size: 19px; font-size: min(19px, calc(1900cqw / var(--w))); } .meetlab .katex { font-size: 1em; line-height: 1.1; }
+    /* het wortelteken van KaTeX is zelf een svg: regels voor figuren (.figuur svg, .duo svg) mogen het nooit platdrukken */
+    .stel-toon > div + div { margin-top: 8px; }
+    .katex svg { max-width: none !important; height: inherit !important; }
     .naast { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
     @media (max-width: 680px) { .trio { grid-template-columns: 1fr; } }
     .duo-lijn { margin: 8px 0; overflow-x: auto; overflow-y: hidden; }
@@ -2297,32 +2300,35 @@ function simpson(f, a, b, N = 2000) { const g = fnVan(f), h = (b - a) / N; let t
 // ########## meetfiguur.js ##########
 // ===================== RECHTHOEKIGE DRIEHOEK EN GONIOMETRISCHE CIRKEL (svg, stijl in de attributen) =====================
 const MK = { o: '#D85A30', a: '#1D9E75', s: '#378ADD', t: '#7c3aed' };
-// '√(9 - 4x^2)' als gewone tekst in een figuur
-const figTekst = s => String(s).replace(/sqrt/g, '√').replace(/\^2/g, '²').replace(/\*/g, '·').replace(/-/g, '−');
-// driehoekFig({ o, a, s, graden? }): hoek t linksonder, rechte hoek rechtsonder; o = overstaande, a = aanliggende, s = schuine zijde (tekst)
-function driehoekFig({ o, a, s, graden = 34, hoek = 't', breed = 300 }) {
-    const H = 190, b = 176, r = graden * Math.PI / 180, L0 = Math.min(b / Math.cos(r), 135 / Math.sin(r)), w = L0 * Math.cos(r), h = L0 * Math.sin(r), x0 = 34, y0 = 158, x1 = x0 + w, y1 = y0 - h;
-    const T = (x, y, t, k, anker = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="15" font-weight="700" text-anchor="${anker}" fill="${k}">${esc(figTekst(t))}</text>`, R = (p, q, u, v, k) => `<line x1="${p.toFixed(1)}" y1="${q.toFixed(1)}" x2="${u.toFixed(1)}" y2="${v.toFixed(1)}" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+// Labels zijn echte formules (KaTeX, dus wortels met een streep en breuken), bovenop de tekening: x en y in de maten van de tekening.
+// anker: 'l' = tekst begint in (x, y), 'm' = gecentreerd, 'r' = tekst eindigt in (x, y); vert: 'm' (midden), 'o' (eronder), 'b' (erboven)
+const figLabel = (W, H, x, y, tex, kleur, anker = 'm', vert = 'm') => `<span class="meetlab" style="left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%;color:${kleur};transform:translate(${{ l: 0, m: -50, r: -100 }[anker]}%,${{ o: 0, m: -50, b: -100 }[vert]}%)">${kt(tex)}</span>`;
+const metLabels = (W, svg, labels) => `<div class="meetkader" style="width:${W}px;--w:${W}"><div class="meetbin">${svg}${labels.join('')}</div></div>`;
+// driehoekFig({ o, a, s, graden?, breed?, links? }): hoek t linksonder, rechte hoek rechtsonder; o = overstaande, a = aanliggende, s = schuine zijde (LaTeX, bv. '\\sqrt{9 - x^2}')
+function driehoekFig({ o, a, s, graden = 34, hoek = 't', breed = 320, links = 34 }) {
+    const H = 190, b = 176, r = graden * Math.PI / 180, L0 = Math.min(b / Math.cos(r), 135 / Math.sin(r)), w = L0 * Math.cos(r), h = L0 * Math.sin(r), x0 = links, y0 = 158, x1 = x0 + w, y1 = y0 - h;
+    const T = (...a) => figLabel(breed, H, ...a), R = (p, q, u, v, k) => `<line x1="${p.toFixed(1)}" y1="${q.toFixed(1)}" x2="${u.toFixed(1)}" y2="${v.toFixed(1)}" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
     const q = 11, B = 26;
-    return `<svg class="meetfig" viewBox="0 0 ${breed} ${H}" width="${breed}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="rechthoekige driehoek met hoek t" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${breed}" height="${H}" fill="#fff"/>`
+    return metLabels(breed, `<svg class="meetfig" viewBox="0 0 ${breed} ${H}" width="${breed}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="rechthoekige driehoek met hoek t" font-family="system-ui, Segoe UI, Arial, sans-serif">`
         + `<path d="M${(x1 - q).toFixed(1)} ${y0}v-${q}h${q}" fill="none" stroke="#475569" stroke-width="1.3"/><path d="M${x0 + B} ${y0}A${B} ${B} 0 0 0 ${(x0 + B * Math.cos(r)).toFixed(1)} ${(y0 - B * Math.sin(r)).toFixed(1)}" fill="none" stroke="${MK.t}" stroke-width="2"/>`
         + R(x0, y0, x1, y0, MK.a) + R(x1, y0, x1, y1, MK.o) + R(x0, y0, x1, y1, MK.s)
-        + `<text x="${(x0 + 38 * Math.cos(r / 2)).toFixed(1)}" y="${(y0 - 38 * Math.sin(r / 2) + 5).toFixed(1)}" font-size="15" font-style="italic" font-weight="700" text-anchor="middle" fill="${MK.t}">${esc(hoek)}</text>`
-        + T((x0 + x1) / 2, y0 + 21, a, MK.a) + T(x1 + 8, (y0 + y1) / 2 + 5, o, MK.o, 'start') + T((x0 + x1) / 2 - 9, (y0 + y1) / 2 - 9, s, MK.s, 'end') + '</svg>';
+        + '</svg>', [T(x0 + 38 * Math.cos(r / 2), y0 - 38 * Math.sin(r / 2), hoek, MK.t), T((x0 + x1) / 2, y0 + 7, a, MK.a, 'm', 'o'), T(x1 + 8, (y0 + y1) / 2, o, MK.o, 'l'), T((x0 + x1) / 2 - 8, (y0 + y1) / 2 - 4, s, MK.s, 'r', 'b')]);
 }
-// cirkelFig([[van, tot, ta, tb], …]): goniometrische cirkel met het interval van t (in graden) dik gekleurd; ta, tb = tekst bij de uiteinden; open: [graden, …]
+// cirkelFig([[van, tot, ta, tb], …]): goniometrische cirkel met het interval van t (in graden) dik gekleurd; ta, tb = LaTeX bij de uiteinden; open: [graden, …]
 function cirkelFig(bogen, open = []) {
     const W = 200, H = 178, cx = 100, cy = 89, R = 54, P = (g, r = R) => [cx + r * Math.cos(g * Math.PI / 180), cy - r * Math.sin(g * Math.PI / 180)].map(v => +v.toFixed(1));
-    let s = `<svg class="meetfig" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="goniometrische cirkel met het interval van t" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><line x1="18" y1="${cy}" x2="182" y2="${cy}" stroke="#334155" stroke-width="1.2"/><line x1="${cx}" y1="8" x2="${cx}" y2="170" stroke="#334155" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`;
+    const lab = [];
+    let s = `<svg class="meetfig" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="goniometrische cirkel met het interval van t" font-family="system-ui, Segoe UI, Arial, sans-serif"><line x1="18" y1="${cy}" x2="182" y2="${cy}" stroke="#334155" stroke-width="1.2"/><line x1="${cx}" y1="8" x2="${cx}" y2="170" stroke="#334155" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`;
     bogen.forEach(([a, b, ta, tb]) => {
         const p = P(a), q = P(b);
         s += `<path d="M${cx} ${cy}L${p}A${R} ${R} 0 ${b - a > 180 ? 1 : 0} 0 ${q}Z" fill="${MK.t}" fill-opacity=".13"/><path d="M${p}A${R} ${R} 0 ${b - a > 180 ? 1 : 0} 0 ${q}" fill="none" stroke="${MK.t}" stroke-width="4"/>`;
         [[a, ta], [b, tb]].forEach(([g, t]) => {
             const [x, y] = P(g), verticaal = Math.abs(Math.cos(g * Math.PI / 180)) < .01, boven = Math.sin(g * Math.PI / 180) > 0;
-            s += `<circle cx="${x}" cy="${y}" r="4.5" fill="${open.includes(g) ? '#fff' : MK.t}" stroke="${MK.t}" stroke-width="2"/><text x="${verticaal ? x + 8 : x > cx ? x + 9 : x - 9}" y="${verticaal ? (boven ? y - 9 : y + 19) : y - 7}" font-size="13" font-weight="700" text-anchor="${verticaal || x > cx ? 'start' : 'end'}" fill="#1e293b">${esc(t)}</text>`;
+            s += `<circle cx="${x}" cy="${y}" r="4.5" fill="${open.includes(g) ? '#fff' : MK.t}" stroke="${MK.t}" stroke-width="2"/>`;
+            lab.push(verticaal ? figLabel(W, H, x + 9, boven ? y - 15 : y + 17, t, '#1e293b', 'l') : figLabel(W, H, x > cx ? x + 9 : x - 9, y - 12, t, '#1e293b', x > cx ? 'l' : 'r'));
         });
     });
-    return s + '</svg>';
+    return metLabels(W, s + '</svg>', lab);
 }
 
 // ########## inhoud_geor.js ##########
@@ -3202,7 +3208,7 @@ regGen({ id: 'df_wortel', cat: 'diff', niveau: 1, titel: 'Benader een vierkantsw
     return { opgave: `Bereken met behulp van differentialen een benadering van $\\sqrt{${N}}$.`, ints: [],
         delen: [kiesD({ f: 'sqrt(x)', x: String(a), dx: String(d), N: String(N) }), dg(FA, fp.txt(), { label: `f'(a) =`, punten: 1, fouten: [diffFout(String(k), 'Je gebruikte $f(a)$ in plaats van de afgeleide: $f\'(x) = \\frac{1}{2\\sqrt{x}}$.', 'fplaats')] }),
             dg('Bereken de differentiaal $\\df(a)$.', df.txt(), { label: `\\mathrm{d}f(a) =`, punten: 1, fouten: [diffFout(fp.txt(), 'Je vergat te vermenigvuldigen met $\\dx$: $\\df(a) = f\'(a) \\cdot \\dx$.', 'dxweg')] }),
-            dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: 1, fouten: [omgekeerd(fa, df), verder(N, k, d, 2), diffFout(df.txt(), 'Je gaf enkel $\\df(a)$. Tel er nog $f(a) = ' + k + '$ bij: $f(a + \\dx) \\approx f(a) + \\df(a)$.', 'difftoevoegen')] })],
+            dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `\\sqrt{${N}} \\approx`, punten: 1, fouten: [omgekeerd(fa, df), verder(N, k, d, 2), diffFout(df.txt(), 'Je gaf enkel $\\df(a)$. Tel er nog $f(a) = ' + k + '$ bij: $f(a + \\dx) \\approx f(a) + \\df(a)$.', 'difftoevoegen')] })],
         hints: [...kiesH(`\\sqrt{${N}}`, N), REGEL(`Leid $f(x) = \\sqrt{x}$ af en vul $x = ${a}$ in.`, 'diff'), `Reken uit: $\\df(${a}) = f'(${a}) \\cdot ${hk(d)}$.`, `De benadering is $f(${a}) + \\df(${a}) = ${k} ${pl(df)}$.`],
         stappen: [`$f(x) = \\sqrt{x}$, $x = ${a}$, $\\dx = ${d}$ want $${N} = ${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}$`, `$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = \\frac{1}{2 \\cdot ${k}} = ${fp.tex()}$`, `$\\df(${a}) = f'(${a}) \\cdot \\dx = ${fp.tex()} \\cdot ${hk(d)} = ${df.tex()}$`, `$\\sqrt{${N}} = f(${a} ${d < 0 ? '-' : '+'} ${Math.abs(d)}) \\approx f(${a}) + \\df(${a}) = ${k} ${pl(df)}$`, `!$\\sqrt{${N}} \\approx ${ben.tex()}$`], _ex: ex };
 } });
@@ -3832,7 +3838,7 @@ function staart(T, N) {
 const deelBlok = (T, N, punten = 1) => { const q = deelP(T, N); return D.vakken('De graad van de teller is niet kleiner dan die van de noemer. Voer de euclidische deling uit.', [
     { k: 'q', label: '\\text{quotiënt} =', juist: P.t(q.Q), vars: ['x'], dom: [-3, 3], wat: 'het quotiënt', naam: '\\text{het quotiënt}', msg: 'Het quotiënt klopt niet. Deel telkens de hoogste term door de hoogste term van de noemer, vermenigvuldig en trek af.', soort: 'deling' },
     { k: 'r', label: '\\text{rest} =', juist: P.t(q.R), vars: ['x'], dom: [-3, 3], wat: 'de rest', naam: '\\text{de rest}', msg: 'De rest klopt niet. Let op de mintekens bij het aftrekken: het minteken geldt voor alle termen.', soort: 'deling' }], { punten }); };
-const deelZin = (T, N) => { const q = deelP(T, N); return `$${tx(breukP(T, N))} = ${tx(P.t(q.Q))} ${q.R.length === 1 && q.R[0].n < 0 ? '- ' + tx(`${q.R[0].abs().txt()}/(${P.t(N)})`) : '+ ' + tx(breukP(q.R, N))}$`; };
+const deelZin = (T, N) => { const q = deelP(T, N), b = tx(breukP(q.R, N)).trim(); return `$${tx(breukP(T, N))} = ${tx(P.t(q.Q))} ${b[0] === '-' ? '- ' + b.slice(1).trim() : '+ ' + b}$`; };
 const DEEL_H = ['Vergelijk de graad van teller en noemer. Is de graad van de teller niet kleiner, deel dan eerst.', 'teller = noemer · quotiënt + rest, dus de breuk is $\\text{quotiënt} + \\frac{\\text{rest}}{\\text{noemer}}$.'];
 // q: f = T/N met N van de eerste graad, of x² + a²
 function delingQ(r) {
@@ -4077,8 +4083,8 @@ const GF = {
         w3(b, k) { return { f: `${k}/sqrt((${b.rad})^3)`, g: S.cf(F(k, b.p * b.A), '(cos(t)/sin(t)^2)'), G: netjes(S.cf(F(-k, b.p * b.A), '(1/sin(t))')), F: F12(-k, b.A, b.W, b.m ? b.uu : 'x'), vul: `\\int \\frac{${k}}{${haakM(b.wt)}^3} \\cdot ${duHaak(tx(b.dxt))}\\,\\mathrm{d}t`, mid: ['Stel $v = \\sin t$, dan is $\\mathrm{d}v = \\cos t\\,\\mathrm{d}t$:', `$I = ${voorT(F(k, b.p * b.A))}\\int \\frac{1}{v^2}\\,\\mathrm{d}v = ${maalV(F(-k, b.p * b.A))}\\frac{1}{v} + c$`] }; },
     },
     3: {
-        w3(b, k) { return { f: `${k}/sqrt((${b.rad})^3)`, g: S.cf(F(k, b.p * b.A), 'cos(t)'), G: S.cf(F(k, b.p * b.A), 'sin(t)'), F: F12(k, b.A, b.W, b.m ? b.uu : 'x'), vul: `\\int \\frac{${k}\\cos^3 t}{${b.a}^3} \\cdot ${duHaak(tx(b.dxt))}\\,\\mathrm{d}t`, mid: [] }; },
-        x2w(b, k) { return { ...nulWeg(b), f: `${k}/(x^2*${b.W})`, g: S.cf(F(k * b.p, b.A), '(cos(t)/sin(t)^2)'), G: netjes(S.cf(F(-k * b.p, b.A), '(1/sin(t))')), F: F12(-k, b.A, 'x', b.W), vul: `\\int \\frac{${k}}{${kwT(b)}} \\cdot \\frac{\\cos t}{${b.a}} \\cdot ${duHaak(tx(b.dxt))}\\,\\mathrm{d}t`, mid: ['Stel $v = \\sin t$, dan is $\\mathrm{d}v = \\cos t\\,\\mathrm{d}t$:', `$I = ${voorT(F(k * b.p, b.A))}\\int \\frac{1}{v^2}\\,\\mathrm{d}v = ${maalV(F(-k * b.p, b.A))}\\frac{1}{v} + c$`] }; },
+        w3(b, k) { return { f: `${k}/sqrt((${b.rad})^3)`, g: S.cf(F(k, b.p * b.A), 'cos(t)'), G: S.cf(F(k, b.p * b.A), 'sin(t)'), F: F12(k, b.A, b.W, b.m ? b.uu : 'x'), vul: `\\int ${b.a === 1 ? `${k === 1 ? '' : k}\\cos^3 t` : `\\frac{${k === 1 ? '' : k}\\cos^3 t}{${b.a}^3}`} \\cdot ${duHaak(tx(b.dxt))}\\,\\mathrm{d}t`, mid: [] }; },
+        x2w(b, k) { return { ...nulWeg(b), f: `${k}/(x^2*${b.W})`, g: S.cf(F(k * b.p, b.A), '(cos(t)/sin(t)^2)'), G: netjes(S.cf(F(-k * b.p, b.A), '(1/sin(t))')), F: F12(-k, b.A, 'x', b.W), vul: `\\int \\frac{${k}}{${kwT(b)}} \\cdot ${b.a === 1 ? '\\cos t' : `\\frac{\\cos t}{${b.a}}`} \\cdot ${duHaak(tx(b.dxt))}\\,\\mathrm{d}t`, mid: ['Stel $v = \\sin t$, dan is $\\mathrm{d}v = \\cos t\\,\\mathrm{d}t$:', `$I = ${voorT(F(k * b.p, b.A))}\\int \\frac{1}{v^2}\\,\\mathrm{d}v = ${maalV(F(-k * b.p, b.A))}\\frac{1}{v} + c$`] }; },
         x4(b, k) { return { ...nulWeg(b), f: `${S.cf(k, b.W)}/x^4`, g: S.cf(F(k * b.p ** 3, b.A), '(cos(t)/sin(t)^4)'), G: netjes(S.cf(F(-k * b.p ** 3, 3 * b.A), '(1/sin(t)^3)')), F: `${S.cf(-k, `sqrt((${b.rad})^3)`)}/(${3 * b.A}x^3)`, vul: `\\int ${maalK(k, `\\frac{${b.a}}{\\cos t}`)} \\cdot \\frac{1}{\\left(${tx(b.xt)}\\right)^4} \\cdot ${duHaak(tx(b.dxt))}\\,\\mathrm{d}t`, mid: ['Stel $v = \\sin t$, dan is $\\mathrm{d}v = \\cos t\\,\\mathrm{d}t$:', `$I = ${voorT(F(k * b.p ** 3, b.A))}\\int \\frac{1}{v^4}\\,\\mathrm{d}v = ${maalV(F(-k * b.p ** 3, 3 * b.A))}\\frac{1}{v^3} + c$`] }; },
     },
 };
@@ -4087,7 +4093,7 @@ function maalK(k, s) { return k === 1 ? s : `${k}${/^(\d|\\frac)/.test(s) ? ' \\
 function maalV(c) { return voorT(c) + (Math.abs(c.v) === 1 ? '' : ' \\cdot '); }
 function haakM(s) { return `(${tx(s)})`; }
 function kwT(b) { const c = F(b.A, b.B); return `${voorT(c)}\\${b.ty === 1 ? 'sin' : 'tan'}^2 t`; }
-function omg(b) { return b.a === 1 && b.p === 1 ? '\\cos t' : `\\frac{${b.p === 1 ? '' : b.p}\\cos t}{${b.a}}`; }
+function omg(b) { return b.a === 1 ? `${b.p === 1 ? '' : b.p}\\cos t` : `\\frac{${b.p === 1 ? '' : b.p}\\cos t}{${b.a}}`; }
 const GSO = (ty, w, a, p) => ({ 1: { w: ['3,1', '4,3', '2,3'], wx2: ['3,1'], x2w: ['7,1'], x2: ['2,1'] }, 2: { wx: ['3,1', '4,1', '4,3', '5,2'], xw: ['5,1', '2,3', '7,3'] }, 3: { w3: ['3,1', '4,3'] } }[ty][w] || []).includes(`${a},${p}`);
 function gonQ(r, ty, soorten, metP) {
     let a, p, w, k; do { a = r.int(1, ty === 1 ? 6 : 5); p = metP ? r.int(2, 5) : 1; w = r.pick(soorten); k = r.pick([1, 1, 2, 3, 4]); } while (GSO(ty, w, a, p) || (metP && ggd(a, p) > 1) || (a === 1 && p === 1 && w === 'w3') || (w === 'x4' && a > 3) || (w === 'x2' && p > 3));
@@ -4097,7 +4103,7 @@ function gonQ(r, ty, soorten, metP) {
 const uitDriehoek = q => { const Z = zijden(q), W = tx(q.W), u = tx(q.u), T = q.T, br = (n, d) => (d === '1' ? n : `\\frac{${n}}{${d}}`), v = { sin: br(tx(Z.o), tx(Z.s)), cos: br(tx(Z.a), tx(Z.s)), tan: br(tx(Z.o), tx(Z.a)) }, cot = br(tx(Z.a), tx(Z.o));
     const eerst = q.ty === 1 ? `\\sin t = ${v.sin}` : q.ty === 2 ? `\\cos t = ${v.cos}` : `\\tan t = ${v.tan}`, nodig = ['sin', 'cos', 'tan'].filter(n => new RegExp(`${n}\\(t\\)`).test(q.G) && !(q.ty === 1 && n === 'sin') && !(q.ty === 2 && n === 'cos') && !(q.ty === 3 && n === 'tan')).map(n => `\\${n} t = ${v[n]}`);
     return { eerst, nodig: [...nodig, ...(q.cot ? [`\\cot t = ${cot}`] : [])], tT: /(^|[^(a-z])t($|[^a-z(])/.test(q.G.replace(/\(t\)/g, '')) ? `t = ${tx(q.bg)}` : '' }; };
-const naast = q => { const Z = zijden(q), D0 = uitDriehoek(q), kort = s => (s === q.W ? `√(${q.kort.replace(/\(x\)/g, 'x')})` : s); return `<div class="naast">${driehoekFig({ o: kort(Z.o), a: kort(Z.a), s: kort(Z.s) })}<div>${[D0.eerst, ...D0.nodig, D0.tT].filter(Boolean).map(t => `<div class="duo-lijn">$\\displaystyle ${t}$</div>`).join('')}</div></div>`; };
+const naast = q => { const Z = zijden(q), D0 = uitDriehoek(q), kort = s => (s === q.W ? `\\sqrt{${tx(q.kort)}}` : tx(s)); return `<div class="naast">${driehoekFig({ ...(q.m ? { breed: 372, links: 54 } : {}), o: kort(Z.o), a: kort(Z.a), s: kort(Z.s) })}<div>${[D0.eerst, ...D0.nodig, D0.tT].filter(Boolean).map(t => `<div class="duo-lijn">$\\displaystyle ${t}$</div>`).join('')}</div></div>`; };
 const goStel = q => `<div class="stel-toon">${[`$${tx(q.u)} = ${q.ty === 2 ? `\\frac{${q.a}}{\\cos t}` : `${q.a === 1 ? '' : q.a}\\${q.T.fn} t`}$ met $t \\in ${q.T.iT}$`, ...(q.p > 1 || q.m ? [`$x = ${tx(q.xt)}$`] : []), `$\\mathrm{d}x = ${duHaak(tx(q.dxt))}\\,\\mathrm{d}t$`].map((t, i) => `<div>${i ? '' : '<b>Stel</b> '}${t}</div>`).join('')}</div>`;
 const goWortel = q => { const A = q.A, i = q.ty === 1 ? `${A} - ${A === 1 ? '' : A}\\sin^2 t` : q.ty === 2 ? `\\frac{${A}}{\\cos^2 t} - ${A}` : `${A === 1 ? '' : A}\\tan^2 t + ${A}`, j = q.ty === 1 ? `${A === 1 ? '' : A}\\cos^2 t` : q.ty === 2 ? `${A === 1 ? '' : A}\\tan^2 t` : `\\frac{${A}}{\\cos^2 t}`; return `Vereenvoudig de wortel met $${q.T.id}$:\n$${tx(q.W)} = \\sqrt{${i}} = \\sqrt{${j}} = ${tx(q.wt)}$`; };
 const kwadT = q => (q.m ? [`Splits eerst een kwadraat af:\n$${tx(q.rad)} = ${tx(q.kort)}$`] : []);
@@ -4380,7 +4386,7 @@ lpPaar('lp_yas2', 'opp', 2, 'Oppervlakte volgens de y-as: twee parabolen', r => 
 // ---------- lp_diff: √(k² + d) ----------
 lpPaar('lp_diff', 'diff', 1, 'Differentialen: benaderen', r => {
     const k = r.pick([3, 4, 5, 6]), d = r.pick([-2, -1, 1, 2]), N = k * k + d, a = k * k, fp = F(1, 2 * k), df = fp.maal(d), ben = F(k).plus(df);
-    const benD = pt => dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `√${N} ≈`, punten: pt, fouten: [omgekeerd(F(k), df), verder(N, k, d, 2), { w: df.txt(), msg: `Tel er nog $f(a) = ${k}$ bij.`, soort: 'difftoevoegen' }] });
+    const benD = pt => dg(`Geef de benadering van $\\sqrt{${N}}$.`, ben.txt(), { label: `\\sqrt{${N}} \\approx`, punten: pt, fouten: [omgekeerd(F(k), df), verder(N, k, d, 2), { w: df.txt(), msg: `Tel er nog $f(a) = ${k}$ bij.`, soort: 'difftoevoegen' }] });
     return { opgave: `Bereken met differentialen een benadering van $\\sqrt{${N}}$.`, figuur: diffSchema(), figuurZ: null, ints: [],
         hints: [...kiesH(`\\sqrt{${N}}`, N), REGEL('Leid $f$ af en vul $x = ' + a + '$ in.', 'diff'), `$\\df(${a}) = f'(${a}) \\cdot (${d})$`, `$f(${a}) + \\df(${a}) = ${k} + (${df.tex()})$`],
         stappen: [`$f(x) = \\sqrt{x}$, $x = ${a}$, $\\dx = ${N} - ${a} = ${d}$`, `$f'(x) = \\frac{1}{2\\sqrt{x}} \\Rightarrow f'(${a}) = ${fp.tex()}$`, `$\\df(${a}) = ${fp.tex()} \\cdot (${d}) = ${df.tex()}$`, `!$\\sqrt{${N}} \\approx ${k} + (${df.tex()}) = ${ben.tex()}$`],
@@ -4653,7 +4659,7 @@ lpPaar('lp_gouit', 'irra', 3, 'Goniometrische substitutie uitwerken', r => {
 
 // ---------- zelf ontdekken ----------
 const GO_TRIO = () => { const kol = (kop, d, c, l) => `<div><div class="duo-kop">${wis(kop)}</div>${driehoekFig(d)}${c}${l.map(z => `<div class="duo-lijn">${wis(z)}</div>`).join('')}</div>`;
-    return `<div class="trio">${kol('$\\sqrt{a^2 - x^2}$', { o: 'x', s: 'a', a: '√(a² - x²)' }, cirkelFig([[-90, 90, '−π/2', 'π/2']]), ['$x = a\\sin t$', '$t \\in \\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$', '$\\sqrt{a^2 - x^2} = a\\cos t$'])}${kol('$\\sqrt{x^2 - a^2}$', { o: '√(x² - a²)', s: 'x', a: 'a' }, cirkelFig([[0, 90, '0', 'π/2'], [180, 270, 'π', '3π/2']], [90, 270]), ['$x = \\frac{a}{\\cos t}$', '$t \\in \\left[0, \\frac{\\pi}{2}\\right[ \\cup \\left[\\pi, \\frac{3\\pi}{2}\\right[$', '$\\sqrt{x^2 - a^2} = a\\tan t$'])}${kol('$\\sqrt{a^2 + x^2}$', { o: 'x', s: '√(a² + x²)', a: 'a' }, cirkelFig([[-90, 90, '−π/2', 'π/2']], [-90, 90]), ['$x = a\\tan t$', '$t \\in \\left]-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right[$', '$\\sqrt{a^2 + x^2} = \\frac{a}{\\cos t}$'])}</div>`; };
+    return `<div class="trio">${kol('$\\sqrt{a^2 - x^2}$', { o: 'x', s: 'a', a: '\\sqrt{a^2 - x^2}' }, cirkelFig([[-90, 90, '-\\frac{\\pi}{2}', '\\frac{\\pi}{2}']]), ['$x = a\\sin t$', '$t \\in \\left[-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right]$', '$\\sqrt{a^2 - x^2} = a\\cos t$'])}${kol('$\\sqrt{x^2 - a^2}$', { o: '\\sqrt{x^2 - a^2}', s: 'x', a: 'a' }, cirkelFig([[0, 90, '0', '\\frac{\\pi}{2}'], [180, 270, '\\pi', '\\frac{3\\pi}{2}']], [90, 270]), ['$x = \\frac{a}{\\cos t}$', '$t \\in \\left[0, \\frac{\\pi}{2}\\right[ \\cup \\left[\\pi, \\frac{3\\pi}{2}\\right[$', '$\\sqrt{x^2 - a^2} = a\\tan t$'])}${kol('$\\sqrt{a^2 + x^2}$', { o: 'x', s: '\\sqrt{a^2 + x^2}', a: 'a' }, cirkelFig([[-90, 90, '-\\frac{\\pi}{2}', '\\frac{\\pi}{2}']], [-90, 90]), ['$x = a\\tan t$', '$t \\in \\left]-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right[$', '$\\sqrt{a^2 + x^2} = \\frac{a}{\\cos t}$'])}</div>`; };
 const ONTDEK4 = {
     pos: { opdracht: 'Links tel je twee breuken op. Rechts ga je de omgekeerde weg. Vergelijk welke vorm je kan integreren.', schuiven: [],
         teken: () => duoM(['Optellen', ['$\\frac{2}{x - 1} + \\frac{3}{x + 4}$', '$= \\frac{2(x + 4) + 3(x - 1)}{(x - 1)(x + 4)}$', '$= \\frac{5x + 5}{x^2 + 3x - 4}$']], ['De omgekeerde weg', ['$\\frac{5x + 5}{x^2 + 3x - 4} = \\frac{5x + 5}{(x - 1)(x + 4)}$', '$= \\frac{A}{x - 1} + \\frac{B}{x + 4}$', '$A = \\frac{5 \\cdot 1 + 5}{1 + 4} = 2$ (vul $x = 1$ in)', '$B = \\frac{5 \\cdot (-4) + 5}{-4 - 1} = 3$ (vul $x = -4$ in)']]),
@@ -6051,6 +6057,8 @@ const APPTEST = (() => {
                     if (/undefined|NaN|\[object/.test([o.opgave, ...o.hints, ...o.stappen, o.figuur || '', ...o.delen.map(d => d.vraag + (d.juistTex || ''))].join(' '))) meld('tekst', 'undefined of NaN');
                     if (g.lp && g.id.endsWith('_b') && !(o.hintsB && o.hintsB.length === o.delen.length && o.hintsB.every(h => h.length))) meld('inhoud', 'niet elke tussenstap heeft een eigen hint');
                     if (g.lp && g.id.endsWith('_b')) { if (!(o.uitlegB && o.uitlegB.length === o.delen.length && o.uitlegB.every(u => u.length))) meld('inhoud', 'niet elke tussenstap heeft uitleg'); else o.uitlegB.flat().forEach(u => { if (/undefined|NaN|\[object/.test(u)) meld('uitleg', u); wis(u, true); }); }
+                    if ([o.opgave, ...o.hints, ...o.stappen, ...o.delen.flatMap(d => [d.vraag, d.juistTex, d.label])].some(t => /√/.test(String(t || '')))) meld('wortel', 'platte tekst √ in plaats van \\sqrt{…}');   // Tom, 22/12/2026
+                    [...o.stappen, ...o.hints].forEach(t => { const m = String(t).replace(/<svg[\s\S]*?<\/svg>/g, '').match(/\+ ?-(?!\\infty)|\\frac\{[^{}]*\}\{1\}|(^|[^0-9.,^{}])1 ?\\(sin|cos|tan)/); if (m) meld('schrijfwijze', m[0], String(t).slice(0, 160)); });   // "+ -", gedeeld door 1, 1cos t
                     if (!o.hints.length || !o.stappen.length) meld('inhoud', 'hint of uitwerking ontbreekt');
                     wis(o.opgave); o.hints.forEach(h => wis(h)); o.stappen.forEach(x => wis(String(x).replace(/^[!>]/, '')));
                     o.delen.forEach(d => {
@@ -6105,6 +6113,8 @@ const APPTEST = (() => {
             if (tellers[g.id].size < Math.min(8, n)) fouten.push([g.id, '', 'te weinig variatie', tellers[g.id].size]);
         }
         if (!filter) {
+            // regels voor figuren mogen het wortelteken van KaTeX (ook een svg) niet platdrukken (Tom, 22/12/2026)
+            ['figuur', 'duo', 'trio', 'naast', 'stappen', 'meetlab'].forEach(k => { const e = document.createElement('div'); e.className = k; e.innerHTML = '<span class="katex"><span style="display:block;height:20px;width:60px"><svg width="400em" height="1.08em" viewBox="0 0 400000 1080"></svg></span></span>'; document.body.appendChild(e); const h = e.querySelector('svg').getBoundingClientRect().height; e.remove(); if (h < 15) fouten.push(['stijl', k, 'wortelteken platgedrukt', h]); });
             lpControle(fouten);
             GEN.filter(g => !g.lp).forEach(g => { if (!(THEORIE[g.cat] || []).some(b => b.gens.includes(g.id))) fouten.push([g.id, '', 'geen theorieblok']); });
             Object.values(THEORIE).flat().forEach(b => {
