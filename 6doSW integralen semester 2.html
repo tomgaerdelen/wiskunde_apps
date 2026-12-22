@@ -455,12 +455,13 @@ const INST = {
         { id: 'part', so: 'SO 5', naam: 'Partiële integratie', kort: 'u en dv kiezen, één of twee keer, cyclisch, met grenzen', ico: 'uv', kleur: '#4338ca' },
         { id: 'meth', so: 'SO 4-5', naam: 'Welke methode?', kort: 'herken de methode en zet de eerste stap', ico: '?', kleur: '#475569', nietGemengd: true },
         { id: 'toep', so: 'examen', naam: 'Afgelegde weg en arbeid', kort: 'oppervlakte onder een snelheids- of krachtgrafiek', ico: 's', kleur: '#15803d' },
+        { id: 'inh', so: 'examen', naam: 'Inhoud van omwentelingslichamen', kort: 'een gebied wentelt om de x-as', ico: 'V', kleur: '#c2410c' },
     ],
     extraModi: [{ cat: 'meth', naam: '🔎 Welke methode?', tekst: 'Herken de methode en zet de eerste stap, zonder uit te rekenen.' }],
     toets: {   // op een toets staat enkel de vraag
         laatste: ['gs_enkel', 'gs_twee', 'gs_lijn', 'gs_onder', 'gs_geg', 'pr_macht', 'pr_beg', 'pr_beg2',
             'ow_par', 'ow_tab', 'ow_derde', 'ow_gon', 'ow_tus', 'ow_ver2', 'ow_ver3',
-            'df_ben', 'sb_macht', 'sb_wort', 'sb_exp', 'sb_ln', 'sb_gon', 'sb_lnx', 'sb_gr', 'sb_gr2', 'sb_nul', 'pt_exp', 'pt_gon', 'pt_ln', 'pt_los', 'pt_twee', 'pt_cyc', 'pt_bep', 'pt_opp', 'tp_weg', 'tp_arbf'],
+            'df_ben', 'sb_macht', 'sb_wort', 'sb_exp', 'sb_ln', 'sb_gon', 'sb_lnx', 'sb_gr', 'sb_gr2', 'sb_nul', 'pt_exp', 'pt_gon', 'pt_ln', 'pt_los', 'pt_twee', 'pt_cyc', 'pt_bep', 'pt_opp', 'tp_weg', 'tp_arbf', 'ih_wort', 'ih_macht', 'ih_recht', 'ih_veel', 'ih_breuk', 'ih_exp', 'ih_bol', 'ih_vorm', 'ih_twee', 'ih_sub', 'ih_k'],
         niet: ['df_d', 'sb_du', 'sb_kies', 'pt_kies', 'pt_duv'],   // invulschema's horen enkel bij het oefenen
         delen: { gs_dalend: [1, 2], gs_sym: [1], gm_c: [0, 1] },
         // de methode staat niet in de vraag: die kiest de leerling zelf
@@ -508,6 +509,11 @@ const INST = {
         toep: [
             { id: 'weg', deel: 0.65, gens: ['tp_wat', 'tp_graf', 'tp_gem', 'tp_weg', 'tp_twee', 'tp_uit', 'tp_tijd'] },
             { id: 'arb', deel: 0.35, gens: ['tp_arb', 'tp_arbf', 'tp_uitrek'] },
+        ],
+        inh: [
+            { id: 'beg', deel: 0.15, gens: ['ih_schijf', 'ih_kies', 'ih_fout'] },
+            { id: 'ber', deel: 0.55, gens: ['ih_wort', 'ih_macht', 'ih_recht', 'ih_veel', 'ih_breuk', 'ih_exp', 'ih_bol'] },
+            { id: 'toe', deel: 0.3, gens: ['ih_vorm', 'ih_twee', 'ih_sub', 'ih_k'] },
         ],
     },
     toetsPunten: { mix: [15, 30], een: [10, 20], naam: { 10: 'korte toets', 15: 'zoals een SO', 20: 'lange toets', 30: 'lange toets' } },
@@ -584,6 +590,14 @@ const INST = {
         stil:        { label: 'Tijdstip van stilstand', tip: 'Bij stilstand is de snelheid nul: los $v(t) = 0$ op.' },
         kmh:         { label: 'Van m/s naar km/h', tip: 'Vermenigvuldig met $3{,}6$.' },
         arbeid:      { label: 'Arbeid fout berekend', tip: 'Arbeid is de oppervlakte onder de kracht-weggrafiek: $\\int_{s_1}^{s_2} F(s)\\,\\mathrm{d}s$.' },
+        ihpi:        { label: '$\\pi$ vergeten bij de inhoud', tip: 'Elke schijf is een cirkel: de oppervlakte is $\\pi r^2$. Zet $\\pi$ voor de integraal.' },
+        ihkwadraat:  { label: 'Kwadraat vergeten bij de inhoud', tip: 'De straal van elke schijf is $f(x)$, dus je integreert $\\left(f(x)\\right)^2$.' },
+        ihdubbel:    { label: 'Dubbel product vergeten', tip: 'Onthoud $(A + B)^2 = A^2 + 2AB + B^2$.' },
+        ihuitwerk:   { label: 'Kwadraat fout uitgewerkt', tip: 'Een wortel in het kwadraat valt weg. Bij een som gebruik je $(A + B)^2 = A^2 + 2AB + B^2$.' },
+        ihstraal:    { label: 'Straal of oppervlakte van een schijf fout', tip: 'De straal is $f(x)$. De oppervlakte is $\\pi r^2$.' },
+        ihrechte:    { label: 'Voorschrift van de rechte fout', tip: 'Gebruik $y - y_1 = \\frac{y_2 - y_1}{x_2 - x_1}(x - x_1)$ en controleer met de twee punten.' },
+        ihstuk:      { label: 'Een deel van het lichaam vergeten', tip: 'Splits in het snijpunt en bereken elk deel apart.' },
+        ihgetal:     { label: 'Inhoud fout berekend', tip: 'Schrijf eerst $V = \\pi\\int_a^b \\left(f(x)\\right)^2\\mathrm{d}x$. Werk het kwadraat uit, zoek een primitieve en bereken $F(b) - F(a)$.' },
         nalezen:     { label: 'Fout in de uitwerking niet gevonden', tip: 'Controleer elke regel apart: volgt ze echt uit de vorige?' },
         dxint:       { label: '$\\mathrm{d}x$ vergeten of verkeerd', tip: 'Een integraal eindigt altijd op $\\mathrm{d}x$: $\\int f(x)\\,\\mathrm{d}x$. Bij een som zet je haakjes: $\\int (x^2 + 1)\\,\\mathrm{d}x$.' },
     },
@@ -800,7 +814,7 @@ const Ex = (() => {
                     continue;
                 }
                 if (rest.startsWith('pi')) { t.push({ k: 'const', v: 'pi' }); i += 2; continue; }
-                const l = rest[0];
+                const l = (opt.vars || []).includes(s[i]) || (opt.vrij && s[i] === 'R') ? s[i] : rest[0];   // R en r zijn verschillend als R bij de letters staat
                 if (l === 'e') { t.push({ k: 'const', v: 'e' }); i++; continue; }
                 if (opt.vrij || (opt.vars || []).includes(l)) { t.push({ k: 'var', v: l }); i++; continue; }
                 const woord = rest.match(/^[a-zα-ω]+/)[0];
@@ -977,7 +991,7 @@ const Ex = (() => {
                     return fnNaam(n.a) + '^{' + getal(n.b.v) + '}' + fnArg(n.a.a);
                 if (n.b.t === 'div' && n.b.a.t === 'num' && n.b.a.v === 1 && n.b.b.t === 'num' && Number.isInteger(n.b.b.v) && n.b.b.v >= 3)
                     return L`\sqrt[${n.b.b.v}]{${tex(n.a)}}`;
-                const at = ['var', 'const'].includes(n.a.t) || (n.a.t === 'num' && Number.isInteger(n.a.v) && n.a.v >= 0) || (n.a.t === 'fn' && ['sqrt', 'abs'].includes(n.a.v));
+                const at = ['var', 'const'].includes(n.a.t) || (n.a.t === 'num' && Number.isInteger(n.a.v) && n.a.v >= 0) || (n.a.t === 'fn' && n.a.v === 'abs');   // (√x)²: met haakjes
                 return (at ? tex(n.a) : haak(tex(n.a))) + '^{' + tex(n.b) + '}';
             }
             case 'fn': {
@@ -2055,15 +2069,15 @@ function vormSom(n) {
 // ########## vakken.js ##########
 // ===================== ALGEMEEN INVULBLOK: ENKELE VAKJES DIE BIJ ELKAAR HOREN =====================
 // D.vakken(vraag, cellen, { vorm?: 'breuk', voor?, verhouding?: [k, k, k], klas? })
-//   cel = { k, label, juist, vars?: ['t'], dom?, na?: 't' (de leerling typt dt zelf), verz?: true (interval of unie), wat, naam?,
+//   cel = { k, label, juist, vars?: ['t'], dom? (of envs: [{ r: 2, t: .5 }] bij meer dan één letter), na?: 't' (de leerling typt dt zelf), verz?: true (interval of unie), wat, naam?,
 //           msg: uitleg bij een fout, soort, fouten?: [{ w, msg, soort }], ook?: [{ w, msg }] (klopt ook, maar hier werken we anders verder: melding zonder strafpunt),
 //           goed?: [w] (andere juiste intervallen), afgVan?: 'x' (volgt uit een eerder vakje door af te leiden), vorm?(boom) → melding, noemer?: LaTeX (vorm 'breuk') }
 //   vorm 'breuk': elk vakje staat als teller boven zijn noemer, met een plus ertussen (partieelbreuken); voor = LaTeX van het linkerlid.
 //   verhouding: enkel de verhouding van die vakjes telt (zijden van een driehoek).
 const VAK = {
     V: d => Object.fromEntries(d.cellen.map(c => [c.k, { vars: [], naam: String(c.label || c.k).replace(/^\\displaystyle\s*/, '').replace(/\s*=\s*$/, ''), wat: `$${c.k}$`, mist: () => (c.haak ? `De functie klopt, maar $\\mathrm{d}${c.na}$ ontbreekt. Achter een integraal hoort altijd een differentiaal.` : `Links staat een differentiaal. Dan hoort er rechts ook een: schrijf er $\\mathrm{d}${c.na}$ achter.`), ...c }])),
-    punten: c => (c.dom ? (Array.isArray(c.dom[0]) ? c.dom : [c.dom]).flatMap(PRIM.punten) : [0]),
-    env: (c, x) => Object.fromEntries((c.vars || []).map(v => [v, x])),
+    punten: c => (c.envs ? c.envs : c.dom ? (Array.isArray(c.dom[0]) ? c.dom : [c.dom]).flatMap(PRIM.punten) : [0]),
+    env: (c, x) => typeof x === 'object' ? x : Object.fromEntries((c.vars || []).map(v => [v, x])),
     boom: (c, s) => Ex.ontleed(s, { vars: c.vars || [] }),
     w: (c, n) => VAK.punten(c).map(x => Ex.waarde(n, VAK.env(c, x))),
     gelijk(c, n, s) { const q = VAK.w(c, n), j = VAK.w(c, VAK.boom(c, s)), i = j.map((y, k) => k).filter(k => Number.isFinite(j[k])); return i.length > 0 && BLOK.zelfde(i.map(k => q[k]), i.map(k => j[k]), 1e-6); },
@@ -2181,7 +2195,7 @@ const tekensVan = (f, pts) => { const g = fnVan(f); return pts.slice(1).map((p, 
 // grafiek({ x:[min,max], y:[min,max], krommen:[{f, a, b, kleur, streep, naam}], vlak:[{f, a, b, kleur}], rechthoeken:[{a, b, h, van?, kleur}],
 //           tussen:[{f, g, a, b, kleur?}] (gebied tussen twee krommen), lijnen:[{van:[x,y], naar:[x,y], streep, kleur}], punten:[[x, y, {open, kleur}]], tekst:[{op:[x,y], t, kleur}],
 //           yvlak:[{links:y=>x, rechts:y=>x, c, d, kleur}], ykrommen:[{x:y=>x, c, d, kleur, naam}] (krommen x = g(y)),
-//           breed, hoog, eenheidX:{stap, tekst(x)}, titel })      f = invoernotatie ('x^2 - 1') of een functie
+//           zonderGetallen? (geen getallen op de x-as), breed, hoog, eenheidX:{stap, tekst(x)}, titel })      f = invoernotatie ('x^2 - 1') of een functie
 const KLEUR = { boven: '#378ADD', onder: '#D85A30', kromme: '#1e3a8a', extra: '#1D9E75', grijs: '#64748b' };
 const FNS = {};
 function fnVan(f) { if (typeof f === 'function') return f; if (!FNS[f]) { const n = Ex.ontleed(f, { vars: ['x'] }); FNS[f] = x => Ex.waarde(n, { x }); } return FNS[f]; }
@@ -2231,7 +2245,7 @@ function grafiek(o) {
     const as = '#334155';
     if (y0 <= 0 && y1 >= 0) s += lijn(X(x0), Y(0), X(x1), Y(0), as, 1.3) + `<path d="M${X(x1) + 3} ${Y(0)}l-8 -4v8z" fill="${as}"/><text x="${X(x1) - 2}" y="${Y(0) - 8}" font-size="12" font-style="italic" text-anchor="end" fill="${as}">${o.asX || 'x'}</text>`;
     if (x0 <= 0 && x1 >= 0) s += lijn(X(0), Y(y0), X(0), Y(y1), as, 1.3) + `<path d="M${X(0)} ${Y(y1) - 3}l-4 8h8z" fill="${as}"/><text x="${X(0) + 8}" y="${Y(y1) + 8}" font-size="12" font-style="italic" fill="${as}">y</text>`;
-    reeks(x0, x1, sx).forEach(x => { if (Math.abs(x) > 1e-9 && X(x) > m + 4 && X(x) < B - m - 16) s += lijn(X(x), Y(0) - 3, X(x), Y(0) + 3, as, 1) + `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#475569">${naam(x)}</text>`; });
+    if (!o.zonderGetallen) reeks(x0, x1, sx).forEach(x => { if (Math.abs(x) > 1e-9 && X(x) > m + 4 && X(x) < B - m - 16) s += lijn(X(x), Y(0) - 3, X(x), Y(0) + 3, as, 1) + `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#475569">${naam(x)}</text>`; });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { if (Math.abs(y) > 1e-9 && Y(y) > m + 12 && Y(y) < H - m - 2) s += lijn(X(0) - 3, Y(y), X(0) + 3, Y(y), as, 1) + `<text x="${X(0) + (X(0) < 34 ? 6 : -6)}" y="${Y(y) + 4}" font-size="11" text-anchor="${X(0) < 34 ? 'start' : 'end'}" fill="#475569">${gTekst(y)}</text>`; });
     // een figuur met één kromme zonder eigen naam: die kromme heet f (naam: '' om dat uit te zetten)
     const enkel = !o.schema && (o.krommen || []).length === 1;
@@ -2902,7 +2916,7 @@ const BPF = {
     samen(r) {
         const s = r.int(0, 3); let c, a, b, f, uit;
         if (s === 0) { const p = r.pick([1, 1, 2, 3]), q = r.nz(-3, 3); f = `(${S.lin(p, q)})^2`; c = [p * p, 2 * p * q, q * q]; [a, b] = r.pick([[0, 1], [0, 2], [1, 3], [-1, 1], [0, 3]]); }
-        else if (s === 1) { const p = r.int(1, 4), q = r.pick([-5, -4, -3, -1, 1, 2, 3, 5]); f = `x*(${S.lin(p, q)})`; c = [p, q, 0]; [a, b] = r.pick([[0, 1], [0, 2], [1, 3], [-1, 2], [0, 3]]); }
+        else if (s === 1) { const p = r.int(1, 4), q = r.pick([-5, -4, -3, -1, 1, 2, 3, 5]); f = `x*(${S.lin(p, q)})`; c = [p, q, 0]; [a, b] = r.pick([[0, 1], [0, 2], [1, 3], [-1, 2], [0, 3]].filter(g => !(p === -q && g[1] === 1))); }
         else if (s === 2) { const p = r.int(2, 4), q = r.nz(-5, 6), t = r.int(1, 2); f = `(${S.som([S.cf(p, `x^${t + 1}`), S.cf(q, t === 1 ? 'x' : 'x^2')])})/x${t === 1 ? '' : '^2'}`; c = [p, q]; [a, b] = r.pick([[1, 3], [2, 4], [2, 5], [1, 4]]); }
         else { const p = r.int(1, 4), q = r.int(2, 6), [x, y] = r.pick([[1, 2], [1, 3], [2, 4], [1, 'e'], [2, 6]]); f = `(${S.cf(2 * p, 'x^2')} + ${q})/x`; const w = t => (t === 'e' ? LC.van({ 'e^2': p, 1: q }) : LC.plus(K1(p * t * t), LC.van(t === 1 ? {} : { [`ln(${t})`]: q }))); uit = `${2 * p}x + ${q}/x`;
             return bepAf({ f, F: `${S.cf(p, 'x^2')} + ${q}ln(|x|)`, a: x, b: y, wa: w(x), wb: w(y), vrij: true, som: uit, pre: ['Deel elke term van de teller door de noemer:', `$I = ${intT(x, y, uit)}$`], hint: '$\\frac{a + b}{n} = \\frac{a}{n} + \\frac{b}{n}$: deel elke term van de teller door de noemer.' }); }
@@ -3419,6 +3433,441 @@ lpPaar('ls_arb', 'toep', 1, 'Arbeid', r => { let g; do g = arbFig(r, true); whil
     hintsB: [['Kracht maal weg: hoogte maal breedte van de rechthoek.'], [`Basis $${g.d}$ m, hoogte $${g.k}$ N. Een driehoek is de helft van een rechthoek.`], ['Tel de twee stukken op. De eenheid is joule.']], uitlegB: [[`$${g.s1} \\cdot ${g.k} = ${g.w1.tex()}$ J`], [`$${tek(g.d, g.k)} = ${g.w2.tex()}$ J`], [`$W = ${g.w1.tex()} + ${g.w2.tex()}$`, `$= ${g.tot.tex()}$ J`]], Z: [abGetal(g, 1.5)] }; });
 GEN.filter(g => /^ls_arb/.test(g.id)).forEach(g => { g.maxGetal = 160; });   // krachten zijn altijd wat groter
 
+// ########## ../../../../../portaal-tools/app-motor/omwenteling.js ##########
+// ===================== 3D-APPLET: OMWENTELINGSLICHAMEN EN LICHAMEN MET GEKENDE DOORSNEDE =====================
+// Los bestand (22/12/2026, voor 6doTW en 6doSW): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór de inhoud:
+//     ../../../../../portaal-tools/app-motor/omwenteling.js
+// lichaam3D(cfg) geeft een html-tekst: bruikbaar in theorie, kernidee, uitwerking en werkvorm. Het applet start vanzelf zodra het op de pagina staat.
+//   cfg = { as: 'x' (standaard), 'y', 'y=2', 'x=-1' (rotatie-as),
+//           f, g? (standaard '0'), a, b  : gebied tussen f en g. Bij as x of y=c zijn het functies van x, bij as y of x=c functies van y ('y^2') met grenzen op de y-as,
+//           vorm?: 'vierkant' | 'driehoek' | 'halvecirkel' | 'cirkel'  : geen omwenteling, maar een lichaam met die doorsnede loodrecht op de x-as (zijde of middellijn van g tot f),
+//           stand?: 'draai' | 'schijf' | 'cil'   (waarmee het begint), knoppen?: ['draai', 'schijf', 'cil'],
+//           hoek?: 0..360, n?: aantal cilinders, t?: plaats van de schijf, mini?: true (enkel de figuur, draaien met de muis kan nog), hoog?, naamF?, naamG?, uit?: false (geen getallen) }
+// atelier3D() = hetzelfde applet met een formulier om zelf functies en een as te kiezen.
+// Alles gebeurt in de browser zelf (WebGL, geen externe bibliotheek). Eén gedeelde tekenaar: veel applets op één pagina kan.
+const lichaam3D = cfg => `<div class="om3d${cfg.mini ? ' om3d-mini' : ''}" data-om3d="${esc(JSON.stringify(cfg))}"></div>`;
+const atelier3D = () => '<div class="om3d-atelier" data-atelier></div>';
+const O3 = (() => {
+    const KL = { buiten: [.27, .58, .9], buiten2: [.16, .42, .74], binnen: [.13, .62, .5], snede: [.95, .52, .22], as: [.28, .33, .41], wentel: [.49, .23, .93], f: [.12, .23, .54], g: [.71, .33, .04], dx: [.08, .5, .24] };
+    const N = 72, RAD = Math.PI / 180;
+    let G = null;
+    // ---------- tekenaar ----------
+    function start() {
+        if (G) return G;
+        const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
+        if (!gl) return (G = { mis: true });
+        const sh = (t, s) => { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); return q; };
+        const p = gl.createProgram();
+        gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec3 p,n;uniform mat3 R;uniform vec3 m;uniform vec2 s;uniform float d;varying vec3 vn,vp;void main(){vec3 q=R*(p-m);vn=R*n;vp=q;float w=1.0-q.z*d;gl_Position=vec4(q.xy*s,-q.z*d*0.5*w,w);}'));
+        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 vn,vp;uniform vec4 k;uniform float mat;void main(){vec3 n=normalize(vn);if(n.z<0.0)n=-n;vec3 l=normalize(vec3(0.18,0.8,0.85));float dif=max(dot(n,l),0.0);float vul=max(dot(n,normalize(vec3(0.9,-0.2,0.35))),0.0);float sp=pow(max(dot(n,normalize(l+vec3(0.0,0.0,1.0))),0.0),48.0);vec3 c=k.rgb*(0.42+0.62*dif+0.24*vul)+vec3(0.35)*sp*(1.0-mat);gl_FragColor=vec4(mix(c,k.rgb*(0.75+0.3*dif),mat*0.6),k.a);}'));
+        gl.linkProgram(p); gl.useProgram(p);
+        const u = Object.fromEntries(['R', 'm', 's', 'd', 'k', 'mat'].map(q => [q, gl.getUniformLocation(p, q)])), b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        ['p', 'n'].forEach((q, i) => { const a = gl.getAttribLocation(p, q); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 24, 12 * i); });
+        gl.enable(gl.DEPTH_TEST); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        cv.addEventListener('webglcontextlost', () => { G = null; });
+        return (G = { cv, gl, u });
+    }
+    // ---------- bouwstenen ----------
+    const min = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], kruis = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+    const mesh = (kleur, alpha = 1, mat = 0) => ({ v: [], kleur, alpha, mat });
+    const drie = (M, a, b, c, na, nb = na, nc = na) => { M.v.push(...a, ...na, ...b, ...nb, ...c, ...nc); };
+    const vier = (M, a, b, c, d, na, nb = na, nc = na, nd = na) => { drie(M, a, b, c, na, nb, nc); drie(M, a, c, d, na, nc, nd); };
+    function buis(M, p, q, r, k = 10) {
+        const d = norm(min(q, p)), h = Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0], e = norm(kruis(d, h)), f = kruis(d, e);
+        const R = i => { const w = 2 * Math.PI * i / k, c = Math.cos(w), s = Math.sin(w); return [0, 1, 2].map(j => e[j] * c + f[j] * s); }, op = (x, n, s = r) => x.map((y, j) => y + n[j] * s);
+        for (let i = 0; i < k; i++) { const n = R(i), m = R(i + 1); vier(M, op(p, n), op(q, n), op(q, m), op(p, m), n, n, m, m); }
+    }
+    function kegel(M, p, q, r, k = 14) {
+        const d = norm(min(q, p)), h = Math.abs(d[1]) < .9 ? [0, 1, 0] : [1, 0, 0], e = norm(kruis(d, h)), f = kruis(d, e);
+        const R = i => { const w = 2 * Math.PI * i / k; return [0, 1, 2].map(j => e[j] * Math.cos(w) + f[j] * Math.sin(w)); };
+        for (let i = 0; i < k; i++) { const n = R(i), m = R(i + 1), a = p.map((y, j) => y + n[j] * r), b = p.map((y, j) => y + m[j] * r); drie(M, a, b, q, n, m, n); drie(M, a, b, p, d.map(x => -x)); }
+    }
+    const lijn = (M, pts, r) => { for (let i = 1; i < pts.length; i++) buis(M, pts[i - 1], pts[i], r, 8); };
+
+    // ---------- gegevens van één lichaam ----------
+    function lees(cfg) {
+        const m = /^([xy])(?:\s*=\s*(.+))?$/.exec(String(cfg.as || 'x').trim()), getal = s => { const v = Ex.waarde(Ex.ontleed(String(s), { vars: [] })); if (!Number.isFinite(v)) throw new LeesFout('Een grens of de as is geen getal.'); return v; };
+        // 'x' en 'y=c' = horizontale as; 'y' en 'x=c' = verticale as
+        const hor = m[2] === undefined ? m[1] === 'x' : m[1] === 'y', c = m[2] === undefined ? 0 : getal(m[2]), v = hor ? 'x' : 'y';
+        const fn = s => { const n = Ex.ontleed(String(s), { vars: [v] }); return t => Ex.waarde(n, { [v]: t }); };
+        const f = fn(cfg.f), g = fn(cfg.g === undefined || cfg.g === '' ? '0' : cfg.g), a = getal(cfg.a), b = getal(cfg.b);
+        if (!(b > a)) throw new LeesFout('De linkergrens moet kleiner zijn dan de rechtergrens.');
+        const e = (b - a) * 1e-7, veilig = h => t => { let y = h(t); if (!Number.isFinite(y)) y = h(t < (a + b) / 2 ? t + e : t - e); return y; };
+        const F = veilig(f), Gf = veilig(g);
+        const ts = Array.from({ length: N + 1 }, (_, i) => a + (b - a) * (1 - Math.cos(Math.PI * i / N)) / 2);
+        if (ts.some(t => !Number.isFinite(F(t)) || !Number.isFinite(Gf(t)) || Math.abs(F(t)) > 1e4)) throw new LeesFout('De functie is niet overal gedefinieerd tussen de grenzen.');
+        return { cfg, hor, c, v, a, b, ts, vorm: cfg.vorm, ro: t => F(t) - (cfg.vorm ? 0 : c), ri: t => Gf(t) - (cfg.vorm ? 0 : c), heeftG: cfg.g !== undefined && cfg.g !== '' && ts.some(t => Math.abs(Gf(t)) > 1e-9),
+            // eerst naar achter: zo ligt de opening vooraan en zie je de binnenkant
+            pt: hor ? (t, r, w) => [t, c + r * Math.cos(w), -r * Math.sin(w)] : (t, r, w) => [c + r * Math.cos(w), t, -r * Math.sin(w)],
+            nr: hor ? (nt, r, w) => [nt, r * Math.cos(w), -r * Math.sin(w)] : (nt, r, w) => [r * Math.cos(w), nt, -r * Math.sin(w)] };
+    }
+    // vlakke lijn pts = [[t, r], …] wentelen van hoek w0 tot w1
+    function wentel(M, L, pts, w0, w1, K = 72) {
+        const k = Math.max(1, Math.ceil(K * (w1 - w0) / (2 * Math.PI))), n = pts.length;
+        const nn = pts.map((p, i) => { const q = pts[Math.max(0, i - 1)], s = pts[Math.min(n - 1, i + 1)], dt = s[0] - q[0], dr = s[1] - q[1], l = Math.hypot(dt, dr) || 1; return [-dr / l, dt / l]; });
+        for (let j = 0; j < k; j++) {
+            const u = w0 + (w1 - w0) * j / k, z = w0 + (w1 - w0) * (j + 1) / k;
+            for (let i = 1; i < n; i++) { const [p, q] = [pts[i - 1], pts[i]], [a, b] = [nn[i - 1], nn[i]]; vier(M, L.pt(...p, u), L.pt(...q, u), L.pt(...q, z), L.pt(...p, z), L.nr(...a, u), L.nr(...b, u), L.nr(...b, z), L.nr(...a, z)); }
+        }
+    }
+    const doos = (M, L, t0, t1, r0, r1, K, zij = M) => { wentel(M, L, [[t0, r1], [t1, r1]], 0, 2 * Math.PI, K); if (Math.abs(r0) > 1e-9) wentel(M, L, [[t0, r0], [t1, r0]], 0, 2 * Math.PI, K); [t0, t1].forEach(t => wentel(zij, L, [[t, r0], [t, r1]], 0, 2 * Math.PI, K)); };
+    function gebied(M, L, w, ts = L.ts) {   // het gebied zelf, bij hoek w
+        const n = L.nr(0, 1, w + Math.PI / 2);
+        for (let i = 1; i < ts.length; i++) { const p = ts[i - 1], q = ts[i]; vier(M, L.pt(p, L.ri(p), w), L.pt(q, L.ri(q), w), L.pt(q, L.ro(q), w), L.pt(p, L.ro(p), w), n); }
+    }
+    // doorsnede loodrecht op de x-as: punten (y, z), met de zijde van lo tot hi in het grondvlak
+    function rand(vorm, lo, hi) {
+        const z = hi - lo, m = (lo + hi) / 2, r = z / 2;
+        if (vorm === 'vierkant') return [[lo, 0], [hi, 0], [hi, z], [lo, z]];
+        if (vorm === 'driehoek') return [[lo, 0], [hi, 0], [m, z * Math.sqrt(3) / 2]];
+        const k = 36, tot = vorm === 'cirkel' ? 2 * Math.PI : Math.PI;
+        return Array.from({ length: k + (vorm === 'cirkel' ? 0 : 1) }, (_, i) => [m - r * Math.cos(tot * i / k), r * Math.sin(tot * i / k)]);
+    }
+    const oppVorm = (vorm, z) => z * z * ({ vierkant: 1, driehoek: Math.sqrt(3) / 4, halvecirkel: Math.PI / 8, cirkel: Math.PI / 4 }[vorm]);
+    function deksel(M, L, t, s = 1) { const r = rand(L.vorm, L.ri(t), L.ro(t)), n = [s, 0, 0]; for (let i = 1; i < r.length - 1; i++) drie(M, [t, ...r[0]], [t, ...r[i]], [t, ...r[i + 1]], n); }
+    function mantel(M, L, ts, vast) {
+        for (let i = 1; i < ts.length; i++) {
+            const p = rand(L.vorm, L.ri(vast ?? ts[i - 1]), L.ro(vast ?? ts[i - 1])), q = rand(L.vorm, L.ri(vast ?? ts[i]), L.ro(vast ?? ts[i]));
+            for (let j = 0; j < p.length; j++) { const k = (j + 1) % p.length, A = [ts[i - 1], ...p[j]], B = [ts[i], ...q[j]], C = [ts[i], ...q[k]], E = [ts[i - 1], ...p[k]]; let n = kruis(min(C, A), min(E, B)); vier(M, A, B, C, E, norm(n)); }
+        }
+    }
+    const tot = (L, h) => simpson(h, L.a, L.b, 400);
+    const deelsom = (L, n) => { const d = (L.b - L.a) / n; let s = 0; for (let i = 0; i < n; i++) { const t = L.a + i * d; s += d * inh(L, t); } return s; };
+    const inh = (L, t) => (L.vorm ? oppVorm(L.vorm, L.ro(t) - L.ri(t)) : Math.PI * Math.abs(L.ro(t) ** 2 - L.ri(t) ** 2));
+
+    // de stand 'schijf': dikte, plaats en de namen die erbij horen (straal f(x), g(x), plaats x, dikte dx)
+    function schijf(L, st) {
+        const d = (L.b - L.a) / 45, t = Math.min(L.b - d, Math.max(L.a + d, st.t)), R = L.ro(t), r = L.ri(t), v = L.v, cfg = L.cfg, nl = q => String(+q.toFixed(2)).replace('.', ',').replace('-', '−');
+        const naam = (n, std, w) => {
+            if (std === 'g' && !L.heeftG) return nl(Math.abs(w));   // geen tweede kromme: vaste afstand van de as   // naam van een straal: afstand van de kromme tot de as
+            const k = !L.hor && !L.heeftG ? 'x' : `${n || std}(${v})`;
+            return n === '' ? nl(Math.abs(w)) : !L.c ? (w < 0 ? `|${k}|` : k) : w < 0 ? `${nl(L.c)} − ${k}` : `${k} ${L.c < 0 ? '+' : '−'} ${nl(Math.abs(L.c))}`;
+        };
+        return { d, t, R, r, buiten: Math.abs(R) >= Math.abs(r) ? R : r, nR: naam(cfg.naamF, 'f', R), nr: naam(cfg.naamG, 'g', r), hoog: (R - r) * ({ vierkant: 1, driehoek: Math.sqrt(3) / 2 }[L.vorm] || .5) };
+    }
+    function scene(L, st) {
+        const uit = [], M = (...a) => { const m = mesh(...a); uit.push(m); return m; }, { a, b, ts } = L, mat = L.maat, dik = mat * .0065;
+        if (st.stand === 'draai' && !L.vorm) {
+            const w = st.hoek * RAD, vol = st.hoek >= 359.5;
+            if (w > 0) {
+                wentel(M(KL.buiten), L, ts.map(t => [t, L.ro(t)]), 0, w);
+                if (L.heeftG || L.c) wentel(M(KL.binnen), L, ts.map(t => [t, L.ri(t)]), 0, w);
+                const e = M(KL.buiten2); [a, b].forEach(t => wentel(e, L, [[t, L.ri(t)], [t, L.ro(t)]], 0, w));
+            }
+            if (!vol) { gebied(M(KL.snede, 1, 1), L, 0); if (w > 0) gebied(M(KL.snede, 1, 1), L, w); }
+        } else if (st.stand === 'draai') {
+            const e = a + (b - a) * Math.max(.002, st.hoek / 360), T = ts.filter(t => t < e - 1e-9).concat(e);
+            mantel(M(KL.buiten), L, T); deksel(M(KL.buiten2), L, a, -1); deksel(M(KL.snede, 1, 1), L, e);
+        } else if (st.stand === 'schijf') {
+            const { d, t, buiten, hoog } = schijf(L, st), K = M(KL.snede, 1, .5), gr = M(KL.dx, 1, 1);
+            if (L.vorm) {
+                const lo = L.ri(t), hi = L.ro(t), m = (lo + hi) / 2, F = M(KL.f, 1, 1), e = mat * .07;
+                [t - d * 1.2, t + d * 1.2].forEach(q => buis(F, [q, lo, 0], [q, hi, 0], dik * 1.1));
+                [t - d, t + d].forEach(q => buis(gr, [q, m, hoog], [q, m, hoog + e], dik * .8)); buis(gr, [t - d, m, hoog + e * .65], [t + d, m, hoog + e * .65], dik * .8);
+                mantel(K, L, [t - d, t + d], t); [[t - d, -1], [t + d, 1]].forEach(([q, s]) => { const r = rand(L.vorm, L.ri(t), L.ro(t)); for (let i = 1; i < r.length - 1; i++) drie(K, [q, ...r[0]], [q, ...r[i]], [q, ...r[i + 1]], [s, 0, 0]); }); }
+            else {
+                doos(K, L, t - d, t + d, L.ri(t), L.ro(t), 96);
+                const F = M(KL.f, 1, 1), Gs = M(KL.g, 1, 1);
+                [t - d * 1.2, t + d * 1.2].forEach(q => { buis(F, L.pt(q, 0, 0), L.pt(q, L.ro(t), 0), dik * 1.1); if (Math.abs(L.ri(t)) > 1e-6) buis(Gs, L.pt(q, 0, -Math.PI / 2), L.pt(q, L.ri(t), -Math.PI / 2), dik * 1.1); });
+                // dikte dx (dy): twee streepjes aan de rand tegenover de kromme
+                const s = Math.sign(buiten) || 1; [t - d, t + d].forEach(q => buis(gr, L.pt(q, buiten, Math.PI), L.pt(q, buiten + s * mat * .07, Math.PI), dik * .8)); buis(gr, L.pt(t - d, buiten + s * mat * .045, Math.PI), L.pt(t + d, buiten + s * mat * .045, Math.PI), dik * .8);
+            }
+            const h = M([.42, .7, 1], .2); h.na = true;
+            if (L.vorm) { mantel(h, L, ts); deksel(h, L, a); deksel(h, L, b); }
+            else { wentel(h, L, ts.map(q => [q, L.ro(q)]), 0, 2 * Math.PI); if (L.heeftG || L.c) { const i = M([.2, .8, .62], .26); i.na = true; wentel(i, L, ts.map(q => [q, L.ri(q)]), 0, 2 * Math.PI); } [a, b].forEach(q => wentel(h, L, [[q, L.ri(q)], [q, L.ro(q)]], 0, 2 * Math.PI)); }
+        } else {
+            const A = M(KL.buiten), B = M(KL.buiten2), d = (b - a) / st.n;
+            for (let i = 0; i < st.n; i++) {
+                const t = a + i * d, m = i % 2 ? B : A;
+                if (Math.abs(L.ro(t) - L.ri(t)) < 1e-6) continue;
+                if (L.vorm) { mantel(m, L, [t, t + d], t); const r = rand(L.vorm, L.ri(t), L.ro(t)); [t, t + d].forEach((q, s) => { for (let j = 1; j < r.length - 1; j++) drie(m, [q, ...r[0]], [q, ...r[j]], [q, ...r[j + 1]], [s ? 1 : -1, 0, 0]); }); }
+                else doos(m, L, t, t + d, L.ri(t), L.ro(t), st.n > 20 ? 48 : 72);
+            }
+        }
+        // krommen in het xy-vlak
+        const krom = (h, k) => lijn(M(k, 1, 1), ts.filter((_, i) => i % 2 === 0).map(t => (L.hor || L.vorm ? [t, h(t) + (L.vorm ? 0 : L.c), 0] : [h(t) + L.c, t, 0])), dik * 1.35);
+        krom(L.ro, KL.f); if (L.heeftG) krom(L.ri, KL.g);
+        // assen
+        const D = L.doos, x = M(KL.as, 1, 1), pijl = mat * .045;
+        const asLijn = (m, p, q) => { const r = norm(min(q, p)); buis(m, p, q, dik * .8); kegel(m, q, q.map((y, j) => y + r[j] * pijl), pijl * .36); };
+        asLijn(x, [D[0][0], 0, 0], [D[1][0], 0, 0]); asLijn(x, [0, D[0][1], 0], [0, D[1][1], 0]);
+        // streepjes op de as bij de grenzen (en bij x in de stand 'schijf')
+        const streep = (m, t, z = mat * .022) => buis(m, L.hor || L.vorm ? [t, -z, 0] : [-z, t, 0], L.hor || L.vorm ? [t, z, 0] : [z, t, 0], dik * .9);
+        [a, b].forEach(t => { if (Math.abs(t) > 1e-9) streep(x, t); });
+        if (!L.vorm) {   // de as waarrond je wentelt: paars, gestreept als het geen coördinaatas is
+            const w = M(KL.wentel, 1, 1), p = L.hor ? [D[0][0], L.c, 0] : [L.c, D[0][1], 0], q = L.hor ? [D[1][0], L.c, 0] : [L.c, D[1][1], 0], k = L.c ? 23 : 1;
+            for (let i = 0; i < k; i += 2) buis(w, p.map((y, j) => y + (q[j] - y) * i / k), p.map((y, j) => y + (q[j] - y) * (i + 1) / k), dik * 1.25);
+        }
+        return uit;
+    }
+    function maten(L) {
+        const lo = [0, 0, 0], hi = [0, 0, 0], neem = p => p.forEach((v, i) => { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); });
+        L.ts.forEach(t => (L.vorm ? rand(L.vorm, L.ri(t), L.ro(t)).forEach(q => neem([t, ...q])) : [L.ro(t), L.ri(t)].forEach(r => [0, 1, 2, 3].forEach(k => neem(L.pt(t, r, k * Math.PI / 2))))));
+        const m = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), e = m * .1;
+        L.maat = m; L.doos = [[lo[0] - e, lo[1] - e], [hi[0] + e, hi[1] + e]];
+        L.midden = lo.map((v, i) => (v + hi[i]) / 2);
+        L.straal = Math.hypot(...lo.map((v, i) => hi[i] - v)) / 2 + e * .55;
+    }
+    const draaiing = (gier, stamp) => { const c = Math.cos(gier), s = Math.sin(gier), k = Math.cos(stamp), z = Math.sin(stamp); return [[c, 0, s], [z * s, k, -z * c], [-k * s, z, k * c]]; };
+
+    // ---------- één applet ----------
+    const kort = v => (Math.abs(v - Math.round(v)) < 1e-9 ? '= ' + Math.round(v) : '\\approx ' + v.toFixed(2).replace('.', '{,}')), gt = v => String(+v.toFixed(2)).replace('.', '{,}');
+    const NN = [1, 2, 4, 8, 16, 32, 64];
+    function maak(el, cfg) {
+        el.dataset.aan = '1';
+        let L; try { L = lees(cfg); } catch (e) { el.innerHTML = `<div class="feedback info"><span class="ico">🔍</span><div>${esc(e.message)}</div></div>`; return; }
+        maten(L);
+        const knoppen = cfg.knoppen || ['draai', 'schijf', 'cil'], st = { stand: cfg.stand || knoppen[0], hoek: cfg.hoek ?? (L.vorm ? 360 : 270), n: cfg.n || 4, t: cfg.t ?? L.a + (L.b - L.a) * .6 };
+        const NAAM = L.vorm ? { draai: 'Opbouwen', schijf: 'Doorsnede', cil: 'Plakjes' } : { draai: 'Wentelen', schijf: 'Schijf', cil: 'Cilinders' };
+        let gier = cfg.gier ?? (L.hor ? -.62 : -.5), stamp = cfg.stamp ?? .34, M = null, speelt = 0;
+        el.innerHTML = `${cfg.mini || knoppen.length < 2 ? '' : `<div class="om3d-balk">${knoppen.map(k => `<button type="button" class="om3d-k" data-s="${k}">${NAAM[k]}</button>`).join('')}<span class="om3d-vul"></span><button type="button" class="om3d-i" data-s="terug" title="Beginstand" aria-label="Beginstand">⟲</button><button type="button" class="om3d-i" data-s="groot" title="Volledig scherm" aria-label="Volledig scherm">⛶</button></div>`}
+            <canvas class="om3d-cv" role="img" aria-label="${L.vorm ? 'lichaam met gekende doorsnede' : 'omwentelingslichaam'}, versleep om te draaien"></canvas>
+            ${cfg.mini ? '' : '<div class="om3d-schuif" data-html2canvas-ignore><button type="button" class="om3d-i" data-s="speel" aria-label="Afspelen">▶</button><input type="range"><output></output></div><div class="om3d-uit"></div>'}`;
+        const pdf = !!el.closest('.pdf-bron');
+        const cv = el.querySelector('canvas'), schuif = el.querySelector('.om3d-schuif input'), uitv = el.querySelector('output'), tekst = el.querySelector('.om3d-uit');
+        const zetSchuif = () => {
+            if (!schuif) return;
+            const [lo, hi, stap, v] = st.stand === 'draai' ? [0, 360, 1, st.hoek] : st.stand === 'schijf' ? [L.a, L.b, (L.b - L.a) / 200, st.t] : [0, NN.length - 1, 1, Math.max(0, NN.indexOf(st.n))];
+            schuif.min = lo; schuif.max = hi; schuif.step = stap; schuif.value = v; schuif.setAttribute('aria-label', NAAM[st.stand]);
+            el.querySelectorAll('.om3d-k').forEach(b => b.classList.toggle('aan', b.dataset.s === st.stand));
+        };
+        const schrijf = () => {
+            if (!tekst) return;
+            const v = L.v, t = st.t, R = Math.abs(L.ro(t)), r = Math.abs(L.ri(t)), V = tot(L, q => inh(L, q));
+            uitv.innerHTML = st.stand === 'draai' ? (L.vorm ? '' : st.hoek + '°') : st.stand === 'schijf' ? kt(`${v} = ${gt(t)}`) : kt(`n = ${st.n}`);
+            if (cfg.uit === false) { tekst.hidden = true; return; }
+            tekst.innerHTML = wis(st.stand === 'draai' ? (L.vorm ? `De ${{ vierkant: 'doorsnede is een vierkant', driehoek: 'doorsnede is een gelijkzijdige driehoek', halvecirkel: 'doorsnede is een halve cirkel', cirkel: 'doorsnede is een cirkel' }[L.vorm]}, loodrecht op de $x$-as.` : `Het <b class="om3d-or">oranje gebied</b> wentelt om de <b class="om3d-pa">paarse as</b>.`)
+                : st.stand === 'schijf' ? (L.vorm ? `Zijde $z ${kort(L.ro(t) - L.ri(t))}$, dus $S(${v}) ${kort(inh(L, t))}$`.replace('Zijde $z', /cirkel/.test(L.vorm) ? 'Middellijn $d' : 'Zijde $z') : r < 1e-6 ? `De schijf heeft straal $${L.c || cfg.naamF === '' || L.ro(t) < 0 ? 'r' : L.hor ? `${cfg.naamF || 'f'}(${gt(t)})` : 'x'} ${kort(R)}$ en oppervlakte $\\pi r^2 ${kort(Math.PI * R * R)}$.` : `Ring met buitenstraal $R ${kort(Math.max(R, r))}$ en binnenstraal $r ${kort(Math.min(R, r))}$: $\\pi R^2 - \\pi r^2 ${kort(inh(L, t))}$`)
+                    : `Som van $${st.n}$ ${L.vorm ? 'plakjes' : st.n === 1 ? 'cilinder' : 'cilinders'} ${kort(deelsom(L, st.n)).replace(/^(\\approx|=)/, '$$$1')}$. <span style="white-space:nowrap">Inhoud van het lichaam: $V ${kort(V)}$</span>`);
+        };
+        const teken = () => {
+            const g = start(), B = Math.max(60, cv.clientWidth), H = Math.max(60, cv.clientHeight), dpr = pdf ? 2.5 : Math.min(2.5, window.devicePixelRatio || 1), W = Math.round(B * dpr), Hh = Math.round(H * dpr);
+            if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; }
+            const x = cv.getContext('2d'), v = x.createLinearGradient(0, 0, 0, Hh); v.addColorStop(0, '#f8fbff'); v.addColorStop(1, '#e6eef8'); x.fillStyle = v; x.fillRect(0, 0, W, Hh);
+            if (g.mis) { x.fillStyle = '#334155'; x.font = `${14 * dpr}px sans-serif`; x.fillText('3D werkt niet in deze browser.', 12 * dpr, 28 * dpr); return; }
+            if (!M) M = scene(L, st).map(m => ({ ...m, v: new Float32Array(m.v) }));
+            const { gl, u } = g; if (g.cv.width < W || g.cv.height < Hh) { g.cv.width = Math.max(W, g.cv.width); g.cv.height = Math.max(Hh, g.cv.height); }
+            const R = draaiing(gier, stamp), s = 1.02 * Math.min(W, Hh * 1.12) / 2 / L.straal, sx = 2 * s / W, sy = 2 * s / Hh, d = .22 / L.straal;
+            gl.viewport(0, 0, W, Hh); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+            gl.uniformMatrix3fv(u.R, false, [0, 1, 2].flatMap(k => R.map(rij => rij[k]))); gl.uniform3fv(u.m, L.midden); gl.uniform2f(u.s, sx, sy); gl.uniform1f(u.d, d);
+            const doe = m => { gl.uniform4f(u.k, ...m.kleur, m.alpha); gl.uniform1f(u.mat, m.mat); gl.bufferData(gl.ARRAY_BUFFER, m.v, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, m.v.length / 6); };
+            gl.disable(gl.BLEND); gl.depthMask(true); M.filter(m => !m.na).forEach(doe);
+            gl.enable(gl.BLEND); gl.depthMask(false); M.filter(m => m.na).forEach(doe); gl.depthMask(true);
+            x.drawImage(g.cv, 0, g.cv.height - Hh, W, Hh, 0, 0, W, Hh);
+            // namen
+            const P = p => { const q = min(p, L.midden), z = R.map(rij => rij[0] * q[0] + rij[1] * q[1] + rij[2] * q[2]), w = 1 - z[2] * d; return [W / 2 + z[0] * s / w, Hh / 2 - z[1] * s / w]; };
+            const T = (p, t, kl, dx = 0, dy = 0, gr0 = 15) => { const [X, Y] = P(p), gr = gr0 * Math.min(1.9, Math.max(1, Math.min(B, H) / 420)); const font = r => { x.font = `${r ? '' : 'italic '}700 ${gr * dpr}px "Times New Roman", serif`; }; x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineWidth = 3.5 * dpr; x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,255,255,.9)'; const a = Math.min(W - 9 * dpr, Math.max(9 * dpr, X + dx * dpr)), b = Math.min(Hh - 9 * dpr, Math.max(9 * dpr, Y + dy * dpr)); // cijfers, haakjes, ln en de d van dx rechtop, letters schuin
+                const st_ = (t.match(/ln|d(?=[xy])|[0-9,|()+−=\s]+|./g) || []).map(z => { const r = /^(ln|d|[0-9,|()+−=\s]+)$/.test(z) && z !== 'd' || (z === 'd' && t.length > 1); font(r); return [z, r, x.measureText(z).width]; }), br = st_.reduce((q, z) => q + z[2], 0); let l = Math.max(3 * dpr, Math.min(W - 3 * dpr - br, a - br / 2));
+                const l0 = l; st_.forEach(([z, r, w]) => { font(r); x.strokeText(z, l, b); l += w; }); l = l0; x.fillStyle = kl; st_.forEach(([z, r, w]) => { font(r); x.fillText(z, l, b); l += w; }); };
+            const D = L.doos, k = L.maat * .06, op = (t, h) => (L.hor || L.vorm ? [t, h(t) + (L.vorm ? 0 : L.c), 0] : [h(t) + L.c, t, 0]), q = L.b - (L.b - L.a) * .12;
+            T([D[1][0] + k, 0, 0], 'x', '#334155', 6, 8); T([0, D[1][1] + k, 0], 'y', '#334155', 10, -2);
+            if (cfg.naamF !== '') T(op(q, L.ro), cfg.naamF || 'f', '#1e3a8a', L.hor ? 0 : 13, L.hor ? -13 : 0, 17);
+            if (L.heeftG && cfg.naamG !== '') T(op(q, L.ri), cfg.naamG || 'g', '#92400e', L.hor ? 0 : -11, L.hor ? 13 : 0, 17);
+            const S = st.stand === 'schijf' ? schijf(L, st) : null, g0 = cfg.mini ? 13 : 15;
+            if (S && L.vorm) {
+                const m = (S.r + S.R) / 2;
+                T([S.t, m, 0], /cirkel/.test(L.vorm) ? 'd' : 'z', '#1e3a8a', 11, 0, g0 + 1); T([S.t, m, S.hoog + L.maat * .07], 'dx', '#15803d', -11, 6, g0); T([S.t, 0, 0], 'x', '#c2410c', 0, 13, g0);
+            } else if (S) {
+                const s = Math.sign(S.buiten) || 1, hr = L.hor, m = Math.abs(S.r) > 1e-6 && S.r * S.R > 0 && Math.abs(S.r) < Math.abs(S.R) ? (S.r + S.R) / 2 : S.R * .55;
+                T(L.pt(S.t, m, 0), S.nR, '#1e3a8a', hr ? 9 + 4 * S.nR.length : 0, hr ? 0 : -13, g0 + 1);
+                if (Math.abs(S.r) > 1e-6) T(L.pt(S.t, S.r * .6, -Math.PI / 2), S.nr, '#92400e', hr ? -8 - 4 * S.nr.length : 0, hr ? 4 : 14, g0);
+                T(L.pt(S.t, S.buiten + s * L.maat * .07, Math.PI), 'd' + L.v, '#15803d', hr ? 0 : -14, hr ? 11 : 0, g0);
+                T(hr ? [S.t, 0, 0] : [0, S.t, 0], L.v, '#c2410c', hr ? 0 : -12, hr ? 13 : 2, g0);
+            }
+            if (!cfg.mini) [[L.a, cfg.a, cfg.labA], [L.b, cfg.b, cfg.labB]].forEach(([t, txt, lab]) => { if (Math.abs(t) > 1e-9 && !(S && Math.abs(S.t - t) < (L.b - L.a) * .13)) T(L.hor || L.vorm ? [t, 0, 0] : [0, t, 0], lab ? lab : /^ln\(\d+\)$/.test(txt) ? txt.replace(/\((\d+)\)/, ' $1') : String(+t.toFixed(2)).replace('.', ',').replace('-', '−'), '#334155', L.hor ? 0 : -13, L.hor ? 13 : 0, 13); });
+            if (L.c) T(L.hor ? [D[0][0], L.c, 0] : [L.c, D[1][1], 0], `${L.hor ? 'y' : 'x'} = ${String(+L.c.toFixed(2)).replace('.', ',').replace('-', '−')}`, '#6d28d9', L.hor ? -18 : 0, L.hor ? 8 : -10, 14);
+        };
+        let wacht = 0; const vraag = nieuw => { if (nieuw) M = null; if (!wacht) wacht = requestAnimationFrame(() => { wacht = 0; if (cv.isConnected) teken(); }); };
+        const alles = () => { zetSchuif(); schrijf(); vraag(true); }, stop = () => { cancelAnimationFrame(speelt); speelt = 0; const b = el.querySelector('[data-s="speel"]'); if (b) b.textContent = '▶'; };
+        const speel = () => {
+            if (speelt) { stop(); return; }
+            el.querySelector('[data-s="speel"]').textContent = '⏸';
+            const t0 = performance.now(), duur = st.stand === 'cil' ? 5600 : 4200, vorig = {};
+            const stap = nu => {
+                if (!cv.isConnected) return; const p = Math.min(1, Math.max(0, (nu - t0) / duur));
+                if (st.stand === 'draai') st.hoek = Math.round(360 * p); else if (st.stand === 'schijf') st.t = L.a + (L.b - L.a) * p; else st.n = NN[Math.min(NN.length - 1, Math.floor(p * NN.length))];
+                const s = `${st.hoek} ${st.t} ${st.n}`; if (s !== vorig.s) { vorig.s = s; zetSchuif(); schrijf(); M = null; teken(); }
+                if (p < 1) speelt = requestAnimationFrame(stap); else stop();
+            };
+            speelt = requestAnimationFrame(stap);
+        };
+        // volledig scherm: het vak vult het venster (werkt overal, ook op een iPhone); waar het kan, gaat de browser zelf ook naar volledig scherm
+        const toets = e => { if (e.key === 'Escape') groot(false); }, uitScherm = () => { if (!document.fullscreenElement) groot(false); };
+        function groot(aan) {
+            el.classList.toggle('om3d-groot', aan); document.documentElement.classList.toggle('om3d-vast', aan);
+            const k = el.querySelector('[data-s="groot"]'); k.textContent = aan ? '✕' : '⛶'; k.title = aan ? 'Sluiten' : 'Volledig scherm'; k.setAttribute('aria-label', k.title);
+            if (aan) { document.addEventListener('keydown', toets); document.addEventListener('fullscreenchange', uitScherm); if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); }
+            else { document.removeEventListener('keydown', toets); document.removeEventListener('fullscreenchange', uitScherm); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+            vraag();
+        }
+        el.addEventListener('click', e => {
+            const b = e.target.closest('[data-s]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const s = b.dataset.s;
+            if (s === 'speel') speel();
+            else if (s === 'groot') groot(!el.classList.contains('om3d-groot'));
+            else if (s === 'terug') { gier = cfg.gier ?? (L.hor ? -.62 : -.5); stamp = cfg.stamp ?? .34; vraag(); }
+            else { stop(); st.stand = s; alles(); }
+        });
+        if (schuif) schuif.addEventListener('input', e => { e.stopPropagation(); stop(); const v = +schuif.value; if (st.stand === 'draai') st.hoek = v; else if (st.stand === 'schijf') st.t = v; else st.n = NN[v]; schrijf(); vraag(true); });
+        // draaien: slepen met muis of vinger (verticaal vegen op een gsm blijft de pagina schuiven)
+        let vast = null;
+        cv.addEventListener('pointerdown', e => { vast = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (q) { /* */ } });
+        cv.addEventListener('pointermove', e => { if (!vast) return; gier += (e.clientX - vast[0]) * .009; stamp = Math.max(-1.5, Math.min(1.5, stamp + (e.clientY - vast[1]) * .009)); vast = [e.clientX, e.clientY]; vraag(); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, () => { vast = null; }));
+        if (window.ResizeObserver) new ResizeObserver(() => vraag()).observe(cv);
+        zetSchuif(); schrijf(); teken();
+        if (pdf) {   // in het pdf-rapport: een vaste prent, geen knoppen (een gekopieerd canvas is leeg)
+            const im = new Image(); im.className = 'om3d-cv'; im.style.width = cv.clientWidth + 'px'; im.src = cv.toDataURL('image/jpeg', .92); cv.replaceWith(im);
+            el.querySelectorAll('.om3d-balk, .om3d-schuif').forEach(x => x.remove());
+        }
+    }
+
+    // ---------- zelf functies kiezen ----------
+    const VB = [['√x om de x-as', { as: 'x', f: 'sqrt(x)', a: '0', b: '4' }], ['tussen 2 krommen', { as: 'x', f: 'x + 1', g: 'x^2/2', a: '0', b: '2' }], ['om y = −1', { as: 'y=-1', f: 'x^2/4 + 1', a: '0', b: '3' }], ['om de y-as', { as: 'y', f: 'sqrt(y)', a: '0', b: '4' }], ['bol', { as: 'x', f: 'sqrt(9 - x^2)', a: '-3', b: '3' }], ['torus', { as: 'x', f: '3 + sqrt(1 - x^2)', g: '3 - sqrt(1 - x^2)', a: '-1', b: '1' }]];
+    function atelier(el) {
+        el.dataset.aan = '1';
+        const vak = (k, l, b = '') => `<label class="om3d-veld ${b}"><span data-l="${k}">${l}</span><input data-v="${k}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
+        el.innerHTML = `<div class="om3d-vb">${VB.map(([t], i) => `<button type="button" data-vb="${i}">${esc(t)}</button>`).join('')}</div>
+            <div class="om3d-form"><label class="om3d-veld"><span>as</span><select data-v="as"><option value="x">x-as</option><option value="y">y-as</option><option value="y=">y = c</option><option value="x=">x = c</option></select></label>${vak('c', 'c =', 'kort')}${vak('f', 'f(x) =', 'lang')}${vak('g', 'g(x) =', 'lang')}${vak('a', 'van', 'kort')}${vak('b', 'tot', 'kort')}<button type="button" class="knop knop-blauw knop-klein" data-toon>Toon</button></div><div data-plek></div>`;
+        const q = k => el.querySelector(`[data-v="${k}"]`), plek = el.querySelector('[data-plek]');
+        const labels = () => { const v = /^(y|x=)$/.test(q('as').value) ? 'y' : 'x'; el.querySelector('[data-l="f"]').textContent = v === 'x' ? 'f(x) =' : 'x = f(y) ='; el.querySelector('[data-l="g"]').textContent = v === 'x' ? 'g(x) =' : 'x = g(y) ='; q('c').parentElement.hidden = !/=/.test(q('as').value); };
+        const toon = () => { const as = q('as').value, d = document.createElement('div'); d.className = 'om3d'; plek.replaceChildren(d); maak(d, { as: /=/.test(as) ? as + (q('c').value.trim() || '0') : as, f: q('f').value, g: q('g').value.trim() || undefined, a: q('a').value, b: q('b').value }); };
+        const zet = c => { const [, n, w] = /^(.=?)(.*)$/.exec(c.as); q('as').value = n; q('c').value = w; ['f', 'g', 'a', 'b'].forEach(k => { q(k).value = c[k] ?? ''; }); labels(); toon(); };
+        q('as').addEventListener('change', labels);
+        el.addEventListener('click', e => { const b = e.target.closest('[data-vb]'); if (b) zet(VB[+b.dataset.vb][1]); if (e.target.closest('[data-toon]')) toon(); });
+        el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); toon(); } });
+        zet(VB[1][1]);
+    }
+    const STIJL = `.om3d { width: 100%; max-width: 620px; min-width: 0; } .om3d-cv { display: block; width: 100%; height: 340px; border-radius: 12px; border: 1px solid #cbd5e1; cursor: grab; touch-action: pan-y; } .om3d-cv:active { cursor: grabbing; }
+        .om3d-mini .om3d-cv { height: 220px; } .pdf-bron .om3d, .pdf-pagina .om3d { max-width: 400px; } .pdf-bron .om3d-cv, .pdf-pagina .om3d-cv { height: 230px; } .om3d-balk { display: flex; gap: 6px; margin-bottom: 6px; } .om3d-vul { flex: 1; }
+        .om3d-k, .om3d-i, .om3d-vb button { border: 1px solid #cbd5e1; background: #fff; color: #1e293b; border-radius: 9px; padding: 6px 12px; font-weight: 700; font-size: .9rem; cursor: pointer; } .om3d-i { padding: 6px 10px; } .om3d-k.aan { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+        .om3d-schuif { display: grid; grid-template-columns: auto 1fr 74px; gap: 10px; align-items: center; margin-top: 8px; } .om3d-schuif input { width: 100%; min-width: 0; height: 28px; accent-color: #1e3a8a; } .om3d-schuif output { text-align: right; white-space: nowrap; }
+        .om3d-uit { min-height: 1.9em; margin-top: 4px; } .om3d-or { color: #c2410c; } .om3d-pa { color: #6d28d9; }
+        .om3d-vast { overflow: hidden; } .om3d-groot { position: fixed; inset: 0; z-index: 9990; width: auto; max-width: none; background: #fff; padding: 16px 20px; display: flex; flex-direction: column; font-size: 1.3rem; } .om3d-groot .om3d-cv { flex: 1; height: auto; min-height: 0; }
+        .om3d-vb { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; } .om3d-vb button { font-weight: 600; font-size: .85rem; padding: 5px 10px; } .om3d-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+        .om3d-veld { display: flex; align-items: center; gap: 6px; font-weight: 600; } .om3d-veld[hidden] { display: none; } .om3d-veld input, .om3d-veld select { border: 1px solid #94a3b8; border-radius: 8px; padding: 6px 8px; font: inherit; width: 150px; min-width: 0; } .om3d-veld select { width: auto; } .om3d-veld.kort input { width: 58px; }
+        @media (max-width: 680px) { .om3d-cv { height: 270px; } .om3d-mini .om3d-cv { height: 200px; } .om3d-k { padding: 6px 9px; } .om3d-balk { position: relative; } .om3d-balk .om3d-i { position: absolute; top: calc(100% + 13px); right: 7px; z-index: 2; background: rgba(255,255,255,.85); } .om3d-balk .om3d-i[data-s="terug"] { right: 48px; } .om3d-veld.lang { width: 100%; } .om3d-veld.lang input { flex: 1; } }`;
+    const zoek = w => { if (w.nodeType !== 1) return; [w, ...w.querySelectorAll('[data-om3d], [data-atelier]')].forEach(e => { if (e.dataset.aan || !e.isConnected) return; if (e.dataset.om3d) maak(e, JSON.parse(e.dataset.om3d)); else if ('atelier' in e.dataset) atelier(e); }); };
+    const s = document.createElement('style'); s.textContent = STIJL; document.head.appendChild(s);
+    new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(zoek))).observe(document.body, { childList: true, subtree: true });
+    return { lees, maak, inhoud: cfg => { const L = lees(cfg); return tot(L, t => inh(L, t)); }, som: (cfg, n) => deelsom(lees(cfg), n) };
+})();
+
+// ########## inhoud_inh.js ##########
+// ===================== INH: INHOUD VAN OMWENTELINGSLICHAMEN, ENKEL ROND DE X-AS (examen) =====================
+// 3D-figuur: lichaam3D uit app-motor/omwenteling.js. Niet voor 6doSW: y-as, y = c, gebied tussen twee krommen (ring).
+RG.vx = L`V = \pi \int_a^b \left(f(x)\right)^2\mathrm{d}x`;
+const maalV = (p, q) => { const u = Array.from({ length: p.length + q.length - 1 }, () => F(0)); p.forEach((a, i) => q.forEach((b, j) => { u[i + j] = u[i + j].plus(Fr.of(a).maal(b)); })); return u; };   // product van veeltermen
+const kwV = c => maalV(c, c), kwT = f => `(${f})^2`;
+const ihIntro = (f, a, b) => `Het gebied tussen de grafiek van $f(x) = ${tx(f)}$ en de $x$-as op $\\left[${tx(String(a))}, ${tx(String(b))}\\right]$ wentelt om de $x$-as.`;
+const lich = (f, a, b, o = {}) => '>' + lichaam3D({ as: 'x', f, a: String(a), b: String(b), knoppen: ['draai', 'schijf', 'cil'], ...o });
+const ihFig = (f, a, b, o = {}) => { const n = fnVan(f), A = leesGetal(String(a), false).v, B = leesGetal(String(b), false).v, top = Math.max(...Array.from({ length: 21 }, (_, i) => n(A + (B - A) * i / 20))), d = B - A, l = o.links === undefined ? A - .08 * d : o.links; return grafiek({ x: [Math.min(0, A) - .14 * d, B + .16 * d], y: [-.16 * top, top * 1.2], hoog: 230, krommen: [{ f, a: l, b: o.rechts === undefined ? B + .08 * d : o.rechts, naam: 'f', ...(n(B) < .1 * top ? { naamX: A + .8 * d } : {}) }], vlak: [{ f, a: A, b: B }], lijnen: [A, B].filter(x => n(x) > .02 * top).map(x => ({ van: [x, 0], naar: [x, n(x)] })), tekst: /ln/.test(String(b)) ? [{ op: [B + .08 * d, n(B) * .45], t: String(b).replace(/[()]/g, ' ').trim().replace(/^ln +/, 'ln ') }] : [], titel: 'gebied dat wentelt', ...(o.fig || {}) }); };
+// q = { f, s: (f(x))² uitgewerkt, c?: coëfficiënten van s, G: primitieve van s, a, b, w: ∫s (breuk), pre?: stappen, tip? }
+const polyQ = (f, c, a, b, o = {}) => ({ f, c, s: P.t(c), G: P.t(P.prim(c)), a, b, w: P.bep(c, a, b), ...o });
+const ihV = q => maalPi(q.w);
+const ihInts = q => [{ f: q.s, a: String(q.a), b: String(q.b), w: q.w.txt() }];
+const piI = (q, f = q.s) => `\\pi ${intT(q.a, q.b, f)}`;
+const ihFout = q => { const f = [{ w: q.w.txt(), msg: 'Je vergat te vermenigvuldigen met $\\pi$.', soort: 'ihpi' }], n = fnVan(q.f), A = leesGetal(String(q.a), false).v, B = leesGetal(String(q.b), false).v, N = 2000, h = (B - A) / N; let s = 0; for (let i = 0; i <= N; i++) s += n(Math.min(B, Math.max(A, A + i * h))) * (i === 0 || i === N ? 1 : i % 2 ? 4 : 2); const g = Math.PI * s * h / 3; if (Number.isFinite(g) && Math.abs(g - Math.PI * q.w.v) > 1e-3) f.push({ w: g, msg: 'Je vergat het kwadraat. De straal van elke schijf is $f(x)$, dus de oppervlakte is $\\pi\\left(f(x)\\right)^2$.', soort: 'ihkwadraat' }); return f.filter(x => Math.abs((typeof x.w === 'number' ? x.w : leesGetal(x.w, false).v) - Math.PI * q.w.v) > 1e-6); };
+const ihGetal = (q, p = 2, vraag = 'Bereken de inhoud exact.', o = {}) => D.getal(vraag, ihV(q), { label: 'V =', punten: p, soort: 'ihgetal', fouten: ihFout(q), ...o });
+const ihKwad = q => D.uitdr('Werk eerst het kwadraat van $f(x)$ uit.', '\\left(f(x)\\right)^2 =', q.s, { dom: q.dom || [leesGetal(String(q.a), false).v + .1, leesGetal(String(q.b), false).v], punten: .5, soort: 'ihuitwerk', fouten: q.kwF || [] });
+const ihInt = (q, p = 1) => { const A = leesGetal(String(q.a), false).v, B = leesGetal(String(q.b), false).v, m = (B - A) * .06, d = D.integraal('Schrijf de inhoud als een integraal. Zet $\\pi$ hier mee achter het integraalteken.', q.a, q.b, `pi*(${q.s})`, q.dom || [A + m, B - m], { label: 'V =', punten: p, soort: 'integrand', fouten: [{ w: q.s, msg: 'De factor $\\pi$ ontbreekt: elke schijf is een cirkel met oppervlakte $\\pi r^2$.', soort: 'ihpi' }, { w: `pi*(${q.f})`, msg: 'Je vergat het kwadraat: de straal is $f(x)$, dus de oppervlakte is $\\pi\\left(f(x)\\right)^2$.', soort: 'ihkwadraat' }] }); d.juistTex = `V = \\displaystyle ${piI(q)}`; return d; };
+const ihVul = q => { const v = x => (q.c ? tx(P.vul(P.prim(q.c), x)) : vulX(q.G, String(x))); return String(q.a) === '0' ? `$= \\pi\\left(${v(q.b)} - 0\\right)$` : `$= \\pi\\left(\\left(${v(q.b)}\\right) - \\left(${v(q.a)}\\right)\\right)$`; };
+const ihSlot = q => [`$= \\pi ${vakT(q.G, q.a, q.b)}$`, ...(q.vul === false ? [] : [ihVul(q)]), `!$V = ${tx(ihV(q))}$${q.eenheid ? ' ' + q.eenheid : ''}`];
+const ihUit = q => [`$V = ${RG.vx.slice(4)}$`, `$= ${piI(q, kwT(q.f))}$`, ...(q.pre || []), ...(tx(q.s) === tx(kwT(q.f)) ? [] : [`$= ${piI(q)}$`]), ...ihSlot(q), lich(q.f, q.a, q.b)];
+const ihTips = q => [REG('Elke schijf loodrecht op de $x$-as is een cirkel met straal $f(x)$.', 'vx'), q.tip || 'Werk eerst het kwadraat uit. Integreer dan term per term.', 'Zet $\\pi$ voor de integraal, zoek een primitieve en vul de grenzen in.'];
+const ihOef = (q, p = 2) => ({ opgave: `${ihIntro(q.f, q.a, q.b)} Bereken de inhoud van het lichaam exact.`, figuur: ihFig(q.f, q.a, q.b, q), ints: ihInts(q), delen: [ihGetal(q, p)], hints: ihTips(q), stappen: ihUit(q) });
+
+const IH = {
+    // wortel: (√(mx + q))² = mx + q
+    wortel(r) { let m, q, a, b; do { m = r.int(1, 5); q = r.pick([0, 1, 2, 3, 4, 5]); a = r.int(0, 2); b = a + r.int(1, 4); } while ((q === 0 && a === 0) || (m < 3 && q > 0 && q < 3) || (q === 0 && b === 5)); return polyQ(`sqrt(${S.lin(m, q)})`, [F(m), F(q)], a, b, { links: Math.max(-q / m, a - .3), tip: 'Een wortel in het kwadraat: de wortel valt weg.' }); },
+    // veelvoud van een macht: (k·xⁿ)² = k²·x²ⁿ
+    macht(r) { const n = r.pick([2, 2, 3]), k = r.pick(n === 2 ? [F(2), F(3), F(1, 2), F(1, 3)] : [F(1), F(2), F(1, 2)]), [a, b] = r.pick([[0, 1], [1, 2], [0, 2]].filter(g => !(n === 3 && g[1] === 2 && k.v > 1))), c = [k.maal(k), ...Array(2 * n).fill(F(0))]; return polyQ(S.cf(k, `x^${n}`), c, a, b, { links: Math.max(0, a - .15), tip: 'Neem het kwadraat van het getal en van de macht: $(k\\,x^n)^2 = k^2\\,x^{2n}$.' }); },
+    // tweeterm: dubbel product
+    twee(r) { const k = r.int(1, 4), [a, b] = r.pick([[0, 1], [0, 2], [-1, 1], [0, 3]]), c = [F(1), F(0), F(k)]; return polyQ(P.t(c), kwV(c), a, b, { kwF: [{ w: `x^4 + ${k * k}`, msg: 'Het dubbel product ontbreekt: $(A + B)^2 = A^2 + 2AB + B^2$.', soort: 'ihdubbel' }], tip: 'Gebruik $(A + B)^2 = A^2 + 2AB + B^2$.' }); },
+    boog(r) { const k = r.int(2, 5), m = r.pick(k > 3 ? [F(1), F(1, 2)] : [F(1), F(2)]), c = [m.neg(), m.maal(k), F(0)]; return polyQ(P.t(c), kwV(c), 0, k, { links: 0, rechts: k, tip: 'Gebruik $(A - B)^2 = A^2 - 2AB + B^2$.' }); },
+    rechte(r) { let m, q, a, b; do { m = r.pick([F(1), F(2), F(3), F(-1), F(1, 2), F(1, 3)]); q = r.int(1, 6); a = 0; b = m.d > 1 ? m.d * r.int(1, 2) : r.int(1, 4); } while (m.v * b + q < 1 || (m.d === 2 && q === 1)); const c = [m, F(q)]; return polyQ(P.t(c), kwV(c), a, b, { tip: 'Gebruik $(A + B)^2 = A^2 + 2AB + B^2$. Vergeet het dubbel product niet.', kwF: [{ w: `${P.t([m.maal(m), F(0), F(0)])} + ${q * q}`, msg: 'Het dubbel product ontbreekt: $(A + B)^2 = A^2 + 2AB + B^2$.', soort: 'ihdubbel' }] }); },
+    breuk(r) { const k = r.int(1, 6), a = r.int(1, 2), b = a + r.int(1, 3); return { f: `${k}/x`, s: `${k * k}/x^2`, G: `-${k * k}/x`, a, b, w: F(k * k, a).min(F(k * k, b)), links: a - .15 * (b - a), tip: `Schrijf $\\frac{${k * k}}{x^2}$ als $${k === 1 ? '' : k * k}x^{-2}$.` }; },
+    expo(r) { const k = r.int(1, 4), p = r.int(2, 5); if (r.bool()) return { f: S.cf(k, 'e^(x/2)'), s: S.cf(k * k, 'e^x'), G: S.cf(k * k, 'e^x'), a: '0', b: `ln(${p})`, w: F(k * k * (p - 1)), vul: false, na: k * k, p, tip: 'Reken met machten: $\\left(e^{\\frac{x}{2}}\\right)^2 = e^x$.' }; return { f: S.cf(k, 'e^x'), s: S.cf(k * k, 'e^(2x)'), G: S.cf(F(k * k, 2), 'e^(2x)'), a: '0', b: `ln(${p})`, w: F(k * k * (p * p - 1), 2), vul: false, na: F(k * k, 2), p: p * p, tip: 'Reken met machten: $\\left(e^x\\right)^2 = e^{2x}$. Deel bij de primitieve door $2$.' }; },
+    bol(r) { const R = r.int(3, 8), h = r.bool(); return polyQ(`sqrt(${R * R} - x^2)`, [F(-1), F(0), F(R * R)], h ? 0 : -R, R, { links: h ? 0 : -R, rechts: R, bol: R, half: h, tip: 'Een wortel in het kwadraat: de wortel valt weg.', c: null, s: `${R * R} - x^2`, G: `${R * R}x - (1/3)x^3` }); },
+};
+['expo'].forEach(k => { const m = IH[k]; IH[k] = r => { const q = m(r), n = Fr.of(q.na), t = n.gelijk(1) ? '' : n.tex() + ' \\cdot '; q.slot = `$= \\pi\\left(${t}${q.p} - ${n.gelijk(1) ? '1' : t + '1'}\\right)$`; q.leg = q.s.includes('2x') ? `$e^{2\\ln ${Math.sqrt(q.p)}} = ${Math.sqrt(q.p)}^2 = ${q.p}$ en $e^0 = 1$` : `$e^{\\ln ${q.p}} = ${q.p}$ en $e^0 = 1$`; return q; }; });
+const ihUitE = q => { const u = ihUit(q); if (q.slot) u.splice(u.findIndex(t => t.startsWith('!')), 0, q.leg, q.slot); return u; };
+const ihReg = (id, niveau, titel, soorten, extra = {}) => regGen({ id, cat: 'inh', niveau, maxGetal: 700, titel, ...extra, maak(r) { const q = IH[r.pick(soorten)](r), o = ihOef(q); o.stappen = ihUitE(q); return o; } });
+
+// ---------- begrip ----------
+regGen({ id: 'ih_schijf', cat: 'inh', niveau: 1, maxGetal: 700, titel: 'Straal en oppervlakte van een schijf', maak(r) {
+    const [f, a, b, x, R] = r.pick([() => { const q = r.int(1, 4), x = r.int(1, 3); return [S.lin(1, q), 0, 4, x, F(x + q)]; }, () => { const x = r.int(1, 3), k = r.int(1, 3); return [`x^2 + ${k}`, 0, 3, x, F(x * x + k)]; }, () => { const x = r.pick([1, 4]), k = r.int(1, 4); return [S.plus('sqrt(x)', k), 0, 5, x, F(Math.sqrt(x) + k)]; }, () => { const m = r.pick([2, 3]), k = r.int(1, 2); return [S.lin(F(1, 2), m), 0, 6, 2 * k, F(m + k)]; }])();
+    return { opgave: `${ihIntro(f, a, b)} We snijden het lichaam in dunne schijven, loodrecht op de $x$-as. Kijk naar de schijf bij $x = ${x}$.`, figuur: ihFig(f, a, b, { fig: { lijnen: [{ van: [x, 0], naar: [x, R.v], kleur: KLEUR.onder }], tekst: [{ op: [x + .06 * (b - a), R.v * .5], t: 'r', kleur: KLEUR.onder }] } }),
+        delen: [D.getal('Hoe groot is de straal van die schijf?', R.txt(), { label: 'r =', punten: .5, soort: 'ihstraal' }), D.getal('Hoe groot is de oppervlakte van die cirkel? Geef een exact antwoord.', maalPi(R.maal(R)), { punten: .5, soort: 'ihstraal', fouten: [{ w: maalPi(R.maal(2)), msg: 'Dat is de omtrek $2\\pi r$. De oppervlakte is $\\pi r^2$.', soort: 'ihstraal' }, { w: maalPi(R), msg: 'Je vergat het kwadraat: de oppervlakte is $\\pi r^2$.', soort: 'ihkwadraat' }].filter(q => Math.abs(leesGetal(q.w, false).v - Math.PI * R.v * R.v) > 1e-9) })],
+        hints: ['De straal is de afstand van de $x$-as tot de grafiek: dat is $f(x)$.', 'Oppervlakte van een cirkel: $\\pi r^2$.'], stappen: [`Straal: $r = f(${x}) = ${R.tex()}$`, `Oppervlakte: $\\pi r^2 = \\pi \\cdot ${R.tex()}^2$`, `!$= ${tx(maalPi(R.maal(R)))}$`, lich(f, a, b, { stand: 'schijf', t: x })] };
+} });
+regGen({ id: 'ih_kies', cat: 'inh', niveau: 1, titel: 'Welke integraal geeft de inhoud?', maak(r) {
+    const q = IH[r.pick(['wortel', 'twee', 'rechte', 'macht', 'breuk'])](r), k = kwT(q.f), zonder = `$\\displaystyle ${intT(q.a, q.b, k)}$`, opp = `$\\displaystyle ${piI(q, q.f)}$`, buiten = `$\\displaystyle \\left(\\pi ${intT(q.a, q.b, q.f)}\\right)^2$`;
+    return { opgave: ihIntro(q.f, q.a, q.b), figuur: ihFig(q.f, q.a, q.b, q), ints: ihInts(q), delen: [D.keuzeR(r, 'Welke uitdrukking geeft de inhoud van het lichaam?', { t: `$\\displaystyle ${piI(q, k)}$`, uitleg: 'Elke schijf is een cirkel met straal $f(x)$ en oppervlakte $\\pi\\left(f(x)\\right)^2$.' }, [{ t: zonder, uitleg: 'De factor $\\pi$ ontbreekt.', soort: 'ihpi' }, { t: opp, uitleg: 'Het kwadraat ontbreekt: de oppervlakte van een cirkel is $\\pi r^2$.', soort: 'ihkwadraat' }, { t: buiten, uitleg: 'Het kwadraat hoort bij $f(x)$, in de integraal.', soort: 'ihkwadraat' }])],
+        hints: ['Hoe groot is de oppervlakte van één schijf?', REG('Alle schijven samen geven de inhoud.', 'vx')], stappen: ['Een schijf op plaats $x$ heeft straal $f(x)$ en oppervlakte $\\pi\\left(f(x)\\right)^2$.', `!$V = ${piI(q, k)}$`, lich(q.f, q.a, q.b, { stand: 'schijf' })] };
+} });
+
+// ---------- berekenen ----------
+ihReg('ih_wort', 1, 'Inhoud met een wortel', ['wortel']);
+ihReg('ih_macht', 1, 'Inhoud met een macht', ['macht']);
+ihReg('ih_recht', 2, 'Inhoud met een rechte', ['rechte']);
+ihReg('ih_veel', 2, 'Inhoud met een tweedegraadsfunctie', ['twee', 'boog']);
+ihReg('ih_breuk', 2, 'Inhoud met een breuk', ['breuk']);
+ihReg('ih_exp', 2, 'Inhoud met een exp. functie', ['expo']);
+regGen({ id: 'ih_bol', cat: 'inh', niveau: 2, maxGetal: 700, minVar: 8, titel: 'Inhoud van een bol of halve bol', maak(r) {
+    const q = IH.bol(r), R = q.bol, bal = r.pick([['Een bal', 'de bal'], ['Een kogel', 'de kogel'], ['Een massagebal', 'de massagebal'], ['Een jongleerbal', 'de jongleerbal']]), halve = r.pick([['Een halve bol om je evenwicht te trainen', 'de halve bol'], ['Een kom', 'de kom'], ['Een halve pompelmoes', 'de halve pompelmoes']]), n = q.half ? halve : bal;
+    q.eenheid = 'cm³';
+    return { opgave: `${n[0]} heeft een straal van $${R}$ cm. Je krijgt dit lichaam door de grafiek van $f(x) = ${tx(q.f)}$ op $[${q.a}, ${R}]$ om de $x$-as te wentelen. Bereken de inhoud van ${n[1]} exact, in cm³, met een integraal.`, figuur: ihFig(q.f, q.a, R, q), ints: ihInts(q), delen: [ihGetal(q, 2, 'Bereken de inhoud exact, in cm³.')], hints: ihTips(q),
+        stappen: [...ihUit(q).slice(0, -1), `Controle met de formule: $${q.half ? '\\frac12 \\cdot ' : ''}\\frac{4\\pi r^3}{3} = ${tx(ihV(q))}$`, lich(q.f, q.a, R)] };
+} });
+// rechte door twee punten, daarna de inhoud (voorwerpen uit de sport en thuis)
+const VOORW = [['Een drinkbeker', 'de beker', 'bodem', 'opening'], ['Een markeerkegel zonder top', 'de markeerkegel', 'bovenkant', 'onderkant'], ['Een bloempot', 'de bloempot', 'bodem', 'opening'], ['Een lampenkap', 'de lampenkap', 'bovenkant', 'onderkant']];
+regGen({ id: 'ih_vorm', cat: 'inh', niveau: 2, maxGetal: 900, titel: 'Inhoud van een voorwerp', maak(r) {
+    let r1, r2, h; do { r1 = r.int(2, 5); r2 = r1 + r.int(1, 4); h = (r2 - r1) * r.pick([1, 2, 3]); } while (h < 3 || h > 12);
+    const m = F(r2 - r1, h), c = [m, F(r1)], q = polyQ(P.t(c), kwV(c), 0, h, { eenheid: 'cm³', tip: 'Gebruik $(A + B)^2 = A^2 + 2AB + B^2$.' }), [n, dn, p1, p2] = r.pick(VOORW);
+    return { opgave: `${n} is $${h}$ cm hoog. De ${p1} is een cirkel met straal $${r1}$ cm, de ${p2} een cirkel met straal $${r2}$ cm. We leggen het voorwerp op zijn kant: de $x$-as loopt door het midden en de ${p1} ligt bij $x = 0$.`,
+        figuur: ihFig(q.f, 0, h, { links: 0, rechts: h, fig: { punten: [[0, r1], [h, r2]], tekst: [{ op: [h * .07, r1 * .5], t: String(r1) }, { op: [h * 1.06, r2 * .5], t: String(r2) }] } }), ints: ihInts(q),
+        delen: [D.uitdr(`Bepaal het voorschrift van de rechte door $(0, ${r1})$ en $(${h}, ${r2})$.`, 'f(x) =', q.f, { dom: [0, h], punten: 1, soort: 'ihrechte' }), ihGetal(q, 2, `Bereken de inhoud van ${dn} exact, in cm³.`, { toetsVraag: `Bereken de inhoud van ${dn} exact, in cm³.` })],
+        hints: ['Rechte door twee punten: $y - y_1 = \\frac{y_2 - y_1}{x_2 - x_1}(x - x_1)$', REG('Wentel die rechte om de $x$-as.', 'vx'), 'Werk het kwadraat uit en integreer term per term.'],
+        stappen: ['• De rechte:', '$y - y_1 = \\frac{y_2 - y_1}{x_2 - x_1}(x - x_1)$', `$\\Leftrightarrow y - ${r1} = \\frac{${r2} - ${r1}}{${h} - 0}(x - 0)$`, `$\\Leftrightarrow y = ${tx(q.f)}$`, '• De inhoud:', ...ihUit(q)] };
+} });
+regGen({ id: 'ih_twee', cat: 'inh', niveau: 3, maxGetal: 700, titel: 'Twee krommen na elkaar', maak(r) {
+    const [f, s, p, h] = r.pick([() => { const m = r.int(2, 6); return [`sqrt(${m}x)`, [F(m), F(0)], m, m]; }, () => { const p = r.pick([1, 4]), k = r.int(2, 3); return [`${k}sqrt(x)`, [F(k * k), F(0)], p, k * Math.sqrt(p)]; }, () => { const k = r.int(2, 3); return [`${k}x^2`, [F(k * k), F(0), F(0), F(0), F(0)], 1, k]; }, () => ['x^2/2', [F(1, 4), F(0), F(0), F(0), F(0)], 2, 2], () => { const p = r.int(1, 2); return ['x^3', [F(1), F(0), F(0), F(0), F(0), F(0), F(0)], p, p ** 3]; }])();
+    const d = r.pick([1, 2, 3, 4].filter(x => h % x === 0)), m = h / d, e = p + d, g = [F(-m), F(m * e)], gt = P.t(g), q1 = polyQ(f, s, 0, p), q2 = polyQ(gt, kwV(g), p, e), V = q1.w.plus(q2.w), q = { w: V };
+    return { opgave: `Het gekleurde gebied ligt tussen de $x$-as, de grafiek van $f(x) = ${tx(f)}$ en de rechte $g(x) = ${tx(gt)}$. Het wentelt om de $x$-as.`,
+        figuur: grafiek({ x: [-.12 * e, e * 1.14], y: [-.16 * h, h * 1.3], hoog: 240, krommen: [{ f, a: 0, b: p * 1.08, naam: 'f' }, { f: gt, a: p - .12 * d, b: e + .1 * d, naam: 'g', kleur: KLEUR.extra, naamX: (p + e) / 2 + .05 * e }], vlak: [{ f, a: 0, b: p }, { f: gt, a: p, b: e }], lijnen: [{ van: [p, 0], naar: [p, h] }], titel: 'gebied dat wentelt' }), ints: [...ihInts(q1), ...ihInts(q2)],
+        delen: [D.getal('Voor welke $x$ snijden de twee grafieken elkaar?', String(p), { label: 'x =', punten: .5, soort: 'nulwaarden', toetsVraag: 'Voor welke $x$ snijden de twee grafieken elkaar?' }), D.getal('Bereken de totale inhoud exact.', maalPi(V), { toetsVraag: 'Bereken de totale inhoud exact.', label: 'V =', punten: 2.5, soort: 'ihgetal', fouten: [{ w: V.txt(), msg: 'Je vergat te vermenigvuldigen met $\\pi$.', soort: 'ihpi' }, { w: maalPi(q1.w), msg: 'Je nam enkel het eerste deel. Na het snijpunt volgt de grafiek van $g$.', soort: 'ihstuk' }] })],
+        hints: [`Lees het snijpunt af en controleer: $f(${p}) = g(${p})$.`, `Splits bij $x = ${p}$: eerst wentelt $f$, daarna $g$.`, REG('Pas de formule twee keer toe en tel op.', 'vx')],
+        stappen: [`Snijpunt: $f(${p}) = ${h}$ en $g(${p}) = ${h}$, dus $x = ${p}$. Nulwaarde van $g$: $x = ${e}$.`, `$V = ${piI(q1, kwT(f))} + ${piI(q2, kwT(gt))}$`, '• Eerste deel:', `$${piI(q1)}$`, ...ihSlot(q1).map(t => t.replace(/^!\$V/, '$')), '• Tweede deel:', `$${piI(q2)}$`, ...ihSlot(q2).map(t => t.replace(/^!\$V/, '$')), '• Samen:', `!$V = ${tx(maalPi(q1.w))} + ${tx(maalPi(q2.w))} = ${tx(maalPi(V))}$`, lich(`((${f}) + (${gt}) - |(${f}) - (${gt})|)/2`, 0, e, { naamF: '' })] };   // de laagste van de twee: eerst f, na het snijpunt g
+} });
+regGen({ id: 'ih_sub', cat: 'inh', niveau: 3, maxGetal: 700, titel: 'Inhoud met substitutie', maak(r) {
+    let k, q, b; do { k = r.int(2, 9); q = r.int(1, 4); b = r.int(1, 6); } while (k * k * b % (q * (b + q)) !== 0 && r.int(0, 3)); const w = F(k * k * b, q * (b + q)), f = `${k}/(x + ${q})`, Q = { f, s: `${k * k}/(x + ${q})^2`, a: 0, b, w };
+    return { opgave: `${ihIntro(f, 0, b)} Bereken de inhoud van het lichaam exact.`, figuur: ihFig(f, 0, b, { links: 0 }), ints: ihInts(Q), delen: [ihGetal(Q, 2.5)], hints: [REG('Neem het kwadraat van teller en noemer.', 'vx'), `Zet $${k * k}$ en $\\pi$ voor de integraal. Stel $u = x + ${q}$.`, 'Pas de grenzen aan: vul ze in in $u$.'],
+        stappen: [`$V = ${piI(Q, kwT(f))}$`, `$= ${k * k}\\pi ${intT(0, b, `1/(x + ${q})^2`)}$`, '>' + STELV(`<b>Stel</b> $u = x + ${q}$`, '$\\mathrm{d}u = \\mathrm{d}x$', `$x = 0$ wordt $u = ${q}$`, `$x = ${b}$ wordt $u = ${b + q}$`), `$V = ${k * k}\\pi ${intT(q, b + q, '1/u^2', 'u')}$`, `$= ${k * k}\\pi \\left[-\\frac{1}{u}\\right]_{${q}}^{${b + q}}$`, `$= ${k * k}\\pi \\left(-\\frac{1}{${b + q}} + ${q === 1 ? '1' : `\\frac{1}{${q}}`}\\right)$`, `!$V = ${tx(ihV(Q))}$`, lich(f, 0, b)] };
+} });
+regGen({ id: 'ih_k', cat: 'inh', niveau: 3, maxGetal: 700, titel: 'Een onbekende grens k', maak(r) {
+    const [f, s, G, p, w, op] = r.pick([() => { const m = r.int(3, 6), p = r.int(2, 5), w = F(m * p * p, 2); return [`sqrt(${m}x)`, `${m}x`, S.cf(F(m, 2), 'x^2'), p, w, [`$\\Leftrightarrow k^2 = ${p * p}$`]]; }, () => { const m = r.int(2, 4), p = r.int(1, 3), w = F(m * m * p ** 3, 3); return [`${m}x`, `${m * m}x^2`, S.cf(F(m * m, 3), 'x^3'), p, w, [`$\\Leftrightarrow k^3 = ${p ** 3}$`]]; }, () => { const m = r.int(2, 3), p = r.int(1, 2), w = F(m * m * p ** 5, 5); return [S.cf(m, 'x^2'), S.cf(m * m, 'x^4'), S.cf(F(m * m, 5), 'x^5'), p, w, [`$\\Leftrightarrow k^5 = ${p ** 5}$`]]; }])(), k = tx(G).replace(/x/g, 'k'), wp = tx(maalPi(w));
+    return { opgave: `Het gebied tussen de grafiek van $f(x) = ${tx(f)}$ en de $x$-as op $[0, k]$, met $k > 0$, wentelt om de $x$-as. De inhoud van het lichaam is $${wp}$. Bepaal $k$.`, ints: [{ f: s, a: '0', b: String(p), w: w.txt() }], delen: [D.getal('Bepaal $k$.', String(p), { label: 'k =', punten: 2.5, soort: 'voorwaarde' })],
+        hints: [REG('Schrijf de inhoud met bovengrens $k$.', 'vx'), `Stel gelijk aan $${wp}$. Je mag beide leden delen door $\\pi$.`], stappen: [`$V = \\pi ${intTex(0, 'k', tx(s))}$`, `$= \\pi \\left[${tx(G)}\\right]_0^k = \\pi \\cdot ${k}$`, `Stel gelijk aan $${wp}$ en deel door $\\pi$:`, `$${k} = ${w.tex()}$`, ...op, `!$k = ${p}$`, lich(f, 0, p)] };
+} });
+regGen({ id: 'ih_fout', cat: 'inh', niveau: 2, maxGetal: 700, titel: 'Zoek de fout', maak(r) {
+    const s = r.int(0, 2), q = s === 0 ? IH.macht(r) : s === 1 ? IH.twee(r) : IH.wortel(r), start = `V = ${piI(q, s === 0 ? q.f : kwT(q.f))}`;
+    let regels, i, u;
+    if (s === 0) { const n = +q.f.match(/\^(\d)/)[1], c = [q.f === 'x^3' ? F(1) : Fr.of(q.c[0]), ...Array(n).fill(F(0))]; c[0] = F(Math.round(Math.sqrt(q.c[0].n)), Math.round(Math.sqrt(q.c[0].d))); regels = [start, `V = \\pi ${vakT(P.t(P.prim(c)), q.a, q.b)}`, `V = ${tx(maalPi(P.bep(c, q.a, q.b)))}`]; i = 0; u = 'Het kwadraat ontbreekt. De straal is $f(x)$, dus de oppervlakte van een schijf is $\\pi\\left(f(x)\\right)^2$.'; }
+    else if (s === 1) { const k = Fr.of(leesGetal(q.f.split('+')[1], false).v).n, c = [F(1), F(0), F(0), F(0), F(k * k)]; regels = [start, `V = ${piI(q, P.t(c))}`, `V = \\pi ${vakT(P.t(P.prim(c)), q.a, q.b)}`, `V = ${tx(maalPi(P.bep(c, q.a, q.b)))}`]; i = 1; u = 'Het dubbel product ontbreekt: $(A + B)^2 = A^2 + 2AB + B^2$.'; }
+    else { regels = [start, `V = ${piI(q)}`, `V = \\pi ${vakT(q.G, q.a, q.b)}`, `V = ${q.w.tex()}`]; i = 3; u = 'De factor $\\pi$ is verdwenen.'; }
+    return { opgave: `${ihIntro(q.f, q.a, q.b)} Een leerling berekende de inhoud. In één regel zit een fout, de regels erna rekenen daarmee verder.`, ints: ihInts(q), delen: [D.foutregel('Klik op de foute regel.', regels, i, u)], hints: ['Vergelijk de eerste regel met de formule.', 'Is het kwadraat juist uitgewerkt? Staat $\\pi$ er nog?'], stappen: [`Fout is: $${regels[i]}$`, u, 'Juist is:', ...ihUit(q)] };
+} });
+
+// ---------- leerpad ----------
+lpPaar('ls_inh', 'inh', 1, 'Inhoud van een omwentelingslichaam', r => {
+    let q; do q = IH[r.pick(['wortel', 'macht', 'rechte', 'twee'])](r); while (q.w.v > 40 || q.w.d > 15 || q.a < 0); const u = ihUit(q);
+    return { opgave: `${ihIntro(q.f, q.a, q.b)} Bereken de inhoud van het lichaam exact.`, figuur: ihFig(q.f, q.a, q.b, q), ints: ihInts(q), hints: ihTips(q), stappen: u, B: [ihKwad(q), ihInt(q), ihGetal(q, 1)],
+        hintsB: [[q.tip], [REG('Vul je kwadraat in. Vergeet $\\mathrm{d}x$ niet.', 'vx')], ['Zoek een primitieve, vul de grenzen in en vermenigvuldig met $\\pi$.']], uitlegB: [[`$\\left(${tx(q.f)}\\right)^2 = ${tx(q.s)}$`], [`$V = ${piI(q)}$`], ihSlot(q).map(t => t.replace(/^!/, ''))], Z: [ihGetal(q, 2)] };
+});
+GEN.filter(g => /^ls_inh/.test(g.id)).forEach(g => { g.maxGetal = 300; });
+
 // ########## leerpad_1.js ##########
 // ===================== LEERPAD ETAPPE 1 (SO 1) =====================
 // ---------- zelf ontdekken ----------
@@ -3552,7 +4001,11 @@ const SCHEMA = L`$\begin{array}{l|l} u = \ldots & \mathrm{d}v = \ldots\,\mathrm{
 const STELV = (...l) => `<div class="stel-toon">${l.map(t => `<div>${t}</div>`).join('')}</div>`;
 const wegPts = [[0, 0], [3, 6], [8, 6]], wegS = t => (t <= 3 ? t * t : 9 + 6 * (t - 3));
 const arbDuo = () => duo(['Constante kracht', lijnFig([[0, 40], [5, 40]], 's', 'F', true, { breed: 300 }), L`arbeid = kracht · weg<br>$40 \cdot 5 = 200$ J`, KLEUR.boven], ['Kracht die verandert', lijnFig([[0, 0], [5, 40]], 's', 'F', true, { breed: 300 }), L`arbeid = oppervlakte<br>$\frac{5 \cdot 40}{2} = 100$ J`, KLEUR.boven]);
+const ihToon = () => lichaam3D({ as: 'x', f: 'sqrt(x) + 1', a: '0', b: '5', stand: 'schijf' });
+const ihMini = n => { const c = { as: 'x', f: 'sqrt(x) + 1', a: '0', b: '4' }; return `<div><div class="duo-kop">${n} cilinders</div>${lichaam3D({ ...c, mini: true, stand: 'cil', n })}<div class="duo-uit">${wis(`som $\\approx ${O3.som(c, n).toFixed(1).replace('.', '{,}')}$`, true)}</div></div>`; };
 Object.assign(ONTDEK, {
+    inh: { opdracht: 'Het gebied onder $f(x) = \\sqrt{x} + 1$ op $[0, 4]$ wentelt om de $x$-as. We bouwen het lichaam na met cilinders. Je kan de figuren draaien.', schuiven: [], teken: () => `<div class="trio">${[2, 4, 12].map(ihMini).join('')}</div>`, uit: () => `Het echte lichaam heeft inhoud $\\frac{68\\pi}{3} \\approx ${(68 * Math.PI / 3).toFixed(1).replace('.', '{,}')}$.`,
+        vraag: { t: 'Wat gebeurt er als je meer cilinders neemt?', opties: [{ t: 'De som komt steeds dichter bij de inhoud van het lichaam.', j: true, uitleg: 'Net zoals bij rechthoeken onder een grafiek: met oneindig veel dunne schijven wordt de som een integraal.' }, { t: 'De som wordt oneindig groot.', uitleg: 'Meer cilinders zijn ook dunner. De som nadert één vaste waarde.' }, { t: 'De som blijft gelijk.', uitleg: 'Vergelijk de drie getallen onder de figuren.' }] } },
     grens: { opdracht: 'Links staat de opgave in $x$, rechts dezelfde integraal in $u$ met $u = x^2 + 1$. Verschuif de bovengrens.', schuiven: [{ id: 'b', label: 'bovengrens $b$ (voor $x$)', min: 1, max: 2, stap: .5, waarde: 1, toon: v => gTekst(v) }],
         teken(w) { const ub = w.b * w.b + 1, A = (ub * ub - 1) / 8, T = q => String(+q.toFixed(2)).replace('.', '{,}'), kr = { y: [-.7, 5.4], hoog: 200, breed: 300 }; return '<div style="width:100%">' + duo(['In x', grafiek({ ...kr, x: [-.5, 2.6], krommen: [{ f: '(x^3 + x)/2', a: 0, b: 2.05, naam: 'f' }], vlak: [{ f: '(x^3 + x)/2', a: 0, b: w.b }], titel: 'gebied in x' }), wis(L`$\int_0^{${T(w.b)}} \frac{x(x^2 + 1)}{2}\,\mathrm{d}x = ${T(A)}$`), KLEUR.boven], ['In u', grafiek({ ...kr, x: [-.7, 5.8], asX: 'u', krommen: [{ f: 'x/4', a: 0, b: 5.3, naam: 'g' }], vlak: [{ f: 'x/4', a: 1, b: ub, kleur: KLEUR.extra }], titel: 'gebied in u' }), wis(L`$\int_1^{${T(ub)}} \frac{u}{4}\,\mathrm{d}u = ${T(A)}$`), KLEUR.extra]) + '</div>'; },
         vraag: { t: 'Waarom zijn de grenzen rechts anders?', opties: [{ t: 'Het zijn de waarden van $u$ die horen bij de grenzen van $x$.', j: true, uitleg: 'Je vult de grenzen van $x$ in in $u = x^2 + 1$. De uitkomst blijft dezelfde, dus je moet niet terug naar $x$.' }, { t: 'De oppervlakte verandert.', uitleg: 'Kijk naar de waarden onder de figuren: ze zijn altijd gelijk.' }, { t: 'De grenzen mag je vrij kiezen.', uitleg: 'Ze liggen vast: vul de grenzen van $x$ in in $u$.' }] } },
@@ -3589,6 +4042,11 @@ Object.assign(THEORIE, {
         { titel: 'Arbeid', gens: ['tp_arb', 'tp_arbf', 'tp_uitrek'], html: L`<p>Als je met een kracht iets verplaatst, lever je <b>arbeid</b>. Hoe groter de kracht of hoe langer de weg, hoe meer arbeid.</p>` + KADER(L`arbeid = kracht · weg $\qquad W = F \cdot s \qquad \text{N} \cdot \text{m} = \text{J}$ (joule)`) + L`<p>Dat geldt als de kracht gelijk blijft. Dan is de arbeid de oppervlakte van een rechthoek. Verandert de kracht, dan deel je de weg in kleine stukjes en tel je de smalle rechthoeken op. Zo krijg je opnieuw de <b>oppervlakte onder de grafiek</b>.</p>` + arbDuo() + KADER(L`$W = \int_{s_1}^{s_2} F(s)\,\mathrm{d}s$`)
             + L`<p><b>Uitgewerkt voorbeeld.</b> Een sporter rekt een elastiek uit. De kracht is $F(s) = 700s$, met $s$ in meter en $F$ in newton. Hoeveel arbeid levert de sporter van $s = 0$ tot $s = 0{,}2$?</p><p>$W = \int_0^{0{,}2} 700s\,\mathrm{d}s$<br>$= \left[350s^2\right]_0^{0{,}2}$<br>$= 350 \cdot 0{,}2^2 - 0$<br>$= 14$ J</p>` },
     ],
+    inh: [
+        { titel: 'Van schijven naar inhoud', gens: ['ih_schijf', 'ih_kies'], html: KADER(L`$V = \pi \int_a^b \left(f(x)\right)^2\mathrm{d}x$`) + L`<p>Een gebied onder een grafiek wentelt om de $x$-as. Zo ontstaat een <b>omwentelingslichaam</b>.</p><p>Snijd het in dunne schijven, loodrecht op de $x$-as:</p><ul><li>de straal van een schijf is $f(x)$</li><li>de oppervlakte is $\pi\left(f(x)\right)^2$</li><li>de integraal telt alle schijven samen</li></ul>` + ihToon() },
+        { titel: 'Werkwijze', gens: ['ih_wort', 'ih_macht', 'ih_recht', 'ih_veel', 'ih_breuk', 'ih_exp', 'ih_bol', 'ih_sub', 'ih_k', 'ih_fout'], html: L`<ol><li>Schrijf de formule op en vul in.</li><li>Werk het <b>kwadraat</b> uit.</li><li>Zet $\pi$ voor de integraal en integreer.</li></ol><p>Voorbeeld: $f(x) = x + 7$ op $[0, 3]$</p><p>$V = \pi\int_0^3 (x + 7)^2\,\mathrm{d}x$<br>$= \pi\int_0^3 (x^2 + 14x + 49)\,\mathrm{d}x$<br>$= \pi\left[\frac{x^3}{3} + 7x^2 + 49x\right]_0^3$<br>$= \pi(9 + 63 + 147) = 219\pi$</p><table class="th-tabel"><tr><th>$f(x)$</th><th>$\left(f(x)\right)^2$</th></tr><tr><td>$\sqrt{8x + 7}$</td><td>$8x + 7$</td></tr><tr><td>$8x^3$</td><td>$64x^6$</td></tr><tr><td>$x^2 + 8$</td><td>$x^4 + 16x^2 + 64$</td></tr><tr><td>$\frac{8}{x}$</td><td>$\frac{64}{x^2}$</td></tr><tr><td>$e^{x}$</td><td>$e^{2x}$</td></tr></table>` },
+        { titel: 'Voorwerpen en samengestelde lichamen', gens: ['ih_vorm', 'ih_twee'], html: L`<p><b>Voorwerp met rechte zijkant.</b> Leg het op zijn kant, met de $x$-as door het midden. Zoek eerst de rechte door twee punten:</p>` + KADER(L`$y - y_1 = \dfrac{y_2 - y_1}{x_2 - x_1}(x - x_1)$`) + L`<p>Afmetingen in cm geven een inhoud in cm³. $1000$ cm³ $= 1$ dm³ $= 1$ liter.</p><p><b>Twee krommen na elkaar.</b> Zoek het snijpunt $x = s$ en splits daar:</p>` + KADER(L`$V = \pi \int_a^s \left(f(x)\right)^2\mathrm{d}x + \pi \int_s^b \left(g(x)\right)^2\mathrm{d}x$`) },
+    ],
 });
 LP_ETAPPES.push({ id: 'split', naam: 'Etappe 4a · Splitsen en het begin van substitutie (SO 4)' }, { id: 'subst', naam: 'Etappe 4b · Substitutie uitwerken (SO 4)' }, { id: 'part', naam: 'Etappe 5 · Partiële integratie (SO 5)' }, { id: 'toep', naam: 'Etappe 6 · Toepassingen (examen)' });
 LP.push(
@@ -3601,6 +4059,7 @@ LP.push(
     { id: 'ls18_pi', etappe: 'part', titel: 'P.I. uitwerken', kort: 'de formule toepassen', B: 'ls_pi_b', Z: ['ls_pi_z', 'pt_fout'], kern: KADER(L`$\int u\,\mathrm{d}v = u \cdot v - \int v\,\mathrm{d}u$`) + L`<ol><li>Vul het schema in: $u$ en $\mathrm{d}v$, daaronder $\mathrm{d}u$ en $v$.</li><li>Pas de formule toe.</li><li>Zet het getal voor de nieuwe integraal. Let op: min maal min is plus.</li><li>Bereken de nieuwe integraal.</li></ol>` },
     { id: 'ls19_twee', etappe: 'part', titel: 'Twee keer P.I. en cyclisch', kort: 'als één keer niet volstaat', B: 'ls_pi2_b', Z: ['ls_pi2_z'], kern: L`<p><b>$x^2$ maal een exp. of goniom. functie:</b> pas P.I. twee keer toe, telkens met de veelterm als $u$.</p><p><b>Exp. functie maal goniom. functie:</b> na twee keer staat de opgave $I$ er opnieuw. Breng $I$ naar links en deel:</p>` + KADER(L`$I = \ldots - \dfrac{1}{16}I \quad\Leftrightarrow\quad 17I = 16 \cdot (\ldots)$`) + L`<p>Neem de tweede keer dezelfde soort functie voor $u$. Anders krijg je $0 = 0$.</p>` },
     { id: 'ls20_pib', etappe: 'part', titel: 'P.I. met grenzen', kort: 'eerst zonder, dan met grenzen', B: 'ls_pib_b', Z: ['ls_pib_z'], kern: L`<ol><li><b>Zonder grenzen</b>: zoek de volledige primitieve $F$.</li><li><b>Met grenzen</b>: bereken $F(b) - F(a)$.</li></ol><p>$\int_0^1 7x\,e^{x}\,\mathrm{d}x = \left[7x\,e^{x} - 7e^{x}\right]_0^1 = (7e - 7e) - (0 - 7) = 7$</p>` },
+    { id: 'ls21_inh', etappe: 'toep', titel: 'Inhoud van een omwentelingslichaam', kort: 'schijven met straal f(x), rond de x-as', ontdek: ONTDEK.inh, B: 'ls_inh_b', Z: ['ls_inh_z', 'ih_wort'], kern: KADER(L`$V = \pi \int_a^b \left(f(x)\right)^2\mathrm{d}x$`) + L`<ol><li>Elke schijf is een cirkel met straal $f(x)$ en oppervlakte $\pi\left(f(x)\right)^2$.</li><li>Werk eerst het <b>kwadraat</b> uit.</li><li>Zet $\pi$ voor de integraal en integreer.</li></ol>` + ihToon() },
     { id: 'ls22_weg', etappe: 'toep', titel: 'Afgelegde weg', kort: 'de oppervlakte onder een snelheidsgrafiek', ontdek: ONTDEK.weg, B: 'ls_weg_b', Z: ['ls_weg_z', 'tp_graf'], kern: KADER(L`$s = \int_{t_1}^{t_2} v(t)\,\mathrm{d}t$`) + FIG(lijnFig([[0, 0], [2, 6], [7, 6], [9, 0]], 't', 'v')) + L`<ul><li><b>Beginsnelheid</b>: $v(0)$</li><li><b>Stilstand</b>: los $v(t) = 0$ op.</li><li><b>Van m/s naar km/h</b>: maal $3{,}6$</li></ul>` },
     { id: 'ls23_arb', etappe: 'toep', titel: 'Arbeid', kort: 'de oppervlakte onder een kracht-weggrafiek', B: 'ls_arb_b', Z: ['ls_arb_z', 'tp_arbf'], kern: L`<p>Als je met een kracht iets verplaatst, lever je <b>arbeid</b>.</p>` + KADER(L`arbeid = kracht · weg $\qquad \text{N} \cdot \text{m} = \text{J}$ (joule)`) + arbDuo() + L`<p>Blijft de kracht gelijk, dan is de arbeid een rechthoek. Verandert de kracht, dan is de arbeid de oppervlakte onder de grafiek:</p>` + KADER(L`$W = \int_{s_1}^{s_2} F(s)\,\mathrm{d}s$`) });
 
@@ -3710,7 +4169,7 @@ function lkFoutHtml(d, w, res, opt = {}) {
     const stock = !res.soort || res.soort === 'onbekend';
     if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
     let jij = '';
-    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader', 'vakken'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w, res)}</span></div>`;
+    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader', 'vakken', 'volgorde'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w, res)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
     return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock || res.soort === 'leeg' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock || res.soort === 'leeg' ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
@@ -3728,6 +4187,7 @@ function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
         if (pct >= 95) opening = `Schitterend${aan}! Een (bijna) perfecte toets. Je bent klaar voor het examen op dit onderdeel.`;
         else if (pct >= 80) opening = `Heel goed gewerkt${aan}! Je beheerst de leerstof, op een paar kleine fouten na.`;
         else if (pct >= 60) opening = `Goed bezig${aan}. De basis zit er, maar er zijn nog een paar dingen die je moet bijwerken.`;
+        else if (pct >= 50) opening = `Je bent er net door${aan}. Met wat gerichte oefening wordt dit een stuk sterker.`;
         else if (pct >= 45) opening = `Dit is nog net niet voldoende${aan}. Geen paniek: met wat gerichte oefening komt het zeker in orde.`;
         else opening = `Dit loopt nog niet goed${aan}. Herhaal de theorie en oefen eerst rustig in Vrij oefenen, met de hints en de uitwerkingen.`;
     }
@@ -3760,6 +4220,7 @@ const WERKBALK = {
 function veldHtml(v, di, w, slot) {
     const dis = slot ? 'disabled' : '';
     const val = k => esc(w && w[k] !== undefined ? w[k] : '');
+    if (v.html) return v.html(w, slot);   // eigen werkvorm (bv. volgorde.js)
     if (v.soort === 'pt') {
         return `<div class="rij"><span class="lbl">${kt(v.naam || '')}</span><span class="haak">(</span><input class="invoer co" data-k="px" data-kind="pt" value="${val('px')}" ${dis} autocomplete="off" spellcheck="false" aria-label="x-coördinaat"><span class="haak">;</span><input class="invoer co" data-k="py" data-kind="pt" value="${val('py')}" ${dis} autocomplete="off" spellcheck="false" aria-label="y-coördinaat"><span class="haak">)</span></div><div class="preview" data-prev="pt"></div>`;
     }
@@ -3790,6 +4251,7 @@ function veldHtml(v, di, w, slot) {
 const vakkenVan = d => TYPES[d.type].velden(d).flatMap(v => (v.cellen ? v.cellen.map(c => c.k) : v.soort === 'pt' ? ['px', 'py'] : v.soort === 'integraal' ? ['a', 'b', 'f'] : v.soort === 'tabel' ? [...d.xs.map((_, i) => 'x' + i), ...d.ys.map((_, i) => 'y' + i)] : v.soort === 'tekens' ? d.tekens.map((_, i) => 't' + i) : [v.key]));
 function merkVakken(html, d, staat) {
     const fb = staat.fb;
+    if (fb && !fb.ok && fb.rij) return html.replace(new RegExp(`class="(invoer[^"]*)" data-k="${fb.rij}"`), `class="$1 fout-vak" data-k="${fb.rij}"`);
     if (!fb || fb.ok || !fb.vak || vakkenVan(d).length < 2) return html;
     const toen = staat.na ? JSON.parse(staat.na) : staat.waarden, nu = staat.waarden || {}, kl = fb.leesfout ? 'lees-vak' : 'fout-vak';
     fb.vak.filter(k => (toen[k] || '') === (nu[k] || '')).forEach(k => {
@@ -3928,7 +4390,7 @@ function renderMenu() {
         `;
     if (m === 'leerpad') s += lpKaartHtml();
     else s += `<div class="sectie-titel">${m === 'theorie' ? 'Kies een onderdeel om de theorie te bekijken' : m === 'oefen' ? 'Kies een onderdeel om te oefenen' : 'Kies het onderdeel van de toets'}</div>
-        <div class="cat-grid">${CATS.map(c => catKaart(c.id, c.naam, c.kort, c.ico, c.kleur, c.so)).join('')}${m !== 'theorie' ? catKaart('mix', 'Gemengd', 'alle onderdelen door elkaar', '★', '#334155', '') : ''}</div>`;
+        <div class="cat-grid">${CATS.filter(c => !(m === 'toets' && c.geenToets)).map(c => catKaart(c.id, c.naam, c.kort, c.ico, c.kleur, c.so)).join('')}${m !== 'theorie' ? catKaart('mix', 'Gemengd', 'alle onderdelen door elkaar', '★', '#334155', '') : ''}</div>`;
     if (m === 'toets') {
         s += `<div class="instel"><h3>Toets: ${esc(catNaam(ST.toetsCat))}</h3>
             <div class="keuze-rij">${ptn.map(p => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">${p} punten<small>${INST.toetsPunten.naam[p]}</small></button>`).join('')}</div>
@@ -4687,7 +5149,7 @@ function kiesToets(cats, totaal, niveau, seed) {
     return vragen;
 }
 function startToets() {
-    const cats = ST.toetsCat === 'mix' ? CATS.filter(c => !c.nietGemengd).map(c => c.id) : [ST.toetsCat];
+    const cats = ST.toetsCat === 'mix' ? CATS.filter(c => !c.nietGemengd && !c.geenToets).map(c => c.id) : [ST.toetsCat];
     const vragen = kiesToets(cats, ST.toetsPunten, ST.toetsNiveau, nieuwZaad());
     const totaal = vragen.reduce((s, v) => s + v.punten, 0);
     ST.toets = { vragen, waarden: vragen.map(v => v.delen.map(() => ({}))), huidig: 0, cat: ST.toetsCat, totaal, niveau: ST.toetsNiveau, start: new Date(), klaar: false, toonUitw: true };
@@ -4876,9 +5338,10 @@ const APPTEST = (() => {
         switch (d.type) {
             case 'uitdr': fout.push({ u: `${s(d.juist)} + 1` }, { u: `2*${s(d.juist)} + ${d.vars[0]}^3 + 1/3` }); goed.push({ u: [`1*${s(d.juist)} + 0`, `1*${s(d.juist)}`].find((u, i) => i || !d.vorm || !d.vorm(Ex.ontleed(u, { vars: d.vars }))) }); break;
             case 'getal':
+                if (!Number.isFinite(d.juist)) { fout.push({ g: '0' }, { g: `-${s(d.juistTxt)}` }, { g: '7' }); break; }
                 if (Math.abs(d.juist) > 1e-9) fout.push({ g: `-${s(d.juistTxt)}` });
                 fout.push({ g: `${s(d.juistTxt)} + 1.37` }, { g: `${d.juistTxt} + c` }); goed.push({ g: `2*${s(d.juistTxt)}/2` });
-                if (Math.abs(+d.juist.toFixed(3) - d.juist) > 1e-9 && Math.abs(d.juist) < 1e4) fout.push({ g: d.juist.toFixed(3) });
+                if (Math.abs(+d.juist.toFixed(3) - d.juist) > 1e-9 && Math.abs(d.juist) < 1e4 && !d.benadering) fout.push({ g: d.juist.toFixed(3) });
                 break;
             case 'getallen': fout.push({ g: d.txts.slice(1).join(' ; ') || '12345' }, { g: [...d.txts, '17'].join(' ; ') }); if (d.txts.length > 1) goed.push({ g: [...d.txts].reverse().join(' ; ') }); break;
             case 'interval': fout.push({ i: ']-17 ; 17[' }); break;
@@ -4897,6 +5360,7 @@ const APPTEST = (() => {
                 break;
             }
             case 'subst': case 'pi': case 'benader': case 'vakken': { const v = TYPES[d.type].varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
+            case 'volgorde': { const v = TYPES.volgorde.varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
             case 'tekens': {
                 const w = TYPES.tekens.invoer(d), omgekeerd = Object.fromEntries(Object.entries(w).map(([k, t]) => [k, t === '+' ? '-' : '+']));
                 fout.push({ ...w, t0: w.t0 === '+' ? '-' : '+', _s: 'tekentabel' });
@@ -4989,7 +5453,7 @@ const APPTEST = (() => {
                 }
                 if (INST.controle) { try { INST.controle(o, meld); } catch (e) { meld('app-controle', e.message); } }
             }
-            if (tellers[g.id].size < Math.min(8, n)) fouten.push([g.id, '', 'te weinig variatie', tellers[g.id].size]);
+            if (tellers[g.id].size < Math.min(g.minVar || 8, n)) fouten.push([g.id, '', 'te weinig variatie', tellers[g.id].size]);
         }
         if (!filter) {
             // regels voor figuren mogen het wortelteken van KaTeX (ook een svg) niet platdrukken (Tom, 22/12/2026)
