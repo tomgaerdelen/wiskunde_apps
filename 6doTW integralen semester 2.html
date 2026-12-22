@@ -367,6 +367,8 @@
     .stel-pijl { font-size: .85rem; font-weight: 700; color: #0f766e; text-align: center; }
     .stel-pi .vak-uv, .stel-pi .vak-g { margin-top: 10px; }
     .modus.extra { border-color: #fcd34d; background: #fffbeb; } .modus.extra b { color: #b45309; }
+    .modus.duel { border-color: #f0abfc; background: #fdf4ff; } .modus.duel b { color: #a21caf; }
+    @media (min-width: 681px) { .modus-grid:has(.duel) { grid-template-columns: repeat(3, 1fr); } }   /* toernooi naast Toets */
     @media (max-width: 680px) { .stel-pi { gap: 6px 10px; padding-left: 8px; } .stel-pi .vak-uv, .stel-pi .vak-g { grid-column: 1 / -1; } .stel-pi .invoer { padding: 8px 6px; } }
     .stel-toon { border-left: 4px solid #5eead4; background: #f0fdfa; padding: 8px 14px; margin: 6px 0; border-radius: 0 10px 10px 0; line-height: 2.1; overflow-x: auto; }
     .stel-toon b { color: #0f766e; } .stel-gr { margin-top: 4px; border-top: 1px dashed #99f6e4; padding-top: 4px; }
@@ -6112,8 +6114,8 @@ function renderMenu() {
             <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Zoveel nieuwe oefeningen als je wil, met hints, uitwerking en feedback.</span></button>
             ${(INST.extraModi || []).map(x => `<button class="modus extra" data-act="modus-cat" data-cat="${x.cat}"><b>${esc(x.naam)}</b><span>${esc(x.tekst)}</span></button>`).join('')}
             <button class="modus toets ${m === 'toets' ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Toets</b><span>Per onderdeel of gemengd, met score, feedback en PDF-rapport.</span></button>
+            ${window.toonDuel ? '<button class="modus duel" onclick="toonDuel()"><b>⚔️ 1v1-toernooi</b><span>Speel live tegen een klasgenoot, met dezelfde vragen.</span></button>' : ''}
         </div>
-        ${window.toonDuel ? '<button class="duelknopstart" onclick="toonDuel()"><span>⚔️ 1v1-toernooi<br><small>Speel live tegen een klasgenoot, met dezelfde vragen.</small></span><span>Speel ›</span></button>' : ''}
         `;
     if (m === 'leerpad') s += lpKaartHtml();
     else s += `<div class="sectie-titel">${m === 'theorie' ? 'Kies een onderdeel om de theorie te bekijken' : m === 'oefen' ? 'Kies een onderdeel om te oefenen' : 'Kies het onderdeel van de toets'}</div>
