@@ -3334,7 +3334,7 @@ G('et-buigpunt', 'exptoep', 3, 'Buigpunten van een exp- of log-functie', r => {
     const d = r.pick(pool)();
     const domD2 = d.fT.includes('ln') ? [0.3, 2.5] : [-1.5, 1.5];
     const xs = d.bp.map(x => waardeVan(x).v);
-    const tab = tabel(d.bpT, [[L`f''(x)`, d.tek.flatMap((s, i) => i < d.bp.length ? [s, '0'] : [s])], ['f(x)', d.tek.flatMap((s, i) => i < d.bp.length ? [boog(s), lbl('B.P.')] : [boog(s)])]], { lijnVoor: 1, buiten: [d.fT.includes('ln') ? '0' : L`-\infty`, L`+\infty`] });
+    const tab = tabel(d.bpT, [[L`f''(x)`, d.tek.flatMap((s, i) => i < d.bp.length ? [s, '0'] : [s])], ['f(x)', d.tek.flatMap((s, i) => i < d.bp.length ? [boog(s), lbl('B.P.')] : [boog(s)])]], { lijnVoor: 1, buiten: d.fT.includes('ln') ? ['0', ''] : false });
     const holI = d.tek.length === 2 ? `$\\left]${d.bpT[0]}, +\\infty\\right[$` : `$\\left]-\\infty, ${d.bpT[0]}\\right[$ en $\\left]${d.bpT[1]}, +\\infty\\right[$`;
     const bolI = d.tek.length === 2 ? `$${d.fT.includes('ln') ? L`\left]0, ` : L`\left]-\infty, `}${d.bpT[0]}\\right[$` : `$\\left]${d.bpT[0]}, ${d.bpT[1]}\\right[$`;
     return {
