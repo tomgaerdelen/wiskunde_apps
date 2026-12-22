@@ -446,14 +446,25 @@ const INST = {
     mix: { 1: 0.35, 2: 0.45, 3: 0.20 },         // aandeel per niveau bij "gemengd"
     onderdelen: [
         { id: 'groei', so: 'SO 1', naam: 'Groeifactoren en vraagstukken', kort: 'omrekenen naar een andere tijdseenheid, terugrekenen, percentage zoeken, halveringstijd', ico: '%', kleur: '#0d9488' },
-        { id: 'expf', so: 'SO 1', naam: 'Exponentiële functies', kort: 'voorschrift uit een grafiek of uit punten, asymptoot, kenmerken, transformaties', ico: 'a<sup>x</sup>', kleur: '#2563eb' },
+        { id: 'expf', so: 'SO 1', naam: 'Exponentiële functies', kort: 'voorschrift uit een grafiek of uit punten, asymptoot, kenmerken, transformaties', ico: '<span>a<sup>x</sup></span>', kleur: '#2563eb' },
         { id: 'log', so: 'SO 1', naam: 'Logaritmen berekenen', kort: 'definitie, machten en wortels, bestaat het?, vergelijkingen', ico: 'log', kleur: '#7c3aed' },
+        { id: 'rekr', so: 'SO 2', naam: 'Rekenregels voor logaritmen', kort: 'product, quotiënt, macht, grondtalwissel, toon aan', ico: '<span style="font-size:.85em;line-height:1.05;text-align:center">log<br>x·y</span>', kleur: '#b45309' },
+        { id: 'logf', so: 'SO 2', naam: 'Logaritmische functies', kort: 'voorschrift uit een grafiek, inverse functie, kenmerken, transformaties', ico: '<span style="font-size:.9em">log<sub>a</sub></span>', kleur: '#be185d' },
+        { id: 'expv', so: 'SO 2', naam: 'Exponentiële vergelijkingen', kort: 'zelfde grondtal, met een logaritme, vraagstukken', ico: '<span style="font-size:.85em">a<sup>x</sup>=c</span>', kleur: '#4d7c0f' },
+        { id: 'aanpak', so: '', naam: 'Welke aanpak?', kort: 'enkel kiezen, niet uitrekenen', ico: '🔎', kleur: '#475569', geenToets: true, nietGemengd: true },
     ],
-    // punten per onderdeel in een gemengde toets, zoals op SO 1 (akkoord Tom, 22/12/2026)
-    verdeling: { 10: { groei: 5, expf: 2, log: 3 }, 25: { groei: 12, expf: 6, log: 7 } },
+    extraModi: [{ cat: 'aanpak', naam: '🔎 Welke aanpak?', tekst: 'Kies de juiste werkwijze bij een vergelijking of een grafiek, zonder uit te rekenen.' }],
+    // toets per SO: welke onderdelen (akkoord Tom, 22/12/2026); zonder = nooit in die toets
+    so: { so1: { naam: 'SO 1', cats: ['groei', 'expf', 'log'], kort: 'groeifactoren, exponentiële functies, logaritmen', kleur: '#0f766e' }, so2: { naam: 'SO 2', cats: ['rekr', 'logf', 'expv'], kort: 'rekenregels, logaritmische functies, vergelijkingen', kleur: '#9d174d', zonder: ['ev_tijd', 'ev_half', 'ev_ongel'] } },
+    // punten per onderdeel, zoals op de SO's (akkoord Tom, 22/12/2026); mix op 10: één van de lijsten
+    verdeling: {
+        so1: { 10: [{ groei: 5, expf: 2, log: 3 }], 25: [{ groei: 12, expf: 6, log: 7 }] },
+        so2: { 10: [{ rekr: 4, logf: 3, expv: 3 }], 25: [{ rekr: 11, logf: 8, expv: 6 }] },
+        mix: { 10: [{ groei: 2, log: 1, rekr: 2, logf: 3, expv: 2 }, { groei: 2, expf: 2, log: 1, rekr: 3, expv: 2 }, { groei: 3, log: 2, rekr: 3, expv: 2 }, { expf: 2, log: 2, rekr: 3, logf: 3 }], 25: [{ groei: 6, expf: 3, log: 4, rekr: 5, logf: 4, expv: 3 }] },
+    },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
-    zelden: { gens: ['ex_kenm', 'ex_koppel', 'ex_trans'], kans: 0.45 },
-    toets: { laatste: ['gr_lang', 'gr_kort', 'gr_zoek'], delen: { ex_kenm: [1, 3] }, niet: ['lo_vgl'] },
+    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans']] },
+    toets: { laatste: ['gr_lang', 'gr_kort', 'gr_zoek'], delen: { ex_kenm: [1, 3] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf'] },
     groepen: {
         groei: [
             { id: 'omvorm', deel: 0.35, gens: ['gr_lang', 'gr_kort', 'gr_zin'] },
@@ -470,8 +481,24 @@ const INST = {
             { id: 'macht', deel: 0.35, gens: ['lo_wortel', 'lo_macht'] },
             { id: 'bestaat', deel: 0.2, gens: ['lo_bestaat', 'lo_vgl'] },
         ],
+        rekr: [
+            { id: 'reken', deel: 0.4, gens: ['rk_macht', 'rk_som', 'rk_getal', 'rk_wissel', 'rk_waar'] },
+            { id: 'schrijf', deel: 0.4, gens: ['rk_een', 'rk_functie', 'rk_gegeven'] },
+            { id: 'toon', deel: 0.2, gens: ['rk_toon', 'rk_bewijs'] },
+        ],
+        logf: [
+            { id: 'kort', deel: 0.3, gens: ['lf_a', 'lf_inv'] },
+            { id: 'voorschrift', deel: 0.6, gens: ['lf_voor', 'lf_drie'] },
+            { id: 'kenmerk', deel: 0.1, gens: ['lf_kenm', 'lf_trans', 'lf_herken'] },
+        ],
+        expv: [
+            { id: 'zelfde', deel: 0.5, gens: ['ev_een', 'ev_beide', 'ev_wortel', 'ev_kwad'] },
+            { id: 'metlog', deel: 0.4, gens: ['ev_log', 'ev_afz', 'ev_split'] },
+            { id: 'vraagstuk', deel: 0.3, gens: ['ev_tijd', 'ev_half', 'ev_ongel'] },
+        ],
+        aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf'] }],
     },
-    toetsPunten: { mix: [10, 25], een: [10, 15], naam: { 10: 'korte toets', 15: 'lange toets', 25: 'zoals SO 1' } },
+    toetsPunten: { mix: [10, 25], een: [10, 15], naam: { 10: 'korte toets', 15: 'lange toets', 25: 'zoals op een SO' } },
     toetsUitleg: 'Bij een vraag met het label GeoGebra gebruik je GeoGebra om te rekenen of om de grafiek te tekenen. De andere vragen los je op zonder hulpmiddel.',
     leerpadTekst: 'Stap voor stap door de basis: zelf ontdekken, kernidee, oefenen met en zonder tussenstappen.',
     typhulp: [
@@ -481,11 +508,13 @@ const INST = {
         ['grondtal is een breuk: haakjes!', ['(3/4)^x', '-2*(3/4)^x'], '\\left(\\frac34\\right)^x,\\; -2 \\cdot \\left(\\frac34\\right)^x'],
         ['interval', [']1 ; +inf[', ']-inf ; 1['], '\\left]1, +\\infty\\right[,\\; \\left]-\\infty, 1\\right['],
         ['logaritme bestaat niet', ['bestaat niet'], ''],
+        ['logaritme', ['log(7)', 'log_3(x+1) - 2'], '\\log 7,\\; \\log_3 (x + 1) - 2'],
+        ['grondtal is een breuk: haakjes!', ['log_(5/3)(9)'], '\\log_{\\frac53} 9'],
         ['meerdere oplossingen', ['-7 ; 9'], '-7 \\text{ of } 9'],
     ],
     fouten: {
         factor:      { label: 'Er ontbreekt een (constante) factor', tip: 'Controleer $b$: vul $x = 0$ in je voorschrift in. Krijg je het snijpunt met de $y$-as?' },
-        exact:       { label: 'Exacte waarde gevraagd', tip: 'Geef een breuk en geen afgerond kommagetal.' },
+        exact:       { label: 'Exacte waarde gevraagd', tip: 'Geef een breuk of een logaritme en geen afgerond kommagetal.' },
         afronding:   { label: 'Te vroeg of te ruw afgerond', tip: 'Reken in GeoGebra verder met het volledige getal en rond pas op het einde af.' },
         teken:       { label: 'Tekenfout', tip: 'Kijk elk minteken na: een afname is negatief, en een grafiek onder de asymptoot geeft $b < 0$.' },
         omgekeerd:   { label: 'Grondtal en argument verwisseld', tip: '$\\log_a x$ is de exponent die je bij het grondtal $a$ zet om $x$ te krijgen.' },
@@ -510,6 +539,23 @@ const INST = {
         logdef:      { label: 'Definitie van de logaritme', tip: '$\\log_a x = y \\Leftrightarrow a^y = x$. De logaritme is de exponent.' },
         logbestaat:  { label: 'Bestaansvoorwaarden', tip: 'Een logaritme bestaat enkel als het grondtal positief en niet 1 is, en het argument positief is.' },
         logmacht:    { label: 'Fout met de exponenten', tip: 'Schrijf grondtal en argument als macht van hetzelfde getal en zoek $y$ in $(p^m)^y = p^n$: $y = \\frac nm$.' },
+        logsplits:   { label: 'Rekenregel die niet bestaat', tip: 'Een logaritme van een som of verschil kan je niet splitsen, en een quotiënt van logaritmen is geen logaritme van een quotiënt.' },
+        logregel:    { label: 'Rekenregel fout toegepast', tip: 'Product wordt som, quotiënt wordt verschil, een exponent komt als factor vóór de logaritme.' },
+        logquot:     { label: 'Plus en min verwisseld', tip: 'Plus vóór een logaritme: factor in de teller. Min vóór een logaritme: factor in de noemer.' },
+        logcoef:     { label: 'Getal vóór de logaritme niet als exponent', tip: '$n \\cdot \\log_a x = \\log_a (x^n)$: het getal wordt een exponent, geen factor.' },
+        minhaak:     { label: 'Haakjes vergeten', tip: 'Staat er een factor of een minteken vóór de logaritme die je splitst, zet dan haakjes rond alle termen.' },
+        getallog:    { label: 'Getal niet als logaritme geschreven', tip: 'Schrijf een getal als $n = \\log_a (a^n)$, bijvoorbeeld $2 = \\log 100$.' },
+        grondwissel: { label: 'Grondtalwissel', tip: '$\\log_a x = \\frac{\\log x}{\\log a}$: het grondtal hoort in de noemer.' },
+        bewijs:      { label: 'Volgorde van het bewijs', tip: 'Elke regel moet volgen uit de regel erboven. Begin bij het linkerlid en werk naar het rechterlid.' },
+        bewijsfout:  { label: 'Foute regel in het bewijs', tip: 'Controleer elke regel met de rekenregels voor je ze plaatst.' },
+        inverse:     { label: 'Exponentiële en logaritmische functie verward', tip: '$y = a^x \\Leftrightarrow x = \\log_a y$: de grafieken zijn elkaars spiegelbeeld om $y = x$. $a^x$ heeft een horizontale asymptoot, $\\log_a x$ een verticale.' },
+        vateken:     { label: 'Teken bij de verticale asymptoot', tip: 'V.A. $x = b$ geeft $x - b$ in het voorschrift: V.A. $x = -2$ geeft $x + 2$.' },
+        cvergeten:   { label: '$c$ vergeten', tip: 'Vul het punt in waarvoor het argument 1 is: daar is $\\log_a 1 = 0$ en dus $f(x) = c$.' },
+        expgrond:    { label: 'Grondtallen niet gelijkgemaakt', tip: 'Je mag de exponenten pas gelijkstellen als beide leden een macht van hetzelfde getal zijn.' },
+        expvolledig: { label: 'Exponent niet volledig verwerkt', tip: '$(a^m)^{x + n} = a^{m(x + n)}$: vermenigvuldig alle termen van de exponent. Werk verder tot enkel $x$ overblijft.' },
+        expmacht:    { label: 'Rekenregel voor machten', tip: '$b \\cdot a^x$ is niet $(b \\cdot a)^x$, en $a^{x + n} = a^x \\cdot a^n$.' },
+        lognietnodig: { label: 'Logaritme waar hetzelfde grondtal volstaat', tip: 'Kijk eerst of beide leden een macht van hetzelfde getal zijn.' },
+        ongelijk:    { label: 'Verkeerde kant van het snijpunt', tip: 'Kijk links en rechts van het snijpunt welke grafiek het hoogst ligt.' },
     },
     controle(o, meld) {
         GETALX.controle(o, meld);
@@ -703,7 +749,7 @@ const Ex = (() => {
                     continue;
                 }
                 if (rest.startsWith('pi')) { t.push({ k: 'const', v: 'pi' }); i += 2; continue; }
-                const l = rest[0];
+                const l = (opt.vars || []).includes(s[i]) || (opt.vrij && s[i] === 'R') ? s[i] : rest[0];   // R en r zijn verschillend als R bij de letters staat
                 if (l === 'e') { t.push({ k: 'const', v: 'e' }); i++; continue; }
                 if (opt.vrij || (opt.vars || []).includes(l)) { t.push({ k: 'var', v: l }); i++; continue; }
                 const woord = rest.match(/^[a-zα-ω]+/)[0];
@@ -880,7 +926,7 @@ const Ex = (() => {
                     return fnNaam(n.a) + '^{' + getal(n.b.v) + '}' + fnArg(n.a.a);
                 if (n.b.t === 'div' && n.b.a.t === 'num' && n.b.a.v === 1 && n.b.b.t === 'num' && Number.isInteger(n.b.b.v) && n.b.b.v >= 3)
                     return L`\sqrt[${n.b.b.v}]{${tex(n.a)}}`;
-                const at = ['var', 'const'].includes(n.a.t) || (n.a.t === 'num' && Number.isInteger(n.a.v) && n.a.v >= 0) || (n.a.t === 'fn' && ['sqrt', 'abs'].includes(n.a.v));
+                const at = ['var', 'const'].includes(n.a.t) || (n.a.t === 'num' && Number.isInteger(n.a.v) && n.a.v >= 0) || (n.a.t === 'fn' && n.a.v === 'abs');   // (√x)²: met haakjes
                 return (at ? tex(n.a) : haak(tex(n.a))) + '^{' + tex(n.b) + '}';
             }
             case 'fn': {
@@ -1958,15 +2004,15 @@ function vormSom(n) {
 // ########## vakken.js ##########
 // ===================== ALGEMEEN INVULBLOK: ENKELE VAKJES DIE BIJ ELKAAR HOREN =====================
 // D.vakken(vraag, cellen, { vorm?: 'breuk', voor?, verhouding?: [k, k, k], klas? })
-//   cel = { k, label, juist, vars?: ['t'], dom?, na?: 't' (de leerling typt dt zelf), verz?: true (interval of unie), wat, naam?,
+//   cel = { k, label, juist, vars?: ['t'], dom? (of envs: [{ r: 2, t: .5 }] bij meer dan één letter), na?: 't' (de leerling typt dt zelf), verz?: true (interval of unie), wat, naam?,
 //           msg: uitleg bij een fout, soort, fouten?: [{ w, msg, soort }], ook?: [{ w, msg }] (klopt ook, maar hier werken we anders verder: melding zonder strafpunt),
 //           goed?: [w] (andere juiste intervallen), afgVan?: 'x' (volgt uit een eerder vakje door af te leiden), vorm?(boom) → melding, noemer?: LaTeX (vorm 'breuk') }
 //   vorm 'breuk': elk vakje staat als teller boven zijn noemer, met een plus ertussen (partieelbreuken); voor = LaTeX van het linkerlid.
 //   verhouding: enkel de verhouding van die vakjes telt (zijden van een driehoek).
 const VAK = {
     V: d => Object.fromEntries(d.cellen.map(c => [c.k, { vars: [], naam: String(c.label || c.k).replace(/^\\displaystyle\s*/, '').replace(/\s*=\s*$/, ''), wat: `$${c.k}$`, mist: () => (c.haak ? `De functie klopt, maar $\\mathrm{d}${c.na}$ ontbreekt. Achter een integraal hoort altijd een differentiaal.` : `Links staat een differentiaal. Dan hoort er rechts ook een: schrijf er $\\mathrm{d}${c.na}$ achter.`), ...c }])),
-    punten: c => (c.dom ? (Array.isArray(c.dom[0]) ? c.dom : [c.dom]).flatMap(PRIM.punten) : [0]),
-    env: (c, x) => Object.fromEntries((c.vars || []).map(v => [v, x])),
+    punten: c => (c.envs ? c.envs : c.dom ? (Array.isArray(c.dom[0]) ? c.dom : [c.dom]).flatMap(PRIM.punten) : [0]),
+    env: (c, x) => typeof x === 'object' ? x : Object.fromEntries((c.vars || []).map(v => [v, x])),
     boom: (c, s) => Ex.ontleed(s, { vars: c.vars || [] }),
     w: (c, n) => VAK.punten(c).map(x => Ex.waarde(n, VAK.env(c, x))),
     gelijk(c, n, s) { const q = VAK.w(c, n), j = VAK.w(c, VAK.boom(c, s)), i = j.map((y, k) => k).filter(k => Number.isFinite(j[k])); return i.length > 0 && BLOK.zelfde(i.map(k => q[k]), i.map(k => j[k]), 1e-6); },
@@ -2084,7 +2130,7 @@ const tekensVan = (f, pts) => { const g = fnVan(f); return pts.slice(1).map((p, 
 // grafiek({ x:[min,max], y:[min,max], krommen:[{f, a, b, kleur, streep, naam}], vlak:[{f, a, b, kleur}], rechthoeken:[{a, b, h, van?, kleur}],
 //           tussen:[{f, g, a, b, kleur?}] (gebied tussen twee krommen), lijnen:[{van:[x,y], naar:[x,y], streep, kleur}], punten:[[x, y, {open, kleur}]], tekst:[{op:[x,y], t, kleur}],
 //           yvlak:[{links:y=>x, rechts:y=>x, c, d, kleur}], ykrommen:[{x:y=>x, c, d, kleur, naam}] (krommen x = g(y)),
-//           breed, hoog, eenheidX:{stap, tekst(x)}, titel })      f = invoernotatie ('x^2 - 1') of een functie
+//           zonderGetallen? (geen getallen op de x-as), breed, hoog, eenheidX:{stap, tekst(x)}, titel })      f = invoernotatie ('x^2 - 1') of een functie
 const KLEUR = { boven: '#378ADD', onder: '#D85A30', kromme: '#1e3a8a', extra: '#1D9E75', grijs: '#64748b' };
 const FNS = {};
 function fnVan(f) { if (typeof f === 'function') return f; if (!FNS[f]) { const n = Ex.ontleed(f, { vars: ['x'] }); FNS[f] = x => Ex.waarde(n, { x }); } return FNS[f]; }
@@ -2134,7 +2180,7 @@ function grafiek(o) {
     const as = '#334155';
     if (y0 <= 0 && y1 >= 0) s += lijn(X(x0), Y(0), X(x1), Y(0), as, 1.3) + `<path d="M${X(x1) + 3} ${Y(0)}l-8 -4v8z" fill="${as}"/><text x="${X(x1) - 2}" y="${Y(0) - 8}" font-size="12" font-style="italic" text-anchor="end" fill="${as}">${o.asX || 'x'}</text>`;
     if (x0 <= 0 && x1 >= 0) s += lijn(X(0), Y(y0), X(0), Y(y1), as, 1.3) + `<path d="M${X(0)} ${Y(y1) - 3}l-4 8h8z" fill="${as}"/><text x="${X(0) + 8}" y="${Y(y1) + 8}" font-size="12" font-style="italic" fill="${as}">y</text>`;
-    reeks(x0, x1, sx).forEach(x => { if (Math.abs(x) > 1e-9 && X(x) > m + 4 && X(x) < B - m - 16) s += lijn(X(x), Y(0) - 3, X(x), Y(0) + 3, as, 1) + `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#475569">${naam(x)}</text>`; });
+    if (!o.zonderGetallen) reeks(x0, x1, sx).forEach(x => { if (Math.abs(x) > 1e-9 && X(x) > m + 4 && X(x) < B - m - 16) s += lijn(X(x), Y(0) - 3, X(x), Y(0) + 3, as, 1) + `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#475569">${naam(x)}</text>`; });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { if (Math.abs(y) > 1e-9 && Y(y) > m + 12 && Y(y) < H - m - 2) s += lijn(X(0) - 3, Y(y), X(0) + 3, Y(y), as, 1) + `<text x="${X(0) + (X(0) < 34 ? 6 : -6)}" y="${Y(y) + 4}" font-size="11" text-anchor="${X(0) < 34 ? 'start' : 'end'}" fill="#475569">${gTekst(y)}</text>`; });
     // een figuur met één kromme zonder eigen naam: die kromme heet f (naam: '' om dat uit te zetten)
     const enkel = !o.schema && (o.krommen || []).length === 1;
@@ -2304,6 +2350,63 @@ D.logw = (vraag, juist, opt = {}) => {
 }
 document.addEventListener('DOMContentLoaded', () => { WERKBALK.rond = []; WERKBALK.logw = [['/', '/'], ['−', '-'], ['bestaat niet', 'bestaat niet']]; });
 
+// ########## ../../../../../portaal-tools/app-motor/volgorde.js ##########
+// ===================== WERKVORM: REGELS IN DE JUISTE VOLGORDE ZETTEN (bv. een bewijs) =====================
+// Los bestand (22/12/2026, voor 6doTW fase 5): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór je inhoud:
+//   ../../../../../portaal-tools/app-motor/volgorde.js
+// D.volgorde(r, vraag, regels, { waarom?: [uitleg per regel: wat heb je hiervoor nodig], punten })
+//   regels = html met formules, in de juiste volgorde. De leerling tikt ze aan in volgorde; nog eens tikken haalt een regel weer weg.
+{
+    const css = document.createElement('style');
+    css.textContent = `.volg { display: grid; gap: 7px; margin: 8px 0; } .volg-kop { font-weight: 800; font-size: .88rem; color: #475569; margin-top: 4px; }
+    .volg button.volg-rij { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 2px solid #cbd5e1; border-radius: 11px; padding: 8px 12px; min-height: 46px; cursor: pointer; overflow-x: auto; }
+    .volg button.volg-rij:hover:not(:disabled) { border-color: #378ADD; } .volg button.volg-rij:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+    .volg button.volg-rij.gezet { background: #eff6ff; border-color: #378ADD; } .volg button.volg-rij:disabled { cursor: default; opacity: 1; }
+    .volg button.volg-rij.fout-vak { border-color: #e11d48; background: #fff1f2; box-shadow: 0 0 0 3px #fecdd3; }
+    .volg-nr { flex: 0 0 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .95rem; border: 2px dashed #94a3b8; color: #64748b; } .gezet .volg-nr { background: #1d4ed8; border: 0; color: #fff; } .fout-vak .volg-nr { background: #e11d48; }
+    .volg-leeg { color: #64748b; border: 2px dashed #cbd5e1; border-radius: 11px; padding: 11px 13px; font-size: .95rem; } ol.volg-lijst { margin: 4px 0 4px 22px; padding: 0; } ol.volg-lijst li { margin: 5px 0; } ol.volg-lijst li.mis { color: #be123c; }`;
+    document.head.appendChild(css);
+}
+const VOLG = {
+    lees: (d, w) => String((w && w.v) || '').split(',').filter(s => s !== '').map(Number).filter(i => i >= 0 && i < d.regels.length),
+    rij: (d, i, nr, dis) => `<button type="button" class="invoer volg-rij ${nr ? 'gezet' : ''}" data-k="r${i}" data-volg="${i}" ${dis} aria-label="${nr ? 'Stap ' + nr + ', tik om weg te halen' : 'Nog niet geplaatst, tik om toe te voegen'}"><span class="volg-nr">${nr || ''}</span><span>${wis(d.regels[i])}</span></button>`,
+    html(d, w, slot) {
+        const q = VOLG.lees(d, w), rest = d.schik.filter(i => !q.includes(i)), dis = slot ? 'disabled' : '';
+        return `<div class="volg" data-n="${d.regels.length}"><input type="hidden" data-k="v" value="${q.join(',')}"><div class="volg-kop">Jouw volgorde</div>${q.length ? q.map((i, n) => VOLG.rij(d, i, n + 1, dis)).join('') : '<div class="volg-leeg">Tik hieronder de eerste regel aan.</div>'}${rest.length ? `<div class="volg-kop">Nog te plaatsen</div>${rest.map(i => VOLG.rij(d, i, 0, dis)).join('')}` : ''}</div>`;
+    },
+    lijst: (d, q, rood) => `<ol class="volg-lijst">${q.map((i, n) => `<li class="${rood && i !== n ? 'mis' : ''}">${wis(d.regels[i])}</li>`).join('')}</ol>`,
+};
+TYPES.volgorde = {
+    velden: d => [{ soort: 'keuze', key: 'v', html: (w, slot) => VOLG.html(d, w, slot) }],
+    controleer(d, w) {
+        const q = VOLG.lees(d, w), n = d.regels.length;
+        if (q.length < n && !TOETSMODUS) throw new LeesFout(q.length ? `Er ${n - q.length === 1 ? 'is nog één regel' : `zijn nog ${n - q.length} regels`} niet geplaatst.` : 'Tik de regels aan in de juiste volgorde.', false, ['v']);
+        const k = q.findIndex((i, p) => i !== p), goed = k < 0 ? q.length : k;
+        if (goed === n) return OK();
+        return NOK(q[goed] === undefined ? 'Niet alle regels staan er.' : `De eerste ${goed ? (goed === 1 ? 'regel klopt' : goed + ' regels kloppen') + '. De volgende hoort daar nog niet.' : 'regel hoort niet vooraan.'}${d.waarom && d.waarom[q[goed]] ? ' ' + d.waarom[q[goed]] : ''}`, { soort: 'volgorde', score: Math.floor(2 * goed / n) / 2 * d.punten, vak: ['v'], rij: 'r' + q[goed] });
+    },
+    toon: () => null,
+    toonHtml: (d, w, rood) => { const q = VOLG.lees(d, w); return q.length ? VOLG.lijst(d, q, rood) : ''; },
+    invoer: d => ({ v: d.regels.map((_, i) => i).join(',') }),
+    varianten(d) { const n = d.regels.length, a = d.regels.map((_, i) => i), wissel = (i, j) => { const b = [...a]; [b[i], b[j]] = [b[j], b[i]]; return { v: b.join(','), _s: 'volgorde' }; }; return { goed: [], fout: [wissel(0, 1), wissel(n - 2, n - 1), { v: [...a].reverse().join(','), _s: 'volgorde' }] }; },
+};
+D.volgorde = (r, vraag, regels, opt = {}) => { let schik; const a = regels.map((_, i) => i); do schik = r.shuffle(a); while (schik.filter((i, p) => i === p).length > 1); const d = { type: 'volgorde', vraag, regels, schik, punten: 2, ...opt }; d.juistHtml = VOLG.lijst(d, a); return d; };
+// aantikken: enkel de lijst zelf verandert, de rest van het scherm blijft staan
+document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-volg]'); if (!b || b.disabled) return;
+    const vak = b.closest('.volg'), inp = vak.querySelector('input[data-k="v"]'), i = b.dataset.volg, q = inp.value ? inp.value.split(',') : [], weg = q.includes(i), nu = weg ? q.filter(x => x !== i) : [...q, i];
+    const rijen = Object.fromEntries([...vak.querySelectorAll('[data-volg]')].map(x => [x.dataset.volg, x])), rest = vak._schik || (vak._schik = [...vak.querySelectorAll('[data-volg]')].map(x => x.dataset.volg));
+    const kop = t => { const k = document.createElement('div'); k.className = 'volg-kop'; k.textContent = t; return k; };
+    inp.value = nu.join(',');
+    [...vak.children].forEach(c => { if (c !== inp) c.remove(); });
+    const zet = (k, nr) => { const x = rijen[k]; x.classList.toggle('gezet', !!nr); x.classList.remove('fout-vak', 'lees-vak'); x.querySelector('.volg-nr').textContent = nr || ''; x.setAttribute('aria-label', nr ? `Stap ${nr}, tik om weg te halen` : 'Nog niet geplaatst, tik om toe te voegen'); vak.appendChild(x); };
+    vak.appendChild(kop('Jouw volgorde'));
+    if (nu.length) nu.forEach((k, n) => zet(k, n + 1)); else { const l = document.createElement('div'); l.className = 'volg-leeg'; l.textContent = 'Tik hieronder de eerste regel aan.'; vak.appendChild(l); }
+    const over = rest.filter(k => !nu.includes(k)); if (over.length) { vak.appendChild(kop('Nog te plaatsen')); over.forEach(k => zet(k, 0)); }
+    if (typeof ST !== 'undefined' && ST.scherm === 'toets') bewaarToetsWaarden();
+    b.focus({ preventScroll: true });
+});
+
 // ########## aanpassingen.js ##########
 // ===================== KLEINE AANPASSINGEN VAN DE MOTOR, ENKEL VOOR DEZE APP =====================
 // Een gemengde toets verdeelt de punten zoals op het SO (INST.verdeling); INST.zelden komt maar in een deel van de toetsen voor.
@@ -2315,17 +2418,33 @@ document.addEventListener('DOMContentLoaded', () => { WERKBALK.rond = []; WERKBA
         let beste = null; for (let k = 0; k < 6; k++) { const l = gewoon(c, p, niveau, (seed + 104729 * k) >>> 0); if (!beste || dubbel(l) < dubbel(beste)) beste = l; if (!dubbel(beste)) break; }
         return beste;
     };
+    // cats = [één onderdeel], ['so1'], ['so2'] of alle onderdelen (gemengd)
     kiesToets = (cats, totaal, niveau, seed) => {
-        const r = new Rnd(seed ^ 0x5d0), v = cats.length > 1 && INST.verdeling[totaal], weg = GEN.filter(g => INST.zelden.gens.includes(g.id));
-        const mag = r.bool(INST.zelden.kans); let over = r.pick(weg);
-        weg.forEach(g => { g.nietToets = !mag || g !== over; });
-        try { return v ? cats.flatMap((c, i) => minstDubbel([c], v[c], niveau, (seed + 7919 * i) >>> 0)) : gewoon(cats, totaal, niveau, seed); }
+        const r = new Rnd(seed ^ 0x5d0), so = cats.length === 1 && INST.so[cats[0]], plan = so ? INST.verdeling[cats[0]] : cats.length > 1 ? INST.verdeling.mix : null, v = plan && plan[totaal] && r.pick(plan[totaal]);
+        const weg = [], uit = id => { const g = GEN.find(q => q.id === id); weg.push(g); return g; };
+        INST.zelden.lijsten.forEach(l => { const mag = r.bool(INST.zelden.kans), over = r.pick(l); l.forEach(id => { uit(id).nietToets = !mag || id !== over; }); });
+        ((so && so.zonder) || []).forEach(id => { uit(id).nietToets = true; });
+        try { return v ? Object.keys(v).flatMap((c, i) => minstDubbel([c], v[c], niveau, (seed + 7919 * i) >>> 0)) : gewoon(so ? so.cats : cats, totaal, niveau, seed); }
         finally { weg.forEach(g => { g.nietToets = false; }); }
+    };
+    // menu bij Toets: eerst SO 1 en SO 2, dan de onderdelen
+    const menu = renderMenu;
+    renderMenu = () => {
+        const een = INST.toetsPunten.een; if (INST.so[ST.toetsCat]) INST.toetsPunten.een = INST.toetsPunten.mix;
+        try { menu(); } finally { INST.toetsPunten.een = een; }
+        const rooster = ST.modus === 'toets' && APP.querySelector('.cat-grid'); if (!rooster) return;
+        rooster.insertAdjacentHTML('afterbegin', Object.entries(INST.so).map(([id, s]) => `<button class="cat ${ST.toetsCat === id ? 'aan' : ''}" data-act="cat" data-cat="${id}"><span class="ico" style="background:${s.kleur}">SO</span><span><b>${s.naam}</b><small>${s.kort}</small></span></button>`).join(''));
+        rooster.previousElementSibling.textContent = 'Kies een SO, één onderdeel of alles gemengd';
     };
 }
 // intervallen: de motor toont ',;' tussen de grenzen en ℝ (gemeld 22/12/2026); hier een komma en IR, zoals in de cursus
 verzTex = iv => (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity ? L`\text{IR}`
     : iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex}, ${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `));
+// de motor vindt ]3 ; 17[ gelijk aan ]3 ; +inf[ (oneindig vergeleken met een getal, gevonden 22/12/2026)
+{
+    const gewoon = verzVergelijk, inf = S => S.map(I => [I.a.v, I.b.v].map(v => (Number.isFinite(v) ? 0 : v)).join()).join(';');
+    verzVergelijk = (p, q) => (inf(p) === inf(q) ? gewoon(p, q) : false);
+}
 // typhulp zonder sinus en ln: die kennen ze hier niet
 typhulpHtml = () => {
     const rij = (wat, code, tex) => `<tr><td>${wat}</td><td>${code.map(c => `<code>${esc(c)}</code>`).join(' ')}</td><td>${tex ? kt(tex) : ''}</td></tr>`;
@@ -2333,6 +2452,9 @@ typhulpHtml = () => {
         <p class="klein grijs" style="margin-top:6px">Decimale getallen typ je met een komma of een punt. Onder elk invulvak zie je meteen hoe de app je antwoord leest.</p></div></details>`;
 };
 document.addEventListener('DOMContentLoaded', () => {
+    Object.entries(INST.so).forEach(([id, q]) => { CAT[id] = { id, naam: q.naam }; });
+    WERKBALK.uitdrlog = [['logₐ', 'log_'], ['log', 'log('], ['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['^', '^'], ['·', '*'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']];
+    WERKBALK.getallog = [['logₐ', 'log_'], ['log', 'log('], ['·', '*'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']];
     WERKBALK.uitdr = [['^', '^'], ['·', '*'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']];
     WERKBALK.rechte = [['y =', 'y = '], ['x', 'x'], ['/', '/'], ['−', '-']];
     WERKBALK.getal = [['/', '/'], ['−', '-']];
@@ -2350,6 +2472,104 @@ const nl = (v, d) => kommaTex(v, d);                                   // 1,0344
 const IRa = L`a \in \text{IR}^+_0 \setminus \{1\}`;
 const haakT = t => L`\left(${t}\right)`;
 const pt = (x, y) => L`(${x}, ${y})`;                                 // coördinaten met een komma: enkel gehele getallen en breuken
+
+// ########## hulp_so2.js ##########
+// ===================== HULP VOOR SO 2: LOGARITMEN LEZEN, BEWIJZEN ORDENEN (22/12/2026) =====================
+// 1. Een breuk of een letter als grondtal: log_(5/3)(9), log_a(x). De lezer van de motor kent enkel een getal na log_.
+//    Zo'n grondtal gaat als volgnummer (900000, 900001, ...) door de gewone lezer en wordt daarna in de boom vervangen door een Grondtal.
+{
+    const gewoon = { ontleed: Ex.ontleed, waarde: Ex.waarde, tex: Ex.tex, voorbeeld: Ex.leesVoorbeeld }, NR = 900000;
+    let env = {}, rij = [];
+    class Grondtal {
+        constructor(boom) { this.boom = boom; }
+        valueOf() { return gewoon.waarde(this.boom, env); }                        // Math.log(grondtal) in de motor
+        toPrecision() { rij.push(this.boom); return NR + rij.length - 1 + '.5'; }   // merkteken voor tex(), zie hieronder
+    }
+    const zetOm = invoer => {
+        const s = Ex.voorbereid(invoer), gr = []; let uit = '', i = 0;
+        const breuk = s.match(/log_?(\d+\/\d+)\s*\(/i); if (breuk) throw new LeesFout(`Zet haakjes rond het grondtal: log_(${breuk[1]})(...).`);
+        while (i < s.length) {
+            const m = /^log_\s*(\(|[a-z])/i.exec(s.slice(i)); if (!m) { uit += s[i++]; continue; }
+            let j = i + m[0].length, g = m[1];
+            if (g === '(') { let d = 1; while (j < s.length && d) { if (s[j] === '(') d++; else if (s[j] === ')') d--; j++; } if (d) throw new LeesFout('Er ontbreekt nog een sluitend haakje ) bij het grondtal.', true); g = s.slice(i + m[0].length, j - 1); }
+            uit += `log_${NR + gr.length} `; gr.push(g); i = j;
+        }
+        return { s: uit, gr };
+    };
+    const vul = (n, gr, opt) => {
+        if (n.t === 'fn' && n.v === 'log' && n.grond >= NR) {
+            const b = gewoon.ontleed(gr[n.grond - NR], opt), v = gewoon.waarde(b, {});
+            if (v <= 0 || v === 1) throw new LeesFout('Het grondtal van een logaritme moet positief zijn en verschillend van 1.');
+            n.grond = new Grondtal(b);
+        }
+        if (n.a) vul(n.a, gr, opt); if (n.b) vul(n.b, gr, opt); return n;
+    };
+    Ex.ontleed = (invoer, opt = {}) => { const { s, gr } = zetOm(invoer); return gr.length ? vul(gewoon.ontleed(s, opt), gr, opt) : gewoon.ontleed(invoer, opt); };
+    Ex.waarde = (n, e = {}) => { env = e; return gewoon.waarde(n, e); };
+    Ex.tex = n => { rij = []; const t = gewoon.tex(n), g = rij; return g.length ? t.replace(/90000\d\{,\}5/g, m => gewoon.tex(g[parseInt(m, 10) - NR])) : t; };
+    Ex.texVan = s => { try { return Ex.tex(Ex.ontleed(s, { vrij: true, inf: true })); } catch (e) { console.warn('Kan niet omzetten naar LaTeX:', s, e.message); return L`\text{?}`; } };
+    Ex.leesVoorbeeld = (invoer, opt) => {
+        try { const { s, gr } = zetOm(invoer); if (!gr.length) return gewoon.voorbeeld(invoer, opt); const v = gewoon.voorbeeld(s, opt); if (v.boom) vul(v.boom, gr, opt); return v; }
+        catch (e) { if (!e.leesfout) throw e; return { fout: e.message }; }
+    };
+}
+// 2. Invulvak met de knop logₐ: geef logk: true mee aan D.uitdr of D.getal.
+{
+    const uv = TYPES.uitdr.velden, uc = TYPES.uitdr.controleer, gv = TYPES.getal.velden, prev = werkPreviewBij;
+    const soort = (v, d, k) => { if (d.logk) v[0].kind = k; return v; };
+    TYPES.uitdr.velden = d => soort(uv(d), d, 'uitdrlog');
+    TYPES.getal.velden = d => soort(gv(d), d, 'getallog');
+    // een ander grondtal verschilt ook een constante factor: dan geen melding 'Je antwoord is 1,585 keer het juiste'
+    TYPES.uitdr.controleer = (d, w) => { const r = uc(d, w); return d.logk && !r.ok && /constante factor|een factor \$/.test(r.msg) ? NOK(d.tip || 'Dit is niet juist.', { soort: d.soort || 'onbekend' }) : r; };
+    werkPreviewBij = inp => { const k = inp.dataset.kind; if (k !== 'uitdrlog' && k !== 'getallog') return prev(inp); inp.dataset.kind = k.slice(0, -3); try { prev(inp); } finally { inp.dataset.kind = k; } };
+}
+// 3. Regels van een bewijs ordenen, met één foute regel die moet blijven liggen (bovenop volgorde.js van de motor).
+//    D.bewijs(r, vraag, regels, { t: foute regel, uitleg }, opt)
+{
+    const M = TYPES.volgorde, kop = VOLG.html, LIG = 'Nog te plaatsen of fout';
+    VOLG.html = (d, w, slot) => { const h = kop(d, w, slot); return d.vals === undefined ? h : h.replace('class="volg"', 'class="volg" data-vals="1"').replace('Nog te plaatsen', LIG); };
+    document.addEventListener('click', e => { const v = e.target.closest && e.target.closest('.volg[data-vals]'); if (v) v.querySelectorAll('.volg-kop').forEach(k => { if (k.textContent === 'Nog te plaatsen') k.textContent = LIG; }); });
+    TYPES.volgorde = { ...M,
+        controleer(d, w) {
+            if (d.vals === undefined) return M.controleer(d, w);
+            const q = VOLG.lees(d, w), n = d.vals, k = q.findIndex((i, p) => i !== p), goed = k < 0 ? q.length : k, score = Math.floor(2 * goed / n) / 2 * d.punten;
+            if (q.length < n && !TOETSMODUS) throw new LeesFout(q.length ? `Er ${n - q.length === 1 ? 'moet nog één regel' : `moeten nog ${n - q.length} regels`} bij.` : 'Tik de regels aan in de juiste volgorde.', false, ['v']);
+            if (q.includes(n)) return NOK('Er zit een foute regel in je bewijs. ' + d.uitlegVals, { soort: 'bewijsfout', score, vak: ['v'], rij: 'r' + n });
+            if (goed === n) return OK('Juist! De regel die overblijft, is fout.');
+            return NOK(q[goed] === undefined ? 'Niet alle regels staan er.' : goed ? `De eerste ${goed === 1 ? 'regel klopt' : goed + ' regels kloppen'}. De volgende hoort daar nog niet.` : 'De eerste regel hoort niet vooraan.', { soort: 'bewijs', score, vak: ['v'], rij: 'r' + q[goed] });
+        },
+        toonHtml: (d, w, rood) => { const q = VOLG.lees(d, w); return q.length ? VOLG.lijst(d, q, rood) : ''; },
+        invoer: d => ({ v: Array.from({ length: d.vals === undefined ? d.regels.length : d.vals }, (_, i) => i).join(',') }),
+        varianten(d) {
+            if (d.vals === undefined) return M.varianten(d);
+            const n = d.vals, a = Array.from({ length: n }, (_, i) => i), wissel = (i, j) => { const b = [...a]; [b[i], b[j]] = [b[j], b[i]]; return { v: b.join(','), _s: 'bewijs' }; };
+            return { goed: [], fout: [wissel(0, 1), wissel(n - 2, n - 1), { v: [...a].reverse().join(','), _s: 'bewijs' }, { v: [...a.slice(0, -1), n].join(','), _s: 'bewijsfout' }, { v: [...a, n].join(','), _s: 'bewijsfout' }] };
+        },
+    };
+    D.bewijs = (r, vraag, regels, vals, opt = {}) => { const d = D.volgorde(r, vraag, [...regels, vals.t], opt); d.vals = regels.length; d.uitlegVals = vals.uitleg; d.juistHtml = VOLG.lijst(d, regels.map((_, i) => i)); return d; };
+}
+// 4. Kleine hulpjes
+const isTien = g => Number(g instanceof Fr ? g.v : g) === 10;
+const lgA = t => (/[-+^]|\\frac|\\cdot|\\sqrt|[a-z] ?[a-z]|\d[a-z]/.test(String(t)) && !/^\\sqrt(\[\d\])?\{[^{}]*\}$/.test(t) ? haakT(t) : t);   // argument, met haakjes als het moet
+const lg = (g, t) => (isTien(g) ? L`\log ` : L`\log_{${g instanceof Fr ? g.tex() : g}} `) + lgA(t);
+const lgI = (g, t) => { const s = g instanceof Fr ? g.txt() : String(g); return isTien(g) ? `log(${t})` : `log_${/^[\d.]+$/.test(s) ? s : `(${s})`}(${t})`; };
+// som van [coëfficiënt, rest], in LaTeX en als invoer; rest '' = gewoon getal
+const somT = (l, p = ' ') => l.filter(([k]) => !Fr.of(k).nul).map(([k, b], i) => { k = Fr.of(k); const a = k.abs(); return (i ? (k.n < 0 ? ' - ' : ' + ') : k.n < 0 ? '-' : '') + (b === '' ? a.tex() : (a.gelijk(1) ? '' : a.tex() + p) + b); }).join('');
+const somI = l => l.filter(([k]) => !Fr.of(k).nul).map(([k, b], i) => { k = Fr.of(k); const a = k.abs(), t = a.d === 1 ? a.txt() : `(${a.txt()})`; return (i ? (k.n < 0 ? ' - ' : ' + ') : k.n < 0 ? '-' : '') + (b === '' ? t : (a.gelijk(1) ? '' : t + '*') + b); }).join('');
+// fouten weglaten die toevallig juist zijn, niet te berekenen zijn of samenvallen met een eerdere fout
+const zeef = d => {
+    const uit = [];
+    if (d.type === 'uitdr') {
+        const lees = s => Ex.ontleed(s, { vars: d.vars }), env = envsVan(d), zelfde = (p, q) => vergelijk(lees(p), lees(q), env).gelijk;
+        (d.fouten || []).forEach(f => { try { if (zelfde(f.w, f.w) && !zelfde(f.w, d.juist) && !uit.some(q => zelfde(f.w, q.w))) uit.push(f); } catch (e) { /* kan niet */ } });
+    } else (d.fouten || []).forEach(f => { if (Number.isFinite(f.v) && !dicht(f.v, d.juist, 1e-6) && !uit.some(q => dicht(q.v, f.v, 1e-6))) uit.push(f); });
+    d.fouten = uit; return d;
+};
+const logGetal = (vraag, label, juist, opt = {}) => zeef(D.getal(vraag, juist, { label, logk: true, ph: 'typ de exacte oplossing', ...opt, fouten: (opt.fouten || []).filter(f => { try { return Number.isFinite(leesGetal(String(f.w), false).v); } catch (e) { return false; } }) }));
+// gevraagde vorm: één logaritme, of enkel log x, log y en log z
+const alleLogs = n => [...(n.t === 'fn' && n.v === 'log' ? [n] : []), ...(n.a ? alleLogs(n.a) : []), ...(n.b ? alleLogs(n.b) : [])];
+const eenLog = n => { const een = q => q && q.t === 'num' && q.v === 1; while (n.t === 'mul' && (een(n.a) || een(n.b))) n = een(n.a) ? n.b : n.a; return n.t === 'fn' && n.v === 'log' ? null : alleLogs(n).length === 1 ? 'Je uitdrukking is gelijkwaardig, maar er staat nog iets vóór of naast de logaritme. Breng dat ook naar binnen.' : 'Je uitdrukking is gelijkwaardig, maar het moet één logaritme zijn.'; };
+const splitsLog = n => { const l = alleLogs(n); return l.some(q => q.a.t === 'num') ? 'Je uitdrukking is gelijkwaardig, maar je kan nog een logaritme van een getal berekenen.' : l.some(q => q.a.t !== 'var') ? 'Je uitdrukking is gelijkwaardig, maar je kan nog verder splitsen: in elke logaritme staat enkel één letter.' : null; };
 
 // ########## inhoud_groei.js ##########
 // ===================== GROEIFACTOREN EN VRAAGSTUKKEN (plannen E1 en E2) =====================
@@ -2843,6 +3063,512 @@ const LP = [
         kern: KADER(L`$\log_a x = y \Leftrightarrow a^y = x$`) + L`<p>Een logaritme is een <b>exponent</b>. Voorwaarden: $a \in \text{IR}^+_0 \setminus \{1\}$ en $x \in \text{IR}^+_0$.</p><p>Schrijf grondtal en argument als macht van hetzelfde getal:</p>` + KADER(L`$\log_8 16 = \frac43$, want $8 = 2^3$, $16 = 2^4$ en $\left(2^3\right)^{\frac43} = 2^4$`) },
 ];
 
+// ########## inhoud_rekr.js ##########
+// ===================== REKENREGELS EN GRONDTALWISSEL (plannen 21 tot 23) =====================
+const RG = { prod: L`$\log_a (x \cdot y) = \log_a x + \log_a y$`, quot: L`$\log_a \frac{x}{y} = \log_a x - \log_a y$`, macht: L`$\log_a (x^n) = n \cdot \log_a x$`, wissel: L`$\log_a x = \frac{\log x}{\log a}$`, wisselA: L`$\log_b x = \frac{\log_a x}{\log_a b}$` };
+const want = (g, k, x) => `want $${k === 1 ? `${g}^1` : pw(g instanceof Fr ? argT(g) : g, k)} = ${x instanceof Fr ? x.tex() : x}$`;
+// grondtal p^m, argument (p^q)^n
+const RKM = [[2, 1, 2], [2, 1, 3], [3, 1, 2], [5, 1, 3], [7, 1, 2], [6, 1, 2], [10, 1, 2], [2, 2, 3], [3, 2, 1], [2, 3, 1], [5, 2, 1], [2, 3, 2], [3, 1, 4], [2, 4, 2]];
+regGen({ id: 'rk_macht', cat: 'rekr', niveau: 1, titel: 'Macht in het argument', maak(r) {
+    const [p, m, q] = r.pick(RKM), n = r.pick([7, 8, 9, 11, 13, 20, 30]), g = Math.pow(p, m), x = Math.pow(p, q), k = F(q, m), u = k.maal(n), l = lg(g, `${x}^{${n}}`);
+    return { opgave: `Bepaal $${l}$.`, verb: [{ soort: 'log', g, x: `${x}^${n}` }],
+        delen: [zeef(D.logw('Geef de exacte uitkomst.', u.txt(), { label: l + ' =', tip: 'Breng de exponent eerst vóór de logaritme.', fouten: [{ w: k.plus(n).txt(), msg: 'Je telde op. De exponent komt als factor vóór de logaritme.', soort: 'logregel' }, { w: String(n), msg: `Je hield nog geen rekening met $${lg(g, x)}$.`, soort: 'logregel' }, { w: k.txt(), msg: `Dat is $${lg(g, x)}$. Waar is de exponent ${n} gebleven?`, soort: 'logregel' }] }))],
+        hints: ['De exponent staat in het argument, op het hele argument.', RG.macht, `Bepaal dan nog $${lg(g, x)}$.`],
+        stappen: [`$${l} = ${n} \\cdot ${lg(g, x)}$`, `$${lg(g, x)} = ${k.tex()}$, ${want(g, k, x)}`, `!$${l} = ${n} \\cdot ${k.tex()} = ${u.tex()}$`] };
+} });
+const RKS = [[6, 4, 1, 9], [6, 2, 1, 18], [6, 12, 1, 3], [12, 8, 1, 18], [12, 2, 1, 72], [10, 4, 1, 25], [10, 2, 1, 50], [10, 40, 1, 25], [15, 9, 1, 25], [15, 3, 1, 75], [14, 28, 1, 7], [6, 8, 1, 27], [6, 24, 1, 9], [21, 63, 1, 7], [4, 8, 1, 8],
+    [2, 48, -1, 3], [2, 40, -1, 5], [2, 96, -1, 6], [3, 63, -1, 7], [3, 162, -1, 2], [5, 75, -1, 3], [5, 250, -1, 2], [4, 80, -1, 5], [7, 147, -1, 3], [10, 700, -1, 7], [10, 6000, -1, 6], [2, 3, -1, 24], [3, 2, -1, 18], [5, 4, -1, 100], [10, 7, -1, 700]];
+regGen({ id: 'rk_som', cat: 'rekr', niveau: 1, titel: 'Som of verschil samenvoegen', maak(r) {
+    const [g, A, t, B] = r.pick(RKS), x = t > 0 ? F(A * B) : F(A, B), k = expVan(g, x), l = `${lg(g, A)} ${t > 0 ? '+' : '-'} ${lg(g, B)}`, in1 = t > 0 ? `${A} \\cdot ${B}` : L`\frac{${A}}{${B}}`;
+    return { opgave: `Bepaal $${l}$.`, verb: [{ soort: 'logsom', t: [[1, g, A], [t, g, B]] }],
+        delen: [zeef(D.logw('Geef de exacte uitkomst.', String(k), { label: l + ' =', tip: 'Zelfde grondtal: voeg eerst samen tot één logaritme.', fouten: [{ w: x.txt(), msg: 'Dat is het argument van de logaritme. Neem er nog de logaritme van.', soort: 'logdef' }] }))],
+        hints: ['De grondtallen zijn gelijk: maak er één logaritme van.', t > 0 ? RG.prod : RG.quot], stappen: [`$${l} = ${lg(g, in1)}$`, `$= ${lg(g, x.tex())}$`, `!$= ${k}$, ${want(g, k, x)}`] };
+} });
+// [bewering, klopt ze?, juiste vorm als ze fout is, andere foute vormen, uitleg]; # = grondtal en logaritme
+const RKW = [
+    (l, x, y) => [`${l(`${x} + ${y}`)} = ${l(x)} + ${l(y)}`, 0, `${l(L`${x} \cdot ${y}`)} = ${l(x)} + ${l(y)}`, [`${l(`${x} + ${y}`)} = ${l(x)} \\cdot ${l(y)}`], 'Een logaritme van een som kan je niet splitsen.'],
+    (l, x, y) => [`${l(`${x} - ${y}`)} = \\frac{${l(x)}}{${l(y)}}`, 0, `${l(L`\frac{${x}}{${y}}`)} = ${l(x)} - ${l(y)}`, [`${l(`${x} - ${y}`)} = ${l(x)} - ${l(y)}`], 'Een logaritme van een verschil kan je niet splitsen.'],
+    (l, x, y) => [`\\frac{${l(x)}}{${l(y)}} = ${l(x)} - ${l(y)}`, 0, `${l(L`\frac{${x}}{${y}}`)} = ${l(x)} - ${l(y)}`, [`\\frac{${l(x)}}{${l(y)}} = ${l(L`\frac{${x}}{${y}}`)}`], 'Een quotiënt van twee logaritmen is niet de logaritme van een quotiënt.'],
+    (l, x, y) => [`${l(L`${x} \cdot ${y}`)} = ${l(x)} \\cdot ${l(y)}`, 0, `${l(L`${x} \cdot ${y}`)} = ${l(x)} + ${l(y)}`, [`${l(L`${x} \cdot ${y}`)} = ${l(`${x} + ${y}`)}`], 'De logaritme van een product is de som van de logaritmen.'],
+    (l, x) => [`\\left(${l(x)}\\right)^2 = 2 \\cdot ${l(x)}`, 0, `${l(x + '^2')} = 2 \\cdot ${l(x)}`, [`\\left(${l(x)}\\right)^2 = ${l(x + '^2')}`], 'De exponent mag enkel naar voor als hij bij het argument hoort, niet bij de hele logaritme.'],
+    (l, x) => [`${l('2' + x)} = 2 \\cdot ${l(x)}`, 0, `${l('2' + x)} = ${l('2')} + ${l(x)}`, [`${l('2' + x)} = ${l('2')} \\cdot ${l(x)}`], 'De 2 is een factor in het argument, geen exponent.'],
+    (l, x) => [`${l(x + '^3')} = 3 \\cdot ${l(x)}`, 1, '', [`${l(x + '^3')} = 3 + ${l(x)}`, `${l(x + '^3')} = \\left(${l(x)}\\right)^3`], 'Een exponent in het argument komt als factor vóór de logaritme.'],
+    (l, x) => [`${l(L`\sqrt{${x}}`)} = \\frac12 \\cdot ${l(x)}`, 1, '', [`${l(L`\sqrt{${x}}`)} = \\sqrt{${l(x)}}`, `${l(L`\sqrt{${x}}`)} = ${l(x)} - ${l('2')}`], L`$\sqrt{x} = x^{\frac12}$: de exponent komt vóór de logaritme.`],
+    (l, x) => [`${l(L`\frac{1}{${x}}`)} = -${l(x)}`, 1, '', [`${l(L`\frac{1}{${x}}`)} = \\frac{1}{${l(x)}}`, `${l(L`\frac{1}{${x}}`)} = 1 - ${l(x)}`], L`$\frac{1}{x} = x^{-1}$: de exponent $-1$ komt vóór de logaritme.`],
+];
+regGen({ id: 'rk_waar', cat: 'rekr', niveau: 1, titel: 'Juist of fout?', maak(r) {
+    const g = r.pick([10, 10, 2, 3, 5]), [x, y] = r.pick([['x', 'y'], ['p', 'q'], ['b', 'c']]), [zin, ok, goed, fout, uit] = r.pick(RKW)(t => lg(g, t), x, y), f = t => `Fout. Juist is: $${t}$`;
+    const juist = { t: ok ? 'Juist' : f(goed), uitleg: '' }, mis = [...(ok ? [] : [{ t: 'Juist', uitleg: uit, soort: 'logsplits' }]), ...fout.map(t => ({ t: f(t), uitleg: ok ? uit : 'De bewering is inderdaad fout, maar deze verbetering klopt ook niet. ' + uit, soort: 'logsplits' }))];
+    return { opgave: `Iemand schrijft: $${zin}$. Klopt dat altijd als beide leden bestaan?`, verb: [], delen: [D.keuzeR(r, 'Kies het juiste antwoord.', juist, mis, { soort: 'logsplits' })],
+        hints: ['Vergelijk met de drie rekenregels: product, quotiënt en macht.', 'Twijfel je? Controleer met getallen waarvan je de logaritme kent.'], stappen: [uit, `!${ok ? `De bewering is juist: $${zin}$` : f(goed)}`] };
+} });
+// [grondtal, [coëfficiënt, argument], ...]
+const h12 = F(1, 2), RKG = [[6, [2, 3], [1, 4]], [6, [2, 2], [2, 3]], [6, [3, 2], [1, 27]], [6, [h12, 16], [2, 3]], [10, [2, 5], [1, 4]], [10, [3, 2], [3, 5]], [3, [2, 6], [-1, 4]], [2, [2, 12], [-2, 3]], [5, [2, 10], [-1, 4]], [3, [1, 4], [-2, 6]], [3, [h12, 36], [-1, 2]], [2, [h12, 100], [-1, 5]], [10, [2, 20], [-1, 4]], [6, [1, 24], [2, 3]], [12, [2, 6], [2, 2]], [3, [3, 2], [-1, 72]], [4, [2, 6], [-1, 9]], [6, [F(1, 3), 8], [1, 18]], [2, [1, 10], [1, 12], [-1, 15]], [6, [2, 2], [1, 45], [-1, 5]], [10, [2, 5], [1, 8], [-1, 2]], [15, [2, 3], [1, 25]], [7, [2, 14], [-1, 4]]];
+const rkgUit = (g, l) => { const bin = l.map(([c, A]) => Math.round(Math.pow(A, Fr.of(c).abs().v))), x = l.reduce((t, [c], i) => (Fr.of(c).n > 0 ? t.maal(bin[i]) : t.deel(bin[i])), F(1)); return { bin, x, k: expVan(g, x) }; };
+regGen({ id: 'rk_getal', cat: 'rekr', niveau: 2, titel: 'Met getallen vóór de logaritmen', maak(r) {
+    const [g, ...l] = r.pick(RKG), { bin, x, k } = rkgUit(g, l), t = somT(l.map(([c, A]) => [c, lg(g, A)]), L` \cdot `), bi = l.map(([c, A], i) => [Fr.of(c).n < 0 ? -1 : 1, lg(g, bin[i])]);
+    const plus = l.map((_, i) => i).filter(i => bi[i][0] > 0).map(i => bin[i]), min = l.map((_, i) => i).filter(i => bi[i][0] < 0).map(i => bin[i]), een = min.length ? L`\frac{${plus.join(L` \cdot `)}}{${min.join(L` \cdot `)}}` : plus.join(L` \cdot `);
+    return { opgave: `Bepaal $${t}$.`, verb: [{ soort: 'logsom', t: l.map(([c, A]) => [Fr.of(c).txt(), g, A]) }],
+        delen: [zeef(D.logw('Geef de exacte uitkomst.', String(k), { label: t + ' =', punten: 2, tip: 'Breng eerst elk getal vóór een logaritme als exponent naar binnen.', fouten: [{ w: x.txt(), msg: 'Dat is het argument van de logaritme. Neem er nog de logaritme van.', soort: 'logdef' }] }))],
+        hints: [`Breng elk getal vóór een logaritme als exponent naar binnen: ${RG.macht}.`, 'Maak er dan één logaritme van: plus wordt maal, min wordt gedeeld door.'],
+        stappen: [...l.map(([c, A], i) => { const a = Fr.of(c).abs(); return a.gelijk(1) ? '' : `$${a.tex()} \\cdot ${lg(g, A)} = ${lg(g, a.d === 1 ? `${A}^{${a.n}}` : wortelT(a.d, A))} = ${lg(g, bin[i])}$`; }).filter(Boolean), `$${somT(bi)} = ${lg(g, een)}$`, `$= ${lg(g, x.tex())}$`, `!$= ${k}$, ${want(g, k, x)}`] };
+} });
+// eenterm: v^k in invoernotatie, met een wortel bij een breuk
+const mon = (v, k) => { k = Fr.of(k); return k.gelijk(1) ? v : k.d === 1 ? `${v}^${k.n}` : k.d === 2 && k.n === 1 ? `sqrt(${v})` : `(${k.n === 1 ? v : v + '^' + k.n})^(1/${k.d})`; };
+const quo = l => { const n = l.filter(([, k]) => Fr.of(k).n > 0).map(([v, k]) => mon(v, k)), d = l.filter(([, k]) => Fr.of(k).n < 0).map(([v, k]) => mon(v, Fr.of(k).neg())), m = q => q.reduce((a, b) => (a ? a + (/^[a-z(]/.test(b) ? ' ' : '*') + b : b), ''); return d.length ? `(${m(n) || 1})/(${m(d)})` : m(n); };
+const ENV3 = [[1.3, 2.1, .7], [.6, 1.9, 3.2], [2.7, .4, 1.1], [5.2, 3.3, 2.4], [.8, .5, 1.7], [3.1, 1.2, .3], [1.9, 4.4, 2.2], [.35, 2.6, .9]].map(([x, y, z]) => ({ x, y, z }));
+const RKE = [[1, 2, -1], [1, 3, -2], [2, 3, -1], [2, h12, -1], [1, -3, h12], [3, 1, F(-1, 2)], [2, -2, 3], [-1, 2, h12], [-1, 3, -1], [-2, 1, 3], [3, -1, 2], [1, F(1, 3), -2], [2, F(1, 3), 1], [1, F(-1, 2), 3], [-1, h12, 2], [2, 4, -3]].map(q => q.map(k => Fr.of(k)));
+regGen({ id: 'rk_een', cat: 'rekr', niveau: 2, titel: 'Schrijven als één logaritme', maak(r) {
+    const [k, cx, cy] = r.pick(RKE), g = r.pick([10, 10, 2, 3, 5].filter(q => q === 10 || q === 2 || Math.abs(k.n) < 3)), G = Math.pow(g, Math.abs(k.n)), s = k.n > 0 ? 1 : -1, lx = [cx, lg(g, 'x')], ly = [cy, lg(g, 'y')];
+    const vol = r.bool() ? [[k, ''], lx, ly] : cx.n > 0 ? [lx, ly, [k, '']] : [ly, lx, [k, '']], t = somT(vol), arg = (c, p, q) => quo([[String(c), s], ['x', p], ['y', q]]), nj = arg(G, cx, cy);
+    const factor = (c, v) => (c.n > 0 ? [`((${c.txt()})*${v})`, 1] : [`((${c.neg().txt()})*${v})`, -1]);
+    return { opgave: `Schrijf als één logaritme: $${t}$.`, verb: [{ soort: 'loguit', f: lgI(g, nj) }],
+        delen: [zeef(D.uitdr('Geef één logaritme.', '=', lgI(g, nj), { vars: ['x', 'y'], envs: ENV3, vorm: eenLog, logk: true, punten: 2, ph: 'typ één logaritme', soort: 'logregel', tip: 'Schrijf eerst elke term apart als één logaritme, ook het getal.', fouten: [
+            { w: lgI(g, arg(Math.abs(k.n), cx, cy)), msg: `Schrijf het getal ${Math.abs(k.n)} eerst als een logaritme met grondtal ${g}.`, soort: 'getallog' }, { w: lgI(g, arg(G, cx.abs(), cy.abs())), msg: 'Een minteken vóór een logaritme betekent delen.', soort: 'logquot' },
+            { w: lgI(g, quo([[String(G), s], factor(cx, 'x'), factor(cy, 'y')])), msg: 'Het getal vóór een logaritme wordt een exponent, geen factor.', soort: 'logcoef' }] }))],
+        hints: [`Schrijf het getal als een logaritme: $${Math.abs(k.n)} = ${lg(g, `${g}^{\\,?}`)}$.`, `Breng de getallen vóór $${lg(g, 'x')}$ en $${lg(g, 'y')}$ naar binnen: ${RG.macht}.`, 'Plus wordt maal (teller), min wordt gedeeld door (noemer).'],
+        stappen: [`$${Math.abs(k.n)} = ${lg(g, G)}$`, ...[[cx, 'x'], [cy, 'y']].filter(([c]) => !c.abs().gelijk(1)).map(([c, v]) => `$${c.abs().tex()} ${lg(g, v)} = ${lg(g, tx(mon(v, c.abs())))}$`), `!$${t} = ${tx(lgI(g, nj))}$`] };
+} });
+// [factor vooraan, exponent van het grondtal, x, y, z]
+const RKF = [[1, 0, 3, 2, -1], [1, 0, 1, -2, -3], [1, 1, 2, 0, -1], [1, 2, -1, 3, 0], [1, 0, 4, h12, -1], [1, -1, 2, h12, 0], [h12, 0, 3, 1, -1], [h12, 0, 1, -3, 0], [F(1, 3), 1, 1, -2, 0], [F(1, 5), 0, 2, -1, 3], [F(-1, 2), 1, 3, 1, 0], [F(-1, 2), 0, 1, 1, 3], [F(-1, 3), 3, 1, 2, 0], [F(-1, 2), 2, 1, 3, 1], [F(-1, 5), 1, 1, 2, 0], [F(-1, 3), 0, 2, 1, 1], [h12, 2, 3, -1, 0]];
+regGen({ id: 'rk_functie', cat: 'rekr', niveau: 2, titel: 'In functie van log x, log y en log z', maak(r) {
+    const [f0, k, ...c] = r.pick(RKF), f = Fr.of(f0), g = k && Math.abs(k) < 3 ? r.pick([10, 10, 2, 5]) : r.pick([10, 10, 3]), V = ['x', 'y', 'z'], G = Math.pow(g, Math.abs(k)), bin = quo([...(k ? [[String(G), k > 0 ? 1 : -1]] : []), ...V.map((v, i) => [v, c[i]])].filter(([, e]) => !Fr.of(e).nul));
+    const w = f.gelijk(1) ? bin : f.d === 2 ? `sqrt(${bin})` : `(${bin})^(1/${f.d})`, vol = f.n < 0 ? `1/${w}` : w, L_ = V.map(v => lg(g, v)), Li = V.map(v => lgI(g, v)), l = [[k, ''], ...V.map((v, i) => [c[i], Li[i]])].filter(([e]) => !Fr.of(e).nul), lt = [[k, ''], ...V.map((v, i) => [c[i], L_[i]])].filter(([e]) => !Fr.of(e).nul);
+    const maal = (q, h) => q.map(([e, b]) => [Fr.of(e).maal(h), b]), juist = somI(maal(l, f)), kop = tx(lgI(g, vol)), letters = V.filter((v, i) => !Fr.of(c[i]).nul), soms = [...(k ? [[k > 0 ? 1 : -1, lg(g, G)]] : []), ...V.map((v, i) => [Fr.of(c[i]).n > 0 ? 1 : -1, lg(g, tx(mon(v, Fr.of(c[i]).abs()))), c[i]]).filter(q => !Fr.of(q[2]).nul)];
+    const vf = f.gelijk(1) ? '' : (f.n < 0 ? '-' : '') + L`\frac{1}{${f.d}}`, om = t => (f.gelijk(1) ? t : `${vf} ${haakT(t)}`);
+    return { opgave: `Schrijf $${kop}$ in functie van ${letters.map(v => `$${lg(g, v)}$`).join(letters.length > 2 ? ', ' : ' en ').replace(/, (?=[^,]*$)/, ' en ')}.`, verb: [{ soort: 'loguit', f: lgI(g, vol) }],
+        delen: [zeef(D.uitdr('Splits zo ver mogelijk.', '=', juist, { vars: V, envs: ENV3, vorm: splitsLog, logk: true, punten: 2, ph: 'typ de som', soort: 'logregel', tip: 'Ga stap voor stap: eerst de wortel, dan het quotiënt, dan het product, dan de exponenten.', fouten: [
+            ...(f.gelijk(1) ? [] : [{ w: somI([...maal(l.slice(0, 1), f), ...maal(l.slice(1), f.n < 0 ? f.abs() : 1)]), msg: 'De factor vooraan geldt voor alle termen: zet eerst haakjes.', soort: 'minhaak' }]),
+            { w: somI(maal(l.map(([e, b]) => [Fr.of(e).abs(), b]), f)), msg: 'Een factor in de noemer krijgt een minteken.', soort: 'logquot' }, ...(k > 0 ? [{ w: somI(maal([[G, ''], ...l.slice(1)], f)), msg: `Bereken nog $${lg(g, G)}$.`, soort: 'getallog' }] : [])] }))],
+        hints: [...(f.gelijk(1) ? [] : [`Schrijf de wortel als een macht: de exponent is $${f.tex()}$. Breng die vóór de logaritme.`]), 'Factoren in de teller krijgen een plus, factoren in de noemer een min. Zet haakjes als er iets voor staat.', `Breng de exponenten naar voor${k ? ` en bereken $${lg(g, G)}$` : ''}.`],
+        stappen: [...(f.gelijk(1) ? [] : [`$${kop} = ${vf} ${tx(lgI(g, bin))}$`]), `$${f.gelijk(1) ? kop + ' ' : ''}= ${om(somT(soms))}$`, ...(f.gelijk(1) ? [] : [`$= ${om(somT(lt))}$`]), `!$= ${somT(maal(lt, f))}$`] };
+} });
+const RKX = [[h12, 3, 4, -2], [2, -1, 3, 5], [3, h12, 2, -4], [-1, 2, 5, 3], [h12, -2, 6, 2], [2, 3, -1, 4], [F(1, 3), 2, 6, -1], [-2, h12, 3, 8], [1, F(1, 3), -5, 9], [4, -1, 2, -3], [h12, h12, 7, -3], [3, -2, 2, 5]];
+regGen({ id: 'rk_gegeven', cat: 'rekr', niveau: 2, titel: 'Als logₐ x en logₐ y gegeven zijn', maak(r) {
+    const [p, q, X, Y] = r.pick(RKX), [a, x, y] = r.pick([['a', 'x', 'y'], ['b', 'p', 'q'], ['a', 'p', 'q']]), P = Fr.of(p), Q = Fr.of(q), u = P.maal(X).plus(Q.maal(Y)), arg = tx(quo([[x, P], [y, Q]])), l = lg(a, arg), s = v => (v < 0 ? `(${v})` : v);
+    const invul = `${P.gelijk(1) ? s(X) : `${P.tex()} \\cdot ${s(X)}`} ${Q.n > 0 ? '+' : '-'} ${Q.abs().gelijk(1) ? s(Y) : `${Q.abs().tex()} \\cdot ${s(Y)}`}`;
+    return { opgave: `Gegeven: $${lg(a, x)} = ${X}$ en $${lg(a, y)} = ${Y}$. Bepaal $${l}$.`, verb: [],
+        delen: [zeef(D.getal('Geef de exacte uitkomst.', u.txt(), { label: l + ' =', gewoon: true, punten: 2, soort: 'logregel', tip: 'Splits eerst de logaritme met de rekenregels. Vul pas op het einde in.', fouten: [{ w: P.maal(X).maal(Q.maal(Y)).txt(), msg: 'De logaritme van een product is een som, geen product.', soort: 'logregel' }, { w: P.maal(X).min(Q.maal(Y)).txt(), msg: 'Kijk na of je moet optellen of aftrekken.', soort: 'logquot' }] }))],
+        hints: ['Splits eerst: product wordt som, quotiënt wordt verschil.', 'Breng de exponenten vóór de logaritmen. Een wortel is een macht met een breuk als exponent.', `Vul dan $${lg(a, x)} = ${X}$ en $${lg(a, y)} = ${Y}$ in.`],
+        stappen: [`$${l} = ${somT([[1, lg(a, tx(mon(x, P.abs())))], [Q.n > 0 ? 1 : -1, lg(a, tx(mon(y, Q.abs())))]].map(([k, b], i) => [i ? k : P.n > 0 ? 1 : -1, b]))}$`, `$= ${somT([[P, lg(a, x)], [Q, lg(a, y)]])}$`, `$= ${invul}$`, `!$= ${u.tex()}$`] };
+} });
+// product: log_(p^i) q^j · log_(q^k) p^l = jl/(ik); quotiënt: log_(p^i) q^j / log_(p^k) q^l = jk/(il)
+const WIS = [['*', 3, 2, 2, 1, 4, 1], ['*', 2, 5, 3, 1, 2, 1], ['*', 3, 5, 2, 1, 1, 4], ['*', 2, 7, 1, 2, 1, 3], ['*', 5, 2, 2, 3, 1, 1], ['*', 2, 3, 5, 1, 2, 1], ['*', 7, 3, 1, 2, 3, 1], ['*', 3, 10, 3, 2, 1, 2], ['*', 2, 3, 4, 3, 2, 1], ['*', 5, 3, 1, 4, 2, 2],
+    ['/', 2, 3, 2, 3, 1, 1], ['/', 2, 5, 3, 2, 1, 1], ['/', 3, 5, 2, 3, 1, 2], ['/', 5, 2, 2, 1, 1, 3], ['/', 3, 5, 1, 1, 3, 2], ['/', 2, 7, 4, 1, 1, 2], ['/', 7, 2, 1, 5, 2, 1], ['/', 3, 7, 4, 1, 1, 1], ['/', 5, 3, 1, 3, 2, 2]];
+function wissel([op, p, q, i, j, k, l]) {
+    const A = p ** i, B = q ** j, C = op === '*' ? q ** k : p ** k, E = op === '*' ? p ** l : q ** l, u = op === '*' ? F(j * l, i * k) : F(j * k, i * l), t = op === '*' ? `${lg(A, B)} \\cdot ${lg(C, E)}` : L`\frac{${lg(A, B)}}{${lg(C, E)}}`, br = (a, b) => L`\frac{\log ${b}}{\log ${a}}`;
+    // na het wisselen: [grondtal, argument, waarde] twee keer
+    const na = op === '*' ? [[A, E, F(l, i)], [C, B, F(j, k)]] : [[E, B, F(j, l)], [A, C, F(k, i)]], d1 = op === '*' ? `${br(A, B)} \\cdot ${br(C, E)}` : `${br(A, B)} \\cdot ${br(E, C)}`, d2 = na.map(([a, b]) => br(a, b)).join(L` \cdot `);
+    return { op, A, B, C, E, u, t, na, d1, d2, d3: na.map(([a, b]) => lg(a, b)).join(L` \cdot `), waarden: na.map(z => z[2].tex()).join(L` \cdot `), verb: [{ soort: 'logprod', op, t: [[A, B], [C, E]] }, { soort: 'logprod', op: '*', t: na.map(z => [z[0], z[1]]) }],
+        stappen: [`$${t} = ${d1}$`, `$= ${d2}$`, `$= ${na.map(([a, b]) => lg(a, b)).join(L` \cdot `)}$`, `!$= ${na.map(z => z[2].tex()).join(L` \cdot `)}${u.gelijk(1) && na.every(z => z[2].gelijk(1)) ? '' : ` = ${u.tex()}`}$`] };
+}
+regGen({ id: 'rk_wissel', cat: 'rekr', niveau: 2, titel: 'Berekenen met grondtalwissel', maak(r) {
+    const q = wissel(r.pick(WIS));
+    return { opgave: `Bepaal $${q.t}$.`, verb: q.verb, delen: [zeef(D.logw('Geef de exacte uitkomst.', q.u.txt(), { label: q.t + ' =', soort: 'grondwissel', tip: 'Schrijf elke logaritme als een breuk met Briggse logaritmen.', fouten: [{ w: F(1).deel(q.u).txt(), msg: 'Je antwoord is omgekeerd. De logaritme van het grondtal staat in de noemer.', soort: 'grondwissel' }, { w: q.na[0][2].plus(q.na[1][2]).txt(), msg: 'Er staat een product van twee logaritmen. Tel de waarden niet op.', soort: 'logregel' }] }))],
+        hints: [`Schrijf elke logaritme als een breuk: ${RG.wissel}.`, q.op === '*' ? 'Wissel de tellers van de twee breuken.' : 'Delen door een breuk is vermenigvuldigen met het omgekeerde. Zet daarna de logaritmen samen die bij elkaar passen.', 'Maak van elke breuk weer één logaritme en bereken.'], stappen: q.stappen };
+} });
+const LL = L`\text{L.L.} = `, RL = L` = \text{R.L.}`, mAls = (m, t) => (m === 1 ? t : `${m} \\cdot ${t}`);
+const TOON = [
+    (r, a, b) => { const [m, n] = r.pick([[4, 2], [3, 3], [6, 2], [2, 4], [5, 3], [6, 3], [2, 5], [3, 2]]), A = wortelT(n, a), l = t => lg(a, t), k = F(m, n), op = `${lg(a, `${b}^${m}`)} \\cdot ${lg(b, A)}`;
+        return { op, rl: k.tex(), regels: [LL + op, `= ${m} \\cdot ${l(b)} \\cdot \\frac{${l(A)}}{${l(b)}}`, `= ${m} \\cdot ${l(`${a}^{\\frac{1}{${n}}}`)}`, `= ${m} \\cdot \\frac{1}{${n}} = ${k.tex()}${RL}`], vals: { t: `$= ${m} \\cdot ${l(b)} \\cdot \\frac{${l(b)}}{${l(A)}}$`, uitleg: 'Bij een grondtalwissel staat de logaritme van het grondtal in de noemer.' } }; },
+    (r, a, b, c) => { const [m, n] = r.pick([[2, 3], [3, 2], [5, 2], [4, 3], [3, 4], [2, 5]]), l = t => lg(a, t), k = F(m, n).tex(), op = L`\frac{${l(`${b}^${m}`)}}{${lg(c, `${b}^${n}`)}}`;
+        return { op, rl: `${k} \\cdot ${l(c)}`, regels: [LL + op, L`= \frac{${m} \cdot ${l(b)}}{${n} \cdot ${lg(c, b)}}`, `= ${k} \\cdot ${l(b)} \\cdot \\frac{${l(c)}}{${l(b)}}`, `= ${k} \\cdot ${l(c)}${RL}`], vals: { t: `$= ${k} \\cdot ${l(b)} \\cdot \\frac{${l(b)}}{${l(c)}}$`, uitleg: L`Delen door een breuk is vermenigvuldigen met het omgekeerde: kijk nog eens naar $${lg(c, b)} = \frac{${l(b)}}{${l(c)}}$.` } }; },
+    (r, a, b) => { const [m, n] = r.pick([[5, 2], [4, 3], [5, 3], [6, 2], [7, 4], [6, 5]]), l = t => lg(a, t), op = `${l(`${a}^${m} \\cdot ${b}^${n}`)} - ${n} \\cdot ${l(`${a} \\cdot ${b}`)}`, nb = `${n} \\cdot ${l(b)}`;
+        return { op, rl: String(m - n), regels: [LL + op, `= ${l(`${a}^${m}`)} + ${l(`${b}^${n}`)} - ${n} \\cdot \\left(${l(a)} + ${l(b)}\\right)`, `= ${m} + ${nb} - ${n} - ${nb}`, `= ${m} - ${n} = ${m - n}${RL}`], vals: { t: `$= ${m} + ${nb} - ${n} + ${nb}$`, uitleg: 'Het minteken geldt voor alle termen tussen de haakjes.' } }; },
+    (r, a, b, c) => { const m = r.pick([2, 3, 4, 5, 6]), l = t => lg(a, t), op = `${lg(a, `${b}^${m}`)} \\cdot ${lg(b, c)}`;
+        return { op, rl: `${m} \\cdot ${l(c)}`, regels: [LL + op, `= ${m} \\cdot ${l(b)} \\cdot ${lg(b, c)}`, `= ${m} \\cdot ${l(b)} \\cdot \\frac{${l(c)}}{${l(b)}}`, `= ${m} \\cdot ${l(c)}${RL}`], vals: { t: `$= ${m} \\cdot ${l(b)} \\cdot \\frac{${l(b)}}{${l(c)}}$`, uitleg: 'Bij een grondtalwissel staat de logaritme van het grondtal in de noemer.' } }; },
+];
+const ORDEN = 'Tik de regels aan in de juiste volgorde. Eén regel is fout: laat die liggen.';
+regGen({ id: 'rk_toon', cat: 'rekr', niveau: 3, titel: 'Toon aan met L.L. en R.L.', maak(r) {
+    const [a, b, c] = r.pick([['a', 'b', 'c'], ['p', 'q', 'r'], ['c', 'd', 'k']]), nr = r.int(0, TOON.length - 1), q = TOON[nr](r, a, b, c), dr = nr % 2 === 1, regels = q.regels.map(t => `$${t}$`);
+    return { opgave: `Toon aan dat $${q.op} = ${q.rl}$ voor alle ${dr ? `$${a}, ${b}, ${c}` : `$${a}, ${b}`} \\in \\text{IR}^+_0 \\setminus \\{1\\}$.`, verb: [{ soort: 'tekst', f: q.op }, { soort: 'tekst', f: q.op.replace(/log_\{(\w)\} /g, 'log_{$1}') }], delen: [D.bewijs(r, ORDEN, regels, q.vals)],
+        hints: ['Vertrek van het linkerlid (L.L.) en schrijf dat eerst over.', nr === 2 ? 'Splits de producten met de rekenregels. Zet haakjes na het minteken.' : `Breng exponenten naar voor en schrijf elke logaritme met grondtal $${a}$: ${RG.wisselA}.`, 'Schrap gelijke factoren of tegengestelde termen, tot je het rechterlid (R.L.) vindt.'], stappen: regels.map((t, i) => (i === regels.length - 1 ? '!' : '') + t) };
+} });
+const BEW = (r, a, x, y) => { const l = t => lg(a, t), A = L`\alpha`, B = L`\beta`, st = [`Stel $${l(x)} = ${A}$ en $${l(y)} = ${B}$`, `$\\Leftrightarrow ${x} = ${a}^{${A}}$ en $${y} = ${a}^{${B}}$`];
+    return { prod: { naam: 'productregel', zin: `${l(L`${x} \cdot ${y}`)} = ${l(x)} + ${l(y)}`, regels: [...st, `Dan: $${l(L`${x} \cdot ${y}`)} = ${l(L`${a}^{${A}} \cdot ${a}^{${B}}`)}$`, `$= ${l(`${a}^{${A} + ${B}}`)}$`, `$= ${A} + ${B}$`, `$= ${l(x)} + ${l(y)}$`], vals: { t: `$= ${l(`${a}^{${A} \\cdot ${B}}`)}$`, uitleg: 'Bij een product van machten met hetzelfde grondtal tel je de exponenten op.' } },
+        quot: { naam: 'quotiëntregel', zin: `${l(L`\frac{${x}}{${y}}`)} = ${l(x)} - ${l(y)}`, regels: [...st, `Dan: $${l(L`\frac{${x}}{${y}}`)} = ${l(L`\frac{${a}^{${A}}}{${a}^{${B}}}`)}$`, `$= ${l(`${a}^{${A} - ${B}}`)}$`, `$= ${A} - ${B}$`, `$= ${l(x)} - ${l(y)}$`], vals: { t: `$= ${l(`${a}^{\\frac{${A}}{${B}}}`)}$`, uitleg: 'Bij een quotiënt van machten met hetzelfde grondtal trek je de exponenten van elkaar af.' } },
+        macht: { naam: 'machtsregel', zin: `${l(x + '^n')} = n \\cdot ${l(x)}`, regels: [`Stel $${l(x)} = ${A}$`, `$\\Leftrightarrow ${x} = ${a}^{${A}}$`, `Dan: $${l(x + '^n')} = ${l(L`\left(${a}^{${A}}\right)^n`)}$`, `$= ${l(`${a}^{n \\cdot ${A}}`)}$`, `$= n \\cdot ${A}$`, `$= n \\cdot ${l(x)}$`], vals: { t: `$= ${l(`${a}^{n + ${A}}`)}$`, uitleg: 'Bij een macht van een macht vermenigvuldig je de exponenten.' } } }; };
+regGen({ id: 'rk_bewijs', cat: 'rekr', niveau: 2, titel: 'Bewijs van een rekenregel', nietToets: true, maak(r) {
+    const a = r.pick(['a', 'b', 'c']), [x, y] = r.pick([['x', 'y'], ['p', 'q'], ['u', 'v']]), all = BEW(r, a, x, y), q = all[r.pick(['prod', 'quot', 'macht'])], R = q.regels, kader = R.map((t, i) => (i === R.length - 1 ? '!' : '') + t);
+    const basis = { verb: [], hints: [`Geef elke logaritme eerst een naam: $\\alpha${q.naam === 'machtsregel' ? '$' : '$ of $\\beta$'}.`, L`Gebruik de definitie: $\log_a x = \alpha \Leftrightarrow x = a^{\alpha}$.`, 'Vul in, pas de rekenregel voor machten toe en keer terug naar logaritmen.'], stappen: kader };
+    if (r.bool(.6)) return { ...basis, opgave: `Bewijs de ${q.naam}: $${q.zin}$.`, delen: [D.bewijs(r, ORDEN, R, q.vals, { punten: 3 })] };
+    // hetzelfde bewijs met twee ontbrekende stappen
+    const gat = t => `<span style="display:inline-block;min-width:9em;border-bottom:2px dashed #64748b;text-align:center;color:#475569">(${t})</span>`, kaal = t => t.replace(/^\$= /, '$'), mis = all[q.naam === 'productregel' ? 'quot' : 'prod'];
+    return { ...basis, opgave: `Bewijs van de ${q.naam}: $${q.zin}$. Twee stappen ontbreken.<div style="margin-top:8px;line-height:210%">${R.map((t, i) => (i === 1 ? '$\\Leftrightarrow$ ' + gat(1) : i === 3 ? '$=$ ' + gat(2) : t)).join('<br>')}</div>`,
+        delen: [D.keuzeR(r, 'Wat hoort op plaats (1)?', { t: R[1].replace('\\Leftrightarrow ', ''), uitleg: '' }, q.naam === 'machtsregel' ? [{ t: `$${a} = ${x}^{\\alpha}$`, uitleg: `$${a}$ is het grondtal, ook van de macht.` }, { t: `$\\alpha = ${a}^{${x}}$`, uitleg: 'De logaritme is de exponent.' }] : [{ t: `$${a} = ${x}^{\\alpha}$ en $${a} = ${y}^{\\beta}$`, uitleg: `$${a}$ is het grondtal, ook van de macht.` }, { t: `$\\alpha = ${a}^{${x}}$ en $\\beta = ${a}^{${y}}$`, uitleg: 'De logaritme is de exponent.' }], { soort: 'logdef' }),
+            D.keuzeR(r, 'Wat hoort op plaats (2)?', { t: kaal(R[3]), uitleg: '' }, [{ t: kaal(q.vals.t), uitleg: q.vals.uitleg }, { t: kaal(mis.regels[3]), uitleg: `Dat hoort bij de ${mis.naam}.` }], { soort: 'bewijs', punten: 2 })] };
+} });
+
+// ########## inhoud_logf.js ##########
+// ===================== LOGARITMISCHE FUNCTIES (plannen 25 en 26) =====================
+// voorschrift m·log_a(x − b) + c; a mag een letter zijn
+const xb = b => (b ? `x ${b > 0 ? '-' : '+'} ${Math.abs(b)}` : 'x');
+const lvT = (a, b, c = 0, m = 1) => keer1(m) + lg(typeof a === 'string' ? a : Fr.of(a), xb(b)) + (c ? plusC(c) : '');
+const lvI = (a, b, c = 0, m = 1) => `${m === 1 ? '' : m === -1 ? '-' : m + '*'}${lgI(Fr.of(a), xb(b))}${c ? plusC(c) : ''}`;
+// figuur: kromme als x = a^(y − c) + b, zodat ze netjes tegen de asymptoot loopt; elk hokje is 1
+function logFig(a, b, c, { punten = [], x1, naam = 'f' } = {}) {
+    a = Fr.of(a).v; const xm = x1 || Math.max(b + 6, ...punten.map(p => p[0] + 1), 3), ym = Math.log(xm - b) / Math.log(a) + c, ys = [0, c, ym, ...punten.map(p => p[1])];
+    const lo = Math.floor(Math.min(...ys)) - 2, hi = Math.ceil(Math.max(...ys)) + 2, xl = Math.min(b, 0) - 2;
+    return grafiek({ x: [xl, xm + .3], y: [lo, hi], hoog: Math.max(210, 26 * (hi - lo) + 24), krommen: [], ykrommen: [{ x: y => Math.pow(a, y - c) + b, c: a > 1 ? lo : hi, d: ym, naam, naamOnder: a < 1 }], lijnen: (b && lo < -.8 && hi > 0 ? [[lo, -.8], [-.1, hi]] : [[lo, hi]]).map(([p, q]) => ({ van: [b, p], naar: [b, q], kleur: KLEUR.onder })), punten, titel: 'grafiek van een logaritmische functie' });
+}
+const lvFouten = (a, b, c) => [
+    ...(b ? [{ w: lvI(a, -b, c), msg: `De verticale asymptoot is $x = b$ en in het voorschrift staat $x - b$. Klopt het teken van $b$?`, soort: 'vateken' }, { w: lvI(a, 0, c), msg: 'De verticale asymptoot is niet de $y$-as. Die zie je niet in je voorschrift.', soort: 'vateken' }] : []),
+    ...(c ? [{ w: lvI(a, b, 0), msg: L`Je vergat $c$. Vul het punt in waarvoor het argument 1 is: $\log_a 1 = 0$.`, soort: 'cvergeten' }, { w: lvI(a, b, -c), msg: 'Het teken van $c$ klopt niet.', soort: 'teken' }] : []),
+    { w: lvI(F(1).deel(a), b, c), msg: 'Je keerde het grondtal om. Stijgt de grafiek, dan is $a > 1$. Daalt ze, dan is $0 < a < 1$.', soort: 'aomgekeerd' },
+];
+const lvDeel = (vraag, a, b, c, opt = {}) => zeef(D.uitdr(vraag, 'f(x) =', lvI(a, b, c), { dom: [b + .3, b + 12], ph: 'typ het voorschrift', logk: true, soort: 'logdef', tip: 'Vul ter controle de gegeven punten in je voorschrift in.', fouten: lvFouten(a, b, c), ...opt }));
+const verbL = (a, b, c) => [{ soort: 'logf', a: Fr.of(a).txt(), b, c }];
+// a^k = N verder oplossen; de regel a^k = N staat er al
+const naKop = (k, w, a) => (k === 1 ? [] : k < -2 && k % 2 ? [`$a^{${-k}} = ${F(1).deel(w).tex()}$`, `$a = ${a.tex()}$`] : zonderKop(losA(k, w, a), k));
+// idem, ook met een breuk als exponent
+const losY = (y, N, a) => { y = Fr.of(y); return y.d === 1 ? naKop(y.n, Fr.of(N), a) : [`$a = ${argT(N)}^{${F(1).deel(y).tex()}} = ${a.tex()}$`]; };
+
+const LFA = [[16, 2, 4], [10, F(1, 2), 100], [49, 2, 7], [F(1, 25), -2, 5], [F(1, 8), -3, 2], [16, -2, F(1, 4)], [16, -4, F(1, 2)], [8, F(3, 2), 4], [27, F(3, 2), 9], [2, F(1, 3), 8], [5, F(1, 2), 25], [F(16, 25), 2, F(4, 5)], [125, 3, 5], [36, 2, 6], [F(1, 7), -1, 7], [F(3, 4), -1, F(4, 3)], [16, F(4, 3), 8]], LFAF = [[4, 2, 2], [6, 1, 6], [8, 3, 2], [4, 1, 4], [4, -2, F(1, 2)], [4, -1, F(1, 4)], [5, 1, 5], [8, -3, F(1, 2)]], LFAE = [[2, 49, 7], [-2, 25, F(1, 5)], [-1, 6, F(1, 6)], [3, 64, 4], [-2, F(1, 16), 4], [2, F(25, 16), F(5, 4)], [-3, 8, F(1, 2)], [F(1, 2), 3, 9]];
+regGen({ id: 'lf_a', cat: 'logf', niveau: 1, titel: 'Het grondtal zoeken', maak(r) {
+    const v = r.pick(['t', 't', 'fig', 'fig', 'exp']), [N, y, a0] = r.pick(v === 't' ? LFA : v === 'fig' ? LFAF : LFAE), a = Fr.of(a0), ex = v === 'exp', P = ex ? pt(fT(N), fT(y)) : pt(fT(N), fT(y)), [e, w] = ex ? [N, y] : [y, N];
+    return { opgave: v === 't' ? `Gegeven: $f(x) = \\log_a x$ en $f${haakT(fT(N))} = ${fT(y)}$.`.replace(/\\left\((\d+)\\right\)/, '($1)') : `De grafiek van $f(x) = ${ex ? 'a^x' : L`\log_a x`}$ gaat door het ${v === 'fig' ? 'aangeduide punt' : `punt $P${P}$`}.`, verb: ex ? [{ soort: 'expf', b: 1, a: a.txt(), c: 0 }] : verbL(a, 0, 0),
+        figuur: v === 'fig' ? logFig(a, 0, 0, { punten: [[N, y]] }) : undefined,
+        delen: [zeef(D.getal('Bepaal $a$.', a.txt(), { label: 'a =', gewoon: true, ph: 'geheel getal of breuk', soort: 'logdef', tip: ex ? 'Vul het punt in het voorschrift in.' : L`Vul in en gebruik de definitie: $\log_a x = y \Leftrightarrow a^y = x$.`, fouten: [{ w: F(1).deel(a).txt(), msg: 'Je keerde $a$ om. Kijk de exponent na.', soort: 'aomgekeerd' }, { w: a.neg().txt(), msg: L`Het grondtal kan niet negatief zijn: $${IRa}$.`, soort: 'teken' }, { w: `(${Fr.of(w).txt()})/(${Fr.of(e).txt()})`, msg: 'Je deelde. Je hebt een macht nodig: $a$ tot welke exponent geeft welk getal?', soort: 'logdef' }] }))],
+        hints: ex ? ['Vul de coördinaten van het punt in $f(x) = a^x$ in.', 'Zoek het positieve getal dat aan die vergelijking voldoet.'] : ['Vul de coördinaten in $f(x) = \\log_a x$ in.', L`$\log_a x = y \Leftrightarrow a^y = x$`, Fr.of(e).v < 0 ? L`$a^{-n} = \frac{1}{a^n}$` : 'Het grondtal is altijd positief.'],
+        stappen: [ex ? `Punt invullen: $${pw('a', e)} = ${fT(w)}$` : `Punt invullen: $\\log_a ${argT(N)} = ${fT(y)} \\Leftrightarrow ${pw('a', e)} = ${fT(w)}$`, ...losY(e, w, a), `!$f(x) = ${ex ? vsT(1, a) : lvT(a, 0)}$, dus $a = ${a.tex()}$`].filter((s, i, l) => l.indexOf(s) === i) };
+} });
+const LFI = [[3, 2], [2, 5], [5, 2], [2, -3], [3, -1], [F(1, 2), -3], [F(1, 3), 2], [4, 2], [7, -1], [6, 2], [F(2, 3), 2], [10, -2], [F(1, 4), -2]];
+regGen({ id: 'lf_inv', cat: 'logf', niveau: 1, titel: 'Inverse functie en spiegelpunt', maak(r) {
+    const [a0, k] = r.pick(LFI), a = Fr.of(a0), y = macht(a, k), ex = r.bool(), P = ex ? [String(k), y] : [y, String(k)], T = q => (q instanceof Fr ? q.tex() : q), I = q => (q instanceof Fr ? q.txt() : q);
+    const inv = ex ? lvI(a, 0) : vs(1, a), kop = 'f^{-1}(x) =';
+    return { opgave: `De grafiek van $f(x) = ${ex ? vsT(1, a) : lvT(a, 0)}$ gaat door het punt $P${pt(T(P[0]), T(P[1]))}$.`, verb: [],
+        delen: [zeef(D.uitdr('Bepaal het voorschrift van de inverse functie.', kop, inv, { dom: ex ? [.2, 9] : [-2, 2], logk: true, punten: .5, ph: 'typ het voorschrift', soort: 'inverse', tip: L`$y = a^x \Leftrightarrow x = \log_a y$: het grondtal blijft hetzelfde.`, fouten: [{ w: ex ? lvI(F(1).deel(a), 0) : vs(1, F(1).deel(a)), msg: 'Het grondtal blijft hetzelfde.', soort: 'inverse' }, { w: ex ? `1/(${aIn(a)}^x)` : `1/${lgI(a, 'x')}`, msg: 'De inverse functie is niet hetzelfde als 1 gedeeld door de functie.', soort: 'inverse' }] })),
+            D.punt('Welk punt ligt dus zeker op de grafiek van de inverse functie?', 'Q', [I(P[1]), I(P[0])], { punten: .5, gewoon: true, soort: 'inverse', tip: 'Spiegel het punt $P$ om de rechte $y = x$.', tipY: 'Spiegel het punt $P$ om de rechte $y = x$.' })],
+        hints: [L`$a^x$ en $\log_a x$ met hetzelfde grondtal zijn elkaars inverse.`, 'Hun grafieken zijn elkaars spiegelbeeld om de rechte $y = x$: $x$ en $y$ wisselen van plaats.'],
+        stappen: [`$y = ${ex ? vsT(1, a) : lvT(a, 0)} \\Leftrightarrow x = ${(ex ? lvT(a, 0) : vsT(1, a)).replace(/x/g, 'y')}$`, `$f^{-1}(x) = ${ex ? lvT(a, 0) : vsT(1, a)}$`, `!$P${pt(T(P[0]), T(P[1]))}$ spiegelen om $y = x$ geeft $Q${pt(T(P[1]), T(P[0]))}$`] };
+} });
+regGen({ id: 'lf_herken', cat: 'logf', niveau: 1, titel: 'Grafieken herkennen', maak(r) {
+    const g = r.pick([F(2), F(3), F(5, 2), F(4)]), inv = F(1).deel(g), soort = r.shuffle([['e', g], ['e', inv], ['l', g], ['l', inv]]), i = r.int(0, 3), [s, a] = soort[i], t = ([p, q]) => (p === 'e' ? vsT(1, q) : lvT(q, 0));
+    const kl = q => (q.v > 1 ? 'stijgt' : 'daalt'), mini = ([p, q], j) => `<div><b>${'ABCD'[j]}</b>${grafiek({ breed: 200, hoog: 190, x: [-3.4, 4.4], y: [-3.6, 4.4], krommen: p === 'e' ? [{ f: x => Math.pow(q.v, x), naam: '' }] : [], ykrommen: p === 'l' ? [{ x: y => Math.pow(q.v, y), c: q.v > 1 ? -3.6 : 4.4, d: Math.log(4.4) / Math.log(q.v) }] : [], titel: 'grafiek ' + 'ABCD'[j] })}</div>`;
+    const uit = ([p, q]) => (p !== s ? (s === 'l' ? 'Een logaritmische functie bestaat enkel voor $x > 0$ en gaat door $(1, 0)$.' : 'Een exponentiële functie bestaat voor elke $x$ en gaat door $(0, 1)$.') : 'Kijk naar het grondtal: is het groter of kleiner dan 1?');
+    return { opgave: `Hieronder staan vier grafieken.`, verb: [], figuur: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;max-width:440px;width:100%">${soort.map(mini).join('')}</div>`,
+        delen: [D.keuze(`Welke grafiek hoort bij $f(x) = ${t([s, a])}$?`, soort.map((q, j) => ({ t: 'Grafiek ' + 'ABCD'[j], uitleg: j === i ? '' : uit(q), soort: q[0] !== s ? 'inverse' : 'stijgdaal' })), i, { janee: true })],
+        hints: [L`$a^x$ gaat door $(0, 1)$ en heeft als H.A. de $x$-as. $\log_a x$ gaat door $(1, 0)$ en heeft als V.A. de $y$-as.`, 'Is $a > 1$, dan stijgt de grafiek. Is $0 < a < 1$, dan daalt ze.'],
+        stappen: [s === 'l' ? 'Logaritmische functie: door $(1, 0)$, met V.A. $x = 0$' : 'Exponentiële functie: door $(0, 1)$, met H.A. $y = 0$', `Grondtal $${a.tex()} ${a.v > 1 ? '> 1' : '< 1'}$: de grafiek ${kl(a)}`, `!Dat is grafiek ${'ABCD'[i]}`] };
+} });
+// [a, b, c, k]: V.A. x = b, punten (b + 1, c) en (b + a^k, c + k)
+const LFV = [[2, -2, 1, 2], [2, 3, -1, 2], [2, 1, -3, 3], [2, -4, 2, 3], [2, 2, 2, 1], [3, 1, 2, 1], [3, -2, -1, 2], [3, -3, 1, 2], [3, 2, -2, 1], [4, -1, 1, 1], [4, 2, -2, 1], [4, -3, 2, 1], [5, -2, -1, 1], [5, 1, 1, 1], [F(1, 2), -1, 2, -2], [F(1, 2), 2, 1, -2], [F(1, 2), -3, 1, -3], [F(1, 2), 1, 3, -3], [F(1, 2), 3, -1, -1], [F(1, 3), -2, 1, -1], [F(1, 3), 1, 2, -2], [F(1, 3), -4, -1, -2], [F(1, 4), -1, -2, -1], [F(1, 4), 2, 1, -1], [F(1, 5), -3, 2, -1], [6, -2, -2, 1]];
+const lvStappen = (a, b, c, k) => { a = Fr.of(a); const N = macht(a, k).n, x2 = b + N, y2 = c + k; return [`V.A.: $x = ${b}$, dus $b = ${b}$`, `$f(x) = ${lvT('a', b)} + c$`, `Punt $${pt(b + 1, c)}$ invullen: $\\log_a 1 + c = ${c} \\Leftrightarrow c = ${c}$`, `Punt $${pt(x2, y2)}$ invullen: $\\log_a ${N}${plusC(c)} = ${y2}$`, `$\\log_a ${N} = ${k} \\Leftrightarrow ${machtT('a', k)} = ${N}$`, ...naKop(k, F(N), a), `!Opl: $f(x) = ${lvT(a, b, c)}$`]; };
+const lvPunten = (a, b, c, k) => [[b + 1, c], [b + macht(a, k).n, c + k]];
+regGen({ id: 'lf_voor', cat: 'logf', niveau: 2, titel: 'Voorschrift uit een grafiek', maak(r) {
+    const [a, b, c, k] = r.pick(LFV), P = lvPunten(a, b, c, k);
+    return { opgave: L`Bepaal het voorschrift van $f(x) = \log_a (x - b) + c$. Gebruik de verticale asymptoot (stippellijn) en de aangeduide punten.`, figuur: logFig(a, b, c, { punten: P }), verb: verbL(a, b, c), delen: [lvDeel('Geef het volledige voorschrift.', a, b, c, { punten: 3 })],
+        hints: ['Lees $b$ af: de V.A. is $x = b$. Let op het teken in $x - b$.', L`Vul eerst het punt in waarvoor het argument 1 is, want $\log_a 1 = 0$. Zo vind je $c$.`, `Vul dan het punt $${pt(...P[1])}$ in en zoek $a$ met de definitie.`], stappen: lvStappen(a, b, c, k) };
+} });
+const LFK = [[2, 3, -2], [2, -5, 1], [3, 4, -1], [3, -4, 2], [5, 2, -1], [4, -6, -1], [2, 5, 3], [F(1, 2), 4, 2], [F(1, 2), -3, -1], [F(1, 3), 5, 1], [F(1, 3), -7, 2], [F(1, 4), 3, 1], [7, -2, -1], [F(1, 2), 6, -2], [10, -4, 1], [6, 1, -1]];
+regGen({ id: 'lf_kenm', cat: 'logf', niveau: 2, titel: 'Kenmerken van een logaritmische functie', maak(r) {
+    const [a0, b, c] = r.pick(LFK), a = Fr.of(a0), w = macht(a, -c), x = w.plus(b), st = a.v > 1;
+    return { opgave: `Gegeven: $f(x) = ${lvT(a, b, c)}$.`, verb: verbL(a, b, c), delen: [
+        D.rechte('Bepaal de vergelijking van de verticale asymptoot.', `x = ${b}`, { punten: .5, ph: 'x = ...', soort: 'vateken', tip: 'Voor welke $x$ wordt het argument 0?', tipEv: 'Voor welke $x$ wordt het argument 0? Let op het teken.' }),
+        D.interval('Bepaal het domein.', `]${b} ; +inf[`, { label: L`\text{dom } f =`, ph: 'typ een interval', punten: .5, soort: 'logbestaat', tip: 'Het argument moet strikt positief zijn.', fouten: [{ w: `]${-b} ; +inf[`, msg: 'Kijk het teken van de grens na: los de ongelijkheid voor het argument op.', soort: 'vateken' }, { w: 'IR', msg: 'Het argument van een logaritme moet strikt positief zijn.', soort: 'logbestaat' }] }),
+        D.interval('Bepaal het bereik.', 'IR', { label: L`\text{ber } f =`, ph: 'typ een interval of IR', punten: .5, soort: 'inverse', tip: 'Welke waarden kan een logaritme aannemen? Denk aan het domein van $a^x$.' }),
+        D.punt('Bepaal de coördinaten van het snijpunt met de $x$-as.', L`\text{Sx}`, [x.txt(), '0'], { gewoon: true, soort: 'logdef', tip: 'Los $f(x) = 0$ op met de definitie van de logaritme.', tipY: 'Een punt op de $x$-as heeft $y$-coördinaat 0.', fouten: macht(a, c).plus(b).gelijk(x) ? [] : [{ w: [macht(a, c).plus(b).txt(), '0'], msg: 'Breng het getal eerst naar het andere lid: het teken verandert.', soort: 'teken' }] }),
+        D.keuze('Is $f$ stijgend of dalend?', [{ t: 'stijgend', uitleg: st ? '' : 'Het grondtal ligt tussen 0 en 1.' }, { t: 'dalend', uitleg: st ? 'Het grondtal is groter dan 1.' : '' }], st ? 0 : 1, { janee: true, punten: .5, soort: 'stijgdaal' })],
+        hints: ['Het argument moet strikt positief zijn: dat geeft het domein en de V.A.', 'Sx: los $f(x) = 0$ op met de definitie van de logaritme.', 'Het grondtal beslist of $f$ stijgt of daalt.'],
+        stappen: [`V.A.: $x = ${b}$`, `$${xb(b)} > 0 \\Leftrightarrow x > ${b}$, dus $\\text{dom } f = \\left]${b}, +\\infty\\right[$`, L`$\text{ber } f = \text{IR}$`, `$f(x) = 0 \\Leftrightarrow ${lvT(a, b)} = ${-c}$`, `$${xb(b)} = ${c === -1 ? w.tex() : `${machtT(argT(a), -c)} = ${w.tex()}`}$`, `$x = ${x.tex()}$, dus Sx$${pt(x.tex(), 0)}$`, `!$${st ? 'a > 1' : '0 < a < 1'}$: $f$ is ${st ? 'stijgend' : 'dalend'}`] };
+} });
+regGen({ id: 'lf_trans', cat: 'logf', niveau: 2, titel: 'Transformaties van logₐ x', maak(r) {
+    const a = r.pick([F(2), F(3), F(5), F(1, 2), F(1, 3)]), schuif = r.bool(.4), c = r.pick([-6, -5, -4, 4, 5, 6]), m = schuif ? 1 : r.pick([-3, -2, 3, 4, -4]), b = schuif ? r.pick([-6, -5, 4, 5, 6]) : 0;
+    const vert = q => `verticale verschuiving met ${Math.abs(c)} eenheden naar ${q > 0 ? 'boven' : 'onder'}`, hor = q => `horizontale verschuiving met ${Math.abs(b)} eenheden naar ${q > 0 ? 'rechts' : 'links'}`, rek = `verticale uitrekking met factor ${Math.abs(m)}`, sp = as => `spiegeling om de $${as}$-as`;
+    const zin = l => l.map((t, i) => (i === 0 ? 'eerst een ' : i === l.length - 1 ? 'daarna een ' : 'dan een ') + t).join(', '), start = `$f(x) = ${lvT(a, 0)}$`, l = schuif ? [hor(b), vert(c)] : [rek, ...(m < 0 ? [sp('x')] : []), vert(c)];
+    const stappen = schuif ? [start, `$f_1(x) = ${lvT(a, b)}$: ${hor(b)}`, `!$g(x) = ${lvT(a, b, c)}$: ${vert(c)}`] : [start, `$f_1(x) = ${lvT(a, 0, 0, Math.abs(m))}$: ${rek}`, ...(m < 0 ? [`$f_2(x) = ${lvT(a, 0, 0, m)}$: ${sp('x')}`] : []), `!$g(x) = ${lvT(a, 0, c, m)}$: ${vert(c)}`];
+    const basis = { verb: schuif ? verbL(a, b, c) : [], stappen, hints: [L`Vertrek van $\log_a x$ en pas één transformatie tegelijk toe.`, schuif ? 'Een getal bij $x$ in het argument verschuift horizontaal: $x - b$ is een verschuiving naar rechts als $b > 0$.' : 'Een factor vóór de logaritme rekt verticaal uit. Een minteken spiegelt om de $x$-as.', 'Een getal achteraan verschuift verticaal. Dat gebeurt als laatste.'] };
+    if (r.bool()) return { ...basis, opgave: `Hoe ontstaat de grafiek van $g(x) = ${lvT(a, b, c, m)}$ uit de grafiek van ${start}?`, delen: [D.keuzeR(r, 'Kies de juiste transformaties, in de juiste volgorde.', { t: zin(l), uitleg: '' }, schuif ? [
+        { t: zin([hor(-b), vert(c)]), uitleg: 'Waar ligt de V.A. van $g$? Daaraan zie je of de grafiek naar links of naar rechts schuift.', soort: 'vateken' }, { t: zin([hor(b), vert(-c)]), uitleg: 'Kijk naar het teken van het getal achteraan.', soort: 'teken' }, { t: zin([hor(-b), vert(-c)]), uitleg: 'Kijk naar het teken van beide getallen.', soort: 'teken' }] : [
+        { t: zin([vert(c), rek, ...(m < 0 ? [sp('x')] : [])]), uitleg: 'Dan wordt de verschuiving ook mee vermenigvuldigd.', soort: 'volgorde' }, { t: zin([...l.slice(0, -1), vert(-c)]), uitleg: 'Kijk naar het teken van het getal achteraan.', soort: 'teken' }, { t: m < 0 ? zin([rek, sp('y'), vert(c)]) : zin([rek, sp('x'), vert(c)]), uitleg: m < 0 ? 'Het minteken staat vóór de logaritme, niet bij $x$.' : 'Er staat geen minteken vóór de logaritme.', soort: 'teken' }], { regels: false })] };
+    return { ...basis, opgave: `Op de grafiek van ${start} voer je na elkaar uit: ${zin(l)}. Zo krijg je de grafiek van $g$.`, delen: [zeef(D.uitdr('Bepaal het voorschrift van $g$.', 'g(x) =', lvI(a, b, c, m), { dom: [b + .3, b + 12], logk: true, ph: 'typ het voorschrift', soort: 'volgorde', tip: 'Pas de transformaties één voor één toe.', fouten: schuif ? [{ w: lvI(a, -b, c), msg: 'Ligt de V.A. aan de juiste kant? Naar rechts verschuiven geeft $x - b$ met $b > 0$.', soort: 'vateken' }, { w: lvI(a, b, -c), msg: 'Kijk of je naar boven of naar onder verschuift.', soort: 'teken' }] : [{ w: lvI(a, 0, m * c, m), msg: 'De verschuiving komt als laatste: dat getal vermenigvuldig je niet mee.', soort: 'volgorde' }, { w: lvI(a, 0, c, -m), msg: 'Kijk na of er een spiegeling om de $x$-as bij is.', soort: 'teken' }, { w: lvI(a, 0, -c, m), msg: 'Kijk of je naar boven of naar onder verschuift.', soort: 'teken' }] }))] };
+} });
+// [a, b, c, i, j]: punten (b + a^i, c + i) en (b + a^j, c + j), geen argument 1
+const LFD = [[2, 1, -1, 1, 3], [2, -3, 2, 1, 2], [2, 4, 1, 2, 3], [2, -1, -4, 1, 4], [3, 2, 1, 1, 2], [3, -2, -3, 1, 3], [4, -5, 2, 1, 2], [5, -1, -2, 1, 2], [F(1, 2), 2, 3, -1, -3], [F(1, 2), -4, 1, -2, -3], [F(1, 3), 1, 4, -1, -2], [F(1, 3), -5, 2, -1, -3], [F(1, 2), 5, -1, -1, -2], [F(1, 4), -2, 3, -1, -2], [2, -6, 5, 2, 4], [3, 4, -2, 1, 2]];
+regGen({ id: 'lf_drie', cat: 'logf', niveau: 3, titel: 'Voorschrift zonder punt met argument 1', maak(r) {
+    const [a0, b, c, i, j] = r.pick(LFD), a = Fr.of(a0), N = macht(a, i).n, M = macht(a, j).n, y1 = c + i, y2 = c + j, k = j - i, l = t => `\\log_a ${t}`, min = t => (y1 === 0 ? `-${t}` : `${y1} - ${t}`), min2 = t => (y2 === 0 ? `-${t}` : `${y2} - ${t}`);
+    return { opgave: `Van $f(x) = \\log_a (x - b) + c$ ken je de verticale asymptoot $x = ${b}$ en de punten $P${pt(b + N, y1)}$ en $Q${pt(b + M, y2)}$.`, verb: verbL(a, b, c), delen: [lvDeel('Bepaal het voorschrift van $f$.', a, b, c, { punten: 3 })],
+        hints: ['Vul eerst $b$ in: die lees je af uit de V.A.', 'Vul beide punten in en schrijf telkens $c$ in functie van $a$.', L`Stel de twee uitdrukkingen voor $c$ aan elkaar gelijk en maak er één logaritme van: $\log_a x - \log_a y = \log_a \frac{x}{y}$.`],
+        stappen: [`V.A.: $x = ${b}$, dus $f(x) = ${lvT('a', b)} + c$`, `$P$ invullen: $${l(N)} + c = ${y1} \\Leftrightarrow c = ${min(l(N))}$`, `$Q$ invullen: $${l(M)} + c = ${y2} \\Leftrightarrow c = ${min2(l(M))}$`, `Gelijkstellen: $${min(l(N))} = ${min2(l(M))}$`, `$${l(M)} - ${l(N)} = ${k} \\Leftrightarrow ${l(`\\frac{${M}}{${N}}`)} = ${k}$`, `$${l(M / N)} = ${k} \\Leftrightarrow ${machtT('a', k)} = ${M / N}$`, ...naKop(k, F(M / N), a), `$c = ${min(lg(a, N))} = ${y1} ${i > 0 ? '- ' + i : '+ ' + -i} = ${c}$`, `!Opl: $f(x) = ${lvT(a, b, c)}$`] };
+} });
+
+// ########## inhoud_expv.js ##########
+// ===================== EXPONENTIËLE VERGELIJKINGEN (plannen 18 tot 20) =====================
+const lin = (m, q) => S.lin(m, q), OPLX = (t, extra = '') => `!Opl: $x = ${t}$${extra}`;
+const mI = (g, e) => `${/^\d+$/.test(String(g)) ? g : `(${g})`}^(${e})`, mT = (g, e) => `${g instanceof Fr ? argT(g) : g}^{${e}}`;
+const xDeel = (x, opt = {}) => zeef(D.getal('Bepaal de exacte oplossing.', Fr.of(x).txt(), { label: 'x =', logk: true, ph: 'typ de exacte oplossing', soort: 'expgrond', ...opt }));
+const LOGNIET = 'Kijk eerst of beide leden een macht van hetzelfde getal zijn. Dan heb je geen logaritme nodig.';
+// m1·x + q1 = m2·x + q2 oplossen
+const losLin = (m1, q1, m2, q2) => { const m = m1 - m2, q = q2 - q1, x = F(q, m); return { x, st: [`$${lin(m1, q1)} = ${lin(m2, q2)}$`, ...(m2 || q1 ? [`$${lin(m, 0)} = ${q}$`] : []), ...(m === 1 ? [] : [`$x = ${x.tex()}$`])].filter((s, i, l) => l.indexOf(s) === i) }; };
+const linX = (m1, q1, m2, q2) => (m1 === m2 ? null : F(q2 - q1, m1 - m2));
+// [grondtal, m, q, exponent van het rechterlid]
+const EEN = [[3, 2, 1, -3], [2, 3, -1, 5], [5, 1, 4, 2], [2, 2, 3, 0], [3, 4, -2, 3], [10, 1, -3, -2], [7, 2, -5, 1], [2, 1, 6, -4], [5, 3, 2, -1], [4, 2, -1, 2], [6, 1, -5, -2], [3, 5, 1, 4], [10, 2, 1, -3], [2, -1, 3, 6], [F(1, 2), 1, 1, 3], [F(2, 3), 2, -1, 2], [F(1, 3), 2, 3, 2]];
+regGen({ id: 'ev_een', cat: 'expv', niveau: 1, titel: 'Eén lid als macht schrijven', maak(r) {
+    const [g, m, q, e] = r.pick(EEN), w = macht(g, e), wT = g === 10 && e < 0 ? nullen(e) : w.tex(), p = g instanceof Fr ? g : g, { x, st } = losLin(m, q, 0, e);
+    return { opgave: `Los op: $${mT(p, lin(m, q))} = ${wT}$.`, verb: [{ soort: 'expvgl', l: mI(g instanceof Fr ? g.txt() : g, lin(m, q)), r: w.txt() }],
+        delen: [xDeel(x, { tip: 'Schrijf het rechterlid als een macht van het grondtal. Dan zijn de exponenten gelijk.', fouten: [{ w: F(-e - q, m).txt(), msg: 'Kijk het teken van de exponent in het rechterlid na.', soort: 'teken' }, ...(e === 0 ? [{ w: F(1 - q, m).txt(), msg: 'Welke exponent geeft altijd 1?', soort: 'expgrond' }] : []), { w: F(e + q, m).txt(), msg: 'Kijk het teken na bij het overbrengen.', soort: 'teken' }] })],
+        hints: ['Schrijf het rechterlid als een macht van het grondtal.', e < 0 ? L`$\frac{1}{a^n} = a^{-n}$` : e === 0 ? L`$a^0 = 1$` : 'Zelfde grondtal: de exponenten zijn gelijk.', 'Los de vergelijking met de exponenten op.'],
+        stappen: [`$${mT(p, lin(m, q))} = ${mT(p, e)}$`, ...st.map(s => s.replace('$', '$\\Leftrightarrow ')), OPLX(x.tex())] };
+} });
+// [p, i, m1, q1, j, m2, q2]: (p^i)^(m1x + q1) = (p^j)^(m2x + q2)
+const BEI = [[2, 3, 1, 1, 4, 1, -1], [2, 2, 1, 3, 3, 1, 0], [3, 2, 1, -1, 3, 1, 1], [5, 2, 2, 1, 3, 1, 2], [2, 5, 1, -1, 2, 1, 2], [3, 3, 1, 2, 1, 1, -4], [2, 4, 1, 1, 1, 2, 7], [3, 2, 2, -3, 1, 1, 3], [2, 3, 1, -2, -1, 1, 6], [3, -1, 1, 1, 2, 1, 4], [5, -1, 2, 1, 2, 1, 3], [2, -2, 1, 1, 3, 1, 1], [7, 2, 1, 3, 1, 1, -1], [10, 2, 1, -1, 3, 1, 2], [2, 3, 2, 1, 2, 1, -3]];
+const beide = ([p, i, m1, q1, j, m2, q2]) => { const A = macht(p, i), B = macht(p, j), { x, st } = losLin(i * m1, i * q1, j * m2, j * q2), op = `${mT(A, lin(m1, q1))} = ${mT(B, lin(m2, q2))}`, inP = (k, e) => (k === 1 ? mT(p, e) : `\\left(${p}^{${k}}\\right)^{${e}}`);
+    const fout = [{ v: linX(i * m1, q1, j * m2, q2), msg: 'Vermenigvuldig de volledige exponent, ook het getal zonder $x$.', soort: 'expvolledig' }, { v: linX(m1, q1, m2, q2), msg: 'De grondtallen zijn nog verschillend. Schrijf ze eerst als macht van hetzelfde getal.', soort: 'expgrond' }].filter(f => f.v).map(({ v, ...f }) => ({ w: v.txt(), ...f }));
+    return { A, B, x, st, op, fout, verb: [{ soort: 'expvgl', l: mI(A.txt(), lin(m1, q1)), r: mI(B.txt(), lin(m2, q2)) }], stappen: [`$${inP(i, lin(m1, q1))} = ${inP(j, lin(m2, q2))}$`, `$\\Leftrightarrow ${mT(p, lin(i * m1, i * q1))} = ${mT(p, lin(j * m2, j * q2))}$`, ...st.map(s => s.replace('$', '$\\Leftrightarrow ')), OPLX(x.tex())] }; };
+regGen({ id: 'ev_beide', cat: 'expv', niveau: 2, titel: 'Beide leden als macht schrijven', maak(r) {
+    const q = r.pick(BEI), b = beide(q);
+    return { opgave: `Los op: $${b.op}$.`, verb: b.verb, delen: [xDeel(b.x, { punten: 2, tip: LOGNIET, fouten: b.fout })], hints: [`Schrijf beide grondtallen als een macht van ${q[0]}.`, L`$(a^m)^n = a^{m \cdot n}$: vermenigvuldig de volledige exponent.`, 'Zelfde grondtal: de exponenten zijn gelijk.'], stappen: b.stappen };
+} });
+// [p, m, q, t, n, vorm]: p^(mx + q) = ⁿ√(p^t) of 1/ⁿ√(p^t)
+const EVW = [[2, 1, -3, 3, 2, 'w'], [3, 2, 1, 2, 3, 'w'], [5, 1, 2, 1, 2, 'w'], [2, 3, -1, 2, 3, 'w'], [3, 1, -1, 3, 4, 'w'], [7, 2, 0, 1, 3, 'w'], [2, 2, 1, 5, 3, 'w'], [10, 1, -1, 1, 2, 'w'], [3, 1, 2, 1, 2, 'o'], [2, 1, -1, 1, 3, 'o'], [5, 2, 1, 2, 3, 'o'], [10, 3, 0, 1, 2, 'o'], [2, 4, 0, 3, 5, 'w'], [6, 1, -2, 1, 4, 'w']];
+regGen({ id: 'ev_wortel', cat: 'expv', niveau: 2, titel: 'Vergelijking met een wortel', maak(r) {
+    const [p, m, q, t, n, v] = r.pick(EVW), k = F(v === 'w' ? t : -t, n), W = wortelT(n, Math.pow(p, t)), R = v === 'w' ? W : `\\frac{1}{${W}}`, x = k.min(q).deel(m), e = lin(m, q);
+    return { opgave: `Los op: $${mT(p, e)} = ${R}$.`, verb: [{ soort: 'expvgl', l: mI(p, e), r: `${p}^(${k.txt()})` }],
+        delen: [xDeel(x, { punten: 2, tip: 'Schrijf de wortel als een macht met een breuk als exponent.', fouten: [...(t > 1 ? [{ w: F(v === 'w' ? n : -n, t).min(q).deel(m).txt(), msg: L`Teller en noemer zijn verwisseld: $\sqrt[n]{a^m} = a^{\frac mn}$.`, soort: 'logmacht' }] : []), ...(v === 'o' ? [{ w: k.neg().min(q).deel(m).txt(), msg: 'De wortel staat in de noemer: de exponent wordt negatief.', soort: 'teken' }] : []), { w: k.plus(q).deel(m).txt(), msg: 'Kijk het teken na bij het overbrengen.', soort: 'teken' }] })],
+        hints: [`Schrijf het rechterlid als een macht van ${p}.`, L`$\sqrt[n]{a^m} = a^{\frac mn}$` + (v === 'o' ? L` en $\frac{1}{a^n} = a^{-n}$` : ''), 'Zelfde grondtal: de exponenten zijn gelijk.'],
+        stappen: [`$${R} = ${pw(p, k)}$`, `$${mT(p, e)} = ${pw(p, k)} \\Leftrightarrow ${e} = ${k.tex()}$`, ...(q ? [`$${lin(m, 0)} = ${k.tex()}${plusC(-q)} = ${k.min(q).tex()}$`] : []), OPLX(x.tex())] };
+} });
+// [p, j, m, n, r1, r2]: p^(x² + q) = (p^j)^(mx + n), met S = jm en P = q − jn
+const EVK = [[3, 3, 1, 0, 4, -1], [2, 2, 1, 1, 3, -1], [2, 3, 1, -1, 5, -2], [5, 2, 1, 0, 5, -3], [3, 2, 1, 2, 4, -2], [2, 4, 1, 0, 6, -2], [2, 2, 2, 1, 3, 1], [3, 3, 1, 1, 2, 1], [2, -1, 1, 2, 2, -3], [5, -1, 1, 0, 3, -4], [3, 2, 2, -1, 5, -1], [2, 5, 1, 1, 7, -2], [7, 2, 1, -3, 4, -2], [2, 3, 2, 0, 8, -2]];
+regGen({ id: 'ev_kwad', cat: 'expv', niveau: 2, titel: 'Vergelijking met x² in de exponent', maak(r) {
+    const [p, j, m, n, r1, r2] = r.pick(EVK), S_ = r1 + r2, P = r1 * r2, q = P + j * n, B = macht(p, j), e1 = `x^2${q ? plusC(q) : ''}`, e2 = lin(m, n), e3 = lin(j * m, j * n), I1 = `x^2${q ? plusC(q) : ''}`, los = S.poly([1, -S_, P]);
+    return { opgave: `Los op: $${mT(p, e1)} = ${mT(B, e2)}$.`, verb: [{ soort: 'expvgl', l: mI(p, I1), r: mI(B.txt(), e2) }],
+        delen: [D.getallen('Bepaal alle oplossingen. Zijn het er meer, zet er dan ; tussen.', [r1, r2].map(String), { label: 'x =', ph: 'typ je oplossing(en)', punten: 2, gewoon: true, soort: 'expgrond', tip: LOGNIET, fouten: [{ w: [String(-r1), String(-r2)], msg: 'Kijk de tekens van je oplossingen na: som en product moeten kloppen.', soort: 'teken' }].filter(() => r1 !== -r2) })],
+        hints: [`Schrijf beide leden als een macht van ${p}.`, 'Zelfde grondtal: de exponenten zijn gelijk. Breng alles naar één lid.', 'Los de tweedegraadsvergelijking op met som en product.'],
+        stappen: [`$${mT(p, e1)} = \\left(${p}^{${j}}\\right)^{${e2}} \\Leftrightarrow ${mT(p, e1)} = ${mT(p, e3)}$`, `$\\Leftrightarrow ${e1} = ${e3}$`, `$\\Leftrightarrow ${los} = 0$`, `$S = ${S_}$ en $P = ${P}$`, `!Opl: $x = ${r1}$ of $x = ${r2}$`] };
+} });
+// p^(mx + q) = c, c is geen macht van p
+const EVL = [[2, 5, 0, 3], [3, 1, 0, 11], [5, 2, 0, 6], [10, 1, 0, 3], [2, 1, 3, 5], [3, 1, -2, 4], [7, 3, 0, 2], [10, 2, 0, 7], [5, 1, 1, 8], [2, 1, -4, 11], [6, 4, 0, 5], [3, 5, 0, 8], [10, 1, -1, 6], [4, 3, 0, 5]];
+const logOpl = (p, m, q, c) => { const l = lg(p, c), f = m === 1 ? '' : `\\frac{1}{${m}}`; return q ? { t: `${l}${plusC(-q)}`, i: `${lgI(p, c)}${plusC(-q)}` } : { t: m === 1 ? l : `${f} \\cdot ${l}`, i: m === 1 ? lgI(p, c) : `(1/${m})*${lgI(p, c)}` }; };
+const logFouten = (p, m, q, c) => [{ w: `(${lgI(c, p)} - (${q}))/${m}`, msg: L`Grondtal en argument zijn verwisseld: $a^x = c \Leftrightarrow x = \log_a c$.`, soort: 'logdef' }, ...(m > 1 ? [{ w: `${m}*${lgI(p, c)}`, msg: 'Kijk na of je moet delen of vermenigvuldigen.', soort: 'expvolledig' }, { w: lgI(p, c), msg: `Dat is de volledige exponent, nog niet $x$.`, soort: 'expvolledig' }] : []), ...(q ? [{ w: `${lgI(p, c)} + (${q})`, msg: 'Kijk het teken na bij het overbrengen.', soort: 'teken' }] : []), { w: `(${c}/${p} - (${q}))/${m}`, msg: 'Je deelde. Je zoekt een exponent, dus je hebt een logaritme nodig.', soort: 'logdef' }];
+regGen({ id: 'ev_log', cat: 'expv', niveau: 2, titel: 'Oplossen met een logaritme', maak(r) {
+    const [p, m, q, c] = r.pick(EVL), o = logOpl(p, m, q, c), e = lin(m, q);
+    return { opgave: `Los op: $${mT(p, e)} = ${c}$.`, verb: [{ soort: 'expvgl', l: mI(p, e), r: String(c) }],
+        delen: [logGetal('Bepaal de exacte oplossing.', 'x =', o.i, { kortTex: o.t, soort: 'logdef', tip: L`$a^x = c \Leftrightarrow x = \log_a c$`, fouten: logFouten(p, m, q, c) })],
+        hints: [`Is ${c} een macht van ${p}? Zo niet, dan heb je een logaritme nodig.`, L`$a^x = c \Leftrightarrow x = \log_a c$`, 'Werk daarna verder tot enkel $x$ overblijft. Laat de logaritme staan.'],
+        stappen: [`$${mT(p, e)} = ${c} \\Leftrightarrow ${e} = ${lg(p, c)}$`, OPLX(o.t)].filter((s, i, l) => !(i === 0 && m === 1 && !q && l.length < 2)) };
+} });
+// b·p^(mx) + c = d
+const EVA = [[4, 3, 1, -20, 0], [5, 2, 1, -35, 0], [3, 5, 1, 4, 25], [2, 7, 1, -5, 1], [6, 2, 1, 3, 45], [2, 3, 2, -10, 0], [7, 10, 1, -14, 0], [4, 5, 1, 1, 13], [3, 2, 3, -15, 0], [5, 3, 1, 10, 60], [2, 6, 1, -9, 5], [8, 5, 1, -16, 0], [4, 3, 1, -36, 0], [3, 2, 1, 5, 53], [2, 5, 1, -7, 43]];
+regGen({ id: 'ev_afz', cat: 'expv', niveau: 2, titel: 'Eerst de macht afzonderen', maak(r) {
+    const [b, p, m, c, d] = r.pick(EVA), w = (d - c) / b, k = expVan(p, w), o = k === null ? logOpl(p, m, 0, w) : { t: F(k, m).tex(), i: F(k, m).txt() }, e = lin(m, 0), pm = mT(p, e).replace('{x}', 'x');
+    return { opgave: `Los op: $${b} \\cdot ${pm}${plusC(c)} = ${d}$.`, verb: [{ soort: 'expvgl', l: `${b}*${mI(p, e)} + (${c})`, r: String(d) }, { soort: 'expvgl', l: `${b}*${mI(p, e)}`, r: String(d - c) }],
+        delen: [logGetal('Bepaal de exacte oplossing.', 'x =', o.i, { kortTex: o.t, punten: 2, soort: 'logdef', tip: 'Zonder eerst de macht af: breng het losse getal naar het andere lid en deel.', fouten: [{ w: `${lgI(b * p, d - c)}/${m}`, msg: `$${b} \\cdot ${pm}$ is niet hetzelfde als $${b * p}^{${e}}$. Deel eerst door ${b}.`, soort: 'expmacht' }, { w: `${lgI(p, d - c)}/${m}`, msg: `Je vergat te delen door ${b}.`, soort: 'factor' }, ...(k === null ? logFouten(p, m, 0, w) : [])] })],
+        hints: ['Breng eerst het losse getal naar het andere lid.', `Deel dan door ${b}. Vermenigvuldig ${b} en ${p} niet: de exponent hoort enkel bij ${p}.`, k === null ? L`$a^x = c \Leftrightarrow x = \log_a c$` : `Is het rechterlid een macht van ${p}?`],
+        stappen: [`$${b} \\cdot ${pm} = ${d - c}$`, `$\\Leftrightarrow ${pm} = ${w}$`, ...(k === null ? (m === 1 ? [] : [`$\\Leftrightarrow ${e} = ${lg(p, w)}$`]) : [`$\\Leftrightarrow ${pm} = ${p}^{${k}}$`]), OPLX(o.t)] };
+} });
+// 'q': p^(x + m) = q^x ; 'k': k·p^x = q^x ; 's': p^(x + m) ± p^x = w
+const EVS = [['q', 3, 2, 5], ['q', 2, 3, 7], ['q', 5, 1, 2], ['q', 2, 2, 5], ['q', 3, 1, 10], ['q', 7, 1, 3], ['q', 5, 2, 6], ['k', 2, 5, 3], ['k', 3, 7, 10], ['k', 5, 4, 7], ['s', 2, 2, 1, 35], ['s', 3, 1, 1, 28], ['s', 2, 3, -1, 21], ['s', 5, 1, 1, 42], ['s', 3, 2, -1, 40], ['s', 2, 1, 1, 33]];
+const splits = ([v, p, m, q, w]) => {
+    if (v === 's') { const f = p ** m + q, u = w / f, t = q > 0 ? '+' : '-'; return { op: `${p}^{x + ${m}} ${t} ${p}^x = ${w}`, l: `${p}^(x + ${m}) ${t} ${p}^x`, r: String(w), t: lg(p, u), i: lgI(p, u), fouten: [{ w: `(${lgI(p, w)} - ${m})/2`, msg: 'Een som van machten kan je niet samenvoegen door de exponenten op te tellen.', soort: 'expmacht' }, { w: lgI(u, p), msg: 'Grondtal en argument zijn verwisseld.', soort: 'logdef' }],
+        hints: [`Splits de eerste macht: $${p}^{x + ${m}} = ${p}^x \\cdot ${p}^{${m}}$.`, `Zet $${p}^x$ buiten haakjes.`, 'Zonder de macht af en neem de logaritme.'], st: [`$${p}^x \\cdot ${pw(p, m)} ${t} ${p}^x = ${w}$`, `$\\Leftrightarrow ${p}^x \\cdot (${p ** m} ${t} 1) = ${w}$`, `$\\Leftrightarrow ${p}^x = \\frac{${w}}{${f}} = ${u}$`] }; }
+    const k = v === 'q' ? p ** m : m, g = F(q, p), op = v === 'q' ? `${p}^{x + ${m}} = ${q}^x` : `${m} \\cdot ${p}^x = ${q}^x`;
+    return { op, l: v === 'q' ? `${p}^(x + ${m})` : `${m}*${p}^x`, r: `${q}^x`, t: lg(g, k), i: lgI(g, k), fouten: [{ w: lgI(F(p, q), k), msg: 'Het grondtal is omgekeerd: kijk door welke macht je deelde.', soort: 'aomgekeerd' }, { w: lgI(q, k), msg: `Deel beide leden door $${p}^x$: dan staat $x$ nog maar in één macht.`, soort: 'expmacht' }, ...(v === 'q' && m > 1 ? [{ w: lgI(g, p * m), msg: `$${p}^{x + ${m}} = ${p}^x \\cdot ${p}^{${m}}$, niet maal ${p * m}.`, soort: 'expmacht' }] : []), ...(v === 'k' ? [{ w: lgI(F(q, p * m), 1 + m), msg: 'De exponent hoort niet bij de factor vooraan.', soort: 'expmacht' }].slice(1) : [])],
+        hints: [v === 'q' ? `Splits de macht: $${p}^{x + ${m}} = ${p}^x \\cdot ${pw(p, m)}$.` : `De exponent hoort enkel bij ${p}, niet bij ${m}.`, `Deel beide leden door $${p}^x$ zodat alle machten met $x$ in één lid staan.`, L`$\frac{a^x}{b^x} = \left(\frac{a}{b}\right)^x$. Neem daarna de logaritme met dat grondtal.`], st: [...(v === 'q' ? [`$${p}^x \\cdot ${pw(p, m)} = ${q}^x$`] : []), `$\\Leftrightarrow ${k} = \\frac{${q}^x}{${p}^x}$`, `$\\Leftrightarrow ${k} = ${haakT(g.tex())}^x$`] };
+};
+regGen({ id: 'ev_split', cat: 'expv', niveau: 3, titel: 'De exponent splitsen', maak(r) {
+    const o = splits(r.pick(EVS));
+    return { opgave: `Los op: $${o.op}$.`, verb: [{ soort: 'expvgl', l: o.l, r: o.r }], delen: [logGetal('Bepaal de exacte oplossing.', 'x =', o.i, { kortTex: o.t, punten: 3, soort: 'expmacht', tip: 'Splits eerst de exponent en breng alle machten met $x$ samen.', fouten: o.fouten })], hints: o.hints, stappen: [...o.st, OPLX(o.t)] };
+} });
+// ---------- vraagstukken en ongelijkheden (GeoGebra) ----------
+const TIJD = [
+    { zin: p => `Het ledenaantal van een judoclub stijgt met ${p} per jaar.`, a: [1.15, 1.12, 1.09, 1.18, 1.06], doel: [[2, 'Na hoeveel jaar is het verdubbeld?'], [3, 'Na hoeveel jaar is het verdrievoudigd?'], [1.5, 'Na hoeveel jaar is het met de helft toegenomen?']], per: 'jaar' },
+    { zin: p => `Een opblaasbare sup-plank verliest lucht: de druk daalt met ${p} per dag.`, a: [.97, .96, .94, .92], doel: [[.75, 'Na hoeveel dagen is er nog 75 % van de druk over?'], [.6, 'Na hoeveel dagen is er nog 60 % van de druk over?'], [.5, 'Na hoeveel dagen is de druk gehalveerd?']], per: 'dagen' },
+    { zin: p => `Een sneeuwlaag naast de piste smelt: de dikte neemt af met ${p} per dag.`, a: [.88, .85, .91, .82], doel: [[.3, 'Na hoeveel dagen is er nog 30 % van de dikte over?'], [.5, 'Na hoeveel dagen is de dikte gehalveerd?'], [.2, 'Na hoeveel dagen is er nog 20 % van de dikte over?']], per: 'dagen' },
+];
+regGen({ id: 'ev_tijd', cat: 'expv', niveau: 2, titel: 'Vraagstuk: na hoeveel tijd?', maak(r) {
+    const c = r.pick(TIJD), a = r.pick(c.a), [d, vr] = r.pick(c.doel), t = Math.log(d) / Math.log(a), A = nl(a), DT = nl(d), p = pct(a);
+    return { opgave: `${c.zin(pTxt(p))} ${vr.replace(/ %/, '\u00a0%')}`, verb: [{ soort: 'expvgl', l: `${a}^x`, r: String(d) }],
+        delen: [logGetal('Geef eerst de exacte tijd, met een logaritme.', 't =', `log_${a}(${d})`, { kortTex: `\\log_{${A}} ${DT}`, soort: 'logdef', tip: 'Stel het model op en deel door de beginwaarde: groeifactor tot de macht $t$ is gelijk aan …', fouten: [{ w: `log_${d}(${a})`, msg: L`Grondtal en argument zijn verwisseld: $a^t = c \Leftrightarrow t = \log_a c$.`, soort: 'logdef' }, { w: (d - 1) / (a - 1), msg: 'Je deelde de percentages. Elke periode verandert een percentage van een nieuwe waarde.', soort: 'lineair' }, { w: `log_${+(2 - a).toFixed(4)}(${d})`, msg: 'Controleer je groeifactor: is het een toename of een afname?', soort: 'beginfactor' }] }),
+            D.rond(`Rond die tijd af op 1 decimaal (in ${c.per}).`, t, { dec: 1, label: 't =', bereken: `\\log_{${A}} ${DT}`, eenheid: c.per, tip: 'Typ de logaritme in GeoGebra.', fouten: [{ w: (d - 1) / (a - 1), msg: 'Je deelde de percentages. Reken met de groeifactor.', soort: 'lineair' }] })],
+        hints: [`De groeifactor is $${A}$. Noem de beginwaarde $b$.`, `Stel op: $b \\cdot (${A})^t = ${DT} \\cdot b$ en deel door $b$.`, L`$a^t = c \Leftrightarrow t = \log_a c$`],
+        stappen: [`Groeifactor: $a = 1 ${a > 1 ? '+' : '-'} \\frac{${nl(Math.abs(p))}}{100} = ${A}$`, `$b \\cdot (${A})^t = ${DT} \\cdot b \\Leftrightarrow (${A})^t = ${DT}$`, `$t = \\log_{${A}} ${DT}$`, `!Met GeoGebra: $t \\approx ${nl(t, 1)}$ ${c.per}`] };
+} });
+const HALFT = [
+    { zin: () => 'Bij een botscan na een sportblessure krijgt een patiënt technetium ingespoten. De halveringstijd is 6 uur.', H: [6], wat: 'de hoeveelheid', p: [10, 15, 20, 30, 35, 40, 5] },
+    { zin: H => `Een slecht gesloten sup-plank loopt langzaam leeg: de druk halveert om de ${H} uur.`, H: [5, 8, 9, 10], wat: 'de druk', p: [20, 30, 40, 70, 80] },
+];
+regGen({ id: 'ev_half', cat: 'expv', niveau: 3, titel: 'Vraagstuk met halveringstijd', maak(r) {
+    const c = r.pick(HALFT), H = r.pick(c.H), p = r.pick(c.p), a = Math.pow(.5, 1 / H), q = p / 100, t = H * Math.log2(1 / q), Q = nl(q);
+    return { opgave: c.zin(H), verb: [{ soort: 'expvgl', l: `0.5^(x/${H})`, r: String(q) }],
+        delen: [D.rond(`Met welk percentage verandert ${c.wat} per uur (2 decimalen)? ${PCTTIP}`, (a - 1) * 100, { label: L`\text{percentage} =`, eenheid: '%', ph: 'bv. 3,05 of -3,05', tip: `De groeifactor over ${H} uur is 0,50.`, fouten: [{ w: -50 / H, msg: 'Je verdeelde 50 % gelijk over de uren.', soort: 'lineair' }, { w: a * 100, msg: 'Je zette de groeifactor om zonder er 1 van af te trekken.', soort: 'procent' }] }),
+            D.rond(`Na hoeveel uur is er nog ${p}\u00a0% over? Rond af op 1 decimaal.`, t, { dec: 1, label: 't =', eenheid: 'uur', punten: 2, bereken: `${H} \\cdot \\log_{0{,}50} ${Q}`, tip: `Los $(0{,}50)^{\\frac{t}{${H}}} = ${Q}$ op.`.replace(`= ${Q}`, '= \\ldots'), fouten: [{ w: t / H, msg: 'Dat is het aantal halveringstijden, nog niet het aantal uren.', soort: 'tijd' }, { w: (1 - q) * H / .5, msg: 'Je rekende met een vaste afname per uur. De afname is telkens een percentage van wat er nog is.', soort: 'lineair' }, { w: H * Math.log2(1 / (1 - q)), msg: `Er is nog ${p} % over. Je rekende met wat er verdwenen is.`, soort: 'procent' }] })],
+        hints: [`Halveren betekent: groeifactor $0{,}50$ over ${H} uur. Per uur is de exponent $\\frac{1}{${H}}$.`, `Na $t$ uur is de factor $(0{,}50)^{\\frac{t}{${H}}}$. Stel die gelijk aan $${Q}$.`, L`$a^x = c \Leftrightarrow x = \log_a c$, en hier is $x = \frac{t}{${H}}$.`.replace('${H}', H)],
+        stappen: [`Per uur: $a_{1u} = (0{,}50)^{\\frac{1}{${H}}} \\approx ${nl(a, 4)}$`, procStap(a).slice(1), `$(0{,}50)^{\\frac{t}{${H}}} = ${Q} \\Leftrightarrow \\frac{t}{${H}} = \\log_{0{,}50} ${Q}$`, `$t = ${H} \\cdot \\log_{0{,}50} ${Q}$`, `!Met GeoGebra: $t \\approx ${nl(t, 1)}$ uur`] };
+} });
+// [grondtal links, m, q, grondtal rechts, m, q, snijpunt]
+const ONG = [[2, 1, 0, F(1, 2), 1, -4, 2], [3, 1, 0, F(1, 3), 1, -2, 1], [2, 1, 1, F(1, 2), 1, 3, -2], [3, 1, 1, F(1, 3), 1, -3, 1], [2, 1, -1, F(1, 4), 1, -2, F(5, 3)], [F(1, 2), 1, 0, 2, 1, 2, -1], [F(1, 3), 1, 1, 3, 1, 1, -1], [4, 1, 0, F(1, 2), 1, -3, 1], [F(1, 2), 1, -1, 4, 1, -1, 1], [2, 1, -2, F(1, 2), 1, -4, 3], [5, 1, 0, F(1, 5), 1, -2, 1], [F(1, 4), 1, 0, 2, 1, 3, -1]].filter(q => !(q[6] instanceof Fr));
+regGen({ id: 'ev_ongel', cat: 'expv', niveau: 2, titel: 'Ongelijkheid, grafisch', maak(r) {
+    const [g, m, q, h, m2, q2, s] = r.pick(ONG), G = Fr.of(g), H = Fr.of(h), t = r.pick(['<', '>', '\\leqslant', '\\geqslant']), kl = /<|leq/.test(t), dicht_ = /eq/.test(t), links = kl === (G.v > 1), pe = (a, e) => `${argT(a)}^{${e}}`.replace('{x}', 'x'), e1 = lin(m, q), e2 = lin(m2, q2), f = x => Math.pow(G.v, m * x + q), k = x => Math.pow(H.v, m2 * x + q2), ys = f(s);
+    const maak = l => (l ? `]-inf ; ${s}${dicht_ ? ']' : '['}` : `${dicht_ ? '[' : ']'}${s} ; +inf[`), T = (links ? `\\left]-\\infty, ${s}\\right${dicht_ ? ']' : '['}` : `\\left${dicht_ ? '[' : ']'}${s}, +\\infty\\right[`), ym = Math.ceil(ys * 2) + 2;
+    const fig = grafiek({ x: [s - 4, s + 4], y: [-ym * .12, ym], hoog: 260, krommen: [{ f, naam: 'f' }, { f: k, naam: 'g', kleur: KLEUR.boven }], lijnen: [{ van: [s, 0], naar: [s, ys] }], punten: [[s, ys, { kleur: KLEUR.onder }]], titel: 'snijpunt van twee exponentiële functies' });
+    return { opgave: `Los grafisch op: $${pe(G, e1)} ${t} ${pe(H, e2)}$.`, verb: [{ soort: 'expvgl', l: mI(G.txt(), e1), r: mI(H.txt(), e2) }],
+        delen: [D.interval('Geef de oplossingen als een interval.', maak(links), { label: 'x \\in', ph: 'typ een interval', gg: 'grafisch', punten: 2, soort: 'ongelijk', tip: 'Zoek het snijpunt. Kijk dan links en rechts ervan welke grafiek het hoogst ligt.', fouten: [{ w: maak(!links), msg: 'De grens klopt. Kijk nog eens aan welke kant van het snijpunt de ongelijkheid geldt.', soort: 'ongelijk' }] })],
+        hints: ['Teken in GeoGebra het linkerlid als $f$ en het rechterlid als $g$. Zoek het snijpunt.', `Voor welke $x$ ligt de grafiek van $f$ ${kl ? 'onder' : 'boven'} die van $g$?`, dicht_ ? 'Hoort het snijpunt er zelf bij? Kijk naar het ongelijkheidsteken.' : 'De ongelijkheid is strikt: hoort het snijpunt er zelf bij?'],
+        stappen: [`$f(x) = ${pe(G, e1)}$ en $g(x) = ${pe(H, e2)}$`, '>' + fig, `Snijpunt: $${pt(s, F(1).maal(macht(G, m * s + q)).tex())}$`, `$f$ ligt ${kl ? 'onder' : 'boven'} $g$ ${links ? 'links' : 'rechts'} van het snijpunt`, `!Opl: $x \\in ${T}$`] };
+} });
+
+// ########## inhoud_aanpak.js ##########
+// ===================== WELKE AANPAK? (geen toets, enkel kiezen, niet uitrekenen) =====================
+const ZELF = [['4^{x + 2} = 8^x', 2], [L`9^{x} = \sqrt{27}`, 3], [L`25^{x} = \frac{1}{125}`, 5], ['2^{x - 5} = 32', 2], [L`100^{x} = 0{,}001`, 10], [L`27^{x - 1} = \frac{1}{9}`, 3], [L`3 \cdot 2^x = 48`, 2], [L`\left(\frac{1}{4}\right)^x = 32`, 2]];
+const MLOG = [['2^{x} = 14', 2, 7], ['3^{2x} = 10', 3, 10], [L`5 \cdot 4^x = 35`, 4, 7], ['10^{x} = 45', 10, 5], ['7^{x + 1} = 20', 7, 2], ['3^{x} = 4^{x - 1}', 3, 4], [L`6 \cdot 5^x - 18 = 0`, 5, 3], ['2^{3x} = 6', 2, 3]];
+regGen({ id: 'ap_vgl', cat: 'aanpak', niveau: 1, titel: 'Zelfde grondtal of een logaritme?', maak(r) {
+    const z = r.bool(), [v, p, q0] = r.pick(z ? ZELF : MLOG), q = z ? r.pick([2, 3, 5, 10].filter(k => k !== p)) : q0, m = k => `Schrijf beide leden als een macht van ${k}.`, lt = 'Er is een logaritme nodig: de leden zijn geen machten van hetzelfde getal.';
+    return { opgave: `Je moet deze vergelijking oplossen: $${v}$. Los ze nog niet op.`, verb: [], delen: [D.keuzeR(r, 'Welke aanpak past hier?', { t: z ? m(p) : lt, uitleg: '' }, z ? [{ t: lt, uitleg: `Alle getallen zijn machten van ${p}. Dan is geen logaritme nodig.`, soort: 'lognietnodig' }, { t: m(q), uitleg: `Probeer het: lukt dat voor elk grondtal in de vergelijking?`, soort: 'expgrond' }] : [{ t: m(p), uitleg: 'Dat lukt maar voor één van de getallen.', soort: 'expgrond' }, { t: m(q), uitleg: 'Dat lukt niet voor elk getal in de vergelijking.', soort: 'expgrond' }])],
+        hints: ['Staat er een losse factor of een los getal? Zonder dan in gedachten eerst de macht af.', 'Kijk of alle grondtallen en getallen een macht van hetzelfde getal zijn.'], stappen: [z ? `Alle getallen zijn een macht van $${p}$` : 'De getallen zijn geen machten van hetzelfde getal', `!${z ? `Schrijf beide leden als een macht van ${p}. De exponenten zijn dan gelijk` : L`Gebruik een logaritme: $a^x = c \Leftrightarrow x = \log_a c$`}`] };
+} });
+const APE = [[2, F(2), 1], [3, F(1, 2), -2], [-2, F(2), 5], [-1, F(1, 2), 2], [1, F(3), -3]], APL = [[2, 1, 1], [3, -2, 2], [F(1, 2), -1, 2], [F(1, 3), 2, -1], [2, -3, -2]];
+regGen({ id: 'ap_graf', cat: 'aanpak', niveau: 1, titel: 'Exponentieel of logaritmisch?', maak(r) {
+    const e = r.bool(), q = r.pick(e ? APE : APL), vE = L`$f(x) = b \cdot a^x + c$`, vL = L`$f(x) = \log_a (x - b) + c$`, zin = (v, l) => `${v}, en de stippellijn geeft $${l}$`;
+    const fig = e ? expFig(q[0], q[1], q[2], { sy: false }) : logFig(q[0], q[1], q[2]), F_ = 'Kijk naar de asymptoot: is ze horizontaal of verticaal?';
+    return { opgave: 'Je moet het voorschrift bij deze grafiek zoeken. De stippellijn is de asymptoot.', figuur: fig, verb: e ? [{ soort: 'expf', b: q[0], a: q[1].txt(), c: q[2] }] : verbL(...q),
+        delen: [D.keuzeR(r, 'Van welk voorschrift vertrek je, en wat lees je eerst af?', { t: e ? zin(vE, 'c') : zin(vL, 'b'), uitleg: '' }, e ? [{ t: zin(vL, 'b'), uitleg: F_, soort: 'inverse' }, { t: zin(vE, 'b'), uitleg: 'De vorm klopt. De horizontale asymptoot is $y = c$.', soort: 'asymptoot' }, { t: zin(vL, 'c'), uitleg: F_, soort: 'inverse' }] : [{ t: zin(vE, 'c'), uitleg: F_, soort: 'inverse' }, { t: zin(vL, 'c'), uitleg: 'De vorm klopt. De verticale asymptoot is $x = b$.', soort: 'vateken' }, { t: zin(vE, 'b'), uitleg: F_, soort: 'inverse' }])],
+        hints: ['Een exponentiële functie heeft een horizontale asymptoot, een logaritmische functie een verticale.', L`H.A.: $y = c$ bij $b \cdot a^x + c$. V.A.: $x = b$ bij $\log_a (x - b) + c$.`], stappen: [e ? `De asymptoot is horizontaal ($y = ${q[2]}$): exponentiële functie` : `De asymptoot is verticaal ($x = ${q[1]}$): logaritmische functie`, `!${e ? `Vertrek van ${vE} met $c = ${q[2]}$` : `Vertrek van ${vL} met $b = ${q[1]}$`}`] };
+} });
+
+// ########## theorie_so2.js ##########
+// ===================== THEORIE SO 2 (volgens de cursus H5) =====================
+const BEWT = q => `<p><b>${q.naam[0].toUpperCase() + q.naam.slice(1)}</b></p>` + KADER(`$${q.zin}$`) + `<p style="line-height:2">${q.regels.join('<br>')}</p>`;
+// algemene figuur log_a(x − b) + c met dezelfde symbolen als de formule
+const bacLogFiguur = () => { const a = 2.2, b = 1.5, c = 1; return `<div class="figuur">${grafiek({ schema: true, zonderGetallen: true, x: [-1, 8], y: [-2.6, 4], hoog: 240, krommen: [], ykrommen: [{ x: y => Math.pow(a, y - c) + b, c: -2.6, d: Math.log(6.2) / Math.log(a) + c, naam: 'f' }], lijnen: [{ van: [b, -2.6], naar: [b, 4], kleur: KLEUR.onder }, { van: [0, c], naar: [b + 1, c], kleur: KLEUR.extra }], punten: [[b + 1, c]], tekst: [{ op: [b + .75, 3.6], t: 'x = b', kleur: KLEUR.onder }, { op: [-.35, c], t: 'c', kleur: KLEUR.extra }, { op: [b + 2.25, c - .45], t: '(b + 1, c)', kleur: KLEUR.kromme }], titel: 'verticale asymptoot en het punt met argument 1' })}</div>`; };
+const spiegelFig = (hoog = 300, o = {}) => grafiek({ x: [-4, 9], y: [-4, 9], hoog, krommen: [{ f: x => Math.pow(2, x), naam: '' }, { f: x => x, kleur: KLEUR.grijs, streep: true, naam: '' }], ykrommen: [{ x: y => Math.pow(2, y), c: -4, d: Math.log2(8.8), kleur: KLEUR.onder }], tekst: [{ op: [1.7, 7.6], t: 'f', kleur: KLEUR.kromme }, { op: [8, 2.3], t: 'g', kleur: KLEUR.onder }, { op: [7.1, 8.3], t: 'y = x', kleur: KLEUR.grijs }, ...(o.tekst || [])], lijnen: o.lijnen || [], punten: o.punten || [], titel: 'een exponentiële functie en haar spiegelbeeld om y = x' });
+Object.assign(THEORIE, {
+    rekr: [
+        { titel: 'De drie rekenregels', gens: ['rk_macht', 'rk_som', 'rk_waar', 'rk_getal'], html:
+            KADER(L`$\log_a (x \cdot y) = \log_a x + \log_a y \qquad \log_a \left(\frac{x}{y}\right) = \log_a x - \log_a y \qquad \log_a (x^n) = n \cdot \log_a x$`)
+            + L`<p>De regels gelden enkel bij <b>hetzelfde grondtal</b>. Staat er een getal vóór de logaritme, breng dat dan eerst als exponent naar binnen: $2 \log_6 3 + \log_6 4 = \log_6 9 + \log_6 4 = \log_6 36 = 2$.</p>`
+            + `<table class="th-tabel"><tr><th>mag niet</th><th>waarom</th></tr>` + rijT(L`$\log (x + y)$ splitsen`, 'er is geen regel voor de logaritme van een som') + rijT(L`$\frac{\log x}{\log y} = \log x - \log y$`, 'een quotiënt van logaritmen is geen logaritme van een quotiënt') + rijT(L`$(\log x)^2 = 2 \log x$`, L`de exponent hoort bij $\log x$, niet bij $x$`) + '</table>' },
+        { titel: 'Eén logaritme of net splitsen', gens: ['rk_een', 'rk_functie', 'rk_gegeven'], html:
+            KADER(L`een getal als logaritme: $n = \log_a (a^n) \qquad$ bv. $2 = \log 100$`)
+            + L`<p><b>Naar één logaritme:</b> schrijf eerst elk getal als een logaritme, breng dan de getallen vóór een logaritme naar binnen en voeg samen: $1 + 3 \log x = \log 10 + \log (x^3) = \log (10x^3)$.</p>`
+            + L`<p><b>In functie van $\log x$ en $\log y$:</b> werk omgekeerd. Eerst de wortel, dan het quotiënt, dan het product, dan de exponenten. Zet haakjes als er iets voor staat:</p><p>$\log \frac{1}{\sqrt{x^5 y}} = -\frac12 \log (x^5 y) = -\frac12 (5 \log x + \log y) = -\frac52 \log x - \frac12 \log y$</p>` },
+        { titel: 'Bewijs van de rekenregels', gens: ['rk_bewijs'], html: L`<p>De drie bewijzen lopen gelijk: geef de logaritme een naam, ga met de definitie naar een macht, reken met machten en keer terug.</p>` + Object.values(BEW(null, 'a', 'x', 'y')).map(BEWT).join('') },
+        { titel: 'Grondtalwissel en "toon aan"', gens: ['rk_wissel', 'rk_toon'], html:
+            KADER(L`$\log_a x = \frac{\log x}{\log a} \qquad \log_b x = \frac{\log_a x}{\log_a b}$`)
+            + L`<p><b>Met getallen</b> ga je naar grondtal 10. Wissel dan de tellers: $\log_4 7 \cdot \log_7 2 = \frac{\log 7}{\log 4} \cdot \frac{\log 2}{\log 7} = \frac{\log 7}{\log 7} \cdot \frac{\log 2}{\log 4} = 1 \cdot \log_4 2 = \frac12$.</p>`
+            + L`<p><b>Met letters</b> ga je naar grondtal $a$. Bij "toon aan" vertrek je van het linkerlid (L.L.) en werk je naar het rechterlid (R.L.):</p><p style="line-height:2.4">$\text{L.L.} = \log_a b \cdot \log_b (a^3)$<br>$= \log_a b \cdot \frac{\log_a (a^3)}{\log_a b}$<br>$= 3 = \text{R.L.}$</p>` },
+    ],
+    logf: [
+        { titel: 'De logaritmische functie en haar inverse', gens: ['lf_a', 'lf_inv', 'lf_herken'], html:
+            KADER(L`$y = a^x \Leftrightarrow x = \log_a y$: $a^x$ en $\log_a x$ zijn elkaars inverse`) + `<div class="figuur">${spiegelFig(280)}</div>`
+            + L`<p>Hun grafieken zijn elkaars spiegelbeeld om de rechte $y = x$. Ligt $(3, 8)$ op $f(x) = 2^x$, dan ligt $(8, 3)$ op $g(x) = \log_2 x$.</p>`
+            + `<table class="th-tabel"><tr><th></th><th>$a^x$</th><th>$\\log_a x$</th></tr>` + rijT('domein', L`$\text{IR}$`, L`$\text{IR}^+_0$`) + rijT('bereik', L`$\text{IR}^+_0$`, L`$\text{IR}$`) + rijT('asymptoot', 'H.A.: $y = 0$', 'V.A.: $x = 0$') + rijT('snijpunt', 'Sy$(0, 1)$', 'Sx$(1, 0)$') + rijT('$a > 1$', 'stijgend', 'stijgend') + rijT('$0 < a < 1$', 'dalend', 'dalend') + '</table>' },
+        { titel: 'Voorschrift uit een grafiek', gens: ['lf_voor', 'lf_drie', 'lf_kenm'], html:
+            KADER(L`$f(x) = \log_a (x - b) + c \qquad$ V.A.: $x = b$`) + bacLogFiguur()
+            + L`<ol><li>V.A. $\rightarrow b$. Let op het teken: V.A. $x = -2$ geeft $x + 2$.</li><li>Het punt met argument 1 $\rightarrow c$, want $\log_a 1 = 0$.</li><li>Een ander punt invullen $\rightarrow a$, met de definitie.</li></ol>`
+            + L`<p><b>Geen punt met argument 1?</b> Vul beide punten in, schrijf telkens $c$ in functie van $a$ en stel gelijk. Voorbeeld met $b = 0$, $(4, 5)$ en $(32, 8)$: $5 - \log_a 4 = 8 - \log_a 32$, dus $\log_a 32 - \log_a 4 = 3 \Leftrightarrow \log_a 8 = 3 \Leftrightarrow a = 2$.</p>`
+            + L`<p><b>Kenmerken:</b> $\text{dom } f = \left]b, +\infty\right[$, $\text{ber } f = \text{IR}$. Voor Sx los je $f(x) = 0$ op.</p>` },
+        { titel: 'Transformaties', gens: ['lf_trans'], html:
+            L`<p>Je vertrekt van $\log_a x$ en werkt in deze volgorde:</p><table class="th-tabel"><tr><th>voorschrift</th><th>transformatie</th></tr>` + rijT(L`$\log_a (x - b)$`, 'horizontale verschuiving: naar rechts als $b > 0$, naar links als $b < 0$') + rijT(L`$k \cdot \log_a x$`, 'verticale uitrekking met factor $k$') + rijT(L`$-\log_a x$`, 'spiegeling om de $x$-as') + rijT(L`$\ldots + c$`, 'verticale verschuiving: naar boven als $c > 0$, naar onder als $c < 0$') + '</table><p>De verticale verschuiving komt als laatste.</p>' },
+    ],
+    expv: [
+        { titel: 'Eerste vraag: kan het met hetzelfde grondtal?', gens: ['ev_een', 'ev_beide', 'ev_wortel', 'ev_kwad'], html:
+            KADER(L`$a^{\ldots} = a^{\ldots} \Leftrightarrow$ de exponenten zijn gelijk`)
+            + L`<ol><li>Schrijf beide leden als een macht van hetzelfde getal.</li><li>Vermenigvuldig de volledige exponent: $4^{x + 3} = \left(2^2\right)^{x + 3} = 2^{2x + 6}$.</li><li>Stel de exponenten gelijk en los op.</li></ol>`
+            + KADER(L`$\frac{1}{a^n} = a^{-n} \qquad \sqrt[n]{a^m} = a^{\frac mn} \qquad 1 = a^0$`)
+            + L`<p>Komt er $x^2$ in voor, breng dan alles naar één lid en werk met som en product.</p>` },
+        { titel: 'Lukt dat niet: een logaritme', gens: ['ev_log', 'ev_afz', 'ev_split'], html:
+            KADER(L`$a^x = c \Leftrightarrow x = \log_a c$`)
+            + L`<p><b>Eerst afzonderen:</b> $3 \cdot 2^x - 33 = 0 \Leftrightarrow 2^x = 11 \Leftrightarrow x = \log_2 11$. Vermenigvuldig 3 en 2 niet: $3 \cdot 2^x$ is niet $6^x$.</p>`
+            + L`<p><b>Exponent splitsen:</b> staat $x$ in twee machten, breng die dan samen.</p><p style="line-height:2.4">$2^{x + 1} = 7^x$<br>$\Leftrightarrow 2^x \cdot 2 = 7^x$<br>$\Leftrightarrow 2 = \frac{7^x}{2^x} = \left(\frac72\right)^x$<br>$\Leftrightarrow x = \log_{\frac72} 2$</p><p>Laat de logaritme staan: dat is de exacte oplossing.</p>` },
+        { titel: 'Vraagstukken en ongelijkheden met GeoGebra', gens: ['ev_tijd', 'ev_half', 'ev_ongel'], html:
+            L`<p><b>Na hoeveel tijd?</b> Stel het model op en deel door de beginwaarde. Verdubbelen bij een groei van $20\,\%$: $(1{,}20)^t = 2 \Leftrightarrow t = \log_{1{,}20} 2 \approx 3{,}8$.</p><p><b>Halveringstijd $H$:</b> nog $25\,\%$ over betekent $(0{,}50)^{\frac tH} = 0{,}25$. Los op naar $\frac tH$ en vermenigvuldig met $H$.</p>`
+            + L`<p><b>Ongelijkheid:</b> teken beide leden, bepaal het snijpunt en kijk aan welke kant de ene grafiek onder of boven de andere ligt. Bij $\leqslant$ en $\geqslant$ hoort het snijpunt erbij.</p>` },
+    ],
+    aanpak: [
+        { titel: 'Welke aanpak kies je?', gens: ['ap_vgl', 'ap_graf'], html:
+            `<table class="th-tabel"><tr><th>je ziet</th><th>je doet</th></tr>` + rijT('beide leden zijn een macht van hetzelfde getal', 'exponenten gelijkstellen') + rijT('de leden zijn geen machten van hetzelfde getal', L`logaritme: $a^x = c \Leftrightarrow x = \log_a c$`) + rijT('grafiek met een horizontale asymptoot $y = c$', L`$f(x) = b \cdot a^x + c$, begin met $c$`) + rijT('grafiek met een verticale asymptoot $x = b$', L`$f(x) = \log_a (x - b) + c$, begin met $b$`) + '</table>' },
+    ],
+});
+
+// ########## leerpad_so2.js ##########
+// ===================== LEERPAD ETAPPE 2 (SO 2): vijf stappen (werkvormen goedgekeurd door Tom, 22/12/2026) =====================
+const LPR = [[6, 2, 3, 1, 4], [6, 2, 2, 1, 9], [10, 2, 5, 1, 4], [12, 2, 2, 1, 36], [6, 3, 2, 1, 27], [3, 2, 6, -1, 4], [2, 2, 12, -1, 9], [5, 2, 10, -1, 4], [10, 2, 20, -1, 4], [2, 2, 6, -1, 9], [15, 2, 3, 1, 25], [7, 2, 14, -1, 4]];
+lpTwee('lp_regels', 'rekr', 1, 'Rekenregels toepassen', r => {
+    const [g, k, A, t, B] = r.pick(LPR), M = A ** k, x = t > 0 ? F(M * B) : F(M, B), u = expVan(g, x), tk = t > 0 ? '+' : '-', op = `${k} \\cdot ${lg(g, A)} ${tk} ${lg(g, B)}`, plaats = { gewoon: true, punten: .5, ph: 'typ het argument', soort: 'logregel' };
+    const s1 = `$${k} \\cdot ${lg(g, A)} = ${lg(g, `${A}^{${k}}`)} = ${lg(g, M)}$`, in1 = t > 0 ? `${M} \\cdot ${B}` : `\\frac{${M}}{${B}}`, s2 = `$${lg(g, M)} ${tk} ${lg(g, B)} = ${lg(g, in1)} = ${lg(g, x.tex())}$`, s3 = `$${lg(g, x.tex())} = ${u}$, ${want(g, u, x)}`;
+    return { opgave: `Bepaal $${op}$.`, verb: [{ soort: 'logsom', t: [[k, g, A], [t, g, B]] }],
+        B: [zeef(D.getal(`Breng ${k} als exponent naar binnen: $${k} \\cdot ${lg(g, A)} = ${isTien(g) ? '\\log' : `\\log_{${g}}`} (\\,?\\,)$. Welk getal komt op de plaats van het vraagteken?`, String(M), { ...plaats, tip: RG.macht, fouten: [{ w: String(k * A), msg: `Het getal wordt een exponent: $${A}^{${k}}$, niet $${k} \\cdot ${A}$.`, soort: 'logcoef' }] })),
+            zeef(D.getal('Schrijf nu als één logaritme. Welk argument krijg je?', x.txt(), { ...plaats, tip: t > 0 ? RG.prod : RG.quot, fouten: [{ w: String(M + t * B), msg: t > 0 ? 'Een som van logaritmen geeft een product in het argument.' : 'Een verschil van logaritmen geeft een quotiënt in het argument.', soort: 'logregel' }, { w: t > 0 ? `${M}/${B}` : String(M * B), msg: 'Kijk naar het teken tussen de twee logaritmen.', soort: 'logquot' }] })),
+            D.logw('Bepaal de uitkomst.', String(u), { label: op + ' =', punten: 1 })],
+        Z: [zeef(D.logw('Geef de exacte uitkomst.', String(u), { label: op + ' =', punten: 2, tip: 'Breng eerst het getal vóór de logaritme als exponent naar binnen.', fouten: [{ w: x.txt(), msg: 'Dat is het argument van de logaritme. Neem er nog de logaritme van.', soort: 'logdef' }] }))],
+        hints: [RG.macht, t > 0 ? RG.prod : RG.quot], hintsB: [[RG.macht, `Bereken $${A}^{${k}}$.`], [t > 0 ? RG.prod : RG.quot], [`Welke exponent zet je bij ${g} om $${x.tex()}$ te krijgen?`]], uitlegB: [[s1], [s2], [s3]], stappen: [s1, s2, '!' + s3] };
+});
+const LPW = WIS.filter(q => q[0] === '*' && q[1] !== 10 && q[2] !== 10).concat([['*', 2, 3, 2, 1, 3, 2], ['*', 5, 7, 2, 1, 1, 2], ['*', 3, 2, 2, 1, 4, 1]]);
+lpTwee('lp_wissel', 'rekr', 2, 'Grondtalwissel', r => {
+    const q = wissel(r.pick(LPW)), br = (a, b) => `$\\frac{\\log ${b}}{\\log ${a}}$`, [n1, n2] = q.na, paar = (z, y) => `$${lg(z[0], z[1])} \\cdot ${lg(y[0], y[1])}$`;
+    return { opgave: `Bepaal $${q.t}$.`, verb: q.verb,
+        B: [D.keuzeR(r, `Schrijf $${lg(q.A, q.B)}$ als een breuk met Briggse logaritmen.`, { t: br(q.A, q.B), uitleg: '' }, [{ t: br(q.B, q.A), uitleg: 'Het grondtal hoort in de noemer.' }, { t: `$\\log \\left(\\frac{${q.B}}{${q.A}}\\right)$`, uitleg: 'Een grondtalwissel geeft een quotiënt van twee logaritmen, niet de logaritme van een quotiënt.' }], { soort: 'grondwissel', punten: .5 }),
+            D.keuzeR(r, `Doe hetzelfde met $${lg(q.C, q.E)}$ en wissel de tellers van de twee breuken. Welk product krijg je?`, { t: paar(n1, n2), uitleg: '' }, [{ t: paar([q.E, q.A], [q.B, q.C]), uitleg: 'Teller is argument, noemer is grondtal.' }, { t: paar([q.A, q.C], [q.B, q.E]), uitleg: 'Wissel enkel de tellers. De noemers blijven staan.' }].filter(z => z.t !== paar(n1, n2)), { soort: 'grondwissel', punten: .5 }),
+            D.logw('Bepaal de eerste logaritme van dat product.', n1[2].txt(), { label: lg(n1[0], n1[1]) + ' =', punten: .5 }), D.logw('Bepaal de tweede logaritme.', n2[2].txt(), { label: lg(n2[0], n2[1]) + ' =', punten: .5 }), D.logw('Vermenigvuldig.', q.u.txt(), { label: q.t + ' =', tip: 'Vermenigvuldig de twee uitkomsten.', soort: 'logregel' })],
+        Z: [D.logw('Geef de exacte uitkomst.', q.u.txt(), { label: q.t + ' =', punten: 2, soort: 'grondwissel', tip: 'Schrijf elke logaritme als een breuk met Briggse logaritmen.' })],
+        hints: [RG.wissel, 'Wissel de tellers van de twee breuken.'], hintsB: [[RG.wissel], ['In een product van breuken mag je de tellers van plaats wisselen.', 'Maak daarna van elke breuk weer één logaritme.'], [`Schrijf grondtal en argument als macht van hetzelfde getal.`], [`Schrijf grondtal en argument als macht van hetzelfde getal.`], [`Reken uit: $${q.waarden}$.`]],
+        uitlegB: [[`$${lg(q.A, q.B)} = \\frac{\\log ${q.B}}{\\log ${q.A}}$`], [`$${q.d1} = ${q.d2}$`, `$= ${q.d3}$`], [`$${lg(n1[0], n1[1])} = ${n1[2].tex()}$`], [`$${lg(n2[0], n2[1])} = ${n2[2].tex()}$`], [`$${q.waarden} = ${q.u.tex()}$`]], stappen: q.stappen };
+});
+const LPL = [[3, -1, -2, 2], [2, 1, 1, 2], [2, -3, 3, 3], [3, 3, -2, 1], [4, -2, 2, 1], [5, -3, 1, 1], [2, 4, -2, 2], [3, -4, 1, 2], [F(1, 2), 1, -1, -2], [F(1, 2), -2, 2, -3], [F(1, 3), -1, 3, -1], [F(1, 3), 2, -2, -2]];
+lpTwee('lp_logf', 'logf', 2, 'Voorschrift logₐ(x − b) + c', r => {
+    const [a0, b, c, k] = r.pick(LPL), a = Fr.of(a0), P = lvPunten(a, b, c, k), N = macht(a, k).n, st = lvStappen(a, b, c, k), g = { gewoon: true, punten: .5 };
+    return { opgave: L`Bepaal het voorschrift van $f(x) = \log_a (x - b) + c$ met de asymptoot (stippellijn) en de aangeduide punten.`, figuur: logFig(a, b, c, { punten: P }), verb: verbL(a, b, c),
+        B: [D.getal('Lees $b$ af.', String(b), { ...g, label: 'b =', soort: 'vateken', tip: 'Waar ligt de stippellijn?', fouten: [{ w: String(-b), msg: 'De V.A. is $x = b$. Het teken wisselt pas als je $x - b$ schrijft.', soort: 'vateken' }] }),
+            D.getal('Vul het punt in waarvoor het argument 1 is, en bepaal $c$.', String(c), { ...g, label: 'c =', soort: 'cvergeten', tip: L`$\log_a 1 = 0$, dus $c$ is de $y$-coördinaat van dat punt.` }),
+            zeef(D.getal(`Vul het punt $${pt(...P[1])}$ in. Waaraan is $\\log_a ${N}$ gelijk?`, String(k), { ...g, label: `\\log_a ${N} =`, soort: 'cvergeten', tip: 'Breng $c$ naar het andere lid.', fouten: [{ w: String(c + k), msg: 'Breng $c$ nog naar het andere lid.', soort: 'cvergeten' }] })),
+            zeef(D.getal('Bepaal $a$ met de definitie.', a.txt(), { ...g, label: 'a =', ph: 'geheel getal of breuk', soort: 'logdef', tip: L`$\log_a x = y \Leftrightarrow a^y = x$`, fouten: [{ w: F(1).deel(a).txt(), msg: 'Je keerde $a$ om. Kijk de exponent na.', soort: 'aomgekeerd' }, { w: a.neg().txt(), msg: L`Dat kan niet, want $${IRa}$.`, soort: 'teken' }] })),
+            lvDeel('Schrijf het volledige voorschrift.', a, b, c)],
+        Z: [lvDeel('Geef het volledige voorschrift.', a, b, c, { punten: 2 })],
+        hints: ['De V.A. is $x = b$.', L`Punt met argument 1: $\log_a 1 = 0$, dat geeft $c$.`, `Vul het punt $${pt(...P[1])}$ in en zoek $a$.`],
+        hintsB: [['De verticale asymptoot is $x = b$: lees af waar de stippellijn ligt.'], [`Het argument is $${xb(b)}$. Voor welke $x$ is dat 1? Zoek dat punt op de figuur.`, L`$\log_a 1 = 0$, dus daar is $f(x) = c$.`], [`Vervang $x$ door $${P[1][0]}$ en $f(x)$ door $${P[1][1]}$.`, 'Breng $c$ naar het andere lid.'], [L`$\log_a x = y \Leftrightarrow a^y = x$`, 'Het grondtal is altijd positief.'], [L`Vul $a$, $b$ en $c$ in: $f(x) = \log_a (x - b) + c$. Let op het teken bij $b$.`]],
+        uitlegB: [[st[0]], [st[2]], [st[3], `$\\log_a ${N} = ${k}$`], [`$\\log_a ${N} = ${k} \\Leftrightarrow ${machtT('a', k)} = ${N}$`, ...naKop(k, F(N), a)], [st[st.length - 1].slice(1)]], stappen: st };
+});
+const LPZ = [[2, 3, 1, 1, 4, 1, -1], [2, 2, 1, 3, 3, 1, 0], [3, 2, 1, 2, 3, 1, -1], [2, 5, 1, -1, 2, 2, 1], [5, 2, 1, 4, 3, 1, -1], [2, 2, 1, 5, 4, 1, 1], [3, 2, 2, -1, 3, 1, 3], [2, 3, 1, -3, 2, 1, 1], [3, 3, 1, 1, 2, 1, 4], [2, 5, 1, 1, 3, 1, 3], [10, 2, 1, 4, 3, 1, 1], [2, 4, 1, -2, 3, 1, 1]];
+lpTwee('lp_zelfde', 'expv', 1, 'Zelfde grondtal', r => {
+    const q = r.pick(LPZ), [p, i, m1, q1, j, m2, q2] = q, o = beide(q), exp = (k, m, n) => ({ vars: ['x'], punten: .5, ph: 'typ de exponent', soort: 'expvolledig', tip: L`$(a^m)^n = a^{m \cdot n}$`, fouten: [{ w: lin(k * m, n), msg: 'Vermenigvuldig ook het getal zonder $x$.', soort: 'expvolledig' }] });
+    const G = [2, 3, 4, 5, 7, 10], and = G.filter(k => k !== p && expVan(k, o.A) === null).slice(0, 2);
+    return { opgave: `Los op: $${o.op}$.`, verb: o.verb,
+        B: [D.keuzeR(r, 'Van welk getal zijn beide grondtallen een macht?', { t: `$${p}$`, uitleg: '' }, and.map(k => ({ t: `$${k}$`, uitleg: `Niet elk grondtal is een macht van ${k}.` })), { janee: true, soort: 'expgrond', punten: .5 }),
+            zeef(D.uitdr(`Schrijf $${mT(o.A, lin(m1, q1))}$ als een macht van ${p}. Welke exponent krijg je?`, '', lin(i * m1, i * q1), exp(i, m1, q1))), zeef(D.uitdr(`Schrijf $${mT(o.B, lin(m2, q2))}$ als een macht van ${p}. Welke exponent krijg je?`, '', lin(j * m2, j * q2), exp(j, m2, q2))),
+            D.getal('Stel de exponenten gelijk en los op.', o.x.txt(), { label: 'x =', gewoon: true, punten: .5, soort: 'expgrond', tip: 'Breng alle termen met $x$ naar één lid.' })],
+        Z: [xDeel(o.x, { punten: 2, tip: LOGNIET, fouten: o.fout })],
+        hints: [`Schrijf beide grondtallen als een macht van ${p}.`, L`$(a^m)^n = a^{m \cdot n}$`, 'Stel de exponenten gelijk.'], hintsB: [[`Bereken $2^2$, $2^3$, …, $3^2$, $3^3$, … tot je beide grondtallen vindt.`], [`$${o.A.tex()} = ${p}^{${i}}$`, L`$(a^m)^n = a^{m \cdot n}$, met haakjes rond de exponent`], [`$${o.B.tex()} = ${p}^{${j}}$`, L`$(a^m)^n = a^{m \cdot n}$, met haakjes rond de exponent`], ['Breng alle termen met $x$ naar het ene lid en de getallen naar het andere.']],
+        uitlegB: [[`$${o.A.tex()} = ${p}^{${i}}$ en $${o.B.tex()} = ${p}^{${j}}$`], [`$\\left(${p}^{${i}}\\right)^{${lin(m1, q1)}} = ${p}^{${lin(i * m1, i * q1)}}$`], [`$\\left(${p}^{${j}}\\right)^{${lin(m2, q2)}} = ${p}^{${lin(j * m2, j * q2)}}$`], o.st], stappen: o.stappen };
+});
+const LPM2 = [[2, 5, 3], [3, 2, 5], [5, 3, 4], [7, 2, 3], [2, 3, 11], [10, 4, 3], [3, 4, 7], [5, 2, 11], [6, 5, 2], [2, 7, 5], [10, 3, 7], [3, 6, 2]];
+lpTwee('lp_metlog', 'expv', 1, 'Met een logaritme', r => {
+    const [p, m, c] = r.pick(LPM2), o = logOpl(p, m, 0, c), e = lin(m, 0), v = `${p}^{${e}} = ${c}`, s1 = `$${v} \\Leftrightarrow ${e} = ${lg(p, c)}$`, s2 = `$x = ${o.t}$`;
+    return { opgave: `Los op: $${v}$.`, verb: [{ soort: 'expvgl', l: mI(p, e), r: String(c) }],
+        B: [D.keuze(`Kan je ${c} schrijven als een macht van ${p} met een geheel getal of een eenvoudige breuk als exponent?`, [{ t: 'ja', uitleg: `Probeer het: $${p}^0 = 1$, $${p}^1 = ${p}$, $${p}^2 = ${p * p}$, …` }, { t: 'nee', uitleg: 'Je hebt dus een logaritme nodig.' }], 1, { janee: true, punten: .5, soort: 'expgrond' }),
+            logGetal(`Gebruik de definitie. Waaraan is $${e}$ gelijk?`, `${e} =`, lgI(p, c), { kortTex: lg(p, c), punten: .5, soort: 'logdef', tip: L`$a^x = c \Leftrightarrow x = \log_a c$`, fouten: [{ w: lgI(c, p), msg: 'Grondtal en argument zijn verwisseld.', soort: 'logdef' }, { w: `${c}/${p}`, msg: 'Je deelde. Je zoekt een exponent.', soort: 'logdef' }] }),
+            logGetal('Bepaal $x$.', 'x =', o.i, { kortTex: o.t, soort: 'expvolledig', tip: `Deel beide leden door ${m}.`, fouten: logFouten(p, m, 0, c) })],
+        Z: [logGetal('Bepaal de exacte oplossing.', 'x =', o.i, { kortTex: o.t, punten: 2, soort: 'logdef', tip: L`$a^x = c \Leftrightarrow x = \log_a c$`, fouten: logFouten(p, m, 0, c) })],
+        hints: [`Is ${c} een macht van ${p}?`, L`$a^x = c \Leftrightarrow x = \log_a c$`, 'Werk verder tot enkel $x$ overblijft.'], hintsB: [[`Bereken $${p}^0$, $${p}^1$, $${p}^2$. Zit ${c} erbij?`], [L`$a^x = c \Leftrightarrow x = \log_a c$`, `Het grondtal is ${p}. De volledige exponent is $${e}$.`], [`Deel beide leden door ${m}.`]], uitlegB: [[`$${c}$ is geen mooie macht van $${p}$`], [s1], [s2]], stappen: [s1, '!Opl: ' + s2] };
+});
+
+// ---------- werkvormen: zelf ontdekken ----------
+const BALK = [[2, .30103, KLEUR.boven], [3, .47712, KLEUR.extra], [4, .60206, '#7c3aed']];
+Object.assign(ONTDEK, {
+    regels: { opdracht: L`De lengte van elke balk is een Briggse logaritme. Boven liggen $\log 2$ en $\log 3$ achter elkaar.`, schuiven: [],
+        voorspel: { vraag: L`Is $\log 2 + \log 3$ gelijk aan $\log 5$ of aan $\log 6$?`, opties: [L`$\log 5$`, L`$\log 6$`], juist: () => 1, waarom: () => L`$0{,}301 + 0{,}477 = 0{,}778 = \log 6$` },
+        teken: (w, gok) => { const X = v => 20 + v * 370, balk = (y, van, v, k, t) => `<rect x="${X(van)}" y="${y}" width="${v * 370}" height="34" rx="4" fill="${k}" fill-opacity=".25" stroke="${k}" stroke-width="1.5"/><text x="${X(van + v / 2)}" y="${y + 22}" font-size="14" font-weight="700" text-anchor="middle" fill="#1e293b">${t}</text>`, zie = gok !== null;
+            return `<svg viewBox="0 0 360 ${zie ? 172 : 62}" width="360" height="${zie ? 172 : 62}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="balken met lengte log 2, log 3, log 5 en log 6" font-family="system-ui, Segoe UI, Arial, sans-serif">${balk(12, 0, .30103, KLEUR.boven, 'log 2')}${balk(12, .30103, .47712, KLEUR.extra, 'log 3')}${zie ? balk(68, 0, .69897, KLEUR.grijs, 'log 5') + balk(124, 0, .77815, KLEUR.kromme, 'log 6') + `<line x1="${X(.77815)}" y1="4" x2="${X(.77815)}" y2="168" stroke="${KLEUR.onder}" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}</svg>`; },
+        uit: () => L`Optellen van logaritmen is dus <b>vermenigvuldigen</b> binnen de logaritme: $\log 2 + \log 3 = \log (2 \cdot 3)$. Dat klopt met machten: $10^m \cdot 10^n = 10^{m + n}$.` },
+    logf: { opdracht: 'Verschuif het punt op de grafiek van $f(x) = 2^x$. Wat gebeurt er met het spiegelpunt op de grafiek van $g$?', schuiven: [{ id: 'x', label: '$x$', min: -3, max: 3, stap: 1, waarde: 1 }],
+        teken: w => { const y = Math.pow(2, w.x); return spiegelFig(330, { punten: [[w.x, y], [y, w.x, { kleur: KLEUR.onder }]], lijnen: [{ van: [w.x, y], naar: [y, w.x], kleur: KLEUR.extra }] }); },
+        uit: w => { const y = macht(2, w.x).tex(); return `$P${pt(w.x, y)}$ ligt op $f(x) = 2^x$, want $2^{${w.x}} = ${y}$.<br>$Q${pt(y, w.x)}$ ligt op $g(x) = \\log_2 x$, want $\\log_2 ${argT(macht(2, w.x))} = ${w.x}$.<br>$x$ en $y$ wisselen van plaats: de grafieken zijn elkaars spiegelbeeld om $y = x$.`; },
+        vraag: { t: L`De grafiek van $4^x$ gaat door $(2, 16)$. Welk punt ligt zeker op de grafiek van $\log_4 x$?`, opties: [{ t: '$(2, 16)$', uitleg: L`Dan zou $\log_4 2 = 16$ zijn. Dat klopt niet.` }, { t: '$(16, 2)$', j: true, uitleg: L`Juist: $4^2 = 16 \Leftrightarrow \log_4 16 = 2$.` }, { t: '$(-2, 16)$', uitleg: 'De logaritme van een negatief getal bestaat niet.' }, { t: L`$\left(2, \frac{1}{16}\right)$`, uitleg: 'De inverse functie is niet 1 gedeeld door de functie: $x$ en $y$ wisselen van plaats.' }] } },
+});
+LP_ETAPPES.push({ id: 'so2', naam: 'Etappe 2 · Rekenregels, logaritmische functies en vergelijkingen (SO 2)' });
+LP.push(
+    { id: 'regels', etappe: 'so2', titel: 'Rekenregels', kort: 'product, quotiënt en macht', ontdek: ONTDEK.regels, B: 'lp_regels_b', Z: ['lp_regels_z', 'rk_een'],
+        kern: KADER(L`$\log_a (x \cdot y) = \log_a x + \log_a y \qquad \log_a \left(\frac{x}{y}\right) = \log_a x - \log_a y \qquad \log_a (x^n) = n \cdot \log_a x$`) + L`<p>Een getal vóór de logaritme breng je eerst als <b>exponent</b> naar binnen. Een getal schrijf je als logaritme: $2 = \log 100$.</p><p><b>Mag niet:</b> $\log (x + y)$ splitsen. Daar bestaat geen regel voor.</p>` },
+    { id: 'wissel', etappe: 'so2', titel: 'Grondtalwissel en L.L. = R.L.', kort: 'verschillende grondtallen, toon aan', B: 'lp_wissel_b', Z: ['lp_wissel_z', 'rk_toon'],
+        kern: KADER(L`$\log_a x = \frac{\log x}{\log a}$`) + L`<p>Het grondtal komt in de <b>noemer</b>.</p><p><b>Getallen:</b> ga naar $\log$ en wissel de tellers.<br><b>Letters:</b> ga naar grondtal $a$: $\log_b x = \frac{\log_a x}{\log_a b}$.</p><p>Bij "toon aan" vertrek je van het linkerlid (L.L.) en werk je naar het rechterlid (R.L.).</p>` },
+    { id: 'logf', etappe: 'so2', titel: 'Logaritmische functie', kort: 'inverse functie, asymptoot en voorschrift', ontdek: ONTDEK.logf, B: 'lp_logf_b', Z: ['lp_logf_z', 'lf_voor'],
+        kern: `<table class="th-tabel"><tr><th></th><th>$a^x$</th><th>$\\log_a x$</th></tr>` + rijT('asymptoot', 'H.A.: $y = 0$', 'V.A.: $x = 0$') + rijT('snijpunt', 'Sy$(0, 1)$', 'Sx$(1, 0)$') + '</table>' + KADER(L`$f(x) = \log_a (x - b) + c$`) + bacLogFiguur() + L`<ol><li>V.A. $x = b \rightarrow b$</li><li>punt met argument 1 $\rightarrow c$, want $\log_a 1 = 0$</li><li>een ander punt invullen $\rightarrow a$</li></ol>` },
+    { id: 'zelfde', etappe: 'so2', titel: 'Vergelijking met hetzelfde grondtal', kort: 'exponenten gelijkstellen', B: 'lp_zelfde_b', Z: ['lp_zelfde_z', 'ev_beide', 'ev_wortel'],
+        kern: KADER(L`zelfde grondtal $\Rightarrow$ de exponenten zijn gelijk`) + L`<p>Een logaritme is niet nodig. Vermenigvuldig de <b>volledige</b> exponent:</p>` + KADER(L`$4^{x + 3} = \left(2^2\right)^{x + 3} = 2^{2x + 6}$`) },
+    { id: 'metlog', etappe: 'so2', titel: 'Vergelijking met een logaritme', kort: 'als hetzelfde grondtal niet lukt', B: 'lp_metlog_b', Z: ['lp_metlog_z', 'ev_split'],
+        kern: '<p>Kijk eerst of hetzelfde grondtal kan. Lukt dat niet, dan pas een logaritme:</p>' + KADER(L`$a^x = c \Leftrightarrow x = \log_a c$`) + L`<p>Het antwoord blijft <b>exact</b>: laat de logaritme staan.</p><p>Staat $x$ in twee machten, breng die dan eerst samen: $\frac{b^x}{a^x} = \left(\frac ba\right)^x$.</p>` },
+);
+
 // ########## schermen.js ##########
 function hashTekst(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 // grootste getal in opgave, uitwerking en antwoorden (niet in de figuren)
@@ -2949,7 +3675,7 @@ function lkFoutHtml(d, w, res, opt = {}) {
     const stock = !res.soort || res.soort === 'onbekend';
     if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
     let jij = '';
-    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader', 'vakken'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w, res)}</span></div>`;
+    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader', 'vakken', 'volgorde'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w, res)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
     return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock || res.soort === 'leeg' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock || res.soort === 'leeg' ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
@@ -2967,6 +3693,7 @@ function lkSamenvattingHtml({ pct, telling, zwak, naam, soort }) {
         if (pct >= 95) opening = `Schitterend${aan}! Een (bijna) perfecte toets. Je bent klaar voor het examen op dit onderdeel.`;
         else if (pct >= 80) opening = `Heel goed gewerkt${aan}! Je beheerst de leerstof, op een paar kleine fouten na.`;
         else if (pct >= 60) opening = `Goed bezig${aan}. De basis zit er, maar er zijn nog een paar dingen die je moet bijwerken.`;
+        else if (pct >= 50) opening = `Je bent er net door${aan}. Met wat gerichte oefening wordt dit een stuk sterker.`;
         else if (pct >= 45) opening = `Dit is nog net niet voldoende${aan}. Geen paniek: met wat gerichte oefening komt het zeker in orde.`;
         else opening = `Dit loopt nog niet goed${aan}. Herhaal de theorie en oefen eerst rustig in Vrij oefenen, met de hints en de uitwerkingen.`;
     }
@@ -2999,6 +3726,7 @@ const WERKBALK = {
 function veldHtml(v, di, w, slot) {
     const dis = slot ? 'disabled' : '';
     const val = k => esc(w && w[k] !== undefined ? w[k] : '');
+    if (v.html) return v.html(w, slot);   // eigen werkvorm (bv. volgorde.js)
     if (v.soort === 'pt') {
         return `<div class="rij"><span class="lbl">${kt(v.naam || '')}</span><span class="haak">(</span><input class="invoer co" data-k="px" data-kind="pt" value="${val('px')}" ${dis} autocomplete="off" spellcheck="false" aria-label="x-coördinaat"><span class="haak">;</span><input class="invoer co" data-k="py" data-kind="pt" value="${val('py')}" ${dis} autocomplete="off" spellcheck="false" aria-label="y-coördinaat"><span class="haak">)</span></div><div class="preview" data-prev="pt"></div>`;
     }
@@ -3029,6 +3757,7 @@ function veldHtml(v, di, w, slot) {
 const vakkenVan = d => TYPES[d.type].velden(d).flatMap(v => (v.cellen ? v.cellen.map(c => c.k) : v.soort === 'pt' ? ['px', 'py'] : v.soort === 'integraal' ? ['a', 'b', 'f'] : v.soort === 'tabel' ? [...d.xs.map((_, i) => 'x' + i), ...d.ys.map((_, i) => 'y' + i)] : v.soort === 'tekens' ? d.tekens.map((_, i) => 't' + i) : [v.key]));
 function merkVakken(html, d, staat) {
     const fb = staat.fb;
+    if (fb && !fb.ok && fb.rij) return html.replace(new RegExp(`class="(invoer[^"]*)" data-k="${fb.rij}"`), `class="$1 fout-vak" data-k="${fb.rij}"`);
     if (!fb || fb.ok || !fb.vak || vakkenVan(d).length < 2) return html;
     const toen = staat.na ? JSON.parse(staat.na) : staat.waarden, nu = staat.waarden || {}, kl = fb.leesfout ? 'lees-vak' : 'fout-vak';
     fb.vak.filter(k => (toen[k] || '') === (nu[k] || '')).forEach(k => {
@@ -3167,7 +3896,7 @@ function renderMenu() {
         `;
     if (m === 'leerpad') s += lpKaartHtml();
     else s += `<div class="sectie-titel">${m === 'theorie' ? 'Kies een onderdeel om de theorie te bekijken' : m === 'oefen' ? 'Kies een onderdeel om te oefenen' : 'Kies het onderdeel van de toets'}</div>
-        <div class="cat-grid">${CATS.map(c => catKaart(c.id, c.naam, c.kort, c.ico, c.kleur, c.so)).join('')}${m !== 'theorie' ? catKaart('mix', 'Gemengd', 'alle onderdelen door elkaar', '★', '#334155', '') : ''}</div>`;
+        <div class="cat-grid">${CATS.filter(c => !(m === 'toets' && c.geenToets)).map(c => catKaart(c.id, c.naam, c.kort, c.ico, c.kleur, c.so)).join('')}${m !== 'theorie' ? catKaart('mix', 'Gemengd', 'alle onderdelen door elkaar', '★', '#334155', '') : ''}</div>`;
     if (m === 'toets') {
         s += `<div class="instel"><h3>Toets: ${esc(catNaam(ST.toetsCat))}</h3>
             <div class="keuze-rij">${ptn.map(p => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">${p} punten<small>${INST.toetsPunten.naam[p]}</small></button>`).join('')}</div>
@@ -3926,7 +4655,7 @@ function kiesToets(cats, totaal, niveau, seed) {
     return vragen;
 }
 function startToets() {
-    const cats = ST.toetsCat === 'mix' ? CATS.filter(c => !c.nietGemengd).map(c => c.id) : [ST.toetsCat];
+    const cats = ST.toetsCat === 'mix' ? CATS.filter(c => !c.nietGemengd && !c.geenToets).map(c => c.id) : [ST.toetsCat];
     const vragen = kiesToets(cats, ST.toetsPunten, ST.toetsNiveau, nieuwZaad());
     const totaal = vragen.reduce((s, v) => s + v.punten, 0);
     ST.toets = { vragen, waarden: vragen.map(v => v.delen.map(() => ({}))), huidig: 0, cat: ST.toetsCat, totaal, niveau: ST.toetsNiveau, start: new Date(), klaar: false, toonUitw: true };
@@ -4115,9 +4844,10 @@ const APPTEST = (() => {
         switch (d.type) {
             case 'uitdr': fout.push({ u: `${s(d.juist)} + 1` }, { u: `2*${s(d.juist)} + ${d.vars[0]}^3 + 1/3` }); goed.push({ u: [`1*${s(d.juist)} + 0`, `1*${s(d.juist)}`].find((u, i) => i || !d.vorm || !d.vorm(Ex.ontleed(u, { vars: d.vars }))) }); break;
             case 'getal':
+                if (!Number.isFinite(d.juist)) { fout.push({ g: '0' }, { g: `-${s(d.juistTxt)}` }, { g: '7' }); break; }
                 if (Math.abs(d.juist) > 1e-9) fout.push({ g: `-${s(d.juistTxt)}` });
                 fout.push({ g: `${s(d.juistTxt)} + 1.37` }, { g: `${d.juistTxt} + c` }); goed.push({ g: `2*${s(d.juistTxt)}/2` });
-                if (Math.abs(+d.juist.toFixed(3) - d.juist) > 1e-9 && Math.abs(d.juist) < 1e4) fout.push({ g: d.juist.toFixed(3) });
+                if (Math.abs(+d.juist.toFixed(3) - d.juist) > 1e-9 && Math.abs(d.juist) < 1e4 && !d.benadering) fout.push({ g: d.juist.toFixed(3) });
                 break;
             case 'getallen': fout.push({ g: d.txts.slice(1).join(' ; ') || '12345' }, { g: [...d.txts, '17'].join(' ; ') }); if (d.txts.length > 1) goed.push({ g: [...d.txts].reverse().join(' ; ') }); break;
             case 'interval': fout.push({ i: ']-17 ; 17[' }); break;
@@ -4136,6 +4866,7 @@ const APPTEST = (() => {
                 break;
             }
             case 'subst': case 'pi': case 'benader': case 'vakken': { const v = TYPES[d.type].varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
+            case 'volgorde': { const v = TYPES.volgorde.varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
             case 'tekens': {
                 const w = TYPES.tekens.invoer(d), omgekeerd = Object.fromEntries(Object.entries(w).map(([k, t]) => [k, t === '+' ? '-' : '+']));
                 fout.push({ ...w, t0: w.t0 === '+' ? '-' : '+', _s: 'tekentabel' });
@@ -4228,7 +4959,7 @@ const APPTEST = (() => {
                 }
                 if (INST.controle) { try { INST.controle(o, meld); } catch (e) { meld('app-controle', e.message); } }
             }
-            if (tellers[g.id].size < Math.min(8, n)) fouten.push([g.id, '', 'te weinig variatie', tellers[g.id].size]);
+            if (tellers[g.id].size < Math.min(g.minVar || 8, n)) fouten.push([g.id, '', 'te weinig variatie', tellers[g.id].size]);
         }
         if (!filter) {
             // regels voor figuren mogen het wortelteken van KaTeX (ook een svg) niet platdrukken (Tom, 22/12/2026)
@@ -4340,6 +5071,7 @@ const APPTEST = (() => {
   
   .duelknopstart { margin:14px 0 4px; }
   #duelscherm .tools .knop { font-family:inherit; }
+  #duelscherm .tools { flex-wrap:wrap; }   /* veel knoppen: afbreken op een gsm */
   
 </style>
 <script>
