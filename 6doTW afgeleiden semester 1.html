@@ -751,7 +751,7 @@ function leesGetal(str, metGelijk = true) {
     if (Number.isNaN(v)) throw new LeesFout('Dit getal kan ik niet berekenen (een wortel of logaritme van een negatief getal?).');
     return { v, dec: aantalDec(s), tex: Ex.tex(n) };
 }
-const dicht = (u, c, tol = 1e-10) => Math.abs(u - c) <= tol * Math.max(1, Math.abs(c));
+const dicht = (u, c, tol = 1e-10) => u === c || (Number.isFinite(u) && Number.isFinite(c) && Math.abs(u - c) <= tol * Math.max(1, Math.abs(c)));   // een getal is nooit gelijk aan oneindig (22/12/2026)
 // LaTeX van y - y0 = m(x - x0) met nette tekens (y0, m en x0 in invoer-notatie)
 function raakVgl(y0, m, x0, v = 'x') {
     const enkel = s => !/[+\-]/.test(String(s).trim().slice(1));
@@ -4245,7 +4245,7 @@ const APPTEST = (() => {
             case 'punten': fout.push({ p: d.txts.slice(1).map(([x, y]) => `(${x} ; ${y})`).join(', ') || '(17 ; 3)' }); if (d.txts.length > 1) goed.push({ p: [...d.txts].reverse().map(([x, y]) => `(${x} ; ${y})`).join(', ') }); break;
             case 'rechte': fout.push({ r: d.juistTxt.replace('=', '= 1 +') }); break;
             case 'rechten': fout.push({ r: d.txts.slice(1).join(' ; ') || 'y = 12345' }); break;
-            case 'interval': fout.push({ i: ']-17 ; 17[' }); break;
+            case 'interval': fout.push({ i: ']-17 ; 17[' }); if (/inf/.test(d.juistTxt)) fout.push({ i: d.juistTxt.replace(/-\s*inf/g, '-9999').replace(/\+?\s*inf/g, '9999') }); break;   // een getal in plaats van oneindig is fout (22/12/2026)
             case 'keuze': d.opties.forEach((o, i) => { if (i !== d.juist) fout.push({ k: String(i) }); }); break;
         }
         return { goed, fout };
