@@ -451,20 +451,32 @@ const INST = {
         { id: 'rekr', so: 'SO 2', naam: 'Rekenregels voor logaritmen', kort: 'product, quotiënt, macht, grondtalwissel, toon aan', ico: '<span style="font-size:.85em;line-height:1.05;text-align:center">log<br>x·y</span>', kleur: '#b45309' },
         { id: 'logf', so: 'SO 2', naam: 'Logaritmische functies', kort: 'voorschrift uit een grafiek, inverse functie, kenmerken, transformaties', ico: '<span style="font-size:.9em">log<sub>a</sub></span>', kleur: '#be185d' },
         { id: 'expv', so: 'SO 2', naam: 'Exponentiële vergelijkingen', kort: 'zelfde grondtal, met een logaritme, vraagstukken', ico: '<span style="font-size:.85em">a<sup>x</sup>=c</span>', kleur: '#4d7c0f' },
+        { id: 'rij', so: 'SO 3', naam: 'Rekenkundige en meetkundige rijen', kort: 'soort herkennen, voorschriften, een term, v, q of n zoeken', ico: 'uₙ', kleur: '#0369a1' },
+        { id: 'som', so: 'SO 3', naam: 'Sommen', kort: 'somformules, somteken, vraagstukken', ico: 'Σ', kleur: '#c2410c' },
+        { id: 'fin', so: 'SO 3', naam: 'Sparen en lenen', kort: 'maandrente, vast bedrag per maand, kost van een lening', ico: '€', kleur: '#15803d' },
         { id: 'aanpak', so: '', naam: 'Welke aanpak?', kort: 'enkel kiezen, niet uitrekenen', ico: '🔎', kleur: '#475569', geenToets: true, nietGemengd: true },
     ],
     extraModi: [{ cat: 'aanpak', naam: '🔎 Welke aanpak?', tekst: 'Kies de juiste werkwijze bij een vergelijking of een grafiek, zonder uit te rekenen.' }],
     // toets per SO: welke onderdelen (akkoord Tom, 22/12/2026); zonder = nooit in die toets
-    so: { so1: { naam: 'SO 1', cats: ['groei', 'expf', 'log'], kort: 'groeifactoren, exponentiële functies, logaritmen', kleur: '#0f766e' }, so2: { naam: 'SO 2', cats: ['rekr', 'logf', 'expv'], kort: 'rekenregels, logaritmische functies, vergelijkingen', kleur: '#9d174d', zonder: ['ev_tijd', 'ev_half', 'ev_ongel'] } },
+    so: { so1: { naam: 'SO 1', cats: ['groei', 'expf', 'log'], kort: 'groeifactoren, exponentiële functies, logaritmen', kleur: '#0f766e' }, so2: { naam: 'SO 2', cats: ['rekr', 'logf', 'expv'], kort: 'rekenregels, logaritmische functies, vergelijkingen', kleur: '#9d174d', zonder: ['ev_tijd', 'ev_half', 'ev_ongel'] },
+        so3: { naam: 'SO 3', cats: ['rij', 'som', 'fin'], kort: 'rijen, sommen, sparen en lenen', kleur: '#0369a1' } },
+    // één kaart per onderwerp op het portaal (Tom, 22/12/2026): zie delen.js. opslag = eigen voortgang, nooit meer wijzigen
+    kaarten: {
+        explog: { titel: 'Exponentiële functies en logaritmen', so: ['so1', 'so2'], aanpak: ['ap_vgl', 'ap_graf'], toernooi: true },
+        rijen: { titel: 'Rijen', so: ['so3'], opslag: 'do52r', aanpak: ['ap_rij'], aanpakTekst: 'Kies de juiste formule bij een situatie, zonder uit te rekenen.', typhulp: [
+            ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['voorschrift van een R.R.', ['7 + (n-1)*4'], '7 + (n - 1) \\cdot 4'], ['voorschrift van een M.R.', ['5*2^(n-1)'], '5 \\cdot 2^{n - 1}'],
+            ['q is een breuk of negatief: haakjes!', ['6*(1/2)^(n-1)', '3*(-2)^(n-1)'], '6 \\cdot \\left(\\frac12\\right)^{n - 1},\\; 3 \\cdot (-2)^{n - 1}'], ['de vorige term', ['u_(n-1)', '3*u_(n-1)'], 'u_{n - 1},\\; 3 \\cdot u_{n - 1}'], ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'], ['decimaal getal', ['0,001652', '2964,82'], '0{,}001652,\\; 2964{,}82']] },
+    },
     // punten per onderdeel, zoals op de SO's (akkoord Tom, 22/12/2026); mix op 10: één van de lijsten
     verdeling: {
         so1: { 10: [{ groei: 5, expf: 2, log: 3 }], 25: [{ groei: 12, expf: 6, log: 7 }] },
         so2: { 10: [{ rekr: 4, logf: 3, expv: 3 }], 25: [{ rekr: 11, logf: 8, expv: 6 }] },
+        so3: { 10: [{ rij: 4, som: 4, fin: 2 }, { rij: 5, som: 5 }], 25: [{ rij: 10, som: 10, fin: 5 }] },
         mix: { 10: [{ groei: 2, log: 1, rekr: 2, logf: 3, expv: 2 }, { groei: 2, expf: 2, log: 1, rekr: 3, expv: 2 }, { groei: 3, log: 2, rekr: 3, expv: 2 }, { expf: 2, log: 2, rekr: 3, logf: 3 }], 25: [{ groei: 6, expf: 3, log: 4, rekr: 5, logf: 4, expv: 3 }] },
     },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
     zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans']] },
-    toets: { laatste: ['gr_lang', 'gr_kort', 'gr_zoek'], delen: { ex_kenm: [1, 3] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf'] },
+    toets: { laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm'], delen: { ex_kenm: [1, 3] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij'] },
     groepen: {
         groei: [
             { id: 'omvorm', deel: 0.35, gens: ['gr_lang', 'gr_kort', 'gr_zin'] },
@@ -496,7 +508,16 @@ const INST = {
             { id: 'metlog', deel: 0.4, gens: ['ev_log', 'ev_afz', 'ev_split'] },
             { id: 'vraagstuk', deel: 0.3, gens: ['ev_tijd', 'ev_half', 'ev_ongel'] },
         ],
-        aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf'] }],
+        rij: [
+            { id: 'herken', deel: 0.5, gens: ['rj_soort', 'rj_expl', 'rj_rec', 'rj_omzet'] },
+            { id: 'zoek', deel: 0.5, gens: ['rj_term', 'rj_zoek', 'rj_n', 'rj_twee', 'rj_lim'] },
+        ],
+        som: [
+            { id: 'formule', deel: 0.5, gens: ['so_rr', 'so_mr', 'so_sigma', 'so_tel', 'so_telm', 'so_n'] },
+            { id: 'vraagstuk', deel: 0.5, gens: ['so_vrr', 'so_vmr'] },
+        ],
+        fin: [{ id: 'rente', deel: 0.3, gens: ['fi_rente'] }, { id: 'bedrag', deel: 0.7, gens: ['fi_sparen', 'fi_doel', 'fi_lening', 'fi_max'] }],
+        aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij'] }],
     },
     toetsPunten: { mix: [10, 25], een: [10, 15], naam: { 10: 'korte toets', 15: 'lange toets', 25: 'zoals op een SO' } },
     toetsUitleg: 'Bij een vraag met het label GeoGebra gebruik je GeoGebra om te rekenen of om de grafiek te tekenen. De andere vragen los je op zonder hulpmiddel.',
@@ -555,6 +576,22 @@ const INST = {
         expvolledig: { label: 'Exponent niet volledig verwerkt', tip: '$(a^m)^{x + n} = a^{m(x + n)}$: vermenigvuldig alle termen van de exponent. Werk verder tot enkel $x$ overblijft.' },
         expmacht:    { label: 'Rekenregel voor machten', tip: '$b \\cdot a^x$ is niet $(b \\cdot a)^x$, en $a^{x + n} = a^x \\cdot a^n$.' },
         lognietnodig: { label: 'Logaritme waar hetzelfde grondtal volstaat', tip: 'Kijk eerst of beide leden een macht van hetzelfde getal zijn.' },
+        soortrij:    { label: 'R.R. en M.R. verward', tip: 'R.R.: telkens plus hetzelfde getal. M.R.: telkens maal hetzelfde getal. Controleer met minstens drie termen.' },
+        nmin1:       { label: '$n$ in plaats van $n - 1$', tip: 'Van $u_1$ naar $u_n$ zet je $n - 1$ stappen. Controleer met $n = 1$: krijg je $u_1$?' },
+        startterm:   { label: 'Eerste term fout of vergeten', tip: 'Een recursief voorschrift begint altijd met de eerste term. In een expliciet voorschrift geeft $n = 1$ de eerste term.' },
+        recursief:   { label: 'Recursief voorschrift', tip: 'Zeg hoe je een term vindt uit de vorige term $u_{n - 1}$.' },
+        explrij:     { label: 'Expliciet voorschrift', tip: 'Vul $n = 1$, $n = 2$ en $n = 3$ in je voorschrift in. Krijg je de gegeven termen?' },
+        qomgekeerd:  { label: 'Quotiënt omgekeerd', tip: '$q = \\frac{u_2}{u_1}$: een term gedeeld door de vorige.' },
+        somformule:  { label: 'Somformule', tip: 'R.R.: $S_n = \\frac{n \\cdot (u_1 + u_n)}{2}$. M.R.: $S_n = u_1 \\cdot \\frac{1 - q^n}{1 - q}$.' },
+        termen:      { label: 'Aantal termen fout geteld', tip: 'Van $a$ tot en met $b$ zijn er $b - a + 1$ termen.' },
+        termsom:     { label: 'Term en som verward', tip: '$u_n$ is één term, $S_n$ is de som van alle termen tot en met $u_n$.' },
+        negatief:    { label: 'Negatieve oplossing niet geschrapt', tip: 'Een aantal is altijd een positief geheel getal.' },
+        context:     { label: 'Fout afgerond in de context', tip: 'Hoeveel volledige rijen? Naar beneden. Wanneer is het doel bereikt? Naar boven.' },
+        limsom:      { label: 'Som die nooit stopt', tip: 'Ligt $q$ tussen 0 en 1, dan gaat $q^n$ naar 0 en blijft $\\frac{u_1}{1 - q}$ over.' },
+        jaarrente:   { label: 'Rentevoet per maand', tip: '$i = (1 + i_{1j})^{\\frac{1}{12}} - 1$. Deel de jaarrente nooit door 12.' },
+        termijnen:   { label: 'Aantal termijnen', tip: '$n$ is het aantal keer dat je betaalt: het aantal maanden.' },
+        inleg:       { label: 'Rente en eigen geld verward', tip: 'Zelf gestort: $n \\cdot a$. De rente is het verschil met het eindbedrag.' },
+        a0an:        { label: '$A_0$ en $A_n$ verwisseld', tip: '$A_0$ is het bedrag nu, $A_n$ het bedrag op het einde: $A_n = A_0 \\cdot (1 + i)^n$.' },
         ongelijk:    { label: 'Verkeerde kant van het snijpunt', tip: 'Kijk links en rechts van het snijpunt welke grafiek het hoogst ligt.' },
     },
     controle(o, meld) {
@@ -999,7 +1036,7 @@ function leesGetal(str, metGelijk = true) {
     if (Number.isNaN(v)) throw new LeesFout('Dit getal kan ik niet berekenen (een wortel of logaritme van een negatief getal?).');
     return { v, dec: aantalDec(s), tex: Ex.tex(n) };
 }
-const dicht = (u, c, tol = 1e-10) => Math.abs(u - c) <= tol * Math.max(1, Math.abs(c));
+const dicht = (u, c, tol = 1e-10) => u === c || (Number.isFinite(u) && Number.isFinite(c) && Math.abs(u - c) <= tol * Math.max(1, Math.abs(c)));   // een getal is nooit gelijk aan oneindig (22/12/2026)
 // LaTeX van y - y0 = m(x - x0) met nette tekens (y0, m en x0 in invoer-notatie)
 function raakVgl(y0, m, x0, v = 'x') {
     const enkel = s => !/[+\-]/.test(String(s).trim().slice(1));
@@ -2179,7 +2216,7 @@ function grafiek(o) {
     });
     const as = '#334155';
     if (y0 <= 0 && y1 >= 0) s += lijn(X(x0), Y(0), X(x1), Y(0), as, 1.3) + `<path d="M${X(x1) + 3} ${Y(0)}l-8 -4v8z" fill="${as}"/><text x="${X(x1) - 2}" y="${Y(0) - 8}" font-size="12" font-style="italic" text-anchor="end" fill="${as}">${o.asX || 'x'}</text>`;
-    if (x0 <= 0 && x1 >= 0) s += lijn(X(0), Y(y0), X(0), Y(y1), as, 1.3) + `<path d="M${X(0)} ${Y(y1) - 3}l-4 8h8z" fill="${as}"/><text x="${X(0) + 8}" y="${Y(y1) + 8}" font-size="12" font-style="italic" fill="${as}">y</text>`;
+    if (x0 <= 0 && x1 >= 0) s += lijn(X(0), Y(y0), X(0), Y(y1), as, 1.3) + `<path d="M${X(0)} ${Y(y1) - 3}l-4 8h8z" fill="${as}"/><text x="${X(0) + 8}" y="${Y(y1) + 8}" font-size="12" font-style="italic" fill="${as}">${o.asY || 'y'}</text>`;
     if (!o.zonderGetallen) reeks(x0, x1, sx).forEach(x => { if (Math.abs(x) > 1e-9 && X(x) > m + 4 && X(x) < B - m - 16) s += lijn(X(x), Y(0) - 3, X(x), Y(0) + 3, as, 1) + `<text x="${X(x)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#475569">${naam(x)}</text>`; });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { if (Math.abs(y) > 1e-9 && Y(y) > m + 12 && Y(y) < H - m - 2) s += lijn(X(0) - 3, Y(y), X(0) + 3, Y(y), as, 1) + `<text x="${X(0) + (X(0) < 34 ? 6 : -6)}" y="${Y(y) + 4}" font-size="11" text-anchor="${X(0) < 34 ? 'start' : 'end'}" fill="#475569">${gTekst(y)}</text>`; });
     // een figuur met één kromme zonder eigen naam: die kromme heet f (naam: '' om dat uit te zetten)
@@ -2277,7 +2314,7 @@ TYPES.rond = {
     controleer(d, w) {
         const g = TYPES.rond.lees(d, w.g), opt = { benadering: true, minDec: d.dec }, st = getalStatus(g, d.juist, opt);
         if (st === 'exact' || st === 'afgerond') return OK();
-        const past = v => { const q = getalStatus(g, v, { benadering: true, minDec: Math.min(1, d.dec) }); return q && q !== 'ruw'; };
+        const past = v => { const q = getalStatus(g, v, { benadering: true, minDec: d.dec >= 6 ? d.dec - 2 : Math.min(1, d.dec) }); return q && q !== 'ruw'; };
         const f = (d.fouten || []).find(q => past(q.v)); if (f) return NOK(f.msg, { soort: f.soort || 'onbekend' });
         if (st === 'ruw' || Math.abs(g.v - d.juist) <= 1.5 * Math.pow(10, -Math.min(d.dec, Math.max(1, g.dec)))) return NOK(`Bijna: rond pas op het einde af, op ${d.dec === 0 ? 'een geheel getal' : d.dec + ' decimalen'}.`, { soort: 'afronding', score: d.punten / 2 });
         if (Math.abs(d.juist) > 1e-9 && past(-d.juist)) return NOK('Het getal klopt, het teken niet. Een toename is positief, een afname negatief.', { soort: 'teken', score: d.punten / 2 });
@@ -2324,9 +2361,9 @@ const GETALX = {
 };
 D.rond = (vraag, juist, opt = {}) => {
     const d = { type: 'rond', vraag, juist, dec: 2, punten: 1, gg: 'rekenwerk', gewoon: true, ...opt };
-    d.juistTex = (d.label ? d.label + ' ' : '') + (d.bereken ? d.bereken + L` \approx ` : '') + kommaTex(juist, d.dec) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
+    d.juistTex = (d.label ? d.label + ' ' : '') + (d.bereken ? d.bereken + (Math.abs(juist - +juist.toFixed(d.dec)) < 1e-9 ? ' = ' : L` \approx `) : '') + kommaTex(juist, d.dec) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
     // een fout die toevallig (bijna) hetzelfde getal geeft, telt niet mee
-    d.fouten = (opt.fouten || []).map(f => ({ ...f, v: f.w })).filter(f => Number.isFinite(f.v) && Math.abs(f.v - juist) > 12 * Math.pow(10, -Math.max(1, d.dec)) && Math.abs(f.v + juist) > .2);
+    d.fouten = (opt.fouten || []).map(f => ({ ...f, v: f.w })).filter(f => Number.isFinite(f.v) && Math.abs(f.v - juist) > 12 * Math.pow(10, -Math.max(1, d.dec)) && Math.abs(f.v + juist) > .2 * Math.min(1, Math.abs(juist)));
     return d;
 };
 D.logw = (vraag, juist, opt = {}) => {
@@ -2407,6 +2444,37 @@ document.addEventListener('click', e => {
     b.focus({ preventScroll: true });
 });
 
+// ########## ../../../../../portaal-tools/app-motor/recursief.js ##########
+// ===================== RECURSIEF VOORSCHRIFT: STARTTERM EN u_n IN FUNCTIE VAN u_(n-1), MET ACCOLADE =====================
+// Los bestand (22/12/2026, voor 5doSW semester 2): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór de inhoud.
+// D.recursief(vraag, { u1: '3', un: 'w + 5' }, { fouten: [{ w, msg, soort }], fouten1: [...], start: 1, punten })
+//   w staat voor de vorige term u_(n-1): enkel in de inhoud, de leerling ziet en typt u_(n-1) (knop of zelf getypt: u_(n-1), u(n-1), un-1).
+{
+    const ont = Ex.ontleed, voor = Ex.leesVoorbeeld, tex = Ex.tex, RE = /u\s*_?\s*(\(\s*n\s*[-−–]\s*1\s*\)|\{\s*n\s*[-−–]\s*1\s*\}|n\s*[-−–]\s*1(?!\d))|uₙ₋₁/gi;
+    const zet = (s, opt) => (opt && (opt.vars || []).includes('w') ? String(s).replace(RE, ' w ') : s);
+    const kijk = (s, opt) => {
+        if (!(opt && (opt.vars || []).includes('w'))) return;
+        const t = zet(s, opt); if (/u/i.test(t)) throw new LeesFout('Typ de vorige term als u_(n-1), of gebruik de knop.', true);
+    };
+    Ex.ontleed = (s, opt) => { kijk(s, opt); return ont(zet(s, opt), opt); };
+    Ex.leesVoorbeeld = (s, opt) => { try { kijk(s, opt); } catch (e) { return { fout: e.message }; } return voor(zet(s, opt), opt); };
+    Ex.tex = n => { const t = tex(n); return /w/.test(t) ? t.replace(/(^|[^\\a-zA-Z])w(?![a-zA-Z])/g, '$1u_{n - 1}') : t; };
+}
+TYPES.recursief = { ...TYPES.vakken, blok: true,
+    velden: d => { const v = TYPES.vakken.velden(d); v[0].balk = 'recursief'; v[0].klas = 'stel-rij rec-acc'; return v; },
+    toon: (d, w, rood) => `\\begin{cases}${d.cellen.map(c => `${c.label} ${roodTex(rood, c.k, String(w[c.k] || '').trim() ? VAK.tex(c, w[c.k]) : '?')}`).join('\\\\ ')}\\end{cases}`,
+};
+D.recursief = (vraag, juist, opt = {}) => {
+    const { fouten = [], fouten1 = [], start = 1, ...rest } = opt, envs = [[2, 5], [3, -4], [4, 11], [6, 1.5], [9, -7]].map(([n, w]) => ({ n, w }));
+    const d = { type: 'recursief', vraag, punten: 1, cellen: [
+        { k: 'a', label: `u_${start} =`, juist: juist.u1, wat: 'de startterm', msg: 'De startterm is de eerste term van de rij.', soort: 'startterm', fouten: fouten1 },
+        { k: 'b', label: 'u_n =', juist: juist.un, vars: ['w', 'n'], envs, wat: `$u_n$`, msg: 'Hoe krijg je een term uit de vorige term?', soort: 'recursief', fouten },
+    ], ...rest };
+    d.juistTex = TYPES.recursief.toon(d, TYPES.recursief.invoer(d)); return d;
+};
+document.addEventListener('DOMContentLoaded', () => { WERKBALK.recursief = [['u<sub>n−1</sub>', 'u_(n-1)'], ['·', '*'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']]; });
+{ const st = document.createElement('style'); st.textContent = '.rec-acc { border-left: 0 !important; position: relative; padding-left: 26px !important; } .rec-acc::before { content: ""; position: absolute; left: 6px; top: 4px; bottom: calc(50% + 4px); width: 9px; border-left: 3px solid #0f766e; border-top: 3px solid #0f766e; border-top-left-radius: 10px; } .rec-acc::after { content: ""; position: absolute; left: 6px; top: calc(50% - 4px); bottom: 4px; width: 9px; border-left: 3px solid #0f766e; border-bottom: 3px solid #0f766e; border-bottom-left-radius: 10px; }'; document.head.appendChild(st); }
+
 // ########## aanpassingen.js ##########
 // ===================== KLEINE AANPASSINGEN VAN DE MOTOR, ENKEL VOOR DEZE APP =====================
 // Een gemengde toets verdeelt de punten zoals op het SO (INST.verdeling); INST.zelden komt maar in een deel van de toetsen voor.
@@ -2421,7 +2489,7 @@ document.addEventListener('click', e => {
     // cats = [één onderdeel], ['so1'], ['so2'] of alle onderdelen (gemengd)
     kiesToets = (cats, totaal, niveau, seed) => {
         const r = new Rnd(seed ^ 0x5d0), so = cats.length === 1 && INST.so[cats[0]], plan = so ? INST.verdeling[cats[0]] : cats.length > 1 ? INST.verdeling.mix : null, v = plan && plan[totaal] && r.pick(plan[totaal]);
-        const weg = [], uit = id => { const g = GEN.find(q => q.id === id); weg.push(g); return g; };
+        const weg = [], uit = id => { const g = GEN.find(q => q.id === id) || {}; weg.push(g); return g; };
         INST.zelden.lijsten.forEach(l => { const mag = r.bool(INST.zelden.kans), over = r.pick(l); l.forEach(id => { uit(id).nietToets = !mag || id !== over; }); });
         ((so && so.zonder) || []).forEach(id => { uit(id).nietToets = true; });
         try { return v ? Object.keys(v).flatMap((c, i) => minstDubbel([c], v[c], niveau, (seed + 7919 * i) >>> 0)) : gewoon(so ? so.cats : cats, totaal, niveau, seed); }
@@ -2434,6 +2502,8 @@ document.addEventListener('click', e => {
         try { menu(); } finally { INST.toetsPunten.een = een; }
         const rooster = ST.modus === 'toets' && APP.querySelector('.cat-grid'); if (!rooster) return;
         rooster.insertAdjacentHTML('afterbegin', Object.entries(INST.so).map(([id, s]) => `<button class="cat ${ST.toetsCat === id ? 'aan' : ''}" data-act="cat" data-cat="${id}"><span class="ico" style="background:${s.kleur}">SO</span><span><b>${s.naam}</b><small>${s.kort}</small></span></button>`).join(''));
+        // één SO op deze kaart: 'Gemengd' is dan precies die SO, dus niet dubbel tonen
+        if (Object.keys(INST.so).length === 1) { const m = rooster.querySelector('[data-cat="mix"]'); if (m) m.remove(); if (ST.toetsCat === 'mix') { ST.toetsCat = Object.keys(INST.so)[0]; renderMenu(); } return; }
         rooster.previousElementSibling.textContent = 'Kies een SO, één onderdeel of alles gemengd';
     };
 }
@@ -3569,6 +3639,422 @@ LP.push(
         kern: '<p>Kijk eerst of hetzelfde grondtal kan. Lukt dat niet, dan pas een logaritme:</p>' + KADER(L`$a^x = c \Leftrightarrow x = \log_a c$`) + L`<p>Het antwoord blijft <b>exact</b>: laat de logaritme staan.</p><p>Staat $x$ in twee machten, breng die dan eerst samen: $\frac{b^x}{a^x} = \left(\frac ba\right)^x$.</p>` },
 );
 
+// ########## inhoud_rij.js ##########
+// ===================== RIJEN (plannen 27, 50, 51, 53) =====================
+const RLD = L`\ldots`, hk = g => { g = Fr.of(g); return g.n < 0 || g.d !== 1 ? (g.n < 0 && g.d === 1 ? `(${g.n})` : haakT(g.tex())) : g.tex(); };   // haakjes rond een negatief getal of een breuk
+const hv = g => { g = Fr.of(g); return g.n < 0 ? (g.d === 1 ? `(${g.n})` : haakT(g.tex())) : g.tex(); };                                        // enkel rond een negatief getal
+const hi = g => `(${Fr.of(g).txt()})`, NENV = [1, 2, 3, 4, 5, 6].map(n => ({ n }));
+const plusT = (a, b) => { b = Fr.of(b); return `${a} ${b.n < 0 ? '-' : '+'} ${b.abs().tex()}`; };                                             // a + b of a − b
+const maalW = g => { g = Fr.of(g); return g.gelijk(1) ? '' : g.gelijk(-1) ? '-' : `${g.n < 0 && g.d > 1 ? g.tex() : g.tex()} \\cdot `; };
+const RR = (u, v) => { u = Fr.of(u); v = Fr.of(v); const t = n => u.plus(v.maal(n - 1));
+    return { s: 'R.R.', u, k: v, t, tex: `${u.tex()} + (n - 1) \\cdot ${hv(v)}`, txt: `${u.txt()} + (n - 1)*${hi(v)}`, kort: `$u_1 = ${u.tex()}$, $v = ${v.tex()}$`, rt: plusT('u_{n - 1}', v), rx: `w + ${hi(v)}`,
+        verschil: `$u_2 - u_1 = ${plusT(t(2).tex(), u.neg())} = ${v.tex()}$ en $u_3 - u_2 = ${plusT(t(3).tex(), t(2).neg())} = ${v.tex()}$`,
+        fe: [{ w: `${u.txt()} + n*${hi(v)}`, msg: 'Voor $n = 1$ moet je $u_1$ vinden. Hoeveel keer komt $v$ erbij om van $u_1$ naar $u_n$ te gaan?', soort: 'nmin1' }, { w: `(n - 1)*${hi(v)}`, msg: 'Je vergat de eerste term $u_1$.', soort: 'startterm' }, { w: `${u.txt()}*${hi(v)}^(n - 1)`, msg: 'Dat is de formule van een meetkundige rij. Kijk of er telkens iets bij komt of vermenigvuldigd wordt.', soort: 'soortrij' }, { w: `${u.txt()} - (n - 1)*${hi(v)}`, msg: 'Kijk het teken van $v$ na: $v = u_2 - u_1$.', soort: 'teken' }] }; };
+const MR = (u, q) => { u = Fr.of(u); q = Fr.of(q); const t = n => u.maal(macht(q, n - 1));
+    return { s: 'M.R.', u, k: q, t, tex: `${u.tex()} \\cdot ${hk(q)}^{n - 1}`, txt: `${u.d === 1 ? u.txt() : hi(u)}*${hi(q)}^(n - 1)`, kort: `$u_1 = ${u.tex()}$, $q = ${q.tex()}$`, rt: `${maalW(q)}u_{n - 1}`, rx: `${hi(q)}*w`,
+        verschil: `$\\frac{u_2}{u_1} = ${deelT(t(2), u)} = ${q.tex()}$ en $\\frac{u_3}{u_2} = ${deelT(t(3), t(2))} = ${q.tex()}$`,
+        fe: [{ w: `${hi(u)}*${hi(q)}^n`, msg: 'Voor $n = 1$ moet je $u_1$ vinden. Hoeveel keer vermenigvuldig je met $q$ om van $u_1$ naar $u_n$ te gaan?', soort: 'nmin1' }, { w: `${hi(q)}^(n - 1)`, msg: 'Je vergat de eerste term $u_1$.', soort: 'startterm' }, { w: `(${hi(u)}*${hi(q)})^(n - 1)`, msg: 'De exponent hoort enkel bij $q$, niet bij $u_1$.', soort: 'nmin1' }, { w: `${u.txt()} + (n - 1)*${hi(q)}`, msg: 'Dat is de formule van een rekenkundige rij. Hier vermenigvuldig je telkens.', soort: 'soortrij' }, { w: `${hi(u)}*${hi(F(1).deel(q))}^(n - 1)`, msg: 'Je keerde $q$ om: $q = \\frac{u_2}{u_1}$.', soort: 'qomgekeerd' }] }; };
+const deelT = (a, b) => (a.d === 1 && b.d === 1 ? `\\frac{${a.n}}{${b.n}}` : `${a.tex()} : ${hv(b)}`);
+// rijen die rekenkundig noch meetkundig zijn, met hun patroon
+const GN = [['2*n^2', '2n^2', [[1, '2 \\cdot 1^2'], [2, '2 \\cdot 2^2'], [3, '2 \\cdot 3^2']]], ['n^2 + 5', 'n^2 + 5', [[1, '1^2 + 5'], [2, '2^2 + 5'], [3, '3^2 + 5']]], ['n^3', 'n^3', [[1, '1^3'], [2, '2^3'], [3, '3^3']]], ['n^2 - 4', 'n^2 - 4', [[1, '1^2 - 4'], [2, '2^2 - 4'], [3, '3^2 - 4']]], ['n^3 - 1', 'n^3 - 1', [[1, '1^3 - 1'], [2, '2^3 - 1'], [3, '3^3 - 1']]], ['1/n', '\\frac{1}{n}', [[2, '\\frac{1}{2}'], [3, '\\frac{1}{3}'], [4, '\\frac{1}{4}']]], ['n/(n + 3)', '\\frac{n}{n + 3}', [[1, '\\frac{1}{1 + 3}'], [2, '\\frac{2}{2 + 3}'], [3, '\\frac{3}{3 + 3}']]], ['3*n^2', '3n^2', [[1, '3 \\cdot 1^2'], [2, '3 \\cdot 2^2'], [3, '3 \\cdot 3^2']]], ['n^2 + 10', 'n^2 + 10', [[1, '1^2 + 10'], [2, '2^2 + 10'], [3, '3^2 + 10']]], ['10 - n^2', '10 - n^2', [[1, '10 - 1^2'], [2, '10 - 2^2'], [3, '10 - 3^2']]]];
+const GEENR = q => { const w = n => Ex.waarde(Ex.ontleed(q[0], { vars: ['n'] }), { n }), t = n => { const x = w(n); if (Number.isInteger(x)) return F(x); return q[0] === '1/n' ? F(1, n) : F(n, n + 3); };
+    const br = !Number.isInteger(w(2)), a = t(2).min(t(1)), b = t(3).min(t(2));
+    return { s: 'geen van beide', t, tex: q[1], txt: q[0], pat: q[2], breuk: br, verschil: `$${plusT(t(2).tex(), t(1).neg())} = ${a.tex()}$, maar $${plusT(t(3).tex(), t(2).neg())} = ${b.tex()}$: geen vast verschil. Ook het quotiënt is niet constant`, fe: [] }; };
+// een breuk als 3/6 laten staan toont het patroon beter
+const termenT = (x, m) => Array.from({ length: m }, (_, i) => (x.tex === '\\frac{n}{n + 3}' ? `\\frac{${i + 1}}{${i + 4}}` : x.t(i + 1).tex())).join(',\\; ') + `,\\; ${RLD}`;
+const RRL = [[7, 4], [3, 8], [20, -3], [-5, 6], [11, -7], [2, 9], [-12, 5], [40, -6], [F(1, 2), F(3, 2)], [6, F(-1, 2)], [F(3, 4), F(1, 4)], [1, F(2, 3)], [-8, -3], [15, 10], [30, -9], [-1, F(5, 2)]];
+const MRL = [[3, 2], [5, -2], [2, 5], [64, F(1, 2)], [81, F(1, 3)], [7, 10], [-4, 3], [100, F(1, 10)], [54, F(2, 3)], [16, F(3, 2)], [-1, 4], [32, F(-1, 2)], [9, F(-1, 3)], [250, F(1, 5)], [F(1, 8), 4], [6, -3]];
+const rrU = r => RR(...r.pick(RRL)), mrU = r => MR(...r.pick(MRL)), rijU = (r, geen = .25) => { const x = r.r(); return x < geen ? GEENR(r.pick(GN)) : x < geen + (1 - geen) / 2 ? rrU(r) : mrU(r); };
+const vRij = x => [{ soort: 'rij', f: x.txt }];
+const SOORTEN = ['R.R.', 'M.R.', 'geen van beide'];
+const soortDeel = (x, opt = {}) => D.keuze('Welke soort rij is dit?', SOORTEN.map(s => ({ t: s, soort: 'soortrij', uitleg: s === x.s ? (s === 'R.R.' ? 'Er komt telkens hetzelfde getal bij.' : s === 'M.R.' ? 'Je vermenigvuldigt telkens met hetzelfde getal.' : 'Het verschil en het quotiënt zijn allebei niet constant.') : s === 'R.R.' ? 'Bij een R.R. komt er telkens hetzelfde getal bij. Bereken $u_2 - u_1$ en $u_3 - u_2$.' : s === 'M.R.' ? L`Bij een M.R. vermenigvuldig je telkens met hetzelfde getal. Bereken $\frac{u_2}{u_1}$ en $\frac{u_3}{u_2}$.` : `Bereken nog eens de verschillen en de quotiënten: één van de twee is constant.` })), SOORTEN.indexOf(x.s), { janee: true, ...opt });
+const explDeel = (x, opt = {}) => D.uitdr('Geef het expliciete voorschrift. Je hoeft niet te vereenvoudigen.', 'u_n =', x.txt, { vars: ['n'], envs: NENV, juistTex: 'u_n = ' + x.tex, ph: 'typ een uitdrukking in n', soort: 'explrij', tip: x.pat ? 'Vergelijk elke term met zijn volgnummer: 1, 2, 3, … Denk aan kwadraten, derde machten en breuken.' : x.s === 'R.R.' ? L`R.R.: $u_n = u_1 + (n - 1) \cdot v$` : L`M.R.: $u_n = u_1 \cdot q^{n - 1}$`, fouten: x.fe, ...opt });
+const patStap = x => x.pat.map(([n, t]) => `$u_${n} = ${t}$`).join(', ');
+const recDeel = (x, opt = {}) => D.recursief('Geef het recursieve voorschrift.', { u1: x.u.txt(), un: x.rx }, { fouten1: [{ w: x.k.txt(), msg: `Dat is $${x.s === 'R.R.' ? 'v' : 'q'}$. Gevraagd is de eerste term.`, soort: 'startterm' }].filter(() => !x.u.gelijk(x.k)), fouten: [{ w: x.txt, msg: 'Dat is het expliciete voorschrift. Recursief betekent: vertrek van de vorige term $u_{n - 1}$.', soort: 'recursief' }, x.s === 'R.R.' ? { w: `${hi(x.k)}*w`, msg: 'Komt er telkens iets bij, of vermenigvuldig je?', soort: 'soortrij' } : { w: `w + ${hi(x.k)}`, msg: 'Komt er telkens iets bij, of vermenigvuldig je?', soort: 'soortrij' }, x.s === 'R.R.' ? { w: `w - ${hi(x.k)}`, msg: 'Kijk het teken van $v$ na.', soort: 'teken' } : { w: `w/${hi(x.k)}`, msg: L`Je keerde $q$ om: $q = \frac{u_2}{u_1}$.`, soort: 'qomgekeerd' }], ...opt });
+const recT = x => `\\begin{cases}u_1 = ${x.u.tex()}\\\\ u_n = ${x.rt}\\end{cases}`;
+const FE = x => (x.s === 'R.R.' ? 'u_n = u_1 + (n - 1) \\cdot v' : 'u_n = u_1 \\cdot q^{n - 1}');
+
+regGen({ id: 'rj_soort', cat: 'rij', niveau: 1, titel: 'R.R., M.R. of geen van beide?', maak(r) {
+    const x = rijU(r, .34), g = x.pat ? 5 : 4, w = x.t(g + 1), x5 = x.t(g), x4 = x.t(g - 1), eerlijk = x.tex !== '\\frac{n}{n + 3}';
+    return { opgave: `Gegeven is de rij $${termenT(x, g)}$`, verb: vRij(x),
+        delen: [soortDeel(x), zeef(D.getal('Bepaal de volgende term.', w.txt(), { label: `u_${g + 1} =`, gewoon: true, ph: 'geheel getal of breuk', soort: 'soortrij', tip: x.pat ? 'Zoek het verband tussen elke term en zijn volgnummer.' : 'Doe met de laatste term wat je telkens deed.', fouten: [{ w: x5.plus(x5.min(x4)).txt(), msg: 'Je telde het laatste verschil er nog eens bij. Controleer of het verschil wel constant is.', soort: 'soortrij' }, { w: x5.maal(x5.deel(x4)).txt(), msg: 'Je vermenigvuldigde. Controleer of het quotiënt wel constant is.', soort: 'soortrij' }] }))].map(d => { if (d.fouten && !eerlijk) d.fouten = []; return d; }),
+        hints: [L`Bereken $u_2 - u_1$ en $u_3 - u_2$. Gelijk? Dan is het een R.R.`, L`Niet gelijk? Bereken $\frac{u_2}{u_1}$ en $\frac{u_3}{u_2}$. Gelijk? Dan is het een M.R.`, 'Klopt geen van beide, zoek dan een verband met het volgnummer: kwadraten, derde machten, breuken.'],
+        stappen: [x.verschil, x.pat ? `!Geen van beide. Patroon: ${patStap(x)}, dus $u_${g + 1} = ${w.tex()}$` : `!${x.s} (${x.kort})`, ...(x.pat ? [] : [`$u_${g + 1} = ${x.s === 'R.R.' ? plusT(x5.tex(), x.k) : `${x5.tex()} \\cdot ${hk(x.k)}`} = ${w.tex()}$`])] };
+} });
+regGen({ id: 'rj_expl', cat: 'rij', niveau: 2, titel: 'Soort en expliciet voorschrift', maak(r) {
+    const x = rijU(r, .3), g = x.pat ? 5 : 4;
+    return { opgave: `Gegeven is de rij $${termenT(x, g)}$`, verb: vRij(x), delen: [soortDeel(x), explDeel(x)],
+        hints: [L`Bereken eerst $u_2 - u_1$ en $\frac{u_2}{u_1}$ en controleer met de volgende termen.`, L`R.R.: $u_n = u_1 + (n - 1) \cdot v$. M.R.: $u_n = u_1 \cdot q^{n - 1}$.`, 'Geen van beide? Zet onder elke term het volgnummer 1, 2, 3, … en zoek het patroon.'],
+        stappen: [x.verschil, ...(x.pat ? ['Geen van beide. Patroon: ' + patStap(x), `!$u_n = ${x.tex}$`] : [`${x.s} (${x.kort})`, `$${FE(x)}$`, `!$u_n = ${x.tex}$`])] };
+} });
+regGen({ id: 'rj_rec', cat: 'rij', niveau: 2, titel: 'Soort en recursief voorschrift', maak(r) {
+    const x = r.bool() ? rrU(r) : mrU(r);
+    return { opgave: `Gegeven is de rij $${termenT(x, 4)}$`, verb: vRij(x), delen: [soortDeel(x), recDeel(x)],
+        hints: ['Komt er telkens hetzelfde getal bij, of vermenigvuldig je telkens met hetzelfde getal?', 'Recursief: zeg hoe je $u_n$ vindt uit de vorige term $u_{n - 1}$.', 'Vergeet de startterm $u_1$ niet: zonder startterm weet je niet waar de rij begint.'],
+        stappen: [x.verschil, `${x.s} (${x.kort})`, `!$${recT(x)}$`] };
+} });
+regGen({ id: 'rj_omzet', cat: 'rij', niveau: 2, titel: 'Van expliciet naar recursief en omgekeerd', maak(r) {
+    const rr = r.bool(), x = rr ? rrU(r) : mrU(r), naar = r.bool(), kort = rr && r.bool() ? F(x.k.n, x.k.d) : null;
+    // vereenvoudigde vorm van een R.R.: v·n + (u1 − v)
+    const uit = kort ? S.poly ? somT([[x.k, 'n'], [x.u.min(x.k), '']]) : x.tex : x.tex;
+    return { opgave: naar ? `Een rij heeft het expliciete voorschrift $u_n = ${uit}$.` : `Een rij heeft het recursieve voorschrift $${recT(x)}$`, verb: vRij(x), delen: [naar ? recDeel(x, { punten: 2 }) : explDeel(x, { punten: 2 })],
+        hints: naar ? ['Bereken $u_1$, $u_2$ en $u_3$ door $n = 1$, $n = 2$ en $n = 3$ in te vullen.', 'Hoe ga je van de ene term naar de volgende?', 'Schrijf de startterm en daarna $u_n$ met $u_{n - 1}$.'] : ['Wat gebeurt er telkens met de vorige term: komt er iets bij of wordt er vermenigvuldigd?', 'Lees $u_1$ en $v$ of $q$ af.', rr ? L`$u_n = u_1 + (n - 1) \cdot v$` : L`$u_n = u_1 \cdot q^{n - 1}$`],
+        stappen: naar ? [`$u_1 = ${x.u.tex()}$, $u_2 = ${x.t(2).tex()}$, $u_3 = ${x.t(3).tex()}$`, `${x.s} (${x.kort})`, `!$${recT(x)}$`] : [rr ? `Telkens $${x.k.n < 0 ? '-' : '+'} ${x.k.abs().tex()}$: ${x.s} (${x.kort})` : `Telkens $\\cdot ${hk(x.k)}$: ${x.s} (${x.kort})`, `$${FE(x)}$`, `!$u_n = ${x.tex}$`] };
+} });
+const MRK = [[3, 2, 7], [5, -2, 6], [2, 5, 5], [64, F(1, 2), 8], [81, F(1, 3), 6], [-4, 3, 5], [32, F(-1, 2), 7], [16, F(3, 2), 5], [54, F(2, 3), 5], [-1, 4, 5], [6, -3, 5], [250, F(1, 5), 5], [7, 10, 6]];
+regGen({ id: 'rj_term', cat: 'rij', niveau: 1, titel: 'Een term berekenen', maak(r) {
+    const rr = r.bool(), [u, q, m] = rr ? [...r.pick(RRL), r.pick([12, 15, 21, 25, 31, 41, 61])] : r.pick(MRK), x = rr ? RR(u, q) : MR(u, q), w = x.t(m), rij = r.bool();
+    return { opgave: rij ? `Gegeven is de rij $${termenT(x, 4)}$` : `Een ${rr ? 'rekenkundige' : 'meetkundige'} rij heeft ${x.kort.replace(', ', ' en ')}.`, verb: vRij(x),
+        delen: [zeef(D.getal(`Bepaal $u_{${m}}$.`, w.txt(), { label: `u_{${m}} =`, gewoon: true, ph: 'geheel getal of breuk', punten: 1, soort: 'rekenfout', tip: rr ? L`$u_n = u_1 + (n - 1) \cdot v$` : L`$u_n = u_1 \cdot q^{n - 1}$`, fouten: [{ w: x.t(m + 1).txt(), msg: `Dat is $u_{${m + 1}}$. Van $u_1$ naar $u_{${m}}$ zet je ${m - 1} stappen, niet ${m}.`, soort: 'nmin1' }, { w: x.t(m - 1).txt(), msg: `Dat is $u_{${m - 1}}$: één stap te weinig.`, soort: 'nmin1' }, ...(rr ? [] : [{ w: x.u.maal(x.k).maal(m - 1).txt(), msg: 'Je vermenigvuldigde met het aantal stappen. Bij een M.R. wordt dat een exponent.', soort: 'soortrij' }, { w: w.neg().txt(), msg: 'Kijk het teken na: een even exponent geeft een positief getal, een oneven exponent houdt het minteken.', soort: 'teken' }])] }))],
+        hints: [rij ? 'Bepaal eerst de soort rij, $u_1$ en $v$ of $q$.' : `Schrijf eerst de formule voor $u_n$ bij een ${x.s}`, `$${FE(x)}$`, `Vervang $n$ door ${m}: de factor $n - 1$ wordt ${m - 1}.`],
+        stappen: [...(rij ? [`${x.s} (${x.kort})`] : []), `$${FE(x)}$`, rr ? `$u_{${m}} = ${x.u.tex()} + ${m - 1} \\cdot ${hv(x.k)}$` : `$u_{${m}} = ${x.u.tex()} \\cdot ${hk(x.k)}^{${m - 1}}$`, `!$u_{${m}} = ${w.tex()}$`] };
+} });
+regGen({ id: 'rj_zoek', cat: 'rij', niveau: 2, titel: 'Eerste term, verschil of quotiënt zoeken', maak(r) {
+    const s = r.pick(['v', 'u', 'q2', 'q3', 'uq']);
+    if (s === 'v' || s === 'u') {
+        const [u, v] = r.pick(RRL.filter(q => !(q[0] instanceof Fr) && !(q[1] instanceof Fr && q[1].d > 2))), m = r.pick([6, 9, 11, 13, 21]), x = RR(u, v), w = x.t(m), gv = s === 'v';
+        return { opgave: gv ? `Van een rekenkundige rij is $u_1 = ${u}$ en $u_{${m}} = ${w.tex()}$.` : `Van een rekenkundige rij is $v = ${x.k.tex()}$ en $u_{${m}} = ${w.tex()}$.`, verb: vRij(x),
+            delen: [zeef(D.getal(gv ? 'Bepaal het verschil $v$.' : 'Bepaal de eerste term $u_1$.', gv ? x.k.txt() : x.u.txt(), { label: gv ? 'v =' : 'u_1 =', gewoon: true, ph: 'geheel getal of breuk', punten: 1, soort: 'rekenfout', tip: `Vul alles in wat je kent in $u_{${m}} = u_1 + ${m - 1} \\cdot v$.`, fouten: gv ? [{ w: w.min(u).deel(m).txt(), msg: `Van $u_1$ naar $u_{${m}}$ zet je ${m - 1} stappen, niet ${m}.`, soort: 'nmin1' }, { w: F(u).min(w).deel(m - 1).txt(), msg: 'Kijk het teken na: van $u_1$ naar de latere term, stijgt of daalt de rij?', soort: 'teken' }] : [{ w: x.u.min(x.k).txt(), msg: `Van $u_1$ naar $u_{${m}}$ zet je ${m - 1} stappen, niet ${m}.`, soort: 'nmin1' }, { w: w.plus(x.k.maal(m - 1)).txt(), msg: 'Kijk het teken na bij het overbrengen.', soort: 'teken' }] }))],
+            hints: [L`Schrijf eerst de formule: $u_n = u_1 + (n - 1) \cdot v$.`, `Vervang $n$ door ${m} en vul in wat je kent.`, 'Los de vergelijking op.'],
+            stappen: [L`$u_n = u_1 + (n - 1) \cdot v$`, gv ? `$${w.tex()} = ${u} + ${m - 1} \\cdot v$` : `$${w.tex()} = u_1 + ${m - 1} \\cdot ${hv(x.k)}$`, gv ? `$\\Leftrightarrow ${m - 1}v = ${w.min(u).tex()}$` : `$\\Leftrightarrow u_1 = ${w.tex()} - ${m - 1} \\cdot ${hv(x.k)}$`, `!$${gv ? 'v' : 'u_1'} = ${gv ? x.k.tex() : x.u.tex()}$`] };
+    }
+    const [u, q, m] = s === 'q2' ? r.pick([[3, 5, 3], [4, 3, 3], [2, 7, 3], [50, F(1, 5), 3], [36, F(1, 3), 3], [-5, 2, 3], [8, F(3, 2), 3], [1, 3, 5], [5, 10, 3], [-3, 4, 3]]) : s === 'q3' ? r.pick([[4, 3, 4], [3, -2, 4], [3, -5, 4], [40, F(1, 2), 4], [54, F(-1, 3), 4], [7, 2, 4], [-2, 3, 4], [16, F(3, 2), 4]]) : r.pick([[3, 2, 6], [7, 3, 4], [-2, 5, 4], [5, -2, 5], [96, F(1, 2), 5], [81, F(2, 3), 4], [4, -3, 4]]);
+    const x = MR(u, q), w = x.t(m), qm = macht(x.k, m - 1), twee = s === 'q2';
+    if (s === 'uq') return { opgave: `Van een meetkundige rij is $q = ${x.k.tex()}$ en $u_${m} = ${w.tex()}$.`, verb: vRij(x),
+        delen: [zeef(D.getal('Bepaal de eerste term $u_1$.', x.u.txt(), { label: 'u_1 =', gewoon: true, ph: 'geheel getal of breuk', soort: 'rekenfout', tip: `Vul in: $u_${m} = u_1 \\cdot q^{${m - 1}}$.`, fouten: [{ w: x.u.deel(x.k).txt(), msg: `Van $u_1$ naar $u_${m}$ vermenigvuldig je ${m - 1} keer met $q$, niet ${m} keer.`, soort: 'nmin1' }, { w: w.min(x.k.maal(m - 1)).txt(), msg: 'Je gebruikte de formule van een rekenkundige rij.', soort: 'soortrij' }, { w: x.u.neg().txt(), msg: 'Kijk het teken van de macht na.', soort: 'teken' }] }))],
+        hints: [L`Schrijf eerst de formule: $u_n = u_1 \cdot q^{n - 1}$.`, `Vervang $n$ door ${m} en vul in wat je kent.`, 'Deel door de macht van $q$.'],
+        stappen: [L`$u_n = u_1 \cdot q^{n - 1}$`, `$${w.tex()} = u_1 \\cdot ${hk(x.k)}^{${m - 1}}$`, `$\\Leftrightarrow ${w.tex()} = u_1 \\cdot ${hv(qm)}$`, `!$u_1 = ${x.u.tex()}$`] };
+    return { opgave: `Van een meetkundige rij is $u_1 = ${x.u.tex()}$ en $u_${m} = ${w.tex()}$.`, verb: vRij(x),
+        delen: [twee ? D.getallen('Bepaal alle mogelijke waarden van het quotiënt $q$. Zijn het er meer, zet er dan ; tussen.', [x.k.txt(), x.k.neg().txt()], { label: 'q =', ph: 'typ je oplossing(en)', gewoon: true, punten: 1, soort: 'ontbreekt', tip: `Vul in: $u_${m} = u_1 \\cdot q^{${m - 1}}$.`, fouten: m === 3 && !x.k.maal(x.k).deel(2).gelijk(x.k) ? [{ w: [x.k.maal(x.k).deel(2).txt()], msg: `Je deelde door ${m - 1}. Zoek een getal waarvan de macht klopt.`, soort: 'soortrij' }] : [] })
+            : zeef(D.getal('Bepaal het quotiënt $q$.', x.k.txt(), { label: 'q =', gewoon: true, ph: 'geheel getal of breuk', soort: 'rekenfout', tip: `Vul in: $u_${m} = u_1 \\cdot q^{${m - 1}}$.`, fouten: [{ w: qm.deel(m - 1).txt(), msg: `Je deelde door ${m - 1}. Zoek een getal waarvan de derde macht klopt.`, soort: 'soortrij' }, { w: x.k.neg().txt(), msg: 'Een oneven macht houdt het teken van het grondtal.', soort: 'teken' }, { w: qm.txt(), msg: `Dat is $q^${m - 1}$, nog niet $q$.`, soort: 'nmin1' }] }))],
+        hints: [L`Schrijf eerst de formule: $u_n = u_1 \cdot q^{n - 1}$.`, `Vervang $n$ door ${m}: de exponent wordt ${m - 1}. Deel dan door $u_1$.`, twee ? 'Een even macht: er zijn twee getallen die passen, een positief en een negatief.' : 'Een derde macht: er is maar één getal dat past.'],
+        stappen: [L`$u_n = u_1 \cdot q^{n - 1}$`, `$${w.tex()} = ${x.u.tex()} \\cdot q^{${m - 1}}$`, `$\\Leftrightarrow q^{${m - 1}} = ${qm.tex()}$`, twee ? `!$q = ${x.k.tex()}$ of $q = ${x.k.neg().tex()}$` : `!$q = ${x.k.tex()}$`] };
+} });
+const MRN = [[3, 2, 9, 2], [4, 3, 6, 3], [7, 2, 7, 2], [2, 5, 5, 5], [64, F(1, 2), 10, 2], [81, F(1, 3), 7, 3], [4, 10, 7, 10], [11, 2, 8, 2], [6, 5, 4, 5], [96, F(1, 2), 8, 2], [9, 2, 6, 2]];
+regGen({ id: 'rj_n', cat: 'rij', niveau: 2, titel: 'Het volgnummer zoeken', maak(r) {
+    if (r.bool()) {
+        const [u, v] = r.pick(RRL.filter(q => !(q[0] instanceof Fr))), x = RR(u, v), m = r.pick([14, 18, 23, 27, 35, 42]), w = x.t(m), c = w.min(u);
+        return { opgave: `Gegeven is de rekenkundige rij $${termenT(x, 4)}$ De hoeveelste term is gelijk aan $${w.tex()}$?`, verb: vRij(x),
+            delen: [zeef(D.getal('Bepaal het volgnummer $n$.', String(m), { label: 'n =', gewoon: true, soort: 'rekenfout', tip: `Los op: $u_n = ${w.tex()}$.`, fouten: [{ w: String(m - 1), msg: 'Dat is het aantal stappen, dus $n - 1$. Tel er nog 1 bij.', soort: 'nmin1' }] }))],
+            hints: [`Bepaal $v$ en schrijf $u_n$.`, `Stel $u_n$ gelijk aan $${w.tex()}$.`, 'Werk uit naar $n$. Controleer: $n$ is altijd een natuurlijk getal.'],
+            stappen: [`R.R. (${x.kort})`, `$u_n = ${x.tex}$`, `$${x.tex} = ${w.tex()}$`, `$\\Leftrightarrow (n - 1) \\cdot ${hv(x.k)} = ${c.tex()}$`, `$\\Leftrightarrow n - 1 = ${m - 1}$`, `!$n = ${m}$`] };
+    }
+    const [u, q, m, p] = r.pick(MRN), x = MR(u, q), w = x.t(m), c = w.deel(x.u);
+    return { opgave: `Gegeven is de meetkundige rij $${termenT(x, 4)}$ De hoeveelste term is gelijk aan $${w.tex()}$?`, verb: vRij(x),
+        delen: [zeef(D.getal('Bepaal het volgnummer $n$.', String(m), { label: 'n =', gewoon: true, soort: 'rekenfout', tip: `Los op: $u_n = ${w.tex()}$.`, fouten: [{ w: String(m - 1), msg: 'Dat is $n - 1$, de exponent. Tel er nog 1 bij.', soort: 'nmin1' }] }))],
+        hints: [`Bepaal $q$ en schrijf $u_n$.`, `Stel $u_n$ gelijk aan $${w.tex()}$ en deel door $u_1$.`, `Schrijf beide leden als een macht van $${x.k.tex()}$. De exponenten zijn dan gelijk.`],
+        stappen: [`M.R. (${x.kort})`, `$${x.tex} = ${w.tex()}$`, `$\\Leftrightarrow ${hk(x.k)}^{n - 1} = ${c.tex()}$`, `$\\Leftrightarrow ${hk(x.k)}^{n - 1} = ${hk(x.k)}^{${m - 1}}$`, `$\\Leftrightarrow n - 1 = ${m - 1}$`, `!$n = ${m}$`] };
+} });
+const TWM = [[3, 2, 2, 5], [5, -2, 2, 5], [4, 3, 3, 6], [48, F(1, 2), 2, 5], [54, F(1, 3), 2, 5], [7, -3, 2, 5], [2, 5, 2, 5], [64, F(-1, 2), 3, 6], [9, 2, 3, 6], [6, 3, 2, 5]];
+regGen({ id: 'rj_twee', cat: 'rij', niveau: 3, titel: 'Twee termen gegeven', maak(r) {
+    if (r.bool(.6)) {
+        const [u, v] = r.pick(RRL.filter(q => !(q[0] instanceof Fr) && !(q[1] instanceof Fr && q[1].d > 2))), [a, b] = r.pick([[4, 10], [3, 8], [5, 13], [7, 12], [6, 16], [4, 15]]), x = RR(u, v), A = x.t(a), B = x.t(b), c = B.min(A);
+        return { opgave: `Van een rekenkundige rij is $u_{${a}} = ${A.tex()}$ en $u_{${b}} = ${B.tex()}$.`, verb: vRij(x),
+            delen: [zeef(D.getal('Bepaal het verschil $v$.', x.k.txt(), { label: 'v =', gewoon: true, ph: 'geheel getal of breuk', punten: 2, soort: 'rekenfout', tip: `Hoeveel stappen zet je van $u_{${a}}$ naar $u_{${b}}$?`, fouten: [{ w: c.txt(), msg: `Dat is het verschil tussen de twee termen. Verdeel het nog over ${b - a} stappen.`, soort: 'nmin1' }, { w: c.deel(b - 1).txt(), msg: `Van $u_{${a}}$ naar $u_{${b}}$ zijn er ${b - a} stappen.`, soort: 'nmin1' }, { w: x.k.neg().txt(), msg: 'Kijk het teken na: stijgt of daalt de rij?', soort: 'teken' }] })),
+                zeef(D.getal('Bepaal de eerste term $u_1$.', x.u.txt(), { label: 'u_1 =', gewoon: true, ph: 'geheel getal of breuk', soort: 'rekenfout', tip: `Vul $v$ in één van de twee vergelijkingen in: $u_{${a}} = u_1 + ${a - 1}v$.`, fouten: [{ w: x.u.min(x.k).txt(), msg: `$u_{${a}} = u_1 + ${a - 1}v$, niet $u_1 + ${a}v$.`, soort: 'nmin1' }, { w: A.plus(x.k.maal(a - 1)).txt(), msg: 'Kijk het teken na bij het overbrengen.', soort: 'teken' }] }))],
+            hints: [`Schrijf beide termen met $u_1$ en $v$: $u_{${a}} = u_1 + ${a - 1}v$ en $u_{${b}} = u_1 + ${b - 1}v$.`, 'Trek de vergelijkingen van elkaar af (combinatiemethode): $u_1$ valt weg.', 'Vul $v$ in één van de vergelijkingen in.'],
+            stappen: [`$\\begin{cases}u_1 + ${a - 1}v = ${A.tex()}\\\\ u_1 + ${b - 1}v = ${B.tex()}\\end{cases}$`, `Aftrekken: $${b - a}v = ${c.tex()} \\Leftrightarrow v = ${x.k.tex()}$`, `$u_1 = ${A.tex()} - ${a - 1} \\cdot ${hv(x.k)}$`, `!$v = ${x.k.tex()}$ en $u_1 = ${x.u.tex()}$`] };
+    }
+    const [u, q, a, b] = r.pick(TWM), x = MR(u, q), A = x.t(a), B = x.t(b), c = B.deel(A);
+    return { opgave: `Van een meetkundige rij is $u_{${a}} = ${A.tex()}$ en $u_{${b}} = ${B.tex()}$.`, verb: vRij(x),
+        delen: [zeef(D.getal('Bepaal het quotiënt $q$.', x.k.txt(), { label: 'q =', gewoon: true, ph: 'geheel getal of breuk', punten: 2, soort: 'rekenfout', tip: `Van $u_{${a}}$ naar $u_{${b}}$ vermenigvuldig je ${b - a} keer met $q$.`, fouten: [{ w: c.txt(), msg: `Dat is $q^${b - a}$, nog niet $q$.`, soort: 'nmin1' }, { w: c.deel(b - a).txt(), msg: `Je deelde door ${b - a}. Zoek een getal waarvan de derde macht klopt.`, soort: 'soortrij' }, { w: x.k.neg().txt(), msg: 'Een oneven macht houdt het teken van het grondtal.', soort: 'teken' }, { w: F(1).deel(x.k).txt(), msg: 'Deel de latere term door de vroegere, niet omgekeerd.', soort: 'qomgekeerd' }] })),
+            zeef(D.getal('Bepaal de eerste term $u_1$.', x.u.txt(), { label: 'u_1 =', gewoon: true, ph: 'geheel getal of breuk', soort: 'rekenfout', tip: `Vul $q$ in: $u_{${a}} = u_1 \\cdot q^{${a - 1}}$.`, fouten: [{ w: x.u.deel(x.k).txt(), msg: `$u_{${a}} = u_1 \\cdot q^{${a - 1}}$: de exponent is ${a - 1}, niet ${a}.`, soort: 'nmin1' }, { w: A.maal(macht(x.k, a - 1)).txt(), msg: 'Je moet delen door de macht van $q$, niet vermenigvuldigen.', soort: 'qomgekeerd' }] }))],
+        hints: [`Schrijf beide termen met $u_1$ en $q$: $u_{${a}} = u_1 \\cdot q^{${a - 1}}$ en $u_{${b}} = u_1 \\cdot q^{${b - 1}}$.`, 'Deel de tweede vergelijking door de eerste: $u_1$ valt weg.', 'Vul $q$ in één van de vergelijkingen in.'],
+        stappen: [`$\\begin{cases}u_1 \\cdot ${a === 2 ? 'q' : `q^{${a - 1}}`} = ${A.tex()}\\\\ u_1 \\cdot q^{${b - 1}} = ${B.tex()}\\end{cases}$`, `Delen: $q^{${b - a}} = ${deelT(B, A)} = ${c.tex()} \\Leftrightarrow q = ${x.k.tex()}$`, `$u_1 = ${A.tex()} : ${a === 2 ? hv(x.k) : `${hk(x.k)}^{${a - 1}}`}$`, `!$q = ${x.k.tex()}$ en $u_1 = ${x.u.tex()}$`] };
+} });
+// limiet van een recursieve rij (staat in de cursus, nooit getoetst: enkel vrij oefenen)
+const LIMR = [
+    { z: (p, b) => `Een klimzaal telt nu ${'$'}S leden. Elke maand stopt ${p} % van de leden en komen er ${b} nieuwe leden bij.`, start: [300, 450], q: [[10, 60], [20, 90], [5, 25], [25, 120], [10, 45]], een: 'leden', per: 'maand' },
+    { z: (p, b) => `Een ijsbaan heeft nu ${'$'}S paar schaatsen om te verhuren. Elk jaar gaat ${p} % van de schaatsen stuk en koopt de ijsbaan ${b} nieuwe paren.`, start: [200, 500], q: [[20, 50], [25, 60], [10, 35], [20, 64], [25, 80]], een: 'paar', per: 'jaar' },
+    { z: (p, b) => `In een zwembad zit nu ${'$'}S gram van een ontsmettingsmiddel. Elke dag verdwijnt ${p} % ervan en voegt de redder ${b} gram toe.`, start: [100, 900], q: [[50, 80], [20, 70], [40, 100], [50, 125], [40, 60]], een: 'gram', per: 'dag' },
+];
+regGen({ id: 'rj_lim', cat: 'rij', niveau: 3, titel: 'Limiet van een recursieve rij', maak(r) {
+    const c = r.pick(LIMR), [p, b] = r.pick(c.q), s = r.pick(c.start), a = F(100 - p, 100), v = F(p, 100), lim = F(b).deel(v);
+    return { opgave: c.z(p, b).replace('$S', s).replace(/ %/g, '\u00a0%'), verb: [{ soort: 'limrec', a: a.txt(), b }],
+        delen: [D.recursief(`Geef het recursieve voorschrift. $u_0$ is de situatie nu, $u_n$ die na $n$ ${c.per === 'maand' ? 'maanden' : c.per === 'dag' ? 'dagen' : 'jaar'}.`, { u1: String(s), un: `${hi(a)}*w + ${b}` }, { start: 0, punten: 1, fouten: [...(p === 50 ? [] : [{ w: `${hi(v)}*w + ${b}`, msg: `Er verdwijnt ${p} %. Hoeveel blijft er dan over?`, soort: 'beginfactor' }]), { w: `${hi(a)}*w`, msg: 'Je vergat wat er telkens bij komt.', soort: 'recursief' }, { w: `${hi(a)}*w - ${b}`, msg: 'Komt er iets bij of gaat er iets af?', soort: 'teken' }] }),
+            zeef(D.getal(L`Op welk getal komt de rij op lange termijn uit? Bepaal $L = \lim\limits_{n \to +\infty} u_n$.`, lim.txt(), { label: 'L =', gewoon: true, punten: 2, soort: 'rekenfout', tip: L`Op lange termijn zijn $u_n$ en $u_{n - 1}$ allebei gelijk aan $L$.`, fouten: [{ w: F(b).deel(a).txt(), msg: 'Breng eerst alle termen met $L$ naar één lid.', soort: 'rekenfout' }, { w: String(b), msg: 'Vervang zowel $u_n$ als $u_{n - 1}$ door $L$ en los op.', soort: 'rekenfout' }] }))],
+        hints: [`Er blijft telkens ${100 - p} % over: de factor is $${a.tex()}$. Daarna komt er ${b} bij.`, L`Stel $L = \lim\limits_{n \to +\infty} u_n$. Dan is ook $\lim\limits_{n \to +\infty} u_{n - 1} = L$.`, `Los op: $L = ${a.tex()} \\cdot L + ${b}$.`],
+        stappen: [`$\\begin{cases}u_0 = ${s}\\\\ u_n = ${a.tex()} \\cdot u_{n - 1} + ${b}\\end{cases}$`, L`Stel $L = \lim\limits_{n \to +\infty} u_n$, dan is $\lim\limits_{n \to +\infty} u_{n - 1} = L$`, `$L = ${a.tex()} \\cdot L + ${b}$`, `$\\Leftrightarrow ${v.tex()} \\cdot L = ${b}$`, `!$L = ${lim.tex()}$, dus op lange termijn ongeveer ${Number.isInteger(lim.v) ? lim.v : String(lim.v).replace('.', ',')} ${c.een}`] };
+} });
+
+// ########## inhoud_som.js ##########
+// ===================== SOMMEN (plannen 28, 52, 54) =====================
+const SRR = L`S_n = \frac{n \cdot (u_1 + u_n)}{2}`, SMR = L`S_n = u_1 \cdot \frac{1 - q^n}{1 - q}`;
+const somR = (x, n) => { let s = F(0); for (let i = 1; i <= n; i++) s = s.plus(x.t(i)); return s; };
+const dg = g => { const s = String(g); return /^-?\d{5,}$/.test(s) ? s.replace(/\B(?=(\d{3})+$)/g, '\\,') : s; };     // 12 345 leesbaar in LaTeX
+const srrStap = (x, n, w, uit = '!') => [`$${SRR}$ met $u_{${n}} = ${x.u.tex()} + ${n - 1} \\cdot ${hv(x.k)} = ${x.t(n).tex()}$`, `${uit}$S_{${n}} = \\frac{${n} \\cdot (${plusT(x.u.tex(), x.t(n))})}{2} = ${dg(w.tex())}$`];
+const smrStap = (x, n, w, uit = '!') => [`$${SMR}$`, `$S_{${n}} = ${x.u.tex()} \\cdot \\frac{1 - ${hk(x.k)}^{${n}}}{1 - ${hv(x.k)}}$`, `${uit}$S_{${n}} = ${dg(w.tex())}$`];
+const vSom = (x, n) => [{ soort: 'som', f: x.txt, n }];
+const srrF = (x, n, w) => [{ w: w.maal(2).txt(), msg: 'Je vergat te delen door 2.', soort: 'somformule' }, { w: F(n).maal(x.u.plus(x.t(n + 1))).deel(2).txt(), msg: `Kijk $u_{${n}}$ na: van $u_1$ naar $u_{${n}}$ zet je ${n - 1} stappen.`, soort: 'nmin1' }, { w: x.t(n).txt(), msg: `Dat is de term $u_{${n}}$. Gevraagd is de som van alle termen.`, soort: 'termsom' }, { w: somR(x, n - 1).txt(), msg: 'Je telt één term te weinig.', soort: 'termen' }, { w: somR(x, n + 1).txt(), msg: 'Je telt één term te veel.', soort: 'termen' }];
+const smrF = (x, n, w) => [{ w: x.t(n).txt(), msg: `Dat is de term $u_{${n}}$. Gevraagd is de som van alle termen.`, soort: 'termsom' }, { w: somR(x, n - 1).txt(), msg: 'De exponent in de somformule is $n$, niet $n - 1$.', soort: 'somformule' }, { w: somR(x, n + 1).txt(), msg: 'Je telt één term te veel.', soort: 'termen' }, { w: w.neg().txt(), msg: 'Kijk het teken van teller en noemer na.', soort: 'teken' }, { w: w.deel(x.u).txt(), msg: 'Je vergat te vermenigvuldigen met $u_1$.', soort: 'startterm' }];
+const MRS = [[3, 2, 7], [6, 2, 6], [7, 3, 5], [4, 3, 5], [7, 2, 5], [-1, 3, 6], [2, -3, 5], [3, -2, 7], [1, 4, 5], [64, F(1, 2), 7], [81, F(1, 3), 5], [6, 5, 4], [32, F(3, 2), 5], [-5, 2, 7], [1, -2, 8]];
+regGen({ id: 'so_rr', cat: 'som', niveau: 1, titel: 'Som van een rekenkundige rij', maak(r) {
+    const [u, v] = r.pick(RRL.filter(q => !(q[0] instanceof Fr) && !(q[1] instanceof Fr))), n = r.pick([10, 12, 16, 20, 24, 30, 40]), x = RR(u, v), w = somR(x, n);
+    return { opgave: `Gegeven is de rij $${termenT(x, 4)}$`, verb: [...vRij(x), ...vSom(x, n)],
+        delen: [zeef(D.getal(`Je zoekt de som van de eerste ${n} termen. Bepaal eerst $u_{${n}}$.`, x.t(n).txt(), { label: `u_{${n}} =`, gewoon: true, soort: 'rekenfout', tip: L`$u_n = u_1 + (n - 1) \cdot v$`, fouten: [{ w: x.t(n + 1).txt(), msg: `Van $u_1$ naar $u_{${n}}$ zet je ${n - 1} stappen, niet ${n}.`, soort: 'nmin1' }] })), zeef(D.getal(`Bepaal de som van de eerste ${n} termen.`, w.txt(), { label: `S_{${n}} =`, gewoon: true, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
+        hints: ['Welke soort rij is dit? Noteer $u_1$ en $v$.', `$${SRR}$`, `Bereken $u_{${n}}$ met $u_n = u_1 + (n - 1) \\cdot v$ en vul alles in.`], stappen: [`R.R. (${x.kort})`, ...srrStap(x, n, w)] };
+} });
+regGen({ id: 'so_mr', cat: 'som', niveau: 1, titel: 'Som van een meetkundige rij', maak(r) {
+    const [u, q, n] = r.pick(MRS), x = MR(u, q), w = somR(x, n);
+    return { opgave: `Gegeven is de rij $${termenT(x, 4)}$`, verb: [...vRij(x), ...vSom(x, n)],
+        delen: [zeef(D.getal(`Bepaal de som van de eerste ${n} termen met de somformule.`, w.txt(), { label: `S_{${n}} =`, gewoon: true, punten: 2, ph: 'geheel getal of breuk', soort: 'somformule', tip: `$${SMR}$`, fouten: smrF(x, n, w) }))],
+        hints: ['Welke soort rij is dit? Noteer $u_1$ en $q$.', `$${SMR}$`, x.k.n < 0 ? 'Zet een negatieve $q$ tussen haakjes: let op het teken van de macht.' : `Vul in met $n = ${n}$ en werk eerst de macht uit.`], stappen: [`M.R. (${x.kort})`, ...smrStap(x, n, w)] };
+} });
+// [soort, formule in i (invoer), LaTeX met letter #, van, tot, u1, v of q]
+const SIG = [['r', '2#+5', 1, 15, 7, 2], ['r', '5#-3', 1, 12, 2, 5], ['r', '4#+1', 3, 14, 13, 4], ['r', '10-3#', 1, 10, 7, -3], ['r', '6#-10', 5, 20, 20, 6], ['r', '#+8', 0, 19, 8, 1], ['r', '3#+4', 0, 11, 4, 3], ['r', '20-2#', 4, 15, 12, -2], ['r', '7#', 2, 21, 14, 7],
+    ['m', '2^{#}', 3, 9, 8, 2], ['m', '3^{#}', 0, 5, 1, 3], ['m', L`5 \cdot 2^{#}`, 1, 7, 10, 2], ['m', L`4 \cdot 3^{# - 1}`, 1, 5, 4, 3], ['m', '(-2)^{#}', 1, 8, -2, -2], ['m', L`6 \cdot 2^{#}`, 0, 6, 6, 2], ['m', '5^{#}', 2, 6, 25, 5], ['m', '(-3)^{#}', 2, 6, 9, -3], ['m', '4^{#}', 1, 5, 4, 4]];
+regGen({ id: 'so_sigma', cat: 'som', niveau: 2, titel: 'Somteken: eerst uitschrijven', maak(r) {
+    const [s, f, a, b, u, k] = r.pick(SIG), i = r.pick(['i', 'k', 'n']), n = b - a + 1, x = s === 'r' ? RR(u, k) : MR(u, k), w = somR(x, n), fT = f.replace(/#/g, i), T = s === 'r' ? `(${fT})`.replace(/^\((\d+[a-z])\)$/, '$1') : fT, S_ = `\\sum\\limits_{${i} = ${a}}^{${b}} ${T}`;
+    const uit = `${x.t(1).tex()} ${plusT('', x.t(2)).trim()} ${plusT('', x.t(3)).trim()} + ${RLD} ${plusT('', x.t(n)).trim()}`;
+    return { opgave: `Bereken $\\displaystyle ${S_}$. Schrijf eerst enkele termen uit.`, verb: [...vSom(x, n)],
+        delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Tel van $${i} = ${a}$ tot en met $${i} = ${b}$. De eerste telt ook mee.`, fouten: [{ w: String(b), msg: `De som begint niet bij 1 maar bij $${i} = ${a}$.`, soort: 'termen' }, { w: String(b - a), msg: `De term voor $${i} = ${a}$ telt ook mee.`, soort: 'termen' }] })),
+            zeef(D.getal('Bereken de som.', w.txt(), { label: `\\displaystyle ${S_} =`, gewoon: true, punten: 1, soort: 'somformule', tip: 'Noteer de soort rij, de eerste term, het verschil of het quotiënt, en het aantal termen.', fouten: s === 'r' ? srrF(x, n, w) : smrF(x, n, w) }))],
+        hints: [`Vul $${i} = ${a}$ in, dan ${a + 1}, dan ${a + 2}, en als laatste ${b}. Schrijf de som uit.`, 'Welke soort rij herken je? Noteer $u_1$ en $v$ of $q$.', `Tel het aantal termen: van ${a} tot en met ${b}.`],
+        stappen: [`$\\displaystyle ${S_} = ${uit}$`, `${x.s} (${x.kort}, $n = ${b} - ${a} + 1 = ${n}$)`, ...(s === 'r' ? srrStap(x, n, w) : smrStap(x, n, w))] };
+} });
+regGen({ id: 'so_tel', cat: 'som', niveau: 2, titel: 'Eerst het aantal termen zoeken (R.R.)', maak(r) {
+    const [u, v, n] = r.pick([[7, 4, 26], [5, 6, 31], [12, 3, 25], [40, -2, 16], [9, 5, 21], [21, 7, 17], [100, -5, 15], [14, 8, 22], [102, 6, 33], [3, 9, 24], [11, 2, 35], [60, -4, 13]]), x = RR(u, v), w = somR(x, n), veel = [21, 102].includes(u);
+    return { opgave: veel ? `Bepaal de som van alle veelvouden van ${v} van ${u} tot en met ${x.t(n).tex()}.` : `Bereken $${x.t(1).tex()} + ${x.t(2).tex()} + ${x.t(3).tex()} + ${RLD} + ${x.t(n).tex()}$.`, verb: vSom(x, n),
+        delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Los op: $u_n = ${x.t(n).tex()}$.`, fouten: [{ w: String(n - 1), msg: 'Dat is het aantal stappen, dus $n - 1$. Tel er nog 1 bij.', soort: 'nmin1' }] })), zeef(D.getal('Bereken de som.', w.txt(), { label: `S_{n} =`, gewoon: true, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
+        hints: ['Noteer $u_1$ en $v$. Je kent ook de laatste term $u_n$.', L`Zoek $n$ met $u_n = u_1 + (n - 1) \cdot v$.`, `$${SRR}$`],
+        stappen: [`R.R. (${x.kort}, $u_n = ${x.t(n).tex()}$)`, `$${x.tex} = ${x.t(n).tex()} \\Leftrightarrow n - 1 = ${n - 1} \\Leftrightarrow n = ${n}$`, `$${SRR}$`, `!$S_{${n}} = \\frac{${n} \\cdot (${x.u.tex()} + ${x.t(n).tex()})}{2} = ${dg(w.tex())}$`] };
+} });
+regGen({ id: 'so_telm', cat: 'som', niveau: 3, titel: 'Eerst het aantal termen zoeken (M.R.)', maak(r) {
+    const [u, q, n] = r.pick([[3, 2, 8], [2, -3, 6], [5, 2, 7], [1, -2, 9], [7, -2, 6], [2, 5, 6], [96, F(1, 2), 6], [-4, 3, 6], [3, -2, 8], [486, F(1, 3), 6], [10, 3, 6]]), x = MR(u, q), w = somR(x, n), t = i => plusT('', x.t(i)).trim(), o = `${x.t(1).tex()} ${t(2)} ${t(3)} ${t(4)} ${x.k.n < 0 ? '- '.replace('- ', x.t(5).n < 0 ? '- ' : '+ ') : x.u.n < 0 ? '- ' : '+ '}${RLD} ${t(n)}`;
+    return { opgave: `Bereken $${o}$ met de somformule.`, verb: vSom(x, n),
+        delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Los op: $u_n = ${x.t(n).tex()}$.`, fouten: [{ w: String(n - 1), msg: 'Dat is $n - 1$, de exponent. Tel er nog 1 bij.', soort: 'nmin1' }] })), zeef(D.getal('Bereken de som.', w.txt(), { label: 'S_n =', gewoon: true, punten: 2, soort: 'somformule', tip: `$${SMR}$`, fouten: smrF(x, n, w) }))],
+        hints: [x.k.n < 0 ? 'De tekens wisselen: $q$ is negatief. Bereken $\\frac{u_2}{u_1}$.' : 'Noteer $u_1$ en $q$.', `Zoek $n$: $u_1 \\cdot q^{n - 1} = ${x.t(n).tex()}$. Schrijf beide leden als macht van hetzelfde getal.`, `$${SMR}$`],
+        stappen: [`M.R. (${x.kort}, $u_n = ${x.t(n).tex()}$)`, `$${x.tex} = ${x.t(n).tex()} \\Leftrightarrow ${hk(x.k)}^{n - 1} = ${macht(x.k, n - 1).tex()} \\Leftrightarrow n = ${n}$`, ...smrStap(x, n, w)] };
+} });
+const kwadS = (x, T) => { const A = x.k, B = x.u.maal(2).min(x.k), D_ = B.maal(B).plus(A.maal(8 * T)); return { A, B, D: D_, vgl: `${S.poly([A.n, B.n, -2 * T], 'n')} = 0`, n: (-B.v + Math.sqrt(D_.v)) / (2 * A.v), n2: (-B.v - Math.sqrt(D_.v)) / (2 * A.v) }; };
+const nStap = (x, T) => { const k = kwadS(x, T); return [`$${SRR}$ met $u_n = ${x.tex}$`, `$\\frac{n \\cdot (${plusT(x.u.tex(), x.u)} + (n - 1) \\cdot ${hv(x.k)})}{2} = ${dg(T)}$`, `$\\Leftrightarrow ${k.vgl}$`, `$D = ${dg(k.D.tex())}$`]; };
+regGen({ id: 'so_n', cat: 'som', niveau: 2, titel: 'Hoeveel termen als de som gegeven is?', maak(r) {
+    const [u, v, n] = r.pick([[5, 6, 10], [4, 2, 12], [7, 6, 9], [2, 8, 11], [10, 2, 15], [1, 6, 13], [8, 3, 16], [4, 4, 14], [-5, 4, 12], [8, 2, 20], [9, 6, 8], [-3, 2, 14]]), x = RR(u, v), T = somR(x, n).n, k = kwadS(x, T), n2 = k.n2;
+    return { opgave: `Gegeven is de rekenkundige rij $${termenT(x, 4)}$ Hoeveel termen moet je optellen om $${dg(T)}$ te krijgen?`, verb: [...vRij(x), ...vSom(x, n)],
+        delen: [zeef(D.getal('Bepaal $n$.', String(n), { label: 'n =', gewoon: true, punten: 2, soort: 'rekenfout', tip: `Los op: $S_n = ${dg(T)}$. Dat wordt een tweedegraadsvergelijking.`, fouten: [{ w: String(n - 1), msg: `Reken na: is de som van ${n - 1} termen gelijk aan het gevraagde getal?`, soort: 'nmin1' }, ...(Number.isInteger(n2) ? [{ w: String(n2), msg: 'Een aantal termen is nooit negatief.', soort: 'negatief' }] : [])] }))],
+        hints: [`$${SRR}$ en vervang $u_n$ door $${x.tex}$.`, `Stel gelijk aan $${dg(T)}$ en werk uit tot een tweedegraadsvergelijking in $n$.`, 'Los op met de discriminant. Een negatieve oplossing vervalt.'],
+        stappen: [`R.R. (${x.kort})`, ...nStap(x, T), `$n = ${n}$ of $n = ${Number.isInteger(n2) ? n2 : F(-k.B.n - Math.round(Math.sqrt(k.D.n)), 2 * k.A.n).tex()}$, de negatieve oplossing vervalt`, `!$n = ${n}$`] };
+} });
+// vraagstukken: eigen contexten van deze app, niet op toetsen gebruiken
+const CRR = [
+    { z: (u, v) => `Op een sportdag bouwt een ploeg een toren met bekers. De bovenste rij telt ${u} bekers, elke rij eronder telt er ${v} meer.`, p: [[4, 2], [4, 3], [5, 2], [6, 4], [2, 3]], t: k => `Hoeveel bekers telt de ${k}de rij?`, s: k => `Hoeveel bekers tellen de eerste ${k} rijen samen?`, n: T => `De ploeg heeft ${T} bekers. Hoeveel volledige rijen kan ze bouwen?`, een: 'bekers', b: 'Je kan enkel volledige rijen bouwen: rond naar beneden af.', zin: n => `De ploeg kan ${n} volledige rijen bouwen` },
+    { z: (u, v) => `Een klas legt met matten een parcours in rijen. De eerste rij telt ${u} matten, elke volgende rij telt er ${v} meer.`, p: [[4, 2], [6, 3], [8, 2], [9, 4], [8, 3]], t: k => `Hoeveel matten liggen er in rij ${k}?`, s: k => `Hoeveel matten liggen er in de eerste ${k} rijen samen?`, n: T => `Er zijn ${T} matten. Hoeveel volledige rijen kan de klas leggen?`, een: 'matten', b: 'Je kan enkel volledige rijen leggen: rond naar beneden af.', zin: n => `De klas kan ${n} volledige rijen leggen` },
+    { z: (u, v) => `Je doet mee aan een push-upuitdaging. Op dag 1 doe je ${u} push-ups, elke dag doe je er ${v} meer dan de dag ervoor.`, p: [[8, 2], [10, 3], [14, 2], [6, 4], [15, 2]], t: k => `Hoeveel push-ups doe je op dag ${k}?`, s: k => `Hoeveel push-ups heb je na ${k} dagen in totaal gedaan?`, n: T => `Na hoeveel volledige dagen heb je voor het eerst in totaal minstens ${T} push-ups gedaan?`, op: true, een: 'push-ups', b: 'Het doel moet bereikt zijn: rond naar boven af.', zin: n => `Na ${n} dagen heb je het doel bereikt` },
+    { z: (u, v) => `Je traint op touwtjespringen. De eerste dag spring je ${u} keer, elke dag ${v} keer meer dan de dag ervoor.`, p: [[40, 10], [50, 15], [60, 20], [30, 12], [80, 16]], t: k => `Hoeveel keer spring je op dag ${k}?`, s: k => `Hoeveel keer heb je na ${k} dagen in totaal gesprongen?`, n: T => `Na hoeveel volledige dagen heb je voor het eerst in totaal minstens ${T} keer gesprongen?`, op: true, een: 'sprongen', b: 'Het doel moet bereikt zijn: rond naar boven af.', zin: n => `Na ${n} dagen heb je het doel bereikt` },
+];
+regGen({ id: 'so_vrr', cat: 'som', niveau: 2, titel: 'Vraagstuk met een rekenkundige rij', maak(r) {
+    const c = r.pick(CRR), [u, v] = r.pick(c.p), x = RR(u, v), k = r.pick([8, 10, 12, 14, 15]), m = r.pick([16, 18, 20, 22, 24]), Sm = somR(x, m).n, Sn = somR(x, m + 1).n, T0 = Sm + Math.round((Sn - Sm) * r.pick([.3, .5, .7])), T = T0 % 5 && Math.round(T0 / 5) * 5 > Sm && Math.round(T0 / 5) * 5 < Sn ? Math.round(T0 / 5) * 5 : T0, q = kwadS(x, T), n = c.op ? m + 1 : m;
+    return { opgave: c.z(u, v), verb: vRij(x).concat(vSom(x, k), vSom(x, n)),
+        delen: [zeef(D.getal(c.t(k), x.t(k).txt(), { label: `u_{${k}} =`, gewoon: true, soort: 'rekenfout', tip: 'Er komt telkens hetzelfde aantal bij: een R.R.', fouten: [{ w: x.t(k + 1).txt(), msg: `Van $u_1$ naar $u_{${k}}$ zet je ${k - 1} stappen.`, soort: 'nmin1' }, { w: somR(x, k).txt(), msg: 'Dat is het totaal. Gevraagd is enkel deze ene term.', soort: 'termsom' }] })),
+            zeef(D.getal(c.s(k), somR(x, k).txt(), { label: `S_{${k}} =`, gewoon: true, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, k, somR(x, k)) })),
+            zeef(D.getal(c.n(dgT(T)), String(n), { label: 'n =', gewoon: true, gg: 'rekenwerk', punten: 2, soort: 'rekenfout', tip: `Los op: $S_n = ${dg(T)}$.`, fouten: [{ w: String(c.op ? n - 1 : n + 1), msg: c.b, soort: 'context' }] }))],
+        hints: [`R.R. met $u_1 = ${u}$ en $v = ${v}$. Gaat de vraag over één term of over alles samen?`, `$${SRR}$`, `Stel $S_n = ${dg(T)}$, los de tweedegraadsvergelijking op en denk na over het afronden.`],
+        stappen: [`R.R. (${x.kort})`, `$u_{${k}} = ${u} + ${k - 1} \\cdot ${v} = ${x.t(k).tex()}$`, `$S_{${k}} = \\frac{${k} \\cdot (${u} + ${x.t(k).tex()})}{2} = ${dg(somR(x, k).tex())}$`, `$S_n = ${dg(T)}$: ` + nStap(x, T)[1], ...nStap(x, T).slice(2), `$n \\approx ${nl(q.n, 2)}$, de negatieve oplossing vervalt`, `!${c.zin(n)} (${c.op ? 'naar boven' : 'naar beneden'} afgerond)`] };
+} });
+const dgT = g => String(g).replace(/^(\d{1,3})(\d{3})$/, (m, a, b) => (m.length > 4 ? `${a}\u00a0${b}` : m));
+const CMR = [
+    { z: (u, p) => `Een kajakker stopt met peddelen. In de eerste seconde glijdt de kajak nog ${u} m verder. Elke volgende seconde is dat ${p} % minder dan de seconde ervoor.`, u: [2, 3, 2.5, 1.8], p: [12, 15, 18, 25], t: k => `Hoeveel meter glijdt de kajak in de ${k}de seconde?`, s: k => `Hoeveel meter glijdt de kajak in de eerste ${k} seconden samen?`, l: 'Stel dat dit altijd zo doorgaat. Hoe ver glijdt de kajak dan in totaal?' },
+    { z: (u, p) => `Een skateboarder laat zich uitrollen. In de eerste seconde rolt het bord ${u} m ver. Elke volgende seconde rolt het ${p} % minder ver dan de seconde ervoor.`, u: [4, 5, 6, 4.5], p: [8, 12, 15, 25], t: k => `Hoeveel meter rolt het bord in de ${k}de seconde?`, s: k => `Hoeveel meter rolt het bord in de eerste ${k} seconden samen?`, l: 'Stel dat dit altijd zo doorgaat. Hoe ver rolt het bord dan in totaal?' },
+    { z: (u, p) => `Een slee komt beneden aan een helling en vertraagt. In de eerste seconde legt ze nog ${u} m af. Elke volgende seconde is dat ${p} % minder dan de seconde ervoor.`, u: [6, 7.5, 9, 8], p: [15, 24, 25, 30], t: k => `Hoeveel meter legt de slee af in de ${k}de seconde?`, s: k => `Hoeveel meter legt de slee af in de eerste ${k} seconden samen?`, l: 'Stel dat dit altijd zo doorgaat. Welke afstand legt de slee dan in totaal af?' },
+];
+regGen({ id: 'so_vmr', cat: 'som', niveau: 3, titel: 'Vraagstuk met een meetkundige rij', maak(r) {
+    const c = r.pick(CMR), u = r.pick(c.u), p = r.pick(c.p), k = r.pick([6, 9, 11, 12, 14]), q = (100 - p) / 100, Q = nl(q), U = nl(u), uk = u * Math.pow(q, k - 1), sk = u * (1 - Math.pow(q, k)) / (1 - q), l = F(Math.round(u * 1000), p * 10), t = String(u).replace('.', ',');
+    return { opgave: c.z(t, p).replace(/ %/g, '\u00a0%'), verb: [{ soort: 'rij', f: `${u}*${q}^(n - 1)` }],
+        delen: [D.rond(c.t(k) + ' Rond af op 2 decimalen.', uk, { label: `u_{${k}} =`, eenheid: 'm', bereken: `${U} \\cdot (${Q})^{${k - 1}}`, tip: `Wat is $q$ als er telkens ${p} % verdwijnt?`, fouten: [{ w: u * Math.pow(q, k), msg: `Van $u_1$ naar $u_{${k}}$ vermenigvuldig je ${k - 1} keer met $q$.`, soort: 'nmin1' }, { w: u * Math.pow(p / 100, k - 1), msg: `Er blijft telkens ${100 - p} % over: dat is $q$.`, soort: 'beginfactor' }, { w: sk, msg: 'Dat is het totaal. Gevraagd is enkel deze ene seconde.', soort: 'termsom' }] }),
+            D.rond(c.s(k) + ' Rond af op 2 decimalen.', sk, { label: `S_{${k}} =`, eenheid: 'm', bereken: `${U} \\cdot \\frac{1 - (${Q})^{${k}}}{1 - ${Q}}`, tip: `$${SMR}$`, fouten: [{ w: u * (1 - Math.pow(q, k - 1)) / (1 - q), msg: 'De exponent in de somformule is $n$, niet $n - 1$.', soort: 'somformule' }, { w: uk, msg: 'Dat is één term. Gevraagd is het totaal.', soort: 'termsom' }] }),
+            D.rond(c.l + ' Rond af op 2 decimalen.', l.v, { label: L`\lim\limits_{n \to +\infty} S_n =`, eenheid: 'm', bereken: `\\frac{${U}}{1 - ${Q}}`, soort: 'limsom', tip: L`Naar welk getal gaat $q^n$ als $n$ heel groot wordt?`, fouten: [{ w: u / q, msg: L`De noemer is $1 - q$, niet $q$.`, soort: 'limsom' }] })],
+        hints: [`Er blijft telkens ${100 - p} % over: M.R. met $u_1 = ${U}$ en $q = ${Q}$.`, `Eén seconde: $u_n = u_1 \\cdot q^{n - 1}$. Alles samen: $${SMR}$.`, L`Voor heel grote $n$ gaat $q^n$ naar 0. Dan blijft $u_1 \cdot \frac{1}{1 - q}$ over.`],
+        stappen: [`M.R. ($u_1 = ${U}$, $q = 1 - \\frac{${p}}{100} = ${Q}$)`, `$u_{${k}} = ${U} \\cdot (${Q})^{${k - 1}} \\approx ${nl(uk, 2)}$ m`, `$S_{${k}} = ${U} \\cdot \\frac{1 - (${Q})^{${k}}}{1 - ${Q}} \\approx ${nl(sk, 2)}$ m`, L`$(${'#'})^n \to 0$ als $n \to +\infty$`.replace('#', Q), `!$\\lim\\limits_{n \\to +\\infty} S_n = ${U} \\cdot \\frac{1}{1 - ${Q}} ${Math.abs(l.v * 100 - Math.round(l.v * 100)) < 1e-9 ? '=' : '\\approx'} ${nl(l.v, 2)}$ m`] };
+} });
+
+// ########## inhoud_fin.js ##########
+// ===================== SPAREN EN LENEN (plan 29); de formules staan erbij, zoals op de toets =====================
+const FAN = L`A_n = a \cdot \frac{(1 + i)^n - 1}{i}`, FA0 = L`A_0 = \frac{A_n}{(1 + i)^n}`;
+const GEGF = (twee = false) => `Gegeven: $${FAN}$${twee ? ` en $${FA0}$` : ''}. Rond tussenuitkomsten niet af.`;
+const im_ = j => Math.pow(1 + j / 100, 1 / 12) - 1, eur = v => dgE(v.toFixed(2)), dgE = s => { const [a, b] = s.split('.'); return a.replace(/\B(?=(\d{3})+$)/g, '\\,') + (b ? '{,}' + b : ''); }, eurT = v => String(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+const jT = j => String(j).replace('.', ',') + '\u00a0%', renteStap = j => `$i = (${nl(1 + j / 100)})^{\\frac{1}{12}} - 1 \\approx ${nl(im_(j), 6)}$ (niet afronden in GeoGebra)`;
+const Af = (i, n) => (Math.pow(1 + i, n) - 1) / i;
+const DOELF = ['een skireis', 'een racefiets', 'een surfplank', 'een tent en kampeerspullen', 'een roeitoestel', 'een rijbewijs'];
+const SPAAR = [[60, 2.5, 3], [75, 3, 2], [50, 1.8, 5], [120, 2.2, 4], [90, 3.5, 3], [40, 2.4, 6], [150, 1.5, 2], [110, 2.8, 5], [65, 3.2, 4]];
+regGen({ id: 'fi_rente', cat: 'fin', niveau: 1, titel: 'Maandelijkse rentevoet en aantal termijnen', maak(r) {
+    const j = r.pick([1.5, 1.8, 2.2, 2.5, 2.8, 3.2, 3.5, 3.8, 4.5, 5.5]), J = r.pick([2, 3, 4, 5, 6, 8, 10, 15]), i = im_(j), len = r.bool();
+    return { opgave: `Je ${len ? 'betaalt een lening af' : 'spaart'} met een vast bedrag per maand, ${J} jaar lang. De jaarlijkse rentevoet is ${jT(j)}.`, verb: [],
+        delen: [D.rond('Bepaal de maandelijkse rentevoet. Rond af op 6 decimalen.', i, { dec: 6, label: 'i =', ph: 'bv. 0,001652', bereken: `(${nl(1 + j / 100)})^{\\frac{1}{12}} - 1`, tip: 'Dat is hetzelfde als een groeifactor omvormen van jaar naar maand.', fouten: [{ w: j / 1200, msg: 'Je deelde de jaarrente door 12. Werk met de groeifactor: na 12 maanden moet je op de jaarrente uitkomen.', soort: 'jaarrente' }, { w: 1 + i, msg: 'Dat is $1 + i$, de groeifactor per maand. Trek er nog 1 af.', soort: 'jaarrente' }, { w: j / 100, msg: 'Dat is de rentevoet per jaar.', soort: 'jaarrente' }] }),
+            D.getal('Hoeveel keer betaal je? Bepaal $n$.', String(J * 12), { label: 'n =', gewoon: true, soort: 'termijnen', tip: 'Elke maand één keer.', fouten: [{ w: String(J), msg: 'Je betaalt elke maand: tel de maanden, niet de jaren.', soort: 'termijnen' }] })],
+        hints: [`De groeifactor per jaar is $${nl(1 + j / 100)}$.`, L`Een maand is $\frac{1}{12}$ jaar: dat wordt de exponent.`, 'Trek er 1 af: zo ga je van groeifactor naar rentevoet.'],
+        stappen: [`Per jaar: $1 + i_{1j} = ${nl(1 + j / 100)}$`, `Per maand: $1 + i = (${nl(1 + j / 100)})^{\\frac{1}{12}}$`, `!$i \\approx ${nl(i, 6)}$ en $n = ${J} \\cdot 12 = ${J * 12}$`] };
+} });
+regGen({ id: 'fi_sparen', cat: 'fin', niveau: 2, titel: 'Sparen: hoeveel heb je op het einde?', maak(r) {
+    const [a, j, J] = r.pick(SPAAR), i = im_(j), n = 12 * J, w = a * Af(i, n), i2 = j / 1200;
+    return { opgave: `Je spaart voor ${r.pick(DOELF)}. Aan het einde van elke maand zet je ${a} euro op een rekening, ${J} jaar lang. De jaarlijkse rentevoet is ${jT(j)}. ${GEGF()}`, verb: [{ soort: 'fin', A: a, i: j, m: n }],
+        delen: [D.rond('Hoeveel staat er op het einde op de rekening? Rond af op de cent.', w, { label: 'A_n =', eenheid: 'euro', punten: 2, bereken: `${a} \\cdot \\frac{(1 + i)^{${n}} - 1}{i}`, tip: 'Bepaal eerst $i$ per maand en $n$ in maanden.', fouten: [{ w: a * Af(i2, n), msg: 'Je deelde de jaarrente door 12. Werk met de groeifactor per maand.', soort: 'jaarrente' }, { w: a * Af(i, J), msg: 'Je vulde het aantal jaren in. Er wordt elke maand gespaard.', soort: 'termijnen' }, { w: a * Af(j / 100, n), msg: 'Je gebruikte de rentevoet per jaar.', soort: 'jaarrente' }, { w: a * n, msg: 'Dat is wat je zelf spaart, zonder rente.', soort: 'inleg' }] }),
+            D.rond('Hoeveel rente kreeg je in totaal?', w - a * n, { label: L`\text{rente} =`, eenheid: 'euro', bereken: `A_n - ${n} \\cdot ${a}`, soort: 'inleg', tip: 'Trek af wat je zelf gespaard hebt.', fouten: [{ w: w - a, msg: `Je spaarde niet één keer ${a} euro, maar ${n} keer.`, soort: 'inleg' }] })],
+        hints: [`Geg: $a = ${a}$, $n = ${J} \\cdot 12 = ${n}$. Zoek $i$ per maand.`, `$i = (${nl(1 + j / 100)})^{\\frac{1}{12}} - 1$. Bewaar dit getal in GeoGebra.`, 'Rente = eindbedrag min alles wat je zelf spaarde.'],
+        stappen: [`Geg: $a = ${a}$, $n = ${n}$, ${renteStap(j)}`, 'Gevr: $A_n$', `Opl: $A_n = ${a} \\cdot \\frac{(1 + i)^{${n}} - 1}{i} \\approx ${eur(w)}$ euro`, `Zelf gespaard: $${n} \\cdot ${a} = ${dg(n * a)}$ euro`, `!Rente: $${eur(w)} - ${dg(n * a)} = ${eur(+w.toFixed(2) - n * a)}$ euro`] };
+} });
+regGen({ id: 'fi_doel', cat: 'fin', niveau: 2, titel: 'Sparen voor een doel: hoeveel per maand?', maak(r) {
+    const [A, j, J] = r.pick([[1500, 2.5, 2], [2000, 3, 3], [3200, 2.2, 4], [5000, 1.8, 5], [1200, 3.5, 2], [2800, 2.8, 3], [4500, 2.4, 4], [6000, 3.2, 6], [1800, 1.5, 3]]), i = im_(j), n = 12 * J, a = A / Af(i, n);
+    return { opgave: `Je wil over ${J} jaar ${eurT(A)} euro hebben voor ${r.pick(DOELF)}. Aan het einde van elke maand zet je een vast bedrag op een rekening. De jaarlijkse rentevoet is ${jT(j)}. ${GEGF()}`, verb: [{ soort: 'fin', A, i: j, m: n }],
+        delen: [D.rond('Hoeveel moet je per maand sparen? Rond af op de cent.', a, { label: 'a =', eenheid: 'euro', punten: 2, bereken: `\\frac{${dg(A)} \\cdot i}{(1 + i)^{${n}} - 1}`, tip: 'Welke letter in de formule ken je niet? Vorm de formule om.', fouten: [{ w: A / Af(j / 1200, n), msg: 'Je deelde de jaarrente door 12. Werk met de groeifactor per maand.', soort: 'jaarrente' }, { w: A / n, msg: 'Je verdeelde het bedrag gelijk, zonder rente.', soort: 'inleg' }, { w: A / Af(i, J), msg: 'Je vulde het aantal jaren in. Er wordt elke maand gespaard.', soort: 'termijnen' }, { w: A * Math.pow(1 + i, n) / Af(i, n), msg: `${eurT(A)} euro is het eindbedrag $A_n$, niet het beginbedrag.`, soort: 'a0an' }] })],
+        hints: [`Geg: $A_n = ${dg(A)}$, $n = ${n}$ en $i = (${nl(1 + j / 100)})^{\\frac{1}{12}} - 1$. Gevr: $a$.`, L`Vorm om: $a = \frac{A_n \cdot i}{(1 + i)^n - 1}$.`, 'Vul alles in één keer in GeoGebra in.'],
+        stappen: [`Geg: $A_n = ${dg(A)}$, $n = ${n}$, ${renteStap(j)}`, 'Gevr: $a$', L`Opl: $A_n = a \cdot \frac{(1 + i)^n - 1}{i} \Leftrightarrow a = \frac{A_n \cdot i}{(1 + i)^n - 1}$`, `!$a = \\frac{${dg(A)} \\cdot i}{(1 + i)^{${n}} - 1} \\approx ${eur(a)}$ euro per maand`] };
+} });
+const LEEN = [[8000, 5.5, 4, 'een motorfiets'], [15000, 4.5, 5, 'een tweedehandswagen'], [180000, 3.5, 20, 'een appartement'], [25000, 3.8, 10, 'een nieuwe keuken'], [6500, 6, 3, 'een zeilboot'], [220000, 3.2, 25, 'een woning'], [30000, 2.8, 8, 'zonnepanelen'], [9500, 4.2, 5, 'een bestelwagen voor de sportclub'], [140000, 2.6, 15, 'een studio']];
+regGen({ id: 'fi_lening', cat: 'fin', niveau: 3, titel: 'Lenen: maandelijks bedrag en totale kost', maak(r) {
+    const [A, j, J, w] = r.pick(LEEN), i = im_(j), n = 12 * J, An = A * Math.pow(1 + i, n), a = An / Af(i, n), i2 = j / 1200;
+    return { opgave: `Je leent ${eurT(A)} euro voor ${w}. De jaarlijkse rentevoet is ${jT(j)}. Je betaalt ${J} jaar lang elke maand hetzelfde bedrag terug. ${GEGF(true)}`, verb: [{ soort: 'fin', A, i: j, m: n }],
+        delen: [D.rond('Hoeveel betaal je per maand? Rond af op de cent.', a, { label: 'a =', eenheid: 'euro', punten: 2, bereken: `\\frac{${dg(A)} \\cdot (1 + i)^{${n}} \\cdot i}{(1 + i)^{${n}} - 1}`, tip: `Het geleende bedrag is $A_0$. Bereken eerst $A_n$.`, fouten: [{ w: A / Af(i, n), msg: `${eurT(A)} euro is het bedrag nu ($A_0$), niet het eindbedrag $A_n$.`, soort: 'a0an' }, { w: A * Math.pow(1 + i2, n) / Af(i2, n), msg: 'Je deelde de jaarrente door 12. Werk met de groeifactor per maand.', soort: 'jaarrente' }, { w: A / n, msg: 'Je verdeelde het bedrag gelijk, zonder rente.', soort: 'inleg' }] }),
+            D.rond('Hoeveel kost de lening je, bovenop het geleende bedrag? Rond af op een geheel aantal euro.', n * a - A, { dec: 0, label: L`\text{kost} =`, eenheid: 'euro', bereken: `${n} \\cdot a - ${dg(A)}`, soort: 'inleg', tip: 'Bereken eerst wat je in totaal betaalt.', fouten: [{ w: n * a, msg: 'Dat betaal je in totaal. Trek het geleende bedrag er nog af.', soort: 'inleg' }] })],
+        hints: [`Geg: $A_0 = ${dg(A)}$, $n = ${n}$ en $i = (${nl(1 + j / 100)})^{\\frac{1}{12}} - 1$. Gevr: $a$.`, L`$A_n = A_0 \cdot (1 + i)^n$ en $a = \frac{A_n \cdot i}{(1 + i)^n - 1}$`, 'Totaal betaald = $n \\cdot a$. Kost = totaal min het geleende bedrag.'],
+        stappen: [`Geg: $A_0 = ${dg(A)}$, $n = ${n}$, ${renteStap(j)}`, 'Gevr: $a$', L`Opl: $a = \frac{A_n \cdot i}{(1 + i)^n - 1}$ met $A_n = A_0 \cdot (1 + i)^n$`, `$a = \\frac{${dg(A)} \\cdot (1 + i)^{${n}} \\cdot i}{(1 + i)^{${n}} - 1} \\approx ${eur(a)}$ euro per maand`, `Totaal betaald: $${n} \\cdot a \\approx ${eur(n * a)}$ euro`, `!Kost van de lening: ongeveer $${dg(Math.round(n * a - A))}$ euro`] };
+} });
+regGen({ id: 'fi_max', cat: 'fin', niveau: 3, titel: 'Hoeveel kan je lenen?', maak(r) {
+    const [a, j, J, w] = r.pick([[250, 4.5, 5, 'een wagen'], [900, 3.4, 20, 'een appartement'], [180, 5.5, 4, 'een motorfiets'], [320, 3.8, 10, 'een verbouwing'], [1100, 3.2, 25, 'een woning'], [150, 6, 3, 'een racefiets'], [750, 2.6, 15, 'een studio'], [210, 4.2, 6, 'een zeilboot']]), i = im_(j), n = 12 * J, An = a * Af(i, n), A = An / Math.pow(1 + i, n), i2 = j / 1200;
+    return { opgave: `Je kan ${eurT(a)} euro per maand terugbetalen, ${J} jaar lang. De bank vraagt een jaarlijkse rentevoet van ${jT(j)}. Je wil lenen voor ${w}. ${GEGF(true)}`, verb: [{ soort: 'fin', A: a, i: j, m: n }],
+        delen: [D.rond('Hoeveel kan je vandaag lenen? Rond af op de cent.', A, { label: 'A_0 =', eenheid: 'euro', punten: 3, bereken: `\\frac{A_n}{(1 + i)^{${n}}}`, tip: 'Bereken eerst $A_n$ en reken dan terug naar nu.', fouten: [{ w: An, msg: 'Dat is $A_n$, de waarde op het einde. Reken nog terug naar nu.', soort: 'a0an' }, { w: a * n, msg: 'Dat betaal je in totaal terug, met de rente erbij.', soort: 'inleg' }, { w: a * Af(i2, n) / Math.pow(1 + i2, n), msg: 'Je deelde de jaarrente door 12. Werk met de groeifactor per maand.', soort: 'jaarrente' }] })],
+        hints: [`Geg: $a = ${a}$, $n = ${n}$ en $i = (${nl(1 + j / 100)})^{\\frac{1}{12}} - 1$. Gevr: $A_0$.`, `Bereken eerst $${FAN}$.`, `Reken terug naar nu: $${FA0}$.`],
+        stappen: [`Geg: $a = ${a}$, $n = ${n}$, ${renteStap(j)}`, 'Gevr: $A_0$', `Opl: $A_n = ${a} \\cdot \\frac{(1 + i)^{${n}} - 1}{i} \\approx ${eur(An)}$ euro`, `!$A_0 = \\frac{A_n}{(1 + i)^{${n}}} \\approx ${eur(A)}$ euro`] };
+} });
+// ---------- Welke aanpak? (nooit in een toets) ----------
+const APR = [
+    ['Een zaal heeft 14 stoelen op rij 1 en op elke volgende rij 2 stoelen meer. Hoeveel stoelen staan er op rij 9?', 'ut'], ['Een zwemclub begint met 80 leden en krijgt er elk jaar 12 bij. Hoeveel leden zijn er in het tiende jaar?', 'ut'], ['Een kaars van 24 cm wordt elk uur 1,5 cm korter. Hoe lang is ze na het zesde uur?', 'ut'],
+    ['Je legt in week 1 vijf euro opzij en elke week 2 euro meer dan de week ervoor. Hoeveel ligt er na 20 weken in totaal?', 'us'], ['Een stapel buizen telt onderaan 18 buizen en per laag eentje minder. Hoeveel buizen liggen er in 10 lagen samen?', 'us'], ['Een atlete doet op dag 1 20 squats en elke dag 5 meer. Hoeveel squats deed ze in 14 dagen samen?', 'us'],
+    ['Een gistcel deelt zich elk uur in twee. In uur 1 zijn er 6 gistcellen. Hoeveel zijn er in uur 8?', 'qt'], ['Een drone verliest elke minuut 10 % van zijn hoogte. In minuut 1 vliegt hij op 80 m. Hoe hoog vliegt hij in minuut 7?', 'qt'], ['De prijs van een ticket stijgt elk jaar met 4 %. Hoeveel kost het in het vijfde jaar?', 'qt'],
+    ['Een bericht wordt op dag 1 door 3 mensen gedeeld en elke dag door dubbel zoveel mensen als de dag ervoor. Hoeveel keer werd het na 8 dagen in totaal gedeeld?', 'qs'], ['Een machine maakt in het eerste uur 500 stuks en elk uur 5 % minder. Hoeveel stuks maakt ze in 12 uur samen?', 'qs'], ['Een artiest krijgt voor elk optreden 20 % meer dan voor het vorige. Hoeveel verdient de artiest met 6 optredens samen?', 'qs'],
+];
+regGen({ id: 'ap_rij', cat: 'aanpak', niveau: 1, titel: 'Welke formule bij een rij?', maak(r) {
+    const [z, s] = r.pick(APR), F4 = { ut: `R.R. en één term: $u_n = u_1 + (n - 1) \\cdot v$`, us: `R.R. en een som: $${SRR}$`, qt: `M.R. en één term: $u_n = u_1 \\cdot q^{n - 1}$`, qs: `M.R. en een som: $${SMR}$` }, rij = s[0], som = s[1];
+    const uit = k => (k[0] !== rij ? (rij === 'u' ? 'Er komt telkens hetzelfde getal bij of af.' : 'Er wordt telkens met hetzelfde getal vermenigvuldigd (een vast percentage of een verdubbeling).') : som === 's' ? 'De soort klopt. Gevraagd is het totaal van alle termen.' : 'De soort klopt. Gevraagd is maar één term, niet het totaal.');
+    return { opgave: z.replace(/ %/g, '\u00a0%') + ' Reken het niet uit.', verb: [], delen: [D.keuzeR(r, 'Welke formule heb je nodig?', { t: F4[s], uitleg: '' }, ['ut', 'us', 'qt', 'qs'].filter(k => k !== s).map(k => ({ t: F4[k], uitleg: uit(k), soort: k[0] !== rij ? 'soortrij' : 'termsom' })))],
+        hints: ['Komt er telkens hetzelfde bij, of vermenigvuldig je telkens met hetzelfde getal? Een vast percentage is vermenigvuldigen.', 'Gaat de vraag over één moment, of over alles samen?'], stappen: [rij === 'u' ? 'Telkens hetzelfde getal erbij of eraf: R.R.' : 'Telkens maal hetzelfde getal: M.R.', `${som === 's' ? 'Alles samen: een som' : 'Eén moment: één term'}`, `!${F4[s].split(': ')[1]}`] };
+} });
+
+// ########## theorie_so3.js ##########
+// ===================== THEORIE SO 3 (volgens de cursus H6) =====================
+THEORIE.aanpak.push({ titel: 'Welke formule bij een rij?', gens: ['ap_rij'], html:
+    '<table class="th-tabel"><tr><th></th><th>één term</th><th>alles samen</th></tr>' + rijT('telkens plus hetzelfde getal (R.R.)', L`$u_n = u_1 + (n - 1) \cdot v$`, `$${SRR}$`) + rijT('telkens maal hetzelfde getal, of een vast percentage (M.R.)', L`$u_n = u_1 \cdot q^{n - 1}$`, `$${SMR}$`) + '</table>' });
+Object.assign(THEORIE, {
+    rij: [
+        { titel: 'R.R., M.R. of geen van beide', gens: ['rj_soort', 'rj_expl', 'rj_rec', 'rj_omzet'], html:
+            '<table class="th-tabel"><tr><th></th><th>R.R. (rekenkundig)</th><th>M.R. (meetkundig)</th></tr>' + rijT('telkens', 'plus hetzelfde getal $v$', 'maal hetzelfde getal $q$') + rijT('zoeken', '$v = u_2 - u_1$', L`$q = \frac{u_2}{u_1}$`) + rijT('expliciet', L`$u_n = u_1 + (n - 1) \cdot v$`, L`$u_n = u_1 \cdot q^{n - 1}$`) + rijT('recursief', L`$\begin{cases}u_1 = \ldots\\ u_n = u_{n - 1} + v\end{cases}$`, L`$\begin{cases}u_1 = \ldots\\ u_n = q \cdot u_{n - 1}\end{cases}$`) + '</table>'
+            + L`<p>Controleer altijd met minstens drie termen. Het expliciete voorschrift hoef je niet te vereenvoudigen.</p><p><b>Geen van beide?</b> Zet het volgnummer onder elke term en zoek een patroon: $6, 9, 14, 21, \ldots$ is $1^2 + 5$, $2^2 + 5$, $3^2 + 5$, $4^2 + 5$, … dus $u_n = n^2 + 5$.</p>` },
+        { titel: 'Een term, v, q, u₁ of n zoeken', gens: ['rj_term', 'rj_zoek', 'rj_n', 'rj_twee'], html:
+            '<p>Schrijf altijd eerst de algemene formule, vul in wat je kent en los de vergelijking op.</p>' + KADER(L`$u_n = u_1 + (n - 1) \cdot v \qquad u_n = u_1 \cdot q^{n - 1}$`)
+            + L`<p><b>q zoeken:</b> $q^2 = 9$ geeft twee waarden, $q = 3$ of $q = -3$. $q^3 = 8$ geeft er maar één, $q = 2$.</p><p><b>n zoeken bij een M.R.:</b> schrijf beide leden als macht van hetzelfde getal: $2^{n - 1} = 64 \Leftrightarrow 2^{n - 1} = 2^6 \Leftrightarrow n = 7$.</p><p><b>Twee termen gegeven:</b> schrijf beide met $u_1$. Bij een R.R. trek je de vergelijkingen af, bij een M.R. deel je ze: $u_1$ valt weg.</p>` },
+        { titel: 'Limiet van een recursieve rij', gens: ['rj_lim'], html:
+            L`<p>Er blijft telkens een deel over en er komt telkens iets bij: $u_n = a \cdot u_{n - 1} + b$. Op lange termijn verandert de rij bijna niet meer.</p>` + KADER(L`Stel $L = \lim\limits_{n \to +\infty} u_n$, dan is ook $\lim\limits_{n \to +\infty} u_{n - 1} = L$`) + L`<p>Dan is $L = a \cdot L + b$. Voorbeeld: $L = \frac{9}{10} L + 60 \Leftrightarrow \frac{1}{10} L = 60 \Leftrightarrow L = 600$.</p>` },
+    ],
+    som: [
+        { titel: 'De twee somformules', gens: ['so_rr', 'so_mr', 'so_tel', 'so_telm'], html:
+            KADER(`R.R.: $${SRR}$ \\qquad M.R.: $${SMR}$`) + L`<p>Bij een R.R. bereken je eerst de laatste term $u_n$. Bij een M.R. is de exponent $n$, niet $n - 1$. Zet een negatieve $q$ tussen haakjes.</p><p>Ken je de laatste term, maar niet hoeveel termen er zijn? Zoek dan eerst $n$ met de formule voor $u_n$.</p>` },
+        { titel: 'Het somteken', gens: ['so_sigma'], html:
+            KADER(L`$\sum\limits_{i = 3}^{7} (2i + 1) = 7 + 9 + 11 + 13 + 15$`) + L`<p>Schrijf altijd eerst enkele termen uit: vul $i = 3$ in, dan 4, … en als laatste 7. Kijk dan welke soort rij het is.</p><p><b>Aantal termen:</b> laatste min eerste plus 1. Van 3 tot en met 7 zijn dat $7 - 3 + 1 = 5$ termen.</p>` },
+        { titel: 'n zoeken uit de som, en vraagstukken', gens: ['so_n', 'so_vrr', 'so_vmr'], html:
+            L`<p><b>n uit $S_n$ (R.R.):</b> vervang $u_n$ door $u_1 + (n - 1) \cdot v$. Je krijgt een tweedegraadsvergelijking in $n$. De negatieve oplossing vervalt.</p><p><b>Afronden hangt af van de vraag:</b> hoeveel <i>volledige</i> rijen? naar beneden. Wanneer is een doel <i>bereikt</i>? naar boven.</p><p><b>Lees goed:</b> gaat het over één term ($u_n$) of over alles samen ($S_n$)?</p><p><b>Als het altijd doorgaat</b> en $q$ ligt tussen 0 en 1, dan gaat $q^n$ naar 0:</p>` + KADER(L`$\lim\limits_{n \to +\infty} S_n = \lim\limits_{n \to +\infty} u_1 \cdot \frac{1 - q^n}{1 - q} = u_1 \cdot \frac{1}{1 - q}$`) },
+    ],
+    fin: [
+        { titel: 'Sparen met een vast bedrag per maand', gens: ['fi_rente', 'fi_sparen', 'fi_doel'], html:
+            KADER(`$${FAN}$`) + L`<table class="th-tabel"><tr><th>symbool</th><th>betekenis</th></tr>` + rijT('$a$', 'het vaste bedrag per maand') + rijT('$i$', 'de rentevoet per maand') + rijT('$n$', 'het aantal keer dat je betaalt (maanden)') + rijT('$A_n$', 'het bedrag op het einde') + '</table>' + L`<p>Op de toets krijg je de formule, maar niet wat de letters betekenen.</p><p><b>Rentevoet per maand:</b> hetzelfde als een groeifactor omvormen. Bij 5 % per jaar is $i = (1{,}05)^{\frac{1}{12}} - 1 \approx 0{,}004074$. Deel dus nooit door 12.</p>` },
+        { titel: 'Lenen', gens: ['fi_lening', 'fi_max'], html:
+            KADER(`$${FA0} \\qquad ${FAN}$`) + L`<p>$A_0$ is het bedrag dat je <b>nu</b> krijgt. $A_n$ is dat bedrag met alle rente tot op het <b>einde</b>.</p><p><b>Maandelijks bedrag:</b> $a = \frac{A_n \cdot i}{(1 + i)^n - 1}$ met $A_n = A_0 \cdot (1 + i)^n$.</p><p><b>Totaal betaald</b> is $n \cdot a$. Trek je daar $A_0$ van af, dan weet je wat de lening kost.</p><p>Schrijf telkens Geg., Gevr. en Opl. en rond pas op het einde af.</p>` },
+    ],
+});
+
+// ########## leerpad_so3.js ##########
+// ===================== LEERPAD SO 3: rijen, sommen, sparen (22/12/2026) =====================
+const LPRR = [[4, 3], [2, 6], [15, -2], [-6, 4], [8, 5], [30, -4], [1, 9], [-2, -5]], LPMR = [[3, 2], [4, 3], [7, 3], [48, F(1, 2)], [3, -2], [2, 6], [27, F(1, 3)], [-2, 4]];
+lpTwee('lp_rij', 'rij', 1, 'Soort rij en voorschriften', r => {
+    const rr = r.bool(), [u, k] = r.pick(rr ? LPRR : LPMR), x = rr ? RR(u, k) : MR(u, k), h = { gewoon: true, punten: .5 };
+    return { opgave: `Gegeven is de rij $${termenT(x, 4)}$`, verb: vRij(x),
+        B: [soortDeel(x, { punten: .5 }), zeef(D.getal(rr ? 'Bepaal het verschil $v$.' : 'Bepaal het quotiënt $q$.', x.k.txt(), { ...h, label: rr ? 'v =' : 'q =', ph: 'geheel getal of breuk', soort: rr ? 'teken' : 'qomgekeerd', tip: rr ? '$v = u_2 - u_1$' : L`$q = \frac{u_2}{u_1}$`, fouten: rr ? [{ w: x.k.neg().txt(), msg: 'Een term min de vorige, niet omgekeerd.', soort: 'teken' }] : [{ w: F(1).deel(x.k).txt(), msg: 'Deel een term door de vorige, niet omgekeerd.', soort: 'qomgekeerd' }, { w: x.t(2).min(x.u).txt(), msg: 'Dat is een verschil. Bij een M.R. zoek je een quotiënt.', soort: 'soortrij' }] })),
+            explDeel(x, { punten: .5 }), recDeel(x, { punten: .5 })].map((d, i) => (i === 1 ? { ...d, stap: true } : d)),
+        Z: [explDeel(x), recDeel(x)],
+        hints: ['Komt er telkens hetzelfde getal bij, of vermenigvuldig je telkens met hetzelfde getal?', `$${FE(x)}$`, 'Recursief: startterm, en $u_n$ met de vorige term $u_{n - 1}$.'],
+        hintsB: [['Trek telkens een term van de volgende af. Krijg je hetzelfde getal? Dan is het een R.R.', 'Deel anders telkens een term door de vorige.'], [rr ? '$v = u_2 - u_1$' : L`$q = \frac{u_2}{u_1}$`], [`$${FE(x)}$`, 'Vul enkel $u_1$ en ' + (rr ? '$v$' : '$q$') + ' in. De letter $n$ blijft staan.'], ['Bovenaan staat de eerste term.', rr ? 'Onderaan: de vorige term plus $v$.' : 'Onderaan: $q$ maal de vorige term.']],
+        uitlegB: [[x.verschil, `Dus een ${x.s}`], [`$${rr ? 'v' : 'q'} = ${x.k.tex()}$`], [`$${FE(x)}$`, `$u_n = ${x.tex}$`], [`$${recT(x)}$`]], stappen: [x.verschil, `${x.s} (${x.kort})`, `$u_n = ${x.tex}$`, `!$${recT(x)}$`] };
+});
+lpTwee('lp_somrr', 'som', 1, 'Som van een rekenkundige rij', r => {
+    const [u, v] = r.pick(LPRR), n = r.pick([10, 12, 20, 14]), x = RR(u, v), un = x.t(n), w = somR(x, n), p = x.u.plus(un), h = { gewoon: true, punten: .5 };
+    return { opgave: `Gegeven is de rij $${termenT(x, 4)}$ Bepaal de som van de eerste ${n} termen.`, verb: [...vRij(x), ...vSom(x, n)],
+        B: [zeef(D.getal(`Bepaal de laatste term die je optelt: $u_{${n}}$.`, un.txt(), { ...h, label: `u_{${n}} =`, soort: 'rekenfout', tip: L`$u_n = u_1 + (n - 1) \cdot v$`, fouten: [{ w: x.t(n + 1).txt(), msg: `Van $u_1$ naar $u_{${n}}$ zet je ${n - 1} stappen, niet ${n}.`, soort: 'nmin1' }] })), D.getal('Tel de eerste en de laatste term op.', p.txt(), { ...h, label: `u_1 + u_{${n}} =`, soort: 'rekenfout', tip: 'Neem de twee termen die je al kent.' }),
+            zeef(D.getal(`Bepaal $S_{${n}}$.`, w.txt(), { ...h, punten: 1, label: `S_{${n}} =`, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
+        Z: [zeef(D.getal(`Bepaal $S_{${n}}$.`, w.txt(), { label: `S_{${n}} =`, gewoon: true, punten: 2, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
+        hints: ['Noteer $u_1$ en $v$.', `Bereken $u_{${n}}$ met $u_n = u_1 + (n - 1) \\cdot v$.`, `$${SRR}$`], hintsB: [[L`$u_n = u_1 + (n - 1) \cdot v$`, `Hier is $u_1 = ${u}$, $v = ${v}$ en $n = ${n}$.`], [`$u_1 = ${u}$ staat vooraan in de rij.`], [`$${SRR}$`, `Er zijn ${n} termen. Vergeet niet te delen door 2.`]],
+        uitlegB: [[`$u_{${n}} = ${u} + ${n - 1} \\cdot ${hv(x.k)} = ${un.tex()}$`], [`$${plusT(u, un)} = ${p.tex()}$`], [`$S_{${n}} = \\frac{${n} \\cdot ${hv(p)}}{2} = ${dg(w.tex())}$`]], stappen: [`R.R. (${x.kort})`, ...srrStap(x, n, w)] };
+});
+const LPSIG = [['2^{#}', 3, 7, 8, 2], ['3^{#}', 1, 5, 3, 3], ['2^{#}', 0, 7, 1, 2], [L`3 \cdot 2^{#}`, 1, 6, 6, 2], ['(-2)^{#}', 2, 6, 4, -2], ['4^{#}', 0, 4, 1, 4], [L`2 \cdot 3^{#}`, 0, 4, 2, 3], ['5^{#}', 0, 4, 1, 5], ['10^{#}', 1, 5, 10, 10], ['(-3)^{#}', 1, 5, -3, -3]];
+lpTwee('lp_sommr', 'som', 2, 'Somteken en som van een meetkundige rij', r => {
+    const [f, a, b, u, q] = r.pick(LPSIG), i = r.pick(['i', 'k']), n = b - a + 1, x = MR(u, q), w = somR(x, n), S_ = `\\sum\\limits_{${i} = ${a}}^{${b}} ${f.replace(/#/g, i)}`, h = { gewoon: true, punten: .5 };
+    const uit = `$\\displaystyle ${S_} = ${x.t(1).tex()} ${plusT('', x.t(2)).trim()} ${plusT('', x.t(3)).trim()} + ${RLD} ${plusT('', x.t(n)).trim()}$`;
+    return { opgave: `Bereken $\\displaystyle ${S_}$ met de somformule.`, verb: vSom(x, n),
+        B: [D.getal(`Schrijf de som uit. Wat is de eerste term?`, x.u.txt(), { ...h, label: 'u_1 =', soort: 'startterm', tip: `Vul $${i} = ${a}$ in.` }), zeef(D.getal('Met welk getal vermenigvuldig je telkens?', x.k.txt(), { ...h, label: 'q =', soort: 'qomgekeerd', tip: `Vul ook $${i} = ${a + 1}$ in en deel.`, fouten: [{ w: x.k.neg().txt(), msg: 'Kijk naar het teken van de tweede term.', soort: 'teken' }] })),
+            zeef(D.getal('Hoeveel termen telt de som?', String(n), { ...h, label: 'n =', soort: 'termen', tip: `Van ${a} tot en met ${b}.`, fouten: [{ w: String(b), msg: `Je begint niet bij 1, maar bij ${a}.`, soort: 'termen' }, { w: String(b - a), msg: `De term voor $${i} = ${a}$ telt ook mee.`, soort: 'termen' }] })), zeef(D.getal('Bereken de som.', w.txt(), { ...h, label: `S_${n} =`, soort: 'somformule', tip: `$${SMR}$`, fouten: smrF(x, n, w) }))],
+        Z: [zeef(D.getal('Bereken de som.', w.txt(), { label: `\\displaystyle ${S_} =`, gewoon: true, punten: 2, soort: 'somformule', tip: 'Schrijf eerst enkele termen uit en noteer $u_1$, $q$ en $n$.', fouten: smrF(x, n, w) }))],
+        hints: ['Schrijf eerst de eerste drie termen en de laatste term uit.', 'Noteer $u_1$, $q$ en het aantal termen.', `$${SMR}$`], hintsB: [[`De som begint bij $${i} = ${a}$. Vul dat getal in.`, a ? `Reken $${f.replace(/#/g, a)}$ uit.` : 'Een macht met exponent 0 is 1.'], [`Reken ook de term voor $${i} = ${a + 1}$ uit.`, L`$q = \frac{u_2}{u_1}$`], ['Laatste min eerste, plus 1.'], [`$${SMR}$`, 'De exponent is het aantal termen.']],
+        uitlegB: [[`$u_1 = ${f.replace(/#/g, a)} = ${x.u.tex()}$`], [`$u_2 = ${x.t(2).tex()}$, dus $q = ${x.k.tex()}$`], [`$n = ${b} - ${a} + 1 = ${n}$`], smrStap(x, n, w, '')], stappen: [uit, `M.R. (${x.kort}, $n = ${b} - ${a} + 1 = ${n}$)`, ...smrStap(x, n, w)] };
+});
+const LPSP = [[50, 2.5, 4], [80, 3, 3], [100, 2.2, 5], [60, 1.8, 2], [45, 3.5, 4], [130, 2.8, 3], [70, 3.2, 6], [55, 2.6, 5], [95, 1.5, 4]];
+lpTwee('lp_sparen', 'fin', 2, 'Sparen met een vast bedrag per maand', r => {
+    const [a, j, J] = r.pick(LPSP), i = im_(j), n = 12 * J, w = a * Af(i, n);
+    return { opgave: `Je zet aan het einde van elke maand ${a} euro op een rekening, ${J} jaar lang. De jaarlijkse rentevoet is ${jT(j)}. ${GEGF()}`, verb: [{ soort: 'fin', A: a, i: j, m: n }],
+        B: [D.rond('Bepaal de rentevoet per maand. Rond hier af op 6 decimalen, maar bewaar het volledige getal in GeoGebra.', i, { dec: 6, punten: .5, label: 'i =', ph: 'bv. 0,001652', bereken: `(${nl(1 + j / 100)})^{\\frac{1}{12}} - 1`, tip: 'Vorm de groeifactor per jaar om naar een groeifactor per maand.', fouten: [{ w: j / 1200, msg: 'Je deelde de jaarrente door 12. Werk met de groeifactor.', soort: 'jaarrente' }, { w: 1 + i, msg: 'Dat is de groeifactor per maand. Trek er nog 1 af.', soort: 'jaarrente' }] }), D.getal('Hoeveel keer zet je geld opzij?', String(n), { label: 'n =', gewoon: true, punten: .5, soort: 'termijnen', tip: 'Elke maand één keer.', fouten: [{ w: String(J), msg: 'Tel de maanden, niet de jaren.', soort: 'termijnen' }] }),
+            D.rond('Hoeveel staat er op het einde op de rekening? Rond af op de cent.', w, { label: 'A_n =', eenheid: 'euro', punten: 1, bereken: `${a} \\cdot \\frac{(1 + i)^{${n}} - 1}{i}`, soort: 'inleg', tip: 'Vul $a$, $i$ en $n$ in de formule in.', fouten: [{ w: a * Af(i, J), msg: 'Vul het aantal maanden in, niet het aantal jaren.', soort: 'termijnen' }, { w: a * n, msg: 'Dat is wat je zelf spaart, zonder rente.', soort: 'inleg' }] })],
+        Z: [D.rond('Hoeveel staat er op het einde op de rekening? Rond af op de cent.', w, { label: 'A_n =', eenheid: 'euro', punten: 2, bereken: `${a} \\cdot \\frac{(1 + i)^{${n}} - 1}{i}`, soort: 'inleg', tip: 'Bepaal eerst $i$ per maand en $n$ in maanden.', fouten: [{ w: a * Af(j / 1200, n), msg: 'Je deelde de jaarrente door 12. Werk met de groeifactor per maand.', soort: 'jaarrente' }, { w: a * Af(i, J), msg: 'Vul het aantal maanden in, niet het aantal jaren.', soort: 'termijnen' }, { w: a * n, msg: 'Dat is wat je zelf spaart, zonder rente.', soort: 'inleg' }] })],
+        hints: [L`$i = (1 + i_{1j})^{\frac{1}{12}} - 1$`, '$n$ is het aantal maanden.', 'Vul alles in één keer in GeoGebra in.'], hintsB: [[`De groeifactor per jaar is $${nl(1 + j / 100)}$.`, L`Eén maand is $\frac{1}{12}$ jaar: dat is de exponent. Trek er op het einde 1 af.`], [`Een jaar telt 12 maanden, en je spaart ${J} jaar.`], [`$a$ is het vaste bedrag: ${a} euro.`, 'Gebruik in GeoGebra het volledige getal voor $i$.']],
+        uitlegB: [[renteStap(j)], [`$n = ${J} \\cdot 12 = ${n}$`], [`$A_n = ${a} \\cdot \\frac{(1 + i)^{${n}} - 1}{i} \\approx ${eur(w)}$ euro`]], stappen: [`Geg: $a = ${a}$, $n = ${n}$, ${renteStap(j)}`, 'Gevr: $A_n$', `!Opl: $A_n = ${a} \\cdot \\frac{(1 + i)^{${n}} - 1}{i} \\approx ${eur(w)}$ euro`] };
+});
+// ---------- werkvormen ----------
+const tabelH = (rijen, kleur) => `<div style="overflow-x:auto"><table style="border-collapse:collapse;margin:8px auto;font-size:clamp(.72rem,2.9vw,1rem)">${rijen.map((q, i) => `<tr${kleur && kleur[i] ? ` style="background:${kleur[i]}"` : ''}>${q.map((c, j) => `<td style="border:1px solid #cbd5e1;padding:clamp(3px,1vw,7px) clamp(3px,1.3vw,10px);text-align:center;${j ? '' : 'font-weight:700'}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const rijFig = (t, f, k, naam, m, Y) => grafiek({ x: [-.4, 8.6], y: [-Y * .06, Y], hoog: 200, breed: 300, asX: 'n', asY: 'uₙ', krommen: m > 3 ? [{ f, a: 1, b: 8, kleur: k, streep: true, naam: '' }] : [], punten: Array.from({ length: m }, (_, i) => [i + 1, t(i + 1), { kleur: k }]).filter(p => p[1] <= Y), titel: naam });
+Object.assign(ONTDEK, {
+    rij: { opdracht: 'Twee rijen starten bij 2. Bij de eerste komt er telkens $v$ bij, bij de tweede vermenigvuldig je telkens met $q$. Voorspel eerst, verschuif daarna en vergelijk.', schuiven: [{ id: 'v', label: '$v$', min: 1, max: 8, stap: 1, waarde: 6 }, { id: 'q', label: '$q$', min: 1, max: 3, stap: .5, waarde: 2 }],
+        voorspel: { vraag: 'Neem $v = 6$ en $q = 2$. Welke rij heeft de grootste term bij $n = 8$?', opties: ['de rij met $+\\,6$', L`de rij met $\cdot\,2$`], juist: () => 1, waarom: () => L`$2 + 7 \cdot 6 = 44$ en $2 \cdot 2^7 = 256$`, behoud: true },
+        teken: (w, gok) => { const m = gok === null ? 3 : 8, Y = 60; return `<div class="duo">${[[n => 2 + (n - 1) * w.v, KLEUR.kromme, 'R.R.: punten op een rechte'], [n => 2 * Math.pow(w.q, n - 1), KLEUR.onder, 'M.R.: punten op een exponentiële kromme']].map(([t, k, naam]) => `<div style="text-align:center"><b style="color:${k}">${gok === null ? naam.slice(0, 4) : naam}</b>${rijFig(t, t, k, naam, m, Y)}</div>`).join('')}</div>`; },
+        uit: w => `R.R.: $u_n = 2 + (n - 1) \\cdot ${w.v}$, met $u_8 = ${2 + 7 * w.v}$.<br>M.R.: $u_n = 2 \\cdot ${/\./.test(String(w.q)) ? `(${nl(w.q)})` : w.q}^{n - 1}$, met $u_8 ${Number.isInteger(2 * Math.pow(w.q, 7)) ? '=' : '\\approx'} ${nl(+(2 * Math.pow(w.q, 7)).toFixed(1))}$.<br>Het verschil $v$ is de richtingscoëfficiënt van de rechte, het quotiënt $q$ is de groeifactor van de kromme.` },
+    somrr: { opdracht: 'Onder de rij staat dezelfde rij, maar achterstevoren. Kies hoeveel termen je optelt.', schuiven: [{ id: 'n', label: '$n$', min: 3, max: 8, stap: 1, waarde: 6 }],
+        voorspel: { vraag: 'Je telt elke kolom op. Wat zal je zien?', opties: ['De sommen worden telkens groter.', 'Elke kolom geeft dezelfde som.', 'De sommen gaan eerst omhoog, dan omlaag.'], juist: () => 1, waarom: () => 'Boven komt er telkens 4 bij, onder gaat er telkens 4 af. Samen verandert er niets.', behoud: true },
+        teken: (w, gok) => { const t = Array.from({ length: w.n }, (_, i) => 3 + 4 * i), p = 3 + t[w.n - 1]; return tabelH([[ 'rij', ...t], ['omgekeerd', ...[...t].reverse()], ...(gok === null ? [] : [['samen', ...t.map(() => p)]])], [null, '#eff6ff', '#fef9c3']); },
+        uit: w => { const un = 3 + 4 * (w.n - 1); return `Er zijn ${w.n} kolommen van telkens $u_1 + u_{${w.n}} = 3 + ${un} = ${3 + un}$. Samen is dat $${w.n} \\cdot ${3 + un} = ${w.n * (3 + un)}$.<br>Je telde de rij twee keer, dus deel je door 2: $S_{${w.n}} = \\frac{${w.n} \\cdot (3 + ${un})}{2} = ${w.n * (3 + un) / 2}$.`; } },
+    sparen: { opdracht: 'Je spaart aan het einde van elke maand 100 euro. Om het verschil goed te zien, rekenen we hier met 1 % rente per maand. Kies hoeveel maanden je spaart.', schuiven: [{ id: 'n', label: '$n$', min: 2, max: 6, stap: 1, waarde: 4 }],
+        voorspel: { vraag: 'Welke 100 euro is op het einde het meest waard?', opties: ['de eerste', 'de laatste', 'ze zijn allemaal evenveel waard'], juist: () => 0, waarom: () => 'De eerste 100 euro krijgt het langst rente. De laatste krijgt nog niets.', behoud: true },
+        teken: (w, gok) => { const m = Array.from({ length: w.n }, (_, i) => w.n - 1 - i); return tabelH([['storting', ...(gok === null ? [] : ['maanden rente']), ...(gok === null ? [] : ['waarde op het einde'])], ...m.map((k, i) => ['einde maand ' + (i + 1), ...(gok === null ? [] : [k, `${nl(100 * Math.pow(1.01, k), 2).replace('{,}', ',')} euro`])])], ['#eff6ff']); },
+        uit: w => `Van de laatste naar de eerste storting vermenigvuldig je telkens met $1{,}01$. Dat is een <b>M.R.</b> met $u_1 = 100$ en $q = 1{,}01$. De som is het bedrag op het einde:<br>$A_{${w.n}} = 100 \\cdot \\frac{(1{,}01)^{${w.n}} - 1}{0{,}01} \\approx ${nl(100 * (Math.pow(1.01, w.n) - 1) / .01, 2)}$ euro.` },
+});
+LP_ETAPPES.push({ id: 'so3', naam: 'Rijen (SO 3)' });
+LP.push(
+    { id: 'rij', etappe: 'so3', titel: 'R.R. of M.R.?', kort: 'soort, expliciet en recursief voorschrift', ontdek: ONTDEK.rij, B: 'lp_rij_b', Z: ['lp_rij_z', 'rj_expl', 'rj_rec'],
+        kern: '<table class="th-tabel"><tr><th></th><th>R.R.</th><th>M.R.</th></tr>' + rijT('telkens', 'plus $v$', 'maal $q$') + rijT('expliciet', L`$u_n = u_1 + (n - 1) \cdot v$`, L`$u_n = u_1 \cdot q^{n - 1}$`) + rijT('recursief', L`$\begin{cases}u_1 = \ldots\\ u_n = u_{n - 1} + v\end{cases}$`, L`$\begin{cases}u_1 = \ldots\\ u_n = q \cdot u_{n - 1}\end{cases}$`) + '</table>' + L`<p>Van $u_1$ naar $u_n$ zet je $n - 1$ stappen, geen $n$.</p>` },
+    { id: 'somrr', etappe: 'so3', titel: 'Som van een R.R.', kort: 'eerste plus laatste, maal het aantal, gedeeld door 2', ontdek: ONTDEK.somrr, B: 'lp_somrr_b', Z: ['lp_somrr_z', 'so_tel'],
+        kern: KADER(`$${SRR}$`) + L`<p>Bereken eerst de laatste term $u_n = u_1 + (n - 1) \cdot v$.</p><p>Let op het verschil: $u_n$ is <b>één term</b>, $S_n$ is de <b>som</b> van alle termen tot en met $u_n$.</p>` },
+    { id: 'sommr', etappe: 'so3', titel: 'Somteken en som van een M.R.', kort: 'eerst uitschrijven, dan de formule', B: 'lp_sommr_b', Z: ['lp_sommr_z', 'so_sigma'],
+        kern: KADER(`$${SMR}$`) + L`<p>Bij een somteken schrijf je <b>eerst enkele termen uit</b>:</p>` + KADER(L`$\sum\limits_{i = 2}^{5} 6^i = 6^2 + 6^3 + 6^4 + 6^5$`) + L`<p>Aantal termen: laatste min eerste plus 1, hier $5 - 2 + 1 = 4$.</p>` },
+    { id: 'sparen', etappe: 'so3', titel: 'Sparen en lenen', kort: 'maandrente, eindbedrag, maandelijks bedrag', ontdek: ONTDEK.sparen, B: 'lp_sparen_b', Z: ['lp_sparen_z', 'fi_lening'],
+        kern: KADER(`$${FAN}$`) + L`<ul><li>$a$: het vaste bedrag per maand</li><li>$i$: de rentevoet <b>per maand</b>, $i = (1 + i_{1j})^{\frac{1}{12}} - 1$</li><li>$n$: het aantal <b>maanden</b></li><li>$A_n$: het bedrag op het einde</li></ul><p>Bij een lening is het geleende bedrag $A_0$. Reken eerst naar het einde: $A_n = A_0 \cdot (1 + i)^n$.</p>` },
+);
+
+// ########## delen.js ##########
+// ===================== ELKE KAART OP HET PORTAAL TOONT ENKEL HAAR EIGEN ONDERWERP (Tom, 22/12/2026) =====================
+// Het portaal opent '5doSW semester 2.html?deel=rijen'. Zonder deel: exponentiële functies en logaritmen (de eerste kaart).
+// ?deel=alles toont alles samen: enkel om te testen (zelftest, verboden-lijst). Dit bestand staat als laatste in volgorde.txt.
+const DEEL = (() => { let q = null; try { q = new URLSearchParams(location.search).get('deel'); } catch (e) { /* oude browser */ } return q === 'alles' || INST.kaarten[q] ? q : 'explog'; })();
+if (DEEL !== 'alles') {
+    const K = INST.kaarten[DEEL], hier = new Set(INST.onderdelen.filter(c => K.so.some(s => INST.so[s].cats.includes(c.id))).map(c => c.id)), ap = new Set(K.aanpak || []);
+    const hou = (lijst, f) => { const l = lijst.filter(f); lijst.splice(0, lijst.length, ...l); };
+    hou(GEN, g => (g.cat === 'aanpak' ? ap.has(g.id) : hier.has(g.cat)));
+    hou(INST.onderdelen, c => hier.has(c.id) || (c.id === 'aanpak' && ap.size));
+    if (THEORIE.aanpak) hou(THEORIE.aanpak, b => b.gens.some(id => ap.has(id)));
+    if (!ap.size) INST.extraModi = [];
+    else if (K.aanpakTekst) INST.extraModi[0].tekst = K.aanpakTekst;
+    INST.geenToernooi = !K.toernooi;   // de 1v1-toernooien gaan over logaritmen
+    hou(LP_ETAPPES, e => K.so.includes(e.id)); hou(LP, x => K.so.includes(x.etappe));
+    Object.keys(INST.so).forEach(s => { if (!K.so.includes(s)) delete INST.so[s]; });
+    INST.zelden.lijsten = INST.zelden.lijsten.map(l => l.filter(id => GEN.some(g => g.id === id))).filter(l => l.length);
+    INST.titel = K.titel; if (K.opslag) INST.opslag = K.opslag;
+    INST.verdeling.mix = K.mix || (K.so.length > 1 ? INST.verdeling.mix : INST.verdeling[K.so[0]]);
+    INST.typhulp = K.typhulp || INST.typhulp;
+    document.title = K.titel + ' · 5doSW';
+}
+
 // ########## schermen.js ##########
 function hashTekst(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 // grootste getal in opgave, uitwerking en antwoorden (niet in de figuren)
@@ -3599,7 +4085,7 @@ function splitsStap(stap) {
     return stap.split('\n').flatMap((s, k) => {
         if (k === 0 && s[0] === '!') return [s];
         const m = /^([^$]*)\$([^$]*)\$([\s\S]*)$/.exec(s);
-        if (!m || (m[1] && !/\\int/.test(m[2]))) return [s];
+        if (!m || /\\begin\{/.test(m[2]) || (m[1] && !/\\int/.test(m[2]))) return [s];
         const lengte = m[2].replace(/\\[a-zA-Z]+|[{}\s]/g, '').length, d = splitsKetting(m[2]);
         if (d.length < 2 || (lengte < 26 && !/\\Leftrightarrow/.test(m[2]))) return [s];
         return [...(m[1].trim() ? [m[1].trim()] : []), ...d.map((x, i) => `$${x}$` + (i === d.length - 1 ? m[3] : ''))];
@@ -3675,7 +4161,7 @@ function lkFoutHtml(d, w, res, opt = {}) {
     const stock = !res.soort || res.soort === 'onbekend';
     if (stock && (!res.msg || /^(Dit is niet|Dit punt is niet|Geen van|De \$x\$-coördinaat klopt niet)/.test(res.msg))) return opt.slot ? `<p>${opt.slot}</p>` : '';
     let jij = '';
-    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${['subst', 'pi', 'benader', 'vakken', 'volgorde'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w, res)}</span></div>`;
+    if (opt.metJij && !isLeeg(w)) jij = `<div class="lk-rij"><span class="lk-wie">Jij schreef:</span> <span class="lk-omcirkeld${TYPES[d.type].blok || ['subst', 'pi', 'benader', 'vakken', 'volgorde'].includes(d.type) ? ' lk-blok' : ''}">${antwoordHtml(d, w, res)}</span></div>`;
     const juist = opt.metSleutel ? `<div class="lk-rij"><span class="lk-wie">Juist is:</span> <span class="lk-juist">${juistHtml(d)}</span></div>` : '';
     const deel = res.score > 0 ? ` <span class="grijs">(toch al ${fmtPt(res.score)} pt)</span>` : '';
     return `<div class="leerkracht"><div class="lk-kop">✍ Feedback</div>${stock || res.soort === 'leeg' ? '' : `<div class="lk-fout">Gemaakte fout: <b>${wis(sr.label)}</b>${deel}</div>`}<p>${wis(res.msg)}</p>${jij}${juist}${stock || res.soort === 'leeg' ? '' : `<p class="lk-tip">💡 Tip: ${wis(sr.tip)}</p>`}${opt.slot ? `<p>${opt.slot}</p>` : ''}</div>`;
@@ -3891,7 +4377,7 @@ function renderMenu() {
             <button class="modus oefen ${m === 'oefen' ? 'aan' : ''}" data-act="modus" data-m="oefen"><b>✏️ Vrij oefenen</b><span>Zoveel nieuwe oefeningen als je wil, met hints, uitwerking en feedback.</span></button>
             ${(INST.extraModi || []).map(x => `<button class="modus extra" data-act="modus-cat" data-cat="${x.cat}"><b>${esc(x.naam)}</b><span>${esc(x.tekst)}</span></button>`).join('')}
             <button class="modus toets ${m === 'toets' ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Toets</b><span>Per onderdeel of gemengd, met score, feedback en PDF-rapport.</span></button>
-            ${window.toonDuel ? '<button class="modus duel" onclick="toonDuel()"><b>⚔️ 1v1-toernooi</b><span>Speel live tegen een klasgenoot, met dezelfde vragen.</span></button>' : ''}
+            ${window.toonDuel && !INST.geenToernooi ? '<button class="modus duel" onclick="toonDuel()"><b>⚔️ 1v1-toernooi</b><span>Speel live tegen een klasgenoot, met dezelfde vragen.</span></button>' : ''}
         </div>
         `;
     if (m === 'leerpad') s += lpKaartHtml();
@@ -4850,7 +5336,7 @@ const APPTEST = (() => {
                 if (Math.abs(+d.juist.toFixed(3) - d.juist) > 1e-9 && Math.abs(d.juist) < 1e4 && !d.benadering) fout.push({ g: d.juist.toFixed(3) });
                 break;
             case 'getallen': fout.push({ g: d.txts.slice(1).join(' ; ') || '12345' }, { g: [...d.txts, '17'].join(' ; ') }); if (d.txts.length > 1) goed.push({ g: [...d.txts].reverse().join(' ; ') }); break;
-            case 'interval': fout.push({ i: ']-17 ; 17[' }); break;
+            case 'interval': fout.push({ i: ']-17 ; 17[' }); if (/inf/.test(d.juistTxt)) fout.push({ i: d.juistTxt.replace(/-\s*inf/g, '-9999').replace(/\+?\s*inf/g, '9999') }); break;   // een getal in plaats van oneindig is fout (22/12/2026)
             case 'keuze': d.opties.forEach((o, i) => { if (i !== d.juist) fout.push({ k: String(i) }); }); break;
             case 'prim':
                 goed.push({ u: `c + ${d.juist}` }, { u: `${d.juist} + C, C ∈ IR` }, { u: `${s(d.juist)} + 7 + c` }, { u: `${d.juist} - 2c` });
@@ -4866,6 +5352,7 @@ const APPTEST = (() => {
                 break;
             }
             case 'subst': case 'pi': case 'benader': case 'vakken': { const v = TYPES[d.type].varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
+            default: if (TYPES[d.type].varianten) { const v = TYPES[d.type].varianten(d); goed.push(...v.goed); fout.push(...v.fout); } break;   // nieuwe bouwstenen brengen hun eigen proefantwoorden mee
             case 'volgorde': { const v = TYPES.volgorde.varianten(d); goed.push(...v.goed); fout.push(...v.fout); break; }
             case 'tekens': {
                 const w = TYPES.tekens.invoer(d), omgekeerd = Object.fromEntries(Object.entries(w).map(([k, t]) => [k, t === '+' ? '-' : '+']));
