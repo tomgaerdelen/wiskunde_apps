@@ -3663,7 +3663,7 @@ G('gv-quotient', 'goniov', 3, 'Extrema van k/(cos x + c)', r => {
         stappen: [
             L`$f(x) = ${k}\left(\cos x + ${c}\right)^{-1} \Rightarrow f'(x) = -${k}\left(\cos x + ${c}\right)^{-2}\cdot\left(-\sin x\right) = ${fr(`${k}\\sin x`, `\\left(\\cos x + ${c}\\right)^2`)}$`,
             L`$f'(x) = 0 \iff \sin x = 0 \iff x = 0,\ x = \pi \text{ of } x = 2\pi$`,
-            `$$${tabel(['0', L`\pi`, L`2\pi`], [[L`f'(x)`, ['', '0', '+', '0', '-', '0', '']], ['f(x)', ['', mn.tex() + L`\ ` + lbl('MIN'), pijl('+'), mx.tex() + L`\ ` + lbl('MAX'), pijl('-'), mn.tex() + L`\ ` + lbl('MIN'), '']]], { lijnVoor: 1, buiten: false })}$$`,
+            `$$${tabel(['0', L`\pi`, L`2\pi`], [[L`f'(x)`, ['0', '+', '0', '-', '0']], ['f(x)', [mn.tex() + L`\ ` + lbl('MIN'), pijl('+'), mx.tex() + L`\ ` + lbl('MAX'), pijl('-'), mn.tex() + L`\ ` + lbl('MIN')]]], { lijnVoor: 1, randen: true })}$$`,
             L`!Maximum $${mx.tex()}$ in $x = \pi$; minimum $${mn.tex()}$ in $x = 0$ en $x = 2\pi$.`,
         ],
     };
