@@ -413,7 +413,7 @@ class Fr {
 const F = (n, d = 1) => new Fr(n, d);
 
 // ---------- numeriek ----------
-const bijna = (a, b, t = 1e-9) => Math.abs(a - b) <= t * Math.max(1, Math.abs(a), Math.abs(b));
+const bijna = (a, b, t = 1e-9) => a === b || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= t * Math.max(1, Math.abs(a), Math.abs(b)));   // een getal is nooit gelijk aan oneindig (22/12/2026)
 // decimaal getal met komma (Vlaamse notatie)
 function dec(x, n = 2) {
     const r = Math.round(x * Math.pow(10, n)) / Math.pow(10, n);
@@ -1035,7 +1035,7 @@ const VZ = {
 const INF_TEX = v => (v > 0 ? L`+\infty` : L`-\infty`);
 function vzBevat(S, x) {
     switch (S.s) {
-        case 'iv': return (x > S.a || (S.ai && bijna(x, S.a, 1e-12))) && (x < S.b || (S.bi && bijna(x, S.b, 1e-12))) && !(!S.ai && bijna(x, S.a, 1e-12)) && !(!S.bi && bijna(x, S.b, 1e-12));
+        case 'iv': return (x > S.a || (S.ai && bijna(x, S.a, 1e-10))) && (x < S.b || (S.bi && bijna(x, S.b, 1e-10))) && !(!S.ai && bijna(x, S.a, 1e-10)) && !(!S.bi && bijna(x, S.b, 1e-10));
         case 'pts': return S.p.some(q => bijna(q.v, x, 1e-10));
         case 'uni': return vzBevat(S.x, x) || vzBevat(S.y, x);
         case 'dif': return vzBevat(S.x, x) && !vzBevat(S.y, x);
@@ -5489,8 +5489,15 @@ const FU = (() => {
             case 'vrij': (d.foutVoorbeelden || []).forEach(t => fout.push({ u: t })); break;
             case 'verz': {
                 const J = leesVerz(d.juistTxt);
-                const p = [99.5, -99.5, 0.123, 1.234, -2.345].find(x => !vzBevat(J, x));
+                const p = [99.5, -99.5, 0.123, 1.234, -2.345, 0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].find(x => !vzBevat(J, x));
                 fout.push({ v: p !== undefined ? `${d.juistTxt === '∅' ? '' : d.juistTxt + ' U '}{${String(p).replace('.', ',')}}` : `${d.juistTxt} \\ {0,123}` });
+                // oneindig (22/12/2026): een getal in plaats van oneindig, een fout haakje en een andere eindige grens moeten fout zijn
+                if (/inf/.test(d.juistTxt)) {
+                    const om = h => (h === '[' ? ']' : '['), rechts = /([\[\]])([^,;\[\]]+)([,;]\s*\+?\s*inf)/, links = /(-\s*inf\s*[,;])([^,;\[\]]+)([\[\]])/;
+                    fout.push({ v: d.juistTxt.replace(/-\s*inf/g, '-9999').replace(/\+?\s*inf/g, '9999') });
+                    if (rechts.test(d.juistTxt)) fout.push({ v: d.juistTxt.replace(rechts, (_, h, x, q) => om(h) + x + q) }, { v: d.juistTxt.replace(rechts, (_, h, x, q) => h + `(${x})+50` + q) });
+                    if (links.test(d.juistTxt)) fout.push({ v: d.juistTxt.replace(links, (_, q, x, h) => q + x + om(h)) }, { v: d.juistTxt.replace(links, (_, q, x, h) => q + `(${x})-50` + h) });
+                }
                 break;
             }
             case 'tt': { const t = [...d.tokens]; const i = t.findIndex(c => c === '+' || c === '-'); t[i] = t[i] === '+' ? '-' : '+'; fout.push({ x: lijstTxt(d.xs), t: t.join(' ') }); break; }
