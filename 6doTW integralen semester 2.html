@@ -2391,7 +2391,7 @@ function cirkelFig(bogen, open = []) {
 const lichaam3D = cfg => `<div class="om3d${cfg.mini ? ' om3d-mini' : ''}" data-om3d="${esc(JSON.stringify(cfg))}"></div>`;
 const atelier3D = () => '<div class="om3d-atelier" data-atelier></div>';
 const O3 = (() => {
-    const KL = { buiten: [.27, .58, .9], buiten2: [.16, .42, .74], binnen: [.13, .62, .5], snede: [.95, .52, .22], as: [.28, .33, .41], wentel: [.49, .23, .93], f: [.12, .23, .54], g: [.71, .33, .04] };
+    const KL = { buiten: [.27, .58, .9], buiten2: [.16, .42, .74], binnen: [.13, .62, .5], snede: [.95, .52, .22], as: [.28, .33, .41], wentel: [.49, .23, .93], f: [.12, .23, .54], g: [.71, .33, .04], dx: [.08, .5, .24] };
     const N = 72, RAD = Math.PI / 180;
     let G = null;
     // ---------- tekenaar ----------
@@ -2480,6 +2480,16 @@ const O3 = (() => {
     const deelsom = (L, n) => { const d = (L.b - L.a) / n; let s = 0; for (let i = 0; i < n; i++) { const t = L.a + i * d; s += d * inh(L, t); } return s; };
     const inh = (L, t) => (L.vorm ? oppVorm(L.vorm, L.ro(t) - L.ri(t)) : Math.PI * Math.abs(L.ro(t) ** 2 - L.ri(t) ** 2));
 
+    // de stand 'schijf': dikte, plaats en de namen die erbij horen (straal f(x), g(x), plaats x, dikte dx)
+    function schijf(L, st) {
+        const d = (L.b - L.a) / 45, t = Math.min(L.b - d, Math.max(L.a + d, st.t)), R = L.ro(t), r = L.ri(t), v = L.v, cfg = L.cfg, nl = q => String(+q.toFixed(2)).replace('.', ',').replace('-', '−');
+        const naam = (n, std, w) => {
+            if (std === 'g' && !L.heeftG) return nl(Math.abs(w));   // geen tweede kromme: vaste afstand van de as   // naam van een straal: afstand van de kromme tot de as
+            const k = !L.hor && !L.heeftG ? 'x' : `${n || std}(${v})`;
+            return n === '' ? nl(Math.abs(w)) : !L.c ? (w < 0 ? `|${k}|` : k) : w < 0 ? `${nl(L.c)} − ${k}` : `${k} ${L.c < 0 ? '+' : '−'} ${nl(Math.abs(L.c))}`;
+        };
+        return { d, t, R, r, buiten: Math.abs(R) >= Math.abs(r) ? R : r, nR: naam(cfg.naamF, 'f', R), nr: naam(cfg.naamG, 'g', r), hoog: (R - r) * ({ vierkant: 1, driehoek: Math.sqrt(3) / 2 }[L.vorm] || .5) };
+    }
     function scene(L, st) {
         const uit = [], M = (...a) => { const m = mesh(...a); uit.push(m); return m; }, { a, b, ts } = L, mat = L.maat, dik = mat * .0065;
         if (st.stand === 'draai' && !L.vorm) {
@@ -2494,12 +2504,18 @@ const O3 = (() => {
             const e = a + (b - a) * Math.max(.002, st.hoek / 360), T = ts.filter(t => t < e - 1e-9).concat(e);
             mantel(M(KL.buiten), L, T); deksel(M(KL.buiten2), L, a, -1); deksel(M(KL.snede, 1, 1), L, e);
         } else if (st.stand === 'schijf') {
-            const d = (b - a) / 60, t = Math.min(b - d, Math.max(a + d, st.t)), K = M(KL.snede, 1, .5);
-            if (L.vorm) { mantel(K, L, [t - d, t + d], t); [[t - d, -1], [t + d, 1]].forEach(([q, s]) => { const r = rand(L.vorm, L.ri(t), L.ro(t)); for (let i = 1; i < r.length - 1; i++) drie(K, [q, ...r[0]], [q, ...r[i]], [q, ...r[i + 1]], [s, 0, 0]); }); }
+            const { d, t, buiten, hoog } = schijf(L, st), K = M(KL.snede, 1, .5), gr = M(KL.dx, 1, 1);
+            if (L.vorm) {
+                const lo = L.ri(t), hi = L.ro(t), m = (lo + hi) / 2, F = M(KL.f, 1, 1), e = mat * .07;
+                [t - d * 1.2, t + d * 1.2].forEach(q => buis(F, [q, lo, 0], [q, hi, 0], dik * 1.1));
+                [t - d, t + d].forEach(q => buis(gr, [q, m, hoog], [q, m, hoog + e], dik * .8)); buis(gr, [t - d, m, hoog + e * .65], [t + d, m, hoog + e * .65], dik * .8);
+                mantel(K, L, [t - d, t + d], t); [[t - d, -1], [t + d, 1]].forEach(([q, s]) => { const r = rand(L.vorm, L.ri(t), L.ro(t)); for (let i = 1; i < r.length - 1; i++) drie(K, [q, ...r[0]], [q, ...r[i]], [q, ...r[i + 1]], [s, 0, 0]); }); }
             else {
                 doos(K, L, t - d, t + d, L.ri(t), L.ro(t), 96);
-                const q = t + d * 1.25; buis(M(KL.f, 1, 1), L.pt(q, 0, 0), L.pt(q, L.ro(t), 0), dik * 1.1);
-                if (Math.abs(L.ri(t)) > 1e-6) buis(M(KL.binnen.map(x => x * .7), 1, 1), L.pt(q, 0, -Math.PI / 2), L.pt(q, L.ri(t), -Math.PI / 2), dik * 1.1);
+                const F = M(KL.f, 1, 1), Gs = M(KL.g, 1, 1);
+                [t - d * 1.2, t + d * 1.2].forEach(q => { buis(F, L.pt(q, 0, 0), L.pt(q, L.ro(t), 0), dik * 1.1); if (Math.abs(L.ri(t)) > 1e-6) buis(Gs, L.pt(q, 0, -Math.PI / 2), L.pt(q, L.ri(t), -Math.PI / 2), dik * 1.1); });
+                // dikte dx (dy): twee streepjes aan de rand tegenover de kromme
+                const s = Math.sign(buiten) || 1; [t - d, t + d].forEach(q => buis(gr, L.pt(q, buiten, Math.PI), L.pt(q, buiten + s * mat * .07, Math.PI), dik * .8)); buis(gr, L.pt(t - d, buiten + s * mat * .045, Math.PI), L.pt(t + d, buiten + s * mat * .045, Math.PI), dik * .8);
             }
             const h = M([.42, .7, 1], .2); h.na = true;
             if (L.vorm) { mantel(h, L, ts); deksel(h, L, a); deksel(h, L, b); }
@@ -2520,6 +2536,9 @@ const O3 = (() => {
         const D = L.doos, x = M(KL.as, 1, 1), pijl = mat * .045;
         const asLijn = (m, p, q) => { const r = norm(min(q, p)); buis(m, p, q, dik * .8); kegel(m, q, q.map((y, j) => y + r[j] * pijl), pijl * .36); };
         asLijn(x, [D[0][0], 0, 0], [D[1][0], 0, 0]); asLijn(x, [0, D[0][1], 0], [0, D[1][1], 0]);
+        // streepjes op de as bij de grenzen (en bij x in de stand 'schijf')
+        const streep = (m, t, z = mat * .022) => buis(m, L.hor || L.vorm ? [t, -z, 0] : [-z, t, 0], L.hor || L.vorm ? [t, z, 0] : [z, t, 0], dik * .9);
+        [a, b].forEach(t => { if (Math.abs(t) > 1e-9) streep(x, t); });
         if (!L.vorm) {   // de as waarrond je wentelt: paars, gestreept als het geen coördinaatas is
             const w = M(KL.wentel, 1, 1), p = L.hor ? [D[0][0], L.c, 0] : [L.c, D[0][1], 0], q = L.hor ? [D[1][0], L.c, 0] : [L.c, D[1][1], 0], k = L.c ? 23 : 1;
             for (let i = 0; i < k; i += 2) buis(w, p.map((y, j) => y + (q[j] - y) * i / k), p.map((y, j) => y + (q[j] - y) * (i + 1) / k), dik * 1.25);
@@ -2563,7 +2582,7 @@ const O3 = (() => {
             uitv.innerHTML = st.stand === 'draai' ? (L.vorm ? '' : st.hoek + '°') : st.stand === 'schijf' ? kt(`${v} = ${gt(t)}`) : kt(`n = ${st.n}`);
             if (cfg.uit === false) { tekst.hidden = true; return; }
             tekst.innerHTML = wis(st.stand === 'draai' ? (L.vorm ? `De ${{ vierkant: 'doorsnede is een vierkant', driehoek: 'doorsnede is een gelijkzijdige driehoek', halvecirkel: 'doorsnede is een halve cirkel', cirkel: 'doorsnede is een cirkel' }[L.vorm]}, loodrecht op de $x$-as.` : `Het <b class="om3d-or">oranje gebied</b> wentelt om de <b class="om3d-pa">paarse as</b>.`)
-                : st.stand === 'schijf' ? (L.vorm ? `Zijde $z ${kort(L.ro(t) - L.ri(t))}$, dus $S(${v}) ${kort(inh(L, t))}$`.replace('Zijde $z', /cirkel/.test(L.vorm) ? 'Middellijn $d' : 'Zijde $z') : r < 1e-6 ? `De schijf heeft straal $r ${kort(R)}$ en oppervlakte $\\pi r^2 ${kort(Math.PI * R * R)}$.` : `Ring met buitenstraal $R ${kort(Math.max(R, r))}$ en binnenstraal $r ${kort(Math.min(R, r))}$: $\\pi R^2 - \\pi r^2 ${kort(inh(L, t))}$`)
+                : st.stand === 'schijf' ? (L.vorm ? `Zijde $z ${kort(L.ro(t) - L.ri(t))}$, dus $S(${v}) ${kort(inh(L, t))}$`.replace('Zijde $z', /cirkel/.test(L.vorm) ? 'Middellijn $d' : 'Zijde $z') : r < 1e-6 ? `De schijf heeft straal $${L.c || cfg.naamF === '' || L.ro(t) < 0 ? 'r' : L.hor ? `${cfg.naamF || 'f'}(${gt(t)})` : 'x'} ${kort(R)}$ en oppervlakte $\\pi r^2 ${kort(Math.PI * R * R)}$.` : `Ring met buitenstraal $R ${kort(Math.max(R, r))}$ en binnenstraal $r ${kort(Math.min(R, r))}$: $\\pi R^2 - \\pi r^2 ${kort(inh(L, t))}$`)
                     : `Som van $${st.n}$ ${L.vorm ? 'plakjes' : st.n === 1 ? 'cilinder' : 'cilinders'} ${kort(deelsom(L, st.n)).replace(/^(\\approx|=)/, '$$$1')}$. <span style="white-space:nowrap">Inhoud van het lichaam: $V ${kort(V)}$</span>`);
         };
         const teken = () => {
@@ -2582,13 +2601,26 @@ const O3 = (() => {
             x.drawImage(g.cv, 0, g.cv.height - Hh, W, Hh, 0, 0, W, Hh);
             // namen
             const P = p => { const q = min(p, L.midden), z = R.map(rij => rij[0] * q[0] + rij[1] * q[1] + rij[2] * q[2]), w = 1 - z[2] * d; return [W / 2 + z[0] * s / w, Hh / 2 - z[1] * s / w]; };
-            const T = (p, t, kl, dx = 0, dy = 0, gr0 = 15) => { const [X, Y] = P(p), gr = gr0 * Math.min(1.9, Math.max(1, Math.min(B, H) / 420)); x.font = `italic 700 ${gr * dpr}px "Times New Roman", serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 3.5 * dpr; x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,255,255,.9)'; const a = Math.min(W - 9 * dpr, Math.max(9 * dpr, X + dx * dpr)), b = Math.min(Hh - 9 * dpr, Math.max(9 * dpr, Y + dy * dpr)); x.strokeText(t, a, b); x.fillStyle = kl; x.fillText(t, a, b); };
+            const T = (p, t, kl, dx = 0, dy = 0, gr0 = 15) => { const [X, Y] = P(p), gr = gr0 * Math.min(1.9, Math.max(1, Math.min(B, H) / 420)); const font = r => { x.font = `${r ? '' : 'italic '}700 ${gr * dpr}px "Times New Roman", serif`; }; x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineWidth = 3.5 * dpr; x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,255,255,.9)'; const a = Math.min(W - 9 * dpr, Math.max(9 * dpr, X + dx * dpr)), b = Math.min(Hh - 9 * dpr, Math.max(9 * dpr, Y + dy * dpr)); // cijfers, haakjes, ln en de d van dx rechtop, letters schuin
+                const st_ = (t.match(/ln|d(?=[xy])|[0-9,|()+−=\s]+|./g) || []).map(z => { const r = /^(ln|d|[0-9,|()+−=\s]+)$/.test(z) && z !== 'd' || (z === 'd' && t.length > 1); font(r); return [z, r, x.measureText(z).width]; }), br = st_.reduce((q, z) => q + z[2], 0); let l = Math.max(3 * dpr, Math.min(W - 3 * dpr - br, a - br / 2));
+                const l0 = l; st_.forEach(([z, r, w]) => { font(r); x.strokeText(z, l, b); l += w; }); l = l0; x.fillStyle = kl; st_.forEach(([z, r, w]) => { font(r); x.fillText(z, l, b); l += w; }); };
             const D = L.doos, k = L.maat * .06, op = (t, h) => (L.hor || L.vorm ? [t, h(t) + (L.vorm ? 0 : L.c), 0] : [h(t) + L.c, t, 0]), q = L.b - (L.b - L.a) * .12;
             T([D[1][0] + k, 0, 0], 'x', '#334155', 6, 8); T([0, D[1][1] + k, 0], 'y', '#334155', 10, -2);
             if (cfg.naamF !== '') T(op(q, L.ro), cfg.naamF || 'f', '#1e3a8a', L.hor ? 0 : 13, L.hor ? -13 : 0, 17);
             if (L.heeftG && cfg.naamG !== '') T(op(q, L.ri), cfg.naamG || 'g', '#92400e', L.hor ? 0 : -11, L.hor ? 13 : 0, 17);
-            if (!cfg.mini) [[L.a, cfg.a, cfg.labA], [L.b, cfg.b, cfg.labB]].forEach(([t, txt, lab]) => { if (Math.abs(t) > 1e-9) T(L.hor || L.vorm ? [t, 0, 0] : [0, t, 0], lab ? lab : /^ln\(\d+\)$/.test(txt) ? txt.replace(/\((\d+)\)/, ' $1') : String(+t.toFixed(2)).replace('.', ',').replace('-', '−'), '#334155', L.hor ? 0 : -13, L.hor ? 13 : 0, 13); });
-            if (L.c) T(L.hor ? [D[0][0], L.c, 0] : [L.c, D[1][1], 0], `${L.hor ? 'y' : 'x'} = ${String(+L.c.toFixed(2)).replace('.', ',').replace('-', '−')}`, '#6d28d9', L.hor ? 4 : 0, L.hor ? 14 : -10, 14);
+            const S = st.stand === 'schijf' ? schijf(L, st) : null, g0 = cfg.mini ? 13 : 15;
+            if (S && L.vorm) {
+                const m = (S.r + S.R) / 2;
+                T([S.t, m, 0], /cirkel/.test(L.vorm) ? 'd' : 'z', '#1e3a8a', 11, 0, g0 + 1); T([S.t, m, S.hoog + L.maat * .07], 'dx', '#15803d', -11, 6, g0); T([S.t, 0, 0], 'x', '#c2410c', 0, 13, g0);
+            } else if (S) {
+                const s = Math.sign(S.buiten) || 1, hr = L.hor, m = Math.abs(S.r) > 1e-6 && S.r * S.R > 0 && Math.abs(S.r) < Math.abs(S.R) ? (S.r + S.R) / 2 : S.R * .55;
+                T(L.pt(S.t, m, 0), S.nR, '#1e3a8a', hr ? 9 + 4 * S.nR.length : 0, hr ? 0 : -13, g0 + 1);
+                if (Math.abs(S.r) > 1e-6) T(L.pt(S.t, S.r * .6, -Math.PI / 2), S.nr, '#92400e', hr ? -8 - 4 * S.nr.length : 0, hr ? 4 : 14, g0);
+                T(L.pt(S.t, S.buiten + s * L.maat * .07, Math.PI), 'd' + L.v, '#15803d', hr ? 0 : -14, hr ? 11 : 0, g0);
+                T(hr ? [S.t, 0, 0] : [0, S.t, 0], L.v, '#c2410c', hr ? 0 : -12, hr ? 13 : 2, g0);
+            }
+            if (!cfg.mini) [[L.a, cfg.a, cfg.labA], [L.b, cfg.b, cfg.labB]].forEach(([t, txt, lab]) => { if (Math.abs(t) > 1e-9 && !(S && Math.abs(S.t - t) < (L.b - L.a) * .13)) T(L.hor || L.vorm ? [t, 0, 0] : [0, t, 0], lab ? lab : /^ln\(\d+\)$/.test(txt) ? txt.replace(/\((\d+)\)/, ' $1') : String(+t.toFixed(2)).replace('.', ',').replace('-', '−'), '#334155', L.hor ? 0 : -13, L.hor ? 13 : 0, 13); });
+            if (L.c) T(L.hor ? [D[0][0], L.c, 0] : [L.c, D[1][1], 0], `${L.hor ? 'y' : 'x'} = ${String(+L.c.toFixed(2)).replace('.', ',').replace('-', '−')}`, '#6d28d9', L.hor ? -18 : 0, L.hor ? 8 : -10, 14);
         };
         let wacht = 0; const vraag = nieuw => { if (nieuw) M = null; if (!wacht) wacht = requestAnimationFrame(() => { wacht = 0; if (cv.isConnected) teken(); }); };
         const alles = () => { zetSchuif(); schrijf(); vraag(true); }, stop = () => { cancelAnimationFrame(speelt); speelt = 0; const b = el.querySelector('[data-s="speel"]'); if (b) b.textContent = '▶'; };
@@ -5720,9 +5752,9 @@ const ONTDEK5 = {
         teken: () => `<div class="trio">${[2, 4, 8].map(n => mini3(`${n} cilinders`, { ...OX, stand: 'cil', n }, `som $\\approx ${kom(O3.som(OX, n))}$`)).join('')}</div>`,
         uit: () => `Het echte lichaam heeft inhoud $8\\pi \\approx ${kom(8 * Math.PI)}$.`,
         vraag: { t: 'Welke inhoud heeft één dun cilindertje op plaats $x$?', opties: [{ t: '$\\pi\\left(f(x)\\right)^2 \\cdot \\Delta x$', j: true, uitleg: 'Juist: grondvlak maal hoogte. De straal is $f(x)$ en de hoogte is $\\Delta x$. Met steeds meer cilinders wordt de som een integraal.' }, { t: '$\\pi f(x) \\cdot \\Delta x$', uitleg: 'De oppervlakte van een cirkel is $\\pi r^2$. Welk deel ontbreekt?' }, { t: '$f(x) \\cdot \\Delta x$', uitleg: 'Dat is de oppervlakte van een rechthoek, niet de inhoud van een cilinder.' }] } },
-    tussen: { opdracht: 'Het gebied tussen $f(x) = \\frac12x + 2$ en $g(x) = 1$ op $[0, 3]$ wentelt om de $x$-as. Vergelijk het lichaam links met het lichaam rechts, en ook hun formules.', schuiven: [],
-        teken: () => { const v = { as: 'x', f: 'x/2 + 1', a: '0', b: '3' }; return `<div class="duo">${mini3('Gebied tussen $f$ en $g$', OT, `$\\displaystyle \\pi\\int_0^3 \\left(f^2 - g^2\\right)\\mathrm{d}x \\approx ${kom(O3.inhoud(OT))}$`)}${mini3('Gebied onder $f - g$', v, `$\\displaystyle \\pi\\int_0^3 (f - g)^2\\,\\mathrm{d}x \\approx ${kom(O3.inhoud(v))}$`)}</div>`; },
-        vraag: { t: 'Waarom hoort de formule links bij het gebied tussen $f$ en $g$?', opties: [{ t: 'Elke schijf is een ring: $\\pi f^2 - \\pi g^2$.', j: true, uitleg: 'Juist: grote cirkel min kleine cirkel. Neem dus eerst de kwadraten en trek dan pas af.' }, { t: 'Elke schijf is een cirkel met straal $f - g$.', uitleg: 'Dat is het rechtse lichaam: daar is geen gat. Kijk links naar de vorm van de doorsnede.' }, { t: 'De twee formules geven hetzelfde.', uitleg: 'Vergelijk de twee getallen: ze zijn verschillend.' }] } },
+    tussen: { opdracht: 'Het gebied tussen $f(x) = \\frac12x + 2$ en $g(x) = 1$ op $[0, 3]$ wentelt om de $x$-as. Schuif de schijf en bekijk haar vorm. Draai de figuur met je muis of vinger.', schuiven: [],
+        teken: () => d3({ ...OT, stand: 'schijf', t: 2, uit: false }),
+        vraag: { t: 'Welke oppervlakte heeft de schijf op plaats $x$?', opties: [{ t: '$\\pi\\left(f(x)\\right)^2 - \\pi\\left(g(x)\\right)^2$', j: true, uitleg: 'Juist: de schijf is een ring, dus grote cirkel min kleine cirkel. Neem eerst de kwadraten en trek dan pas af.' }, { t: '$\\pi\\left(f(x) - g(x)\\right)^2$', uitleg: 'Dat is een volle cirkel met straal $f(x) - g(x)$, maar deze schijf heeft een gat. Reken na voor $x = 2$: $\\pi \\cdot 3^2 - \\pi \\cdot 1^2 = 8\\pi$, terwijl $\\pi(3 - 1)^2 = 4\\pi$.' }, { t: '$\\pi\\left(f(x)\\right)^2$', uitleg: 'Dat is de grote cirkel. Wat moet je er nog afhalen?' }] } },
     y: { opdracht: 'Het gebied tussen $y = x^2$, de $y$-as en $y = 4$ wentelt één keer om de $x$-as en één keer om de $y$-as.', schuiven: [],
         teken: () => { const p = { as: 'x', f: '4', g: 'x^2', a: '0', b: '2', naamF: '', naamG: 'f' }, q = { as: 'y', f: 'sqrt(y)', a: '0', b: '4', naamF: 'f' }; return `<div class="duo">${mini3('Om de $x$-as', p, `$\\displaystyle \\pi\\int_0^2 \\left(4^2 - \\left(x^2\\right)^2\\right)\\mathrm{d}x \\approx ${kom(O3.inhoud(p))}$`)}${mini3('Om de $y$-as', q, `$\\displaystyle \\pi\\int_0^4 x^2\\,\\mathrm{d}y = \\pi\\int_0^4 y\\,\\mathrm{d}y \\approx ${kom(O3.inhoud(q))}$`)}</div>`; },
         vraag: { t: 'Bij het wentelen om de $y$-as: wat is de straal van een schijf op hoogte $y$?', opties: [{ t: 'De $x$-waarde op die hoogte: $x = \\sqrt{y}$.', j: true, uitleg: 'Juist: de straal is de afstand tot de $y$-as. Daarom staat er $x^2 = y$ in de integraal, met grenzen op de $y$-as.' }, { t: 'De functiewaarde $x^2$.', uitleg: 'Dat is de hoogte. De straal meet je loodrecht op de as.' }, { t: 'Altijd $2$.', uitleg: 'Bovenaan is de straal $2$, maar lager wordt het lichaam smaller.' }] } },
