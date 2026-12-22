@@ -2608,7 +2608,7 @@ regGen({ id: 'go_extrema', cat: 'gonio', niveau: 3, titel: 'Extrema en buigpunte
             D.keuze(L`In $x = \frac{3\pi}{2}$ is $f'(x) = 0$. Is dat een extremum?`, [{ t: "Ja, want $f'(x) = 0$.", uitleg: "$f'$ wisselt in $\\frac{3\\pi}{2}$ niet van teken: het is een buigpunt met horizontale raaklijn.", soort: 'extremum' }, { t: "Nee, $f'$ wisselt daar niet van teken: het is een buigpunt met horizontale raaklijn." }], 1)],
         hints: [L`$f'(x) = ${2 * k}\cos 2x - ${2 * k}\sin x$ en $\cos 2x = 1 - 2\sin^2 x$.`, L`$f'(x) = 0 \Leftrightarrow -2\sin^2 x - \sin x + 1 = 0 \Leftrightarrow \sin x = \frac12 \vee \sin x = -1$.`],
         stappen: [L`$f'(x) = ${2 * k}\cos 2x - ${2 * k}\sin x = ${2 * k}(1 - 2\sin^2 x - \sin x)$`, L`$\sin x = \frac12$: $x = \frac{\pi}{6}$, $x = \frac{5\pi}{6}$; $\sin x = -1$: $x = \frac{3\pi}{2}$`,
-            L`Tekentabel van $f'$: $+$ tot $\frac{\pi}{6}$, $-$ tot $\frac{5\pi}{6}$, $+$ tot $\frac{3\pi}{2}$ en $+$ daarna.`, L`$f\left(\frac{\pi}{6}\right) = [[${S.cf(k, y)}]]$ en $f\left(\frac{5\pi}{6}\right) = [[${'-' + S.cf(k, y)}]]$`, L`!max. $\left(\frac{\pi}{6}, [[${S.cf(k, y)}]]\right)$, min. $\left(\frac{5\pi}{6}, [[${'-' + S.cf(k, y)}]]\right)$, B.P. met H.R. in $\frac{3\pi}{2}$`],
+            L`Tekentabel van $f'$ op $[0, 2\pi]$: $+$ van $0$ tot $\frac{\pi}{6}$, $-$ van $\frac{\pi}{6}$ tot $\frac{5\pi}{6}$, $+$ van $\frac{5\pi}{6}$ tot $\frac{3\pi}{2}$ en $+$ van $\frac{3\pi}{2}$ tot $2\pi$.`, L`$f\left(\frac{\pi}{6}\right) = [[${S.cf(k, y)}]]$ en $f\left(\frac{5\pi}{6}\right) = [[${'-' + S.cf(k, y)}]]$`, L`!max. $\left(\frac{\pi}{6}, [[${S.cf(k, y)}]]\right)$, min. $\left(\frac{5\pi}{6}, [[${'-' + S.cf(k, y)}]]\right)$, B.P. met H.R. in $\frac{3\pi}{2}$`],
     };
 } });
 
