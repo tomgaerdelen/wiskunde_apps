@@ -346,6 +346,8 @@
     .verken-schuif { display: grid; grid-template-columns: minmax(96px, 150px) 1fr 48px; align-items: center; gap: 10px; margin: 8px 0; font-size: .95rem; font-weight: 600; color: #334155; }
     .verken-schuif input { width: 100%; min-width: 0; height: 28px; accent-color: #0f766e; }
     .verken-schuif output { text-align: right; font-variant-numeric: tabular-nums; }
+    .verken-schuif.op-slot { opacity: .45; } .verken-schuif.op-slot input { cursor: not-allowed; }
+    .verken-slot { margin: 4px 0 8px; font-size: .9rem; font-weight: 600; color: #92400e; } .verken-slot[hidden] { display: none; }
     .verken-uit { min-height: 5.2em; margin-top: 8px; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
     .duo > div { min-width: 0; } .duo svg { max-width: 100%; height: auto; }
     .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo-kop { font-weight: 700; margin-bottom: 2px; } .duo-uit { min-height: 3.4em; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
@@ -521,7 +523,7 @@ const INST = {
         ],
     },
     toetsPunten: { mix: [15, 30], een: [10, 20], naam: { 10: 'korte toets', 15: 'zoals een SO', 20: 'lange toets', 30: 'lange toets' } },
-    toetsUitleg: 'Je werkt zonder laptop en zonder rekenmachine. Vergeet je + c, dan verlies je een half punt.',
+    toetsUitleg: 'Je werkt zonder laptop en zonder GeoGebra. Vergeet je + c, dan verlies je een half punt.',
     leerpadTekst: 'Stap voor stap door de leerstof: kernidee, oefenen met en zonder tussenstappen.',
     typhulp: [
         ['breuk, macht', ['(x+1)/4', 'x^3', 'x^(2/3)'], '\\frac{x+1}{4},\\; x^3,\\; x^{\\frac23}'],
@@ -1152,7 +1154,7 @@ function leesPunten(str) {
     if (!g.length) throw new LeesFout('Schrijf elk punt tussen haakjes, bijvoorbeeld (1 ; 2), (3 ; -4).');
     return g.map(splitsCoord);
 }
-const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}\\,;\\; ${y}\\right)`;
+const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}${/\{,\}/.test(x + y) ? '\\,;\\;' : ','} ${y}\\right)`;          // (2, 5); enkel bij kommagetallen (2,5 ; 1)
 // ---------- rechten: y = mx + q, x = a, ax + by + c = 0 ----------
 const RTEST = [[0.37, -1.21], [2.3, 0.8], [-1.7, 2.9], [3.1, -2.2]];
 function leesRechte(str) {
@@ -1224,7 +1226,7 @@ function normaliseer(iv) {
     return out;
 }
 function verzTex(iv) {
-    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\mathbb{R}`;
+    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\text{IR}`;
     return iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex},\; ${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `);
 }
 function verzVergelijk(S1, S2) {
@@ -1485,7 +1487,8 @@ TYPES.keuze = {
     controleer(d, w) {
         if (w.k === undefined || w.k === '') throw new LeesFout('Kies een antwoord.');
         const k = +w.k;
-        if (k === d.juist) return OK(d.opties[k].uitleg ? 'Juist! ' + d.opties[k].uitleg : 'Juist!');
+        // na een juist antwoord: 'goed' (eigen tekst) of anders 'uitleg'. Is 'uitleg' een tip voor wie fout koos: goed: '' of INST.keuzeEnkelJuist (23/12/2026)
+        if (k === d.juist) { const g = (d.opties[k].goed ?? (INST.keuzeEnkelJuist ? '' : d.opties[k].uitleg || '').replace(/^Juist( gebruikt)?[.:]?\s*/, '').replace(/^[a-z]/, c => c.toUpperCase())); return OK(g ? 'Juist! ' + g : 'Juist!'); }
         const o = d.opties[k];
         return NOK(o && o.uitleg ? o.uitleg : (d.tip || 'Dit is niet de juiste keuze.'), { soort: (o && o.soort) || d.soort || 'inzicht' });
     },
@@ -2217,7 +2220,9 @@ function grafiek(o) {
     const naam = (o.eenheidX && o.eenheidX.tekst) || gTekst;
     const lijn = (a, b, c, d, k, w, extra = '') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${k}" stroke-width="${w}" ${extra}/>`;
     const reeks = (a, b, s) => { const r = []; for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9; k++) r.push(k * s); return r; };
-    let s = `<svg viewBox="0 0 ${B} ${H}" width="${B}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${H}" fill="#fff"/>`;
+    // ligt de x-as (bijna) onderaan, dan komt er plaats bij voor de getallen eronder: anders zijn ze half afgesneden (23/12/2026)
+    const HV = y0 <= 0 && y1 >= 0 && !o.zonderGetallen ? Math.max(H, Math.ceil(Y(0) + 20)) : H;
+    let s = `<svg viewBox="0 0 ${B} ${HV}" width="${B}" height="${HV}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${HV}" fill="#fff"/>`;
     // schema: algemene figuur zonder rooster en zonder getallen op de y-as
     if (!o.schema) reeks(x0, x1, sx).forEach(x => { s += lijn(X(x), Y(y0), X(x), Y(y1), '#e2e8f0', 1); });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { s += lijn(X(x0), Y(y), X(x1), Y(y), '#e2e8f0', 1); });
@@ -2534,9 +2539,9 @@ const somVraag = g => `Benader $\\displaystyle ${intT(g.a, g.b, g.f)}$ met een <
 const somDeel = {
     dx: g => D.getal('Bepaal de breedte van elk deelinterval.', String(g.d), { label: L`\Delta x =`, gewoon: true, punten: 0.5, soort: 'verdeling' }),
     tabel: g => D.tabel(`Vul de tabel in: de $x$-waarden die je gebruikt voor de ${g.naam}, van klein naar groot.`, g.xs.map(String), g.ys.map(y => y.txt()), { andereX: g.an.map(String), andereMsg: `Dit zijn de ${g.links ? 'rechter' : 'linker'}grenzen. De functie ${g.dalend ? 'daalt' : 'stijgt'}: voor een ${g.naam} neem je de ${g.kanten}.` }),
-    som: (g, punten = 1.5) => D.getal(`Bereken de ${g.naam}.`, g.w.txt(), { label: 'A \\approx', punten, soort: 'somfout', juistTex: `${somRij(g)} = ${g.w.tex()}`, fouten: [{ w: g.w2.txt(), msg: `Dit is de ${g.onder ? 'bovensom' : 'ondersom'}: je nam de ${g.links ? 'rechter' : 'linker'}grenzen.`, soort: 'linksrechts' }, ...(g.d !== 1 && !g.som.gelijk(g.w2) ? [{ w: g.som.txt(), msg: 'Je telde de hoogten op, maar vergat te vermenigvuldigen met $\\Delta x$.', soort: 'deltax' }] : [])] }),
+    som: (g, punten = 1.5) => D.getal(`Bereken de ${g.naam}.`, g.w.txt(), { label: `${g.onder ? 's' : 'S'}_{${g.n}} =`, punten, soort: 'somfout', juistTex: `${somRij(g)} = ${g.w.tex()}`, fouten: [{ w: g.w2.txt(), msg: `Dit is de ${g.onder ? 'bovensom' : 'ondersom'}: je nam de ${g.links ? 'rechter' : 'linker'}grenzen.`, soort: 'linksrechts' }, ...(g.d !== 1 && !g.som.gelijk(g.w2) ? [{ w: g.som.txt(), msg: 'Je telde de hoogten op, maar vergat te vermenigvuldigen met $\\Delta x$.', soort: 'deltax' }] : [])] }),
 };
-const somUitw = g => [`$\\Delta x = \\frac{b - a}{n} = \\frac{${g.b} - ${g.a}}{${g.n}} = ${g.d}$`, `$f$ ${g.dalend ? 'daalt' : 'stijgt'} op $[${g.a}, ${g.b}]$. Voor een ${g.naam} neem je de ${g.onder ? 'kleinste' : 'grootste'} functiewaarde: telkens de <b>${g.kant}</b>.`, '>' + tabelHtml(['x', 'f(x)'], g.xs.map(String), g.ys.map(y => y.tex())), '>' + g.figuur(), `$A \\approx ${somRij(g)}$`, `$= ${g.d} \\cdot ${g.som.tex()}$`, `$= ${g.w.tex()}$`];
+const somUitw = g => [`$\\Delta x = \\frac{b - a}{n} = \\frac{${g.b} - ${g.a}}{${g.n}} = ${g.d}$`, `$f$ ${g.dalend ? 'daalt' : 'stijgt'} op $[${g.a}, ${g.b}]$. Voor een ${g.naam} neem je de ${g.onder ? 'kleinste' : 'grootste'} functiewaarde: telkens de <b>${g.kant}</b>.`, '>' + tabelHtml(['x', 'f(x)'], g.xs.map(String), g.ys.map(y => y.tex())), '>' + g.figuur(), `$${g.onder ? 's' : 'S'}_{${g.n}} = ${somRij(g)}$`, `$= ${g.d} \\cdot ${g.som.tex()}$`, `$= ${g.w.tex()}$`];
 const somTips = g => [REG(`Bereken eerst hoe breed elke rechthoek is. Hier is $n = ${g.n}$.`, 'dx'), `Stijgt of daalt $f$ op $[${g.a}, ${g.b}]$? Voor een ${g.naam} heb je in elk deelinterval de ${g.onder ? 'kleinste' : 'grootste'} functiewaarde nodig.`, `Tel de ${g.n} functiewaarden op en vermenigvuldig met $\\Delta x$.`];
 
 regGen({ id: 'gs_onder', cat: 'geor', niveau: 2, maxGetal: 250, titel: 'Ondersom of bovensom van een stijgende functie', maak(r) {
@@ -3245,7 +3250,7 @@ regGen({ id: 'df_ben', cat: 'subst', niveau: 2, maxGetal: 20000, titel: 'Benader
     const s = r.int(0, 2), m = r.int(3, 9), h = r.pick([-.2, -.1, .1, .2, .3]), p = r.int(2, 5), c = s === 0 ? { f: 'sqrt(x)', x: m * m, dx: r.pick([-1, 1, 2]), y: String(m), d: '\\frac{1}{2\\sqrt{x}}', dv: 1 / (2 * m), dt: `\\frac{1}{${2 * m}}` } : s === 1 ? { f: 'x^3', x: p, dx: h, y: String(p ** 3), d: '3x^2', dv: 3 * p * p, dt: String(3 * p * p) } : { f: 'x^2', x: 10 * r.int(1, 3), dx: h, y: '', d: '2x', dv: 0, dt: '' };
     if (s === 2) { c.y = String(c.x ** 2); c.dv = 2 * c.x; c.dt = String(2 * c.x); }
     const N = +(c.x + c.dx).toFixed(4), Nt = komma(N), w = +c.y + c.dv * c.dx, vraag = s === 0 ? `\\sqrt{${Nt}}` : `${Nt}^${s === 1 ? 3 : 2}`, txt = s === 0 ? F(m).plus(F(c.dx, 2 * m)) : null;
-    return { opgave: `Benader $${vraag}$ met een differentiaal, zonder rekentoestel.`, fs: [], delen: [D.benader('Kies zelf een functie $f$, een getal $x$ waarvoor $f(x)$ eenvoudig is, en $\\mathrm{d}x$.', { f: c.f, x: String(c.x), dx: String(c.dx), N: String(N) }), D.getal('Bereken de benadering $f(x) + \\mathrm{d}f$.', txt ? txt.txt() : String(+w.toFixed(6)), { label: `${vraag} \\approx`, soort: 'diffben', fouten: [{ w: c.y, msg: 'Dit is enkel $f(x)$. Tel er $\\mathrm{d}f = f\'(x)\\,\\mathrm{d}x$ nog bij.', soort: 'diffben' }] })],
+    return { opgave: `Benader $${vraag}$ met een differentiaal, zonder GeoGebra.`, fs: [], delen: [D.benader('Kies zelf een functie $f$, een getal $x$ waarvoor $f(x)$ eenvoudig is, en $\\mathrm{d}x$.', { f: c.f, x: String(c.x), dx: String(c.dx), N: String(N) }), D.getal('Bereken de benadering $f(x) + \\mathrm{d}f$.', txt ? txt.txt() : String(+w.toFixed(6)), { label: `${vraag} \\approx`, soort: 'diffben', fouten: [{ w: c.y, msg: 'Dit is enkel $f(x)$. Tel er $\\mathrm{d}f = f\'(x)\\,\\mathrm{d}x$ nog bij.', soort: 'diffben' }] })],
         hints: ['Zoek een getal dichtbij waarvoor je de functiewaarde kent.', "$\\mathrm{d}f = f'(x)\\,\\mathrm{d}x$", '$f(x + \\mathrm{d}x) \\approx f(x) + \\mathrm{d}f$'], stappen: [`Neem $f(x) = ${tx(c.f)}$, $x = ${c.x}$ en $\\mathrm{d}x = ${komma(c.dx)}$.`, `$f(${c.x}) = ${c.y}$`, `$\\mathrm{d}f = ${c.d}\\,\\mathrm{d}x$`, `$= ${c.dt} \\cdot ${c.dx < 0 ? `(${komma(c.dx)})` : komma(c.dx)}$`, `$${vraag} \\approx f(${c.x}) + \\mathrm{d}f$`, `$= ${txt ? txt.tex() : komma(w)}$`] };
 } });
 // ---------- substitutie ----------
@@ -3398,7 +3403,7 @@ const remVraag = g => `${g.wie}. De snelheid is dan $v(t) = ${tx(g.f)}$ ($t$ in 
 regGen({ id: 'tp_uit', cat: 'toep', niveau: 2, maxGetal: 160, titel: 'Uitglijden tot stilstand', maak(r) { const g = remOpg(r); return { opgave: remVraag(g), ints: remInts(g), delen: remDelen(g), hints: remTips, stappen: remUit(g) }; } });
 regGen({ id: 'tp_tijd', cat: 'toep', niveau: 3, maxGetal: 260, titel: 'Hoelang duurt het?', maak(r) {
     const [wie, wat] = r.pick(WIE.slice(0, 5)), a = r.pick([1, 2]), b = r.int(2, 6), T = r.int(3, 8), W = F(a * T * T, 2).plus(b * T), f = P.t(fr([a, b]), 't'), d = b * b + 2 * a * W.v, n = F(-b - Math.sqrt(d), a); if (W.d > 1) return GEN.find(g => g.id === 'tp_tijd').maak(r);
-    return { opgave: `${wie} versnelt vanaf $t = 0$ met snelheid $v(t) = ${tx(f)}$ ($t$ in s, $v$ in m/s). Na hoeveel seconden is er $${W.tex()}$ meter afgelegd?`, ints: [{ f: P.t(fr([a, b])), a: 0, b: T, w: W.txt(), ber: true }], delen: [D.getal('Bepaal het tijdstip.', String(T), { label: 'k =', gewoon: true, punten: 2, soort: 'voorwaarde', fouten: [{ w: n.txt(), msg: 'De tijd is positief: neem de andere oplossing.', soort: 'voorwaarde' }] })],
+    return { opgave: `${wie} versnelt vanaf $t = 0$ met snelheid $v(t) = ${tx(f)}$ ($t$ in s, $v$ in m/s). Na hoeveel seconden is er $${W.tex()}$ meter afgelegd?`, ints: [{ f: P.t(fr([a, b])), a: 0, b: T, w: W.txt(), ber: true }], delen: [D.getal('Bepaal dat tijdstip $k$.', String(T), { label: 'k =', gewoon: true, punten: 2, soort: 'voorwaarde', fouten: [{ w: n.txt(), msg: 'De tijd is positief: neem de andere oplossing.', soort: 'voorwaarde' }] })],
         hints: [`Noem het tijdstip $k$. De afgelegde weg is $\\int_0^k v(t)\\,\\mathrm{d}t$.`, `Stel de integraal gelijk aan $${W.tex()}$.`, 'Je krijgt een tweedegraadsvergelijking. Hou enkel de positieve oplossing.'], stappen: [`$${intTex(0, 'k', tx(f), 't')} = ${W.tex()}$`, `$\\Leftrightarrow \\left[${tx(P.t(P.prim(fr([a, b])), 't'))}\\right]_0^k = ${W.tex()}$`, `$\\Leftrightarrow ${tx(P.t(P.prim(fr([a, b])), 'x')).replace(/x/g, 'k')} - ${W.tex()} = 0$`, `$\\Leftrightarrow k = ${T}$ of $k = ${n.tex()}$`, `!$k = ${T}$: na $${T}$ seconden, want de tijd is positief.`] };
 } });
 // ---------- arbeid ----------
@@ -3967,7 +3972,7 @@ const LP = [
 // ===================== THEORIE EN LEERPAD ETAPPE 2 EN 3 (SO 2 en SO 3) =====================
 const GONTAB = L`<table class="th-tabel"><tr><th>$x$</th><th>$0$</th><th>$\frac{\pi}{6}$</th><th>$\frac{\pi}{4}$</th><th>$\frac{\pi}{3}$</th><th>$\frac{\pi}{2}$</th></tr><tr><td>$\sin x$</td><td>$0$</td><td>$\frac12$</td><td>$\frac{\sqrt2}{2}$</td><td>$\frac{\sqrt3}{2}$</td><td>$1$</td></tr><tr><td>$\cos x$</td><td>$1$</td><td>$\frac{\sqrt3}{2}$</td><td>$\frac{\sqrt2}{2}$</td><td>$\frac12$</td><td>$0$</td></tr><tr><td>$\tan x$</td><td>$0$</td><td>$\frac{\sqrt3}{3}$</td><td>$1$</td><td>$\sqrt3$</td><td>/</td></tr></table>`;
 const wareFig = b => { const f = 'x^2 - 4x + 3', o = { x: [-.6, 4.8], y: [-1.7, 3.8], hoog: 215, breed: 300 }, I = P.bep([F(1), F(-4), F(3)], 0, b), I1 = F(4, 3), I2 = I.min(I1).abs(), A = I1.plus(I2); return [f, o, I, A, b]; };
-const duoWare = b => { const [f, o, I, A] = wareFig(b); return duo(['Georiënteerde oppervlakte', grafiek({ ...o, krommen: [{ f, a: -.1, b: 4.1 }], vlak: [{ f, a: 0, b }], tekst: [{ op: [.35, .6], t: '+', kleur: '#1d4ed8' }, ...(b > 1.5 ? [{ op: [Math.min(2, (1 + b) / 2), -.4], t: '−', kleur: '#b45309' }] : [])], titel: 'integraal' }), wis(`$\\int_0^{${b}} f(x)\\,\\mathrm{d}x = ${I.tex()}$`), KLEUR.onder],
+const duoWare = b => { const [f, o, I, A] = wareFig(b); return duo(['Georiënteerde oppervlakte', grafiek({ ...o, krommen: [{ f, a: -.1, b: 4.1 }], vlak: [{ f, a: 0, b }], tekst: [{ op: [.35, .6], t: '+', kleur: '#1d4ed8' }, ...(b > 1.5 ? [{ op: [(q => (Math.abs(q - Math.round(q)) < .2 ? q + .4 : q))(Math.min(2, (1 + b) / 2)), -.4], t: '−', kleur: '#b45309' }] : [])], titel: 'integraal' }), wis(`$\\int_0^{${b}} f(x)\\,\\mathrm{d}x = ${I.tex()}$`), KLEUR.onder],
     ['Ware oppervlakte', grafiek({ ...o, krommen: [{ f, a: -.1, b: 4.1 }], vlak: [{ f, a: 0, b, kleur: KLEUR.extra }], tekst: [{ op: [.35, .6], t: '+', kleur: '#0f766e' }, ...(b > 1.5 ? [{ op: [Math.min(2, (1 + b) / 2), -.4], t: '+', kleur: '#0f766e' }] : [])], titel: 'ware oppervlakte' }), wis(`$A = ${A.tex()}$`), KLEUR.extra]); };
 const tusSchema = () => FIG(grafiek({ x: [-.7, 5.4], y: [-.8, 4.6], hoog: 230, schema: true, eenheidX: { stap: 1, tekst: q => ({ 1: 'a', 4: 'b' })[q] || '' }, krommen: [{ f: '-x^2/2 + 5x/2 + 1', a: .3, b: 4.7, naam: 'f', naamX: 1.7 }, { f: 'x^2/4 - 5x/4 + 4', a: .3, b: 4.8, kleur: KLEUR.extra, naam: 'g', naamX: 4.75 }], tussen: [{ f: '-x^2/2 + 5x/2 + 1', g: 'x^2/4 - 5x/4 + 4', a: 1, b: 4, kleur: KLEUR.boven }], lijnen: [{ van: [1, 0], naar: [1, 3] }, { van: [4, 0], naar: [4, 3] }], titel: 'gebied tussen f en g van a tot b' }));
 Object.assign(ONTDEK, {
@@ -4712,33 +4717,46 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 //         teken(w, gok): gok = gekozen optie of null (dan kan de figuur pas na de keuze méér tonen),
 //         vraag?: { t, opties:[{t, j?, uitleg}] } }
 // Bij 'voorspel' verschijnt uit(w) pas nadat de leerling gekozen heeft. Nergens punten.
+// Een schuif die vóór de voorspelling niets aan de figuur kan veranderen, staat dan op slot ("Kies eerst een antwoord"); na de keuze blijft
+// alles zichtbaar terwijl je schuift, met een knop om een nieuwe stand te voorspellen (Tom, 23/12/2026: sliders die niets doen).
 function verkennen(el, cfg) {
     const w = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), p = cfg.voorspel;
-    let gok = null;
+    let gok = null, bewogen = false;
+    const standen = s => { const uit = []; for (let v = s.min; v <= s.max + 1e-9; v += s.stap) uit.push(+v.toFixed(6)); return uit; };
+    const slot = p ? stilleSchuiven(cfg, standen) : [], vrij = slot.length > 0 && !p.behoud;
     const toon = (s, v) => s.toon ? s.toon(v) : gTekst(v);
     el.innerHTML = `<div class="verken-opdracht">${wis(cfg.opdracht)}</div><div class="figuur" data-v="fig"></div>
         ${cfg.schuiven.map(s => `<label class="verken-schuif"><span>${wis(s.label)}</span><input type="range" data-v="${s.id}" min="${s.min}" max="${s.max}" step="${s.stap}" value="${s.waarde}"><output data-vu="${s.id}">${toon(s, s.waarde)}</output></label>`).join('')}
+        ${slot.length ? '<div class="verken-slot" data-v="slot">🔒 Kies eerst een antwoord hieronder. Daarna kan je schuiven.</div>' : ''}
         ${cfg.uit ? '<div class="verken-uit" data-v="uit" aria-live="polite"></div>' : ''}
         ${cfg.vraag ? `<div class="verken-vraag"><b>${wis(cfg.vraag.t)}</b><div class="opties">${cfg.vraag.opties.map((o, i) => `<button type="button" class="optie" data-vk="${i}"><span>${wis(o.t)}</span></button>`).join('')}</div><div data-v="antw"></div></div>` : ''}`;
     const fig = el.querySelector('[data-v="fig"]'), uit = el.querySelector('[data-v="uit"]');
     const teken = () => {
         fig.innerHTML = cfg.teken(w, gok);
+        if (slot.length) {
+            slot.forEach(id => { const i = el.querySelector(`input[data-v="${id}"]`); i.disabled = gok === null; i.closest('.verken-schuif').classList.toggle('op-slot', gok === null); });
+            el.querySelector('[data-v="slot"]').hidden = gok !== null;
+        }
         if (!cfg.uit) return;
         if (!p) { uit.innerHTML = wis(cfg.uit(w), true); return; }
         const j = p.juist(w);
         uit.innerHTML = gok === null
             ? `<b>${wis(p.vraag)}</b><div class="opties janee" style="margin-top:8px">${p.opties.map((t, i) => `<button type="button" class="optie" data-gok="${i}"><span>${wis(t)}</span></button>`).join('')}</div>`
-            : `<div class="feedback ${gok === j ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j ? '✔' : '🔍'}</span><div>${gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}`;
+            : `<div class="feedback ${gok === j && !bewogen ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j && !bewogen ? '✔' : '🔍'}</span><div>${bewogen ? `Nu is het <b>${wis(p.opties[j])}</b>.` : gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}${vrij ? '<div class="knop-rij" style="margin-top:8px"><button type="button" class="knop knop-licht knop-klein" data-opnieuw>Nieuwe voorspelling</button></div>' : ''}`;
     };
     el.oninput = e => {
         const s = cfg.schuiven.find(q => q.id === e.target.dataset.v); if (!s) return;
         w[s.id] = +e.target.value; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]);
-        if (!(p && p.behoud)) gok = null;
+        if (p && !p.behoud) { if (vrij && gok !== null) bewogen = true; else gok = null; }
         teken();
     };
     el.onclick = e => {
         const g = e.target.closest('[data-gok]'), k = e.target.closest('[data-vk]');
-        if (g) { gok = +g.dataset.gok; teken(); }
+        if (g) { gok = +g.dataset.gok; bewogen = false; teken(); }
+        if (e.target.closest('[data-opnieuw]')) {   // nieuwe stand kiezen en die eerst laten voorspellen
+            cfg.schuiven.filter(s => slot.includes(s.id)).forEach(s => { const m = standen(s).filter(v => v !== w[s.id]); w[s.id] = m[Math.floor(Math.random() * m.length)]; el.querySelector(`input[data-v="${s.id}"]`).value = w[s.id]; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]); });
+            gok = null; bewogen = false; teken();
+        }
         if (k) {
             const o = cfg.vraag.opties[+k.dataset.vk];
             el.querySelectorAll('[data-vk]').forEach(b => b.classList.toggle('gekozen', b === k));
@@ -4746,6 +4764,11 @@ function verkennen(el, cfg) {
         }
     };
     teken();
+}
+// schuiven die vóór de voorspelling niets aan de figuur veranderen
+function stilleSchuiven(cfg, standen) {
+    const b = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), f0 = cfg.teken(b, null);
+    return cfg.schuiven.filter(s => standen(s).every(v => cfg.teken({ ...b, [s.id]: v }, null) === f0)).map(s => s.id);
 }
 // zelftest: elke stand van elke schuif moet een geldige tekening en geldige LaTeX geven
 function verkenControle(x, fouten) {
@@ -4757,6 +4780,14 @@ function verkenControle(x, fouten) {
             if (/NaN|Infinity|undefined/.test(c.teken(w, null) + (c.voorspel ? c.teken(w, 0) : '') + (c.uit ? c.uit(w) : ''))) fouten.push(['leerpad', x.id, `werkvorm ${s.id} = ${v}`, 'NaN of undefined']);
             if (c.uit) wis(c.uit(w));
             if (c.voorspel) { const j = c.voorspel.juist(w); if (!c.voorspel.opties[j]) fouten.push(['leerpad', x.id, 'voorspelling', j]); wis(c.voorspel.waarom(w)); }
+        }
+        for (const s of c.schuiven) {   // een schuif moet zichtbaar iets doen: elke stap verandert de figuur of de tekst eronder
+            let vorig = null;
+            for (let v = s.min; v <= s.max + 1e-9; v += s.stap) {
+                const w = { ...basis, [s.id]: +v.toFixed(6) }, nu = c.teken(w, c.voorspel ? 0 : null) + (c.uit ? c.uit(w) : '');
+                if (nu === vorig) { fouten.push(['leerpad', x.id, `schuif ${s.id} = ${v}`, 'schuiven verandert niets']); break; }
+                vorig = nu;
+            }
         }
         if (c.vraag) { wis(c.vraag.t); c.vraag.opties.forEach(o => { wis(o.t); wis(o.uitleg); }); if (c.vraag.opties.filter(o => o.j).length !== 1) fouten.push(['leerpad', x.id, 'werkvorm', 'niet precies één juist antwoord']); }
     } catch (e) { fouten.push(['leerpad', x.id, 'werkvorm', e.message]); }
