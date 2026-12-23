@@ -346,6 +346,8 @@
     .verken-schuif { display: grid; grid-template-columns: minmax(96px, 150px) 1fr 48px; align-items: center; gap: 10px; margin: 8px 0; font-size: .95rem; font-weight: 600; color: #334155; }
     .verken-schuif input { width: 100%; min-width: 0; height: 28px; accent-color: #0f766e; }
     .verken-schuif output { text-align: right; font-variant-numeric: tabular-nums; }
+    .verken-schuif.op-slot { opacity: .45; } .verken-schuif.op-slot input { cursor: not-allowed; }
+    .verken-slot { margin: 4px 0 8px; font-size: .9rem; font-weight: 600; color: #92400e; } .verken-slot[hidden] { display: none; }
     .verken-uit { min-height: 5.2em; margin-top: 8px; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
     .duo > div { min-width: 0; } .duo svg { max-width: 100%; height: auto; }
     .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo-kop { font-weight: 700; margin-bottom: 2px; } .duo-uit { min-height: 3.4em; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
@@ -446,6 +448,7 @@ const INST = {
     titel: '5duHT goniometrische functies',
     appId: '5duHT_gonio',                       // nooit meer wijzigen: het dashboard hangt eraan
     ondertitel: 'Leerpad, theorie, oefenen en toetsen',
+    keuzeEnkelJuist: true,                      // de uitleg bij een keuze is hier een tip voor wie fout koos: na een juist antwoord enkel „Juist!”
     opslag: 'du5go',                            // voorvoegsel in localStorage: nooit meer wijzigen
     mix: { 1: 0.45, 2: 0.42, 3: 0.13 },
     onderdelen: [
@@ -1038,7 +1041,7 @@ function leesPunten(str) {
     if (!g.length) throw new LeesFout('Schrijf elk punt tussen haakjes, bijvoorbeeld (1 ; 2), (3 ; -4).');
     return g.map(splitsCoord);
 }
-const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}\\,;\\; ${y}\\right)`;
+const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}${/\{,\}/.test(x + y) ? '\\,;\\;' : ','} ${y}\\right)`;          // (2, 5); enkel bij kommagetallen (2,5 ; 1)
 // ---------- rechten: y = mx + q, x = a, ax + by + c = 0 ----------
 const RTEST = [[0.37, -1.21], [2.3, 0.8], [-1.7, 2.9], [3.1, -2.2]];
 function leesRechte(str) {
@@ -1110,7 +1113,7 @@ function normaliseer(iv) {
     return out;
 }
 function verzTex(iv) {
-    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\mathbb{R}`;
+    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\text{IR}`;
     return iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex},\; ${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `);
 }
 function verzVergelijk(S1, S2) {
@@ -1371,7 +1374,8 @@ TYPES.keuze = {
     controleer(d, w) {
         if (w.k === undefined || w.k === '') throw new LeesFout('Kies een antwoord.');
         const k = +w.k;
-        if (k === d.juist) return OK(d.opties[k].uitleg ? 'Juist! ' + d.opties[k].uitleg : 'Juist!');
+        // na een juist antwoord: 'goed' (eigen tekst) of anders 'uitleg'. Is 'uitleg' een tip voor wie fout koos: goed: '' of INST.keuzeEnkelJuist (23/12/2026)
+        if (k === d.juist) { const g = (d.opties[k].goed ?? (INST.keuzeEnkelJuist ? '' : d.opties[k].uitleg || '').replace(/^Juist( gebruikt)?[.:]?\s*/, '').replace(/^[a-z]/, c => c.toUpperCase())); return OK(g ? 'Juist! ' + g : 'Juist!'); }
         const o = d.opties[k];
         return NOK(o && o.uitleg ? o.uitleg : (d.tip || 'Dit is niet de juiste keuze.'), { soort: (o && o.soort) || d.soort || 'inzicht' });
     },
@@ -2103,7 +2107,9 @@ function grafiek(o) {
     const naam = (o.eenheidX && o.eenheidX.tekst) || gTekst;
     const lijn = (a, b, c, d, k, w, extra = '') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${k}" stroke-width="${w}" ${extra}/>`;
     const reeks = (a, b, s) => { const r = []; for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9; k++) r.push(k * s); return r; };
-    let s = `<svg viewBox="0 0 ${B} ${H}" width="${B}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${H}" fill="#fff"/>`;
+    // ligt de x-as (bijna) onderaan, dan komt er plaats bij voor de getallen eronder: anders zijn ze half afgesneden (23/12/2026)
+    const HV = y0 <= 0 && y1 >= 0 && !o.zonderGetallen ? Math.max(H, Math.ceil(Y(0) + 20)) : H;
+    let s = `<svg viewBox="0 0 ${B} ${HV}" width="${B}" height="${HV}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${HV}" fill="#fff"/>`;
     // schema: algemene figuur zonder rooster en zonder getallen op de y-as
     if (!o.schema) reeks(x0, x1, sx).forEach(x => { s += lijn(X(x), Y(y0), X(x), Y(y1), '#e2e8f0', 1); });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { s += lijn(X(x0), Y(y), X(x1), Y(y), '#e2e8f0', 1); });
@@ -2283,7 +2289,8 @@ const GETALX = {
 };
 D.rond = (vraag, juist, opt = {}) => {
     const d = { type: 'rond', vraag, juist, dec: 2, punten: 1, gg: 'rekenwerk', gewoon: true, ...opt };
-    d.juistTex = (d.label ? d.label + ' ' : '') + (d.bereken ? d.bereken + (Math.abs(juist - +juist.toFixed(d.dec)) < 1e-9 ? ' = ' : L` \approx `) : '') + kommaTex(juist, d.dec) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
+    const heel = Math.abs(juist - Math.round(juist)) < 1e-9;          // 36 in plaats van 36,00
+    d.juistTex = (d.label ? (heel ? d.label.replace(/\\approx\s*$/, '=') : d.label) + ' ' : '') + (d.bereken ? d.bereken + (Math.abs(juist - +juist.toFixed(d.dec)) < 1e-9 ? ' = ' : L` \approx `) : '') + (heel ? kommaTex(Math.round(juist)) : kommaTex(juist, d.dec)) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
     // een fout die toevallig (bijna) hetzelfde getal geeft, telt niet mee
     d.fouten = (opt.fouten || []).map(f => ({ ...f, v: f.w })).filter(f => Number.isFinite(f.v) && Math.abs(f.v - juist) > 12 * Math.pow(10, -Math.max(1, d.dec)) && Math.abs(f.v + juist) > .2 * Math.min(1, Math.abs(juist)));
     return d;
@@ -2958,7 +2965,7 @@ paar('sv_lees', 'lp_vgl', 'sinv', 2, 'Grafisch oplossen in een interval', (r, lp
         B: [D.keuzeR(r, 'Welke rechte teken je?', { t: `$y = ${nl(k)}$`, uitleg: '' }, [{ t: `$x = ${nl(k)}$`, uitleg: 'De uitkomst van $f(x)$ is een $y$-waarde: teken een horizontale rechte.', soort: 'sinvgl' }, { t: `$y = ${nl(-k)}$`, uitleg: 'Kijk naar het rechterlid van de vergelijking.', soort: 'teken' }], { punten: .5 }), D.keuze(`Hoeveel snijpunten zijn er in $[0, ${p}]$?`, ['geen', 'één', 'twee', 'drie'].map(t => ({ t, uitleg: `Leg een lat op hoogte $${nl(k)}$ en tel de snijpunten.`, soort: 'sinvgl' })), s.length, { janee: true, punten: .5 }), lijst], Z: [lijst],
         hints: [`Teken de horizontale rechte $y = ${nl(k)}$.`, 'De oplossingen zijn de $x$-waarden van de snijpunten.'], hintsB: [['$f(x)$ is een $y$-waarde.'], [`Kijk enkel tussen $x = 0$ en $x = ${p}$.`], ['Ga van elk snijpunt verticaal naar de $x$-as.']],
         uitlegB: [[`$f(x) = ${nl(k)}$: de rechte $y = ${nl(k)}$`], [s.length > 1 ? 'De rechte snijdt de golf twee keer.' : `De rechte raakt de golf in een ${k > 0 ? 'top' : 'dal'}: één oplossing.`], [`$${xL(s)}$`]],
-        stappen: [`Teken de rechte $y = ${nl(k)}$`, '>' + vglFig(a, b, c, p, { lijnen: [{ van: [-1, k], naar: [p + 2, k], kleur: KLEUR.onder }], punten: s.map(x => [x, k, { kleur: KLEUR.onder }]) }), `!$${xL(s)}$`] };
+        stappen: [`Teken de rechte $y = ${nl(k)}$`, '>' + vglFig(a, b, c, p, { lijnen: [{ van: [-1, k], naar: [p + 2, k], kleur: KLEUR.onder }], punten: s.map(x => [x, k, { kleur: KLEUR.onder }]) }), `$${xL(s)}$`, `!$V = \\{${s.map(x => nl(x)).join(s.some(x => !Number.isInteger(x)) ? '\\,;\\, ' : ', ')}\\}$`] };
 });
 paar('sv_alle', 'lp_alle', 'sinv', 2, 'Alle oplossingen', r => {
     const [a, b, c, k, s0, p] = r.pick(VGLS), s = inIv(s0, p), f = sinT(a, b, c), n = r.pick([1, 2]), i = r.int(0, s.length - 1), v = s[i] + n * p, al = q => `$${s.map(x => kPer(x, q)).join(L`\ \text{ of }\ `)}$`;
@@ -3740,33 +3747,46 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 //         teken(w, gok): gok = gekozen optie of null (dan kan de figuur pas na de keuze méér tonen),
 //         vraag?: { t, opties:[{t, j?, uitleg}] } }
 // Bij 'voorspel' verschijnt uit(w) pas nadat de leerling gekozen heeft. Nergens punten.
+// Een schuif die vóór de voorspelling niets aan de figuur kan veranderen, staat dan op slot ("Kies eerst een antwoord"); na de keuze blijft
+// alles zichtbaar terwijl je schuift, met een knop om een nieuwe stand te voorspellen (Tom, 23/12/2026: sliders die niets doen).
 function verkennen(el, cfg) {
     const w = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), p = cfg.voorspel;
-    let gok = null;
+    let gok = null, bewogen = false;
+    const standen = s => { const uit = []; for (let v = s.min; v <= s.max + 1e-9; v += s.stap) uit.push(+v.toFixed(6)); return uit; };
+    const slot = p ? stilleSchuiven(cfg, standen) : [], vrij = slot.length > 0 && !p.behoud;
     const toon = (s, v) => s.toon ? s.toon(v) : gTekst(v);
     el.innerHTML = `<div class="verken-opdracht">${wis(cfg.opdracht)}</div><div class="figuur" data-v="fig"></div>
         ${cfg.schuiven.map(s => `<label class="verken-schuif"><span>${wis(s.label)}</span><input type="range" data-v="${s.id}" min="${s.min}" max="${s.max}" step="${s.stap}" value="${s.waarde}"><output data-vu="${s.id}">${toon(s, s.waarde)}</output></label>`).join('')}
+        ${slot.length ? '<div class="verken-slot" data-v="slot">🔒 Kies eerst een antwoord hieronder. Daarna kan je schuiven.</div>' : ''}
         ${cfg.uit ? '<div class="verken-uit" data-v="uit" aria-live="polite"></div>' : ''}
         ${cfg.vraag ? `<div class="verken-vraag"><b>${wis(cfg.vraag.t)}</b><div class="opties">${cfg.vraag.opties.map((o, i) => `<button type="button" class="optie" data-vk="${i}"><span>${wis(o.t)}</span></button>`).join('')}</div><div data-v="antw"></div></div>` : ''}`;
     const fig = el.querySelector('[data-v="fig"]'), uit = el.querySelector('[data-v="uit"]');
     const teken = () => {
         fig.innerHTML = cfg.teken(w, gok);
+        if (slot.length) {
+            slot.forEach(id => { const i = el.querySelector(`input[data-v="${id}"]`); i.disabled = gok === null; i.closest('.verken-schuif').classList.toggle('op-slot', gok === null); });
+            el.querySelector('[data-v="slot"]').hidden = gok !== null;
+        }
         if (!cfg.uit) return;
         if (!p) { uit.innerHTML = wis(cfg.uit(w), true); return; }
         const j = p.juist(w);
         uit.innerHTML = gok === null
             ? `<b>${wis(p.vraag)}</b><div class="opties janee" style="margin-top:8px">${p.opties.map((t, i) => `<button type="button" class="optie" data-gok="${i}"><span>${wis(t)}</span></button>`).join('')}</div>`
-            : `<div class="feedback ${gok === j ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j ? '✔' : '🔍'}</span><div>${gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}`;
+            : `<div class="feedback ${gok === j && !bewogen ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j && !bewogen ? '✔' : '🔍'}</span><div>${bewogen ? `Nu is het <b>${wis(p.opties[j])}</b>.` : gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}${vrij ? '<div class="knop-rij" style="margin-top:8px"><button type="button" class="knop knop-licht knop-klein" data-opnieuw>Nieuwe voorspelling</button></div>' : ''}`;
     };
     el.oninput = e => {
         const s = cfg.schuiven.find(q => q.id === e.target.dataset.v); if (!s) return;
         w[s.id] = +e.target.value; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]);
-        if (!(p && p.behoud)) gok = null;
+        if (p && !p.behoud) { if (vrij && gok !== null) bewogen = true; else gok = null; }
         teken();
     };
     el.onclick = e => {
         const g = e.target.closest('[data-gok]'), k = e.target.closest('[data-vk]');
-        if (g) { gok = +g.dataset.gok; teken(); }
+        if (g) { gok = +g.dataset.gok; bewogen = false; teken(); }
+        if (e.target.closest('[data-opnieuw]')) {   // nieuwe stand kiezen en die eerst laten voorspellen
+            cfg.schuiven.filter(s => slot.includes(s.id)).forEach(s => { const m = standen(s).filter(v => v !== w[s.id]); w[s.id] = m[Math.floor(Math.random() * m.length)]; el.querySelector(`input[data-v="${s.id}"]`).value = w[s.id]; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]); });
+            gok = null; bewogen = false; teken();
+        }
         if (k) {
             const o = cfg.vraag.opties[+k.dataset.vk];
             el.querySelectorAll('[data-vk]').forEach(b => b.classList.toggle('gekozen', b === k));
@@ -3774,6 +3794,11 @@ function verkennen(el, cfg) {
         }
     };
     teken();
+}
+// schuiven die vóór de voorspelling niets aan de figuur veranderen
+function stilleSchuiven(cfg, standen) {
+    const b = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), f0 = cfg.teken(b, null);
+    return cfg.schuiven.filter(s => standen(s).every(v => cfg.teken({ ...b, [s.id]: v }, null) === f0)).map(s => s.id);
 }
 // zelftest: elke stand van elke schuif moet een geldige tekening en geldige LaTeX geven
 function verkenControle(x, fouten) {
@@ -3785,6 +3810,14 @@ function verkenControle(x, fouten) {
             if (/NaN|Infinity|undefined/.test(c.teken(w, null) + (c.voorspel ? c.teken(w, 0) : '') + (c.uit ? c.uit(w) : ''))) fouten.push(['leerpad', x.id, `werkvorm ${s.id} = ${v}`, 'NaN of undefined']);
             if (c.uit) wis(c.uit(w));
             if (c.voorspel) { const j = c.voorspel.juist(w); if (!c.voorspel.opties[j]) fouten.push(['leerpad', x.id, 'voorspelling', j]); wis(c.voorspel.waarom(w)); }
+        }
+        for (const s of c.schuiven) {   // een schuif moet zichtbaar iets doen: elke stap verandert de figuur of de tekst eronder
+            let vorig = null;
+            for (let v = s.min; v <= s.max + 1e-9; v += s.stap) {
+                const w = { ...basis, [s.id]: +v.toFixed(6) }, nu = c.teken(w, c.voorspel ? 0 : null) + (c.uit ? c.uit(w) : '');
+                if (nu === vorig) { fouten.push(['leerpad', x.id, `schuif ${s.id} = ${v}`, 'schuiven verandert niets']); break; }
+                vorig = nu;
+            }
         }
         if (c.vraag) { wis(c.vraag.t); c.vraag.opties.forEach(o => { wis(o.t); wis(o.uitleg); }); if (c.vraag.opties.filter(o => o.j).length !== 1) fouten.push(['leerpad', x.id, 'werkvorm', 'niet precies één juist antwoord']); }
     } catch (e) { fouten.push(['leerpad', x.id, 'werkvorm', e.message]); }
