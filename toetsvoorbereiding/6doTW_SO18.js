@@ -41,7 +41,7 @@ REM_REGISTREER({
       tip: 'Schrijf de raaklijn in $(x_0, f(x_0))$ uit en snijd met $y=0$. Herhaal dat in $x_1$.',
       uitwerking: '$f\'(x)=2x$\n$t_1\\leftrightarrow y-2=8(x-4)$; $y=0$: $x_1=\\dfrac{15}{4}$\n$t_2\\leftrightarrow y-\\dfrac1{16}=\\dfrac{15}{2}\\left(x-\\dfrac{15}{4}\\right)$\n$y=0$: $x_2=\\dfrac{449}{120}$' },
     { id: 'q6', onderwerp: 'Vanaf welk volgnummer', pt: 1,
-      opgave: 'De rij $u_n=\\dfrac{6n-1}{2n+3}$ ($n\\in\\mathbb{N}_0$) convergeert naar 3. Vanaf welk volgnummer is $|u_n-3|<\\dfrac15$?',
+      opgave: 'De rij $u_n=\\dfrac{6n-1}{2n+3}$ ($n\\in\\text{IN}_0$) convergeert naar 3. Vanaf welk volgnummer is $|u_n-3|<\\dfrac15$?',
       velden: [
         { type: 'getal', label: 'Vanaf $n=$', ok: '24', check: { waarde: '23+1' }, hulp: 'Typ een geheel getal.' }
       ],
