@@ -294,6 +294,10 @@
     /* html2canvas legt een pagina het betrouwbaarst vast als ze linksboven in het document staat (achter de app) */
     .pdf-pagina { position: absolute; left: 0; top: 0; z-index: -1; width: 700px; background: #fff; font-size: 14px; }
     .pdf-pagina .katex-display { overflow: visible; }
+    /* pdf: zonder vaste plaats zet html2canvas hoge strepen, haken, accolades, hoedjes en doorstrepingen van KaTeX verkeerd (enkel de pdf, niet het scherm) */
+    .pdf-pagina .katex .delimsizing .vlist > span > span:not([class]), .pdf-pagina .katex .svg-align > span:not([class]) { position: relative; }
+    .pdf-pagina .katex .svg-align > span:not([class]) { width: 100%; }
+    .pdf-pagina .katex .delimsizing svg, .pdf-pagina .katex .svg-align > span:not([class]) > svg { top: 0; left: 0; }
     .pdf-pagina .vk, .pdf-bron .vk, .pdf-pagina .leerkracht, .pdf-bron .leerkracht { overflow: visible; }
     .pdf-pagina .antw-grid, .pdf-bron .antw-grid { grid-template-columns: 1fr 1fr; }
 
@@ -342,6 +346,8 @@
     .verken-schuif { display: grid; grid-template-columns: minmax(96px, 150px) 1fr 48px; align-items: center; gap: 10px; margin: 8px 0; font-size: .95rem; font-weight: 600; color: #334155; }
     .verken-schuif input { width: 100%; min-width: 0; height: 28px; accent-color: #0f766e; }
     .verken-schuif output { text-align: right; font-variant-numeric: tabular-nums; }
+    .verken-schuif.op-slot { opacity: .45; } .verken-schuif.op-slot input { cursor: not-allowed; }
+    .verken-slot { margin: 4px 0 8px; font-size: .9rem; font-weight: 600; color: #92400e; } .verken-slot[hidden] { display: none; }
     .verken-uit { min-height: 5.2em; margin-top: 8px; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
     .duo > div { min-width: 0; } .duo svg { max-width: 100%; height: auto; }
     .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo-kop { font-weight: 700; margin-bottom: 2px; } .duo-uit { min-height: 3.4em; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
@@ -744,6 +750,7 @@ const Ex = (() => {
                 continue;
             }
             if ('+-*/^'.includes(c)) { t.push({ k: 'op', v: c }); i++; continue; }
+            if (c === '!' && window.FACULTEIT) { t.push({ k: 'op', v: '!' }); i++; continue; }   // enkel in een app die window.FACULTEIT = true zet (reeksen 6doTW, 23/12/2026)
             if (c === '(' || c === ')') { t.push({ k: c }); i++; continue; }
             if (c === '|') {
                 const v = t[t.length - 1];
@@ -825,7 +832,8 @@ const Ex = (() => {
             return a;
         }
         function macht() {
-            const grond = basis();
+            let grond = basis();
+            while (isOp(kijk(), '!')) { i++; grond = { t: 'fac', a: grond }; }
             if (isOp(kijk(), '^')) { i++; return { t: 'pow', a: grond, b: exponent() }; }
             return grond;
         }
@@ -904,6 +912,7 @@ const Ex = (() => {
             case 'sub': return waarde(n.a, env) - waarde(n.b, env);
             case 'mul': return waarde(n.a, env) * waarde(n.b, env);
             case 'div': return waarde(n.a, env) / waarde(n.b, env);
+            case 'fac': { const m = waarde(n.a, env); if (!Number.isInteger(m) || m < 0 || m > 160) return NaN; let f = 1; for (let j = 2; j <= m; j++) f *= j; return f; }
             case 'pow': return machtWaarde(waarde(n.a, env), waarde(n.b, env));
             case 'fn': {
                 const a = waarde(n.a, env);
@@ -946,6 +955,7 @@ const Ex = (() => {
                 return A + (punt ? L` \cdot ` : ' ') + B;
             }
             case 'div': return L`\frac{${tex(n.a)}}{${tex(n.b)}}`;
+            case 'fac': return (atoom(n.a) ? tex(n.a) : haak(tex(n.a))) + '!';
             case 'pow': {
                 if (n.a.t === 'fn' && !['sqrt', 'abs'].includes(n.a.v) && n.b.t === 'num' && Number.isInteger(n.b.v) && n.b.v > 0)
                     return fnNaam(n.a) + '^{' + getal(n.b.v) + '}' + fnArg(n.a.a);
@@ -1104,7 +1114,7 @@ function leesPunten(str) {
     if (!g.length) throw new LeesFout('Schrijf elk punt tussen haakjes, bijvoorbeeld (1 ; 2), (3 ; -4).');
     return g.map(splitsCoord);
 }
-const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}\\,;\\; ${y}\\right)`;
+const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}${/\{,\}/.test(x + y) ? '\\,;\\;' : ','} ${y}\\right)`;          // (2, 5); enkel bij kommagetallen (2,5 ; 1)
 // ---------- rechten: y = mx + q, x = a, ax + by + c = 0 ----------
 const RTEST = [[0.37, -1.21], [2.3, 0.8], [-1.7, 2.9], [3.1, -2.2]];
 function leesRechte(str) {
@@ -1176,7 +1186,7 @@ function normaliseer(iv) {
     return out;
 }
 function verzTex(iv) {
-    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\mathbb{R}`;
+    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\text{IR}`;
     return iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex},\; ${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `);
 }
 function verzVergelijk(S1, S2) {
@@ -1437,7 +1447,8 @@ TYPES.keuze = {
     controleer(d, w) {
         if (w.k === undefined || w.k === '') throw new LeesFout('Kies een antwoord.');
         const k = +w.k;
-        if (k === d.juist) return OK(d.opties[k].uitleg ? 'Juist! ' + d.opties[k].uitleg : 'Juist!');
+        // na een juist antwoord: 'goed' (eigen tekst) of anders 'uitleg'. Is 'uitleg' een tip voor wie fout koos: goed: '' of INST.keuzeEnkelJuist (23/12/2026)
+        if (k === d.juist) { const g = (d.opties[k].goed ?? (INST.keuzeEnkelJuist ? '' : d.opties[k].uitleg || '').replace(/^Juist( gebruikt)?[.:]?\s*/, '').replace(/^[a-z]/, c => c.toUpperCase())); return OK(g ? 'Juist! ' + g : 'Juist!'); }
         const o = d.opties[k];
         return NOK(o && o.uitleg ? o.uitleg : (d.tip || 'Dit is niet de juiste keuze.'), { soort: (o && o.soort) || d.soort || 'inzicht' });
     },
@@ -2169,7 +2180,9 @@ function grafiek(o) {
     const naam = (o.eenheidX && o.eenheidX.tekst) || gTekst;
     const lijn = (a, b, c, d, k, w, extra = '') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${k}" stroke-width="${w}" ${extra}/>`;
     const reeks = (a, b, s) => { const r = []; for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9; k++) r.push(k * s); return r; };
-    let s = `<svg viewBox="0 0 ${B} ${H}" width="${B}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${H}" fill="#fff"/>`;
+    // ligt de x-as (bijna) onderaan, dan komt er plaats bij voor de getallen eronder: anders zijn ze half afgesneden (23/12/2026)
+    const HV = y0 <= 0 && y1 >= 0 && !o.zonderGetallen ? Math.max(H, Math.ceil(Y(0) + 20)) : H;
+    let s = `<svg viewBox="0 0 ${B} ${HV}" width="${B}" height="${HV}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${HV}" fill="#fff"/>`;
     // schema: algemene figuur zonder rooster en zonder getallen op de y-as
     if (!o.schema) reeks(x0, x1, sx).forEach(x => { s += lijn(X(x), Y(y0), X(x), Y(y1), '#e2e8f0', 1); });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { s += lijn(X(x0), Y(y), X(x1), Y(y), '#e2e8f0', 1); });
@@ -2347,7 +2360,8 @@ document.addEventListener('click', e => {
 // ===================== BOUWSTENEN VOOR STATISTIEK (6doTW, 22/12/2026) =====================
 // ---------- getallen in tekst en LaTeX ----------
 const net = v => { const x = +(+v).toFixed(8); return Object.is(x, -0) ? 0 : x; };
-const nx = (v, d) => (d === undefined ? String(net(v)) : net(v).toFixed(d)).replace('.', '{,}');          // LaTeX: 0{,}05
+const vast = (v, d) => { const x = net(v), m = 10 ** d; return (Math.sign(x) * Math.round(Math.abs(x) * m + 1e-7) / m).toFixed(d).replace(/^-(0[.0]*)$/, '$1'); };          // 53,925 wordt 53,93 (toFixed geeft 53,92)
+const nx = (v, d) => (d === undefined ? String(net(v)) : vast(v, d)).replace('.', '{,}');          // LaTeX: 0{,}05
 const nt = (v, d) => (d === undefined ? String(net(v)) : net(v).toFixed(d)).replace('.', ',').replace('-', '−');   // gewone tekst
 const exactOp = (v, d) => Math.abs(+(+v).toFixed(d) - v) < 1e-9;
 const isx = (v, d) => (exactOp(v, d) ? '= ' + nx(v) : L`\approx ` + nx(v, d));                              // '= 2{,}5' of '\approx 6{,}68'
@@ -2747,7 +2761,7 @@ const BEELD = [['de opslagruimte van twee harde schijven', 'een vierkante schijf
 regGen({ id: 'ba_beeld', cat: 'basis', niveau: 3, titel: 'Misleidend beelddiagram', maak(r) {
     const [w, b, dim] = r.pick(BEELD), k = r.pick(dim === 3 ? [2, 3, 1.5] : [2, 3, 1.5, 2.5, 4]), f = k ** dim, wat = dim === 3 ? 'het volume' : 'de oppervlakte';
     return { opgave: `Een folder vergelijkt ${w}. De tweede waarde is $${nx(k)}$ keer zo groot als de eerste. De tekenaar gebruikt telkens ${b} en maakt bij de tweede waarde alle afmetingen $${nx(k)}$ keer zo groot.`, verb: [],
-        delen: [D.st(`Met welke factor wordt ${wat} van de tekening groter?`, f, { dec: 2, soort: 'beeld', fouten: [F_(k, `Elke afmeting wordt $${nx(k)}$ keer zo groot. Wat gebeurt er dan met ${wat}?`, 'beeld'), F_(dim * k, `De factoren moet je vermenigvuldigen, niet optellen.`, 'beeld'), F_(dim === 3 ? k * k : k ** 3, dim === 3 ? 'Dat is de oppervlakte. Een kubus heeft drie afmetingen.' : 'Een vlakke tekening heeft maar twee afmetingen.', 'beeld')], tip: `Hoeveel afmetingen spelen mee bij ${wat}?` }),
+        delen: [D.st(`Met welke factor wordt ${wat} van de tekening groter?${exactOp(f, 2) ? '' : ' (2 decimalen)'}`, f, { dec: 2, ...(exactOp(f, 2) ? {} : { gg: 'rekenwerk' }), soort: 'beeld', fouten: [F_(k, `Elke afmeting wordt $${nx(k)}$ keer zo groot. Wat gebeurt er dan met ${wat}?`, 'beeld'), F_(dim * k, `De factoren moet je vermenigvuldigen, niet optellen.`, 'beeld'), F_(dim === 3 ? k * k : k ** 3, dim === 3 ? 'Dat is de oppervlakte. Een kubus heeft drie afmetingen.' : 'Een vlakke tekening heeft maar twee afmetingen.', 'beeld')], tip: `Hoeveel afmetingen spelen mee bij ${wat}?` }),
             D.st(`Met welke factor had de tekenaar elke afmeting moeten vergroten? (2 decimalen)`, Math.pow(k, 1 / dim), { gg: 'rekenwerk', soort: 'beeld', fouten: [F_(k / dim, `Zoek een factor die je ${dim} keer met zichzelf vermenigvuldigt.`, 'beeld')], tip: dim === 3 ? L`Zoek $x$ met $x^3 = ` + nx(k) + '$.' : L`Zoek $x$ met $x^2 = ` + nx(k) + '$.' })],
         hints: [dim === 3 ? 'Het volume van een kubus: ribbe tot de derde macht.' : 'De oppervlakte hangt af van de breedte en de hoogte.', `${wat[0].toUpperCase() + wat.slice(1)} moet $${nx(k)}$ keer zo groot zijn, niet elke afmeting.`],
         stappen: [`${dim === 3 ? 'Drie' : 'Twee'} afmetingen worden elk $${nx(k)}$ keer zo groot: $${nx(k)}^${dim} = ${nx(f)}$. Het verschil lijkt dus veel te groot.`, `!Juist is een factor $x$ met $x^${dim} = ${nx(k)}$: $x = ${dim === 3 ? L`\sqrt[3]` : L`\sqrt`}{${nx(k)}} ${isx(Math.pow(k, 1 / dim), 2)}$`] };
@@ -2776,7 +2790,7 @@ const TYPO = [['Een sportarts vergelijkt de rusthartslag van mensen die al jaren
     ['Een bioloog telt hoeveel vogels er broeden in tuinen met en zonder kat.', 0, 'De bioloog beslist niet wie een kat heeft.'], ['Een leerkracht laat een willekeurig gekozen helft van de klas met muziek studeren en de andere helft in stilte, en neemt daarna dezelfde test af.', 1, 'De leerkracht beslist wie muziek krijgt en verdeelt willekeurig.']];
 regGen({ id: 'ba_type', cat: 'basis', niveau: 2, titel: 'Observationeel of experimenteel', maak(r) {
     const [t0, j, u] = r.pick(TYPO), t = t0.replace('batterijcellen', 'zonnecellen').replace('de capaciteit', 'het vermogen');
-    return { opgave: t, verb: [], delen: [MV('Welk soort onderzoek is dit?', ['observationeel onderzoek', 'experimenteel onderzoek met een controlegroep'].map(q => ({ t: q, uitleg: u, soort: 'onderzoek' })), j), MV('Kan dit onderzoek een causaal verband aantonen?', [{ t: 'Ja', uitleg: 'Zonder willekeurige verdeling kan een derde variabele het verschil verklaren.', soort: 'causaal' }, { t: 'Nee', uitleg: 'Door de willekeurige verdeling verschillen de groepen enkel door de ingreep.', soort: 'causaal' }], j ? 0 : 1)],
+    return { opgave: t, verb: [], delen: [MV('Welk soort onderzoek is dit?', ['observationeel onderzoek', 'experimenteel onderzoek met een controlegroep'].map(q => ({ t: q, uitleg: u, soort: 'onderzoek' })), j), MV('Kan dit onderzoek een causaal verband aantonen?', ['Ja', 'Nee'].map(q => ({ t: q, uitleg: j ? 'Door de willekeurige verdeling verschillen de groepen enkel door de ingreep.' : 'Zonder willekeurige verdeling kan een derde variabele het verschil verklaren.', soort: 'causaal' })), j ? 0 : 1)],
         hints: ['Grijpt de onderzoeker in, of kijkt hij enkel?', 'Enkel als de groepen willekeurig verdeeld zijn, verschillen ze gemiddeld enkel door de ingreep.'], stappen: [u, `Dit is ${j ? 'experimenteel onderzoek: er is een experimentele groep en een controlegroep' : 'observationeel onderzoek'}.`, `!${j ? 'Dit onderzoek kan een causaal verband aantonen.' : 'Dit onderzoek toont enkel samenhang. Een derde variabele kan het verschil verklaren.'}`] };
 } });
 const PROEF = [['Helpt een dutje van 20 minuten om beter te onthouden?', 'slapers', 'doet een dutje van 20 minuten', 'het aantal onthouden woorden'], ['Verlaagt een kruidenthee de bloeddruk?', 'deelnemers', 'drinkt een maand lang elke dag de thee', 'de bloeddruk'], ['Groeit tuinkers sneller met koffiedik?', 'potjes tuinkers', 'krijgt koffiedik', 'de hoogte'], ['Rijden mensen zuiniger met een lampje dat het verbruik toont?', 'bestuurders', 'krijgt het lampje in de auto', 'het verbruik'], ['Zorgt kauwgom voor meer concentratie?', 'studenten', 'kauwt tijdens de test op kauwgom', 'de score op de test'], ['Houdt een nieuwe lijm beter?', 'houten latten', 'wordt met de nieuwe lijm gelijmd', 'de kracht om ze los te trekken'], ['Lopen sprinters sneller na koude baden?', 'sprinters', 'neemt een week lang koude baden', 'de looptijd'], ['Zorgt een plant in het lokaal voor minder hoofdpijn?', 'lokalen', 'krijgt een grote plant', 'het aantal klachten']];
@@ -2844,7 +2858,7 @@ regGen({ id: 'ga_vuist2', cat: 'gauss', niveau: 2, titel: 'Grens met de vuistreg
 } });
 regGen({ id: 'ga_aantal', cat: 'gauss', niveau: 2, titel: 'Aantal met de vuistregel', maak(r) {
     const q = nctx(r), geb = r.pick([[-9, -2], [1, 9], [2, 9], [-9, -1], [-2, 1], [-1, 2], [1, 2], [-2, -1]]), { v, w, l, fig } = vuistVraag(r, q, geb), n = r.pick([400, 600, 800, 1200, 2000]), k = net(n * w / 100);
-    return { opgave: `${q.zin} Men onderzoekt ${n} ${q.c.mv}.`, verb: [q.verb], delen: [D.st(`Hoeveel ${q.c.mv} hebben naar verwachting de eigenschap: ${v.zin}?`.replace(/heb.*eigenschap: .*$/, `verwacht je waarvoor geldt: $${v.sym.replace('P(', '').replace(/\)$/, '')}$?`) + VUIST, k, { dec: 0, eenheid: 'stuks', soort: 'vuistregel', fouten: [F_(n * (100 - w) / 100, 'Je nam het andere stuk van de kromme.', 'complement'), F_(w, 'Dat is het percentage. Hoeveel stuks zijn dat?', 'aantal'), F_(n * w, 'Je vergat dat een percentage gedeeld wordt door 100.', 'procent')], tip: 'Bepaal eerst het percentage en neem dat van het totale aantal.' })],
+    return { opgave: `${q.zin} ${(m => (m ? `Noem $X$ ${m[1].toLowerCase()} ${m[2]}. ` : ''))(q.zin.match(/^(De|Het) (.*?) is /))}Men onderzoekt ${n} ${q.c.mv}.`, verb: [q.verb], delen: [D.st(`Hoeveel ${q.c.mv} hebben naar verwachting de eigenschap: ${v.zin}?`.replace(/heb.*eigenschap: .*$/, `verwacht je waarvoor geldt: $${v.sym.replace('P(', '').replace(/\)$/, '')}$?`) + VUIST, k, { dec: 0, eenheid: 'stuks', soort: 'vuistregel', fouten: [F_(n * (100 - w) / 100, 'Je nam het andere stuk van de kromme.', 'complement'), F_(w, 'Dat is het percentage. Hoeveel stuks zijn dat?', 'aantal'), F_(n * w, 'Je vergat dat een percentage gedeeld wordt door 100.', 'procent')], tip: 'Bepaal eerst het percentage en neem dat van het totale aantal.' })],
         hints: ['Zoek eerst het percentage op de klok.', `Neem dan dat percentage van $${n}$.`], stappen: [q.model, FIG(fig), `$${v.sym} = ${nx(w)}\\,\\%$`, `!$${n} \\cdot ${nx(w / 100)} = ${nx(k)}$ ${q.c.mv}`] };
 } });
 regGen({ id: 'ga_param', cat: 'gauss', niveau: 3, titel: 'μ en σ uit de vuistregel', maak(r) {
@@ -3011,7 +3025,7 @@ function stelselVraag(r, q) {
     const { c } = q, p1 = r.pick([.05, .08, .1, .15, .2]), p2 = r.pick([.02, .04, .06, .12, .25]), z1 = zVan(p1), z2 = zVan(1 - p2), dg = c.e === 'mm' ? 2 : 0, a = rond(q.mu + z1 * q.s, dg), b = rond(q.mu + z2 * q.s, dg), s = (b - a) / (z2 - z1), mu = a - z1 * s, d = c.e === 'mm' ? 3 : 2;
     const cel = [{ k: 'm', label: L`\mu`, juist: mu, dec: d, tol: .012 * s, eenheid: c.e, wat: L`$\mu$`, soort: 'stelsel', fouten: [F_((a + b) / 2, 'Het gemiddelde ligt niet in het midden: de twee staarten zijn niet even groot.', 'stelsel')], tip: 'Los het stelsel op: maak de noemers weg en trek de vergelijkingen van elkaar af.' }, { k: 's', label: L`\sigma`, juist: s, dec: d, tol: .012 * s / (z2 - z1), eenheid: c.e, wat: L`$\sigma$`, soort: 'stelsel', fouten: [F_((b - a) / Math.abs(z2 + z1), 'De eerste z-waarde is negatief. Min een negatief getal wordt plus.', 'teken'), F_(b - a, 'Deel het verschil van de grenzen nog door het verschil van de z-waarden.', 'stelsel')], tip: 'Trek de twee vergelijkingen van elkaar af.' }];
     return { p1, p2, z1, z2, a, b, s, mu, d, cel, zin: `Bij $${nx(100 * p1)}\\,\\%$ van de ${c.mv} is de waarde kleiner dan $${nx(a)}$ ${c.e} en bij $${nx(100 * p2)}\\,\\%$ is ze groter dan $${nx(b)}$ ${c.e}.`,
-        stappen: [`$P(X < ${nx(a)}) = ${nx(p1)}$ geeft $\\frac{${nx(a)} - \\mu}{\\sigma} \\approx ${nx(z1, 4)}$`, `$P(X < ${nx(b)}) = ${nx(1 - p2)}$ geeft $\\frac{${nx(b)} - \\mu}{\\sigma} \\approx ${nx(z2, 4)}$`, `$\\begin{cases} ${nx(a)} - \\mu = ${nx(z1, 4)}\\,\\sigma \\\\ ${nx(b)} - \\mu = ${nx(z2, 4)}\\,\\sigma \\end{cases}$`, `Aftrekken: $${nx(b - a)} \\approx ${nx(z2 - z1, 4)}\\,\\sigma \\Leftrightarrow \\sigma \\approx ${nx(s, d)}$ ${c.e}`, `!$\\mu \\approx ${nx(a)} + ${nx(-z1, 4)} \\cdot ${nx(s, d)} \\approx ${nx(mu, d)}$ ${c.e}`] };
+        stappen: [`$P(X < ${nx(a)}) = ${nx(p1)}$ geeft $\\frac{${nx(a)} - \\mu}{\\sigma} \\approx ${nx(z1, 4)}$`, `$P(X < ${nx(b)}) = ${nx(1 - p2)}$ geeft $\\frac{${nx(b)} - \\mu}{\\sigma} \\approx ${nx(z2, 4)}$`, `$\\begin{cases} ${nx(a)} - \\mu = ${nx(z1, 4)}\\,\\sigma \\\\ ${nx(b)} - \\mu = ${nx(z2, 4)}\\,\\sigma \\end{cases}$`, `Aftrekken: $${nx(b - a)} \\approx ${nx(z2 - z1, 4)}\\,\\sigma \\Leftrightarrow \\sigma \\approx ${nx(s, 4)} \\approx ${nx(s, d)}$ ${c.e}`, `!$\\mu \\approx ${nx(a)} + ${nx(-z1, 4)} \\cdot ${nx(s, 4)} \\approx ${nx(mu, d)}$ ${c.e}`] };
 }
 regGen({ id: 'gr_stelsel', cat: 'grens', niveau: 3, titel: 'μ en σ met een stelsel', maak(r) {
     const q = nctx(r), v = stelselVraag(r, q);
@@ -3072,7 +3086,7 @@ const SOMC = [['Een tegel is gemiddeld', 'cm breed', 'cm', 'tegels naast elkaar'
 regGen({ id: 'di_som', cat: 'disc', niveau: 2, titel: 'Som van n onafhankelijke waarden', maak(r) {
     const c = r.pick(SOMC), [m, s] = r.pick(c[5]), n = r.pick([4, 9, 16, 25, 36, 12, 20]), S1 = Math.sqrt(n) * s;
     return { opgave: `${c[0]} $${nx(m)}$ ${c[1]}, met een standaardafwijking van $${nx(s)}$ ${c[2]}. Je neemt ${n} willekeurige ${c[3]}. $S$ is ${c[4]}.`, verb: [],
-        delen: [D.st('Bepaal de verwachtingswaarde van $S$.', n * m, { label: L`\mu_S`, eenheid: c[2], soort: 'somverw', tip: L`$\mu_S = n \cdot \mu$` }), D.st('Bepaal de standaardafwijking van $S$. (2 decimalen)', S1, { label: L`\sigma_S`, eenheid: c[2], ...(exactOp(Math.sqrt(n), 0) ? {} : { gg: 'rekenwerk' }), soort: 'wortelwet', fouten: [F_(n * s, L`Dat geldt als alle $n$ stukken precies dezelfde afwijking hebben. Bij onafhankelijke stukken heffen afwijkingen elkaar deels op: $\sigma_S = \sqrt{n} \cdot \sigma$.`, 'wortelwet'), F_(s / Math.sqrt(n), 'Dat is de standaardafwijking van het gemiddelde, niet van de som.', 'wortelwet')], tip: L`$\sigma_S = \sqrt{n} \cdot \sigma$` })],
+        delen: [D.st('Bepaal de verwachtingswaarde van $S$.', n * m, { label: L`\mu_S`, eenheid: c[2], soort: 'somverw', tip: L`$\mu_S = n \cdot \mu$` }), D.st(`Bepaal de standaardafwijking van $S$.${exactOp(S1, 2) ? '' : ' (2 decimalen)'}`, S1, { label: L`\sigma_S`, eenheid: c[2], ...(exactOp(Math.sqrt(n), 0) ? {} : { gg: 'rekenwerk' }), soort: 'wortelwet', fouten: [F_(n * s, L`Dat geldt als alle $n$ stukken precies dezelfde afwijking hebben. Bij onafhankelijke stukken heffen afwijkingen elkaar deels op: $\sigma_S = \sqrt{n} \cdot \sigma$.`, 'wortelwet'), F_(s / Math.sqrt(n), 'Dat is de standaardafwijking van het gemiddelde, niet van de som.', 'wortelwet')], tip: L`$\sigma_S = \sqrt{n} \cdot \sigma$` })],
         hints: [L`De verwachtingswaarden mag je optellen: $\mu_S = n \cdot \mu$.`, L`Bij onafhankelijke waarden tel je de varianties op: $\sigma_S^2 = n \cdot \sigma^2$.`], stappen: [`$\\mu_S = ${n} \\cdot ${nx(m)} = ${nx(n * m)}$ ${c[2]}`, `$\\sigma_S^2 = ${n} \\cdot ${nx(s)}^2$`, `!$\\sigma_S = \\sqrt{${n}} \\cdot ${nx(s)} ${isx(S1, 2)}$ ${c[2]}`] };
 } });
 const TWEE = [['een lege rugzak', 'de inhoud', 'g', [[900, 30, 5200, 160], [1100, 60, 6400, 250], [800, 70, 4300, 240]]], ['het inpakken van een bestelling', 'het verzenden', 'min', [[6, 1.5, 20, 2], [8, 3, 25, 4], [5, 1.2, 18, 1.6]]], ['een frame', 'een glasplaat', 'mm', [[12, .3, 5, .4], [15, .5, 6, 1.2], [18, .6, 8, .8]]], ['de rit naar de luchthaven', 'de controle', 'min', [[45, 8, 20, 6], [60, 12, 25, 5], [50, 9, 18, 12]]]];
@@ -3274,7 +3288,7 @@ regGen({ id: 'hy_gem', cat: 'hypo', niveau: 2, titel: 'Toets voor een gemiddelde
 regGen({ id: 'hy_grens', cat: 'hypo', niveau: 3, titel: 'Vanaf wanneer verwerp je?', maak(r) {
     const c = r.pick(HP.filter(q => q[3] !== '\\neq')), p0 = c[1], n = r.pick([150, 200, 240, 300, 400]), a = r.pick([.05, .01]), se = Math.sqrt(p0 * (1 - p0) / n), t = c[3] === '<' ? -1 : 1, g = p0 + t * zVan(1 - a) * se, ex = n * g, k = t < 0 ? Math.floor(ex) : Math.ceil(ex); if (Math.min(ex - Math.floor(ex), Math.ceil(ex) - ex) < .06 || n * (1 - p0) < 10) return this.maak(r);
     return { opgave: `${c[0].replace(/(\d+) %/, '$$$1\\,\\%$$')} ${c[2]} Men onderzoekt een EAS van ${n} ${c[4]} op het significantieniveau van $${nx(100 * a)}\\,\\%$.`, verb: [['P', n, p0]], delen: [D.st(`${t < 0 ? 'Tot en met welk' : 'Vanaf welk'} aantal (${c[5]}) in de steekproef verwerp je $H_0$?`, k, { dec: 0, gg: 'rekenwerk', punten: 3, soort: 'kritiek', fouten: [F_(k - t, 'Dan is de p-waarde nog net te groot. Kijk naar welke kant je moet afronden.', 'naarboven'), F_(Math.round(n * (p0 - t * zVan(1 - a) * se)), 'Je zit aan de verkeerde kant van $p_0$.', 'staart')], tip: `Zoek eerst de grens $a$ met $P(\\hat{P} ${c[3]} a) = ${nx(a)}$.` })],
-        hints: [`Zoek de grens $a$ waarvoor $P(\\hat{P} ${c[3]} a) = ${nx(a)}$ onder $H_0$.`, `Reken die proportie om naar een aantal: maal $${n}$.`, t < 0 ? 'Rond naar beneden af.' : 'Rond naar boven af.'], stappen: [`Onder $H_0$: $${propMod(n, p0)}$`, `$P(\\hat{P} ${c[3]} a) = ${nx(a)} \\Leftrightarrow a \\approx ${nx(g, 4)}$`, `$${n} \\cdot ${nx(g, 4)} \\approx ${nx(ex, 2)}$`, `!${t < 0 ? `Tot en met $${k}$` : `Vanaf $${k}$`} is de p-waarde kleiner dan $${nx(100 * a)}\\,\\%$ en verwerp je $H_0$.`] };
+        hints: [`Zoek de grens $a$ waarvoor $P(\\hat{P} ${c[3]} a) = ${nx(a)}$ onder $H_0$.`, `Reken die proportie om naar een aantal: maal $${n}$.`, t < 0 ? 'Rond naar beneden af.' : 'Rond naar boven af.'], stappen: [`Onder $H_0$: $${propMod(n, p0)}$`, `$P(\\hat{P} ${c[3]} a) = ${nx(a)} \\Leftrightarrow a \\approx ${nx(g, 4)}$`, `$${n} \\cdot ${nx(g, 4)} \\approx ${nx(n * +g.toFixed(4), 2)}$`, `!${t < 0 ? `Tot en met $${k}$` : `Vanaf $${k}$`} is de p-waarde kleiner dan $${nx(100 * a)}\\,\\%$ en verwerp je $H_0$.`] };
 } });
 
 // ===================== BETROUWBAARHEIDSINTERVAL (SO 9) =====================
@@ -3286,14 +3300,14 @@ const wP = w => `$${nx(100 * w)}\\,\\%$`;
 const biD = (v, opt = {}) => D.sv(`Bepaal het ${wP(v.w)}-betrouwbaarheidsinterval $[a\\,;\\, b]$ voor $p$, in procent.`, [{ k: 'a', label: 'a', kans: true, tol: .02 + (v.w === .99 ? .02 : 0), juist: 100 * v.a, wat: '$a$', soort: 'bi', fouten: [F_(100 * v.b, 'Je verwisselde de twee grenzen.', 'bi'), F_(100 * (v.ph - v.se), 'Je trok maar één standaardafwijking af. Vermenigvuldig met de juiste z-waarde.', 'bi')], tip: L`$a = \hat{p} - z \cdot \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$` }, { k: 'b', label: 'b', kans: true, tol: .02 + (v.w === .99 ? .02 : 0), juist: 100 * v.b, wat: '$b$', soort: 'bi', fouten: [F_(100 * v.a, 'Je verwisselde de twee grenzen.', 'bi'), F_(100 * (v.ph + v.se), 'Je telde maar één standaardafwijking op. Vermenigvuldig met de juiste z-waarde.', 'bi')], tip: L`$b = \hat{p} + z \cdot \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$` }], { gg: 'rekenwerk', punten: 2, ...opt });
 const biZin = (r, v) => { const A = nx(100 * v.a, 2), Bq = nx(100 * v.b, 2); return MC(r, 'Welke zin is juist?', J(`Op basis van deze steekproef kunnen we met ${wP(v.w)} betrouwbaarheid besluiten dat het werkelijke percentage tussen $${A}\\,\\%$ en $${Bq}\\,\\%$ ligt.`, 'Dat is de juiste uitspraak: over het werkelijke percentage, met een betrouwbaarheid.'), [X(`De kans is ${wP(v.w)} dat het steekproefpercentage tussen $${A}\\,\\%$ en $${Bq}\\,\\%$ ligt.`, 'Het steekproefpercentage ken je al: het ligt precies in het midden.', 'bizin'), X(`${wP(v.w)} van alle steekproeven geeft een percentage tussen $${A}\\,\\%$ en $${Bq}\\,\\%$.`, 'Elke steekproef geeft een ander interval. Dit interval hoort bij deze ene steekproef.', 'bizin'), X(`Het werkelijke percentage ligt zeker tussen $${A}\\,\\%$ en $${Bq}\\,\\%$.`, 'Zeker ben je nooit: enkel wie iedereen onderzoekt, weet het zeker.', 'bizin')]); };
 const biOpg = v => `In een EAS van ${v.n} ${v.c.w} zijn er ${v.k} ${v.c.X}.`;
-const biStap = v => [`$\\hat{p} = \\frac{${v.k}}{${v.n}} = ${nx(v.ph)}$`, vw(v.n, v.ph, L`\hat{p}`), `Foutenmarge: $${nx(ZB[v.w] === 2.576 ? 2.58 : ZB[v.w])} \\cdot \\sqrt{\\frac{${nx(v.ph)} \\cdot ${nx(1 - v.ph)}}{${v.n}}} \\approx ${nx(v.m, 4)}$`, `$[${nx(v.ph)} - ${nx(v.m, 4)}\\,;\\, ${nx(v.ph)} + ${nx(v.m, 4)}] \\approx [${nx(100 * v.a, 2)}\\,\\%\\,;\\, ${nx(100 * v.b, 2)}\\,\\%]$`, `In GeoGebra: ZSchattingProportie(${v.ph}, ${v.n}, ${v.w})`, `!Op basis van deze steekproef kunnen we met ${wP(v.w)} betrouwbaarheid besluiten dat het werkelijke percentage tussen $${nx(100 * v.a, 2)}\\,\\%$ en $${nx(100 * v.b, 2)}\\,\\%$ ligt.`];
+const biStap = v => [`$\\hat{p} = \\frac{${v.k}}{${v.n}} = ${nx(v.ph)}$`, vw(v.n, v.ph, L`\hat{p}`), `Foutenmarge: $${nx(ZB[v.w])} \\cdot \\sqrt{\\frac{${nx(v.ph)} \\cdot ${nx(1 - v.ph)}}{${v.n}}} \\approx ${nx(v.m, 4)}$`, `$[${nx(v.ph)} - ${nx(v.m, 4)}\\,;\\, ${nx(v.ph)} + ${nx(v.m, 4)}] \\approx [${nx(100 * v.a, 2)}\\,\\%\\,;\\, ${nx(100 * v.b, 2)}\\,\\%]$`, `In GeoGebra: ZSchattingProportie(${v.ph}, ${v.n}, ${v.w})`, `!Op basis van deze steekproef kunnen we met ${wP(v.w)} betrouwbaarheid besluiten dat het werkelijke percentage tussen $${nx(100 * v.a, 2)}\\,\\%$ en $${nx(100 * v.b, 2)}\\,\\%$ ligt.`];
 regGen({ id: 'be_int', cat: 'betr', niveau: 2, titel: '95 %-betrouwbaarheidsinterval', maak(r) {
     const v = biVraag(r);
     return { opgave: biOpg(v), verb: [['P', v.n, v.ph]], delen: [biD(v), biZin(r, v)], hints: [`$\\hat{p} = \\frac{${v.k}}{${v.n}}$`, 'In GeoGebra: ZSchattingProportie(p̂, n, 0.95).', 'Het interval zegt iets over het werkelijke percentage, niet over de steekproef.'], stappen: biStap(v) };
 } });
 regGen({ id: 'be_ander', cat: 'betr', niveau: 2, titel: 'Een ander betrouwbaarheidsniveau', maak(r) {
     const v = biVraag(r, r.pick([.9, .99]));
-    return { opgave: biOpg(v), verb: [['P', v.n, v.ph]], delen: [biD(v), MV(`Is dit interval breder of smaller dan het $95\\,\\%$-interval?`, ['breder', 'smaller', 'even breed'].map(t => ({ t, uitleg: 'Wil je meer betrouwbaarheid, dan moet het interval breder zijn.', soort: 'marge' })), v.w > .95 ? 0 : 1)], hints: [`Bij ${wP(v.w)} hoort $z \\approx ${v.w === .9 ? '1{,}645' : '2{,}58'}$.`, 'Meer betrouwbaarheid vraagt een breder interval.'], stappen: biStap(v) };
+    return { opgave: biOpg(v), verb: [['P', v.n, v.ph]], delen: [biD(v), MV(`Is dit interval breder of smaller dan het $95\\,\\%$-interval?`, ['breder', 'smaller', 'even breed'].map(t => ({ t, uitleg: 'Wil je meer betrouwbaarheid, dan moet het interval breder zijn.', soort: 'marge' })), v.w > .95 ? 0 : 1)], hints: [`Bij ${wP(v.w)} hoort $z \\approx ${v.w === .9 ? '1{,}645' : '2{,}576'}$.`, 'Meer betrouwbaarheid vraagt een breder interval.'], stappen: biStap(v) };
 } });
 regGen({ id: 'be_marge', cat: 'betr', niveau: 2, titel: 'De foutenmarge', maak(r) {
     const v = biVraag(r), k = r.pick([4, 9]), w = Math.sqrt(k);
@@ -3322,7 +3336,7 @@ const modVraag = o => MV('Welk model gebruik je?', Object.keys(MODT).map(k => ({
 regGen({ id: 'mo_welk', cat: 'model', niveau: 2, titel: 'Welk model past?', maak(r) { const o = r.pick(MODV); return { opgave: o[0], verb: [], delen: [modVraag(o)], hints: ['Meet je iets (massa, tijd, dikte) of tel je iets (hoeveel keer)?', 'Gaat het over één waarde, een gemiddelde, een som of een percentage?'], stappen: [o[2], `!${MODT[o[1]][0][0].toUpperCase() + MODT[o[1]][0].slice(1)}: ${MODT[o[1]][1]}`] }; } });
 regGen({ id: 'mo_symb', cat: 'model', niveau: 2, titel: 'Van woorden naar symbolen', maak(r) {
     const b = r.pick(BCTX), n = r.pick(b.n), k = r.int(3, 6), so = r.pick(Object.keys(CUM)), [sym, wrd] = CUM[so], alle = Object.values(CUM).map(q => q[0](k)), compl = { minstens: `1 - P(X \\leq ${k - 1})`, meer: `1 - P(X \\leq ${k})`, hoogstens: `P(X \\leq ${k})`, minder: `P(X \\leq ${k - 1})` };
-    return { opgave: `${b.t(n)} $X$ = ${b.X}.`, verb: [], delen: [MV(`Hoe schrijf je de kans op <b>${wrd(k)}</b>?`, alle.map(t => ({ t: `$${t}$`, uitleg: `${wrd(k)[0].toUpperCase() + wrd(k).slice(1)}: hoort $${k}$ erbij?`, soort: 'symbolen' })), Object.keys(CUM).indexOf(so)), MV('Welke uitdrukking typ je in GeoGebra uit met een kans van de vorm $P(X \\leq \\ldots)$?'.replace('typ je in GeoGebra uit', 'gebruik je in GeoGebra,'), Object.values(compl).map(t => ({ t: `$${t}$`, uitleg: 'GeoGebra telt alle kansen van $0$ tot en met een getal op. Welke waarden heb je nodig?', soort: 'grens1' })), Object.keys(CUM).indexOf(so))],
+    return { opgave: `${b.t(n)} $X$ = ${b.X}.`, verb: [], delen: [MV(`Hoe schrijf je de kans op <b>${wrd(k)}</b>?`, alle.map(t => ({ t: `$${t}$`, goed: '', uitleg: `${wrd(k)[0].toUpperCase() + wrd(k).slice(1)}: hoort $${k}$ erbij?`, soort: 'symbolen' })), Object.keys(CUM).indexOf(so)), MV('Welke uitdrukking typ je in GeoGebra uit met een kans van de vorm $P(X \\leq \\ldots)$?'.replace('typ je in GeoGebra uit', 'gebruik je in GeoGebra,'), Object.values(compl).map(t => ({ t: `$${t}$`, goed: '', uitleg: 'GeoGebra telt alle kansen van $0$ tot en met een getal op. Welke waarden heb je nodig?', soort: 'grens1' })), Object.keys(CUM).indexOf(so))],
         hints: ['Schrijf de waarden op die meetellen.', `Hoort $${k}$ er zelf bij?`], stappen: [`${wrd(k)[0].toUpperCase() + wrd(k).slice(1)}: $${sym(k)}$`, so === 'hoogstens' ? '!Dat is al de juiste vorm.' : `!$${sym(k)} = ${compl[so]}$`] };
 } });
 
@@ -3382,7 +3396,7 @@ const THEORIE = {
         { titel: 'Het besluit', gens: ['hy_besluit'], html: TBS(kopS('p-waarde', 'besluit', 'in de context') + rijS('kleiner dan het significantieniveau', 'we verwerpen $H_0$', 'voldoende reden om $H_a$ aan te nemen') + rijS('groter dan het significantieniveau', 'we verwerpen $H_0$ niet', 'onvoldoende reden om $H_a$ aan te nemen')) + '<p>Een toets <b>bewijst</b> nooit iets: toeval blijft mogelijk.</p>' },
     ],
     betr: [
-        { titel: 'Betrouwbaarheidsinterval voor een proportie', gens: ['be_int', 'be_ander', 'be_terug'], html: KADER(L`$\left[\hat{p} - z \cdot \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}\,;\; \hat{p} + z \cdot \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}\right]$`) + TBS(kopS('betrouwbaarheid', L`$90\,\%$`, L`$95\,\%$`, L`$99\,\%$`) + rijS('$z$', '$1{,}645$', '$1{,}96$', '$2{,}58$')) + '<p>In GeoGebra: ZSchattingProportie(p̂, n, 0.95).</p>' + L`<p><b>Antwoordzin:</b> Op basis van deze steekproef kunnen we met $95\,\%$ betrouwbaarheid besluiten dat het werkelijke percentage tussen … en … ligt.</p>` },
+        { titel: 'Betrouwbaarheidsinterval voor een proportie', gens: ['be_int', 'be_ander', 'be_terug'], html: KADER(L`$\left[\hat{p} - z \cdot \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}\,;\; \hat{p} + z \cdot \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}\right]$`) + TBS(kopS('betrouwbaarheid', L`$90\,\%$`, L`$95\,\%$`, L`$99\,\%$`) + rijS('$z$', '$1{,}645$', '$1{,}96$', '$2{,}576$')) + '<p>In GeoGebra: ZSchattingProportie(p̂, n, 0.95).</p>' + L`<p><b>Antwoordzin:</b> Op basis van deze steekproef kunnen we met $95\,\%$ betrouwbaarheid besluiten dat het werkelijke percentage tussen … en … ligt.</p>` },
         { titel: 'Foutenmarge en steekproefgrootte', gens: ['be_marge', 'be_n'], html: KADER(L`foutenmarge $= 1{,}96 \cdot \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$`) + '<p>De foutenmarge is de <b>halve</b> breedte van het interval. Een steekproef die 4 keer zo groot is, halveert de foutenmarge. Zoek je $n$, rond dan altijd naar boven af.</p>' },
     ],
     model: [
@@ -3405,7 +3419,7 @@ function stippen(o) {
     // hoge stapels worden samengedrukt, zodat ze nooit over de tekst of de rand gaan
     o.rijen.forEach((q, j) => { const y0 = RH * (j + 1), tel = {}, som = {}; q.xs.forEach(x => { som[vakje(x)] = (som[vakje(x)] || 0) + 1; }); const st = Math.min(5.5, 50 / Math.max(...Object.values(som))); if (q.t) s += svgT(4, y0 - 66, q.t, { a: 'start', k: q.kleur }); [...q.xs].sort((a, b) => a - b).forEach(x => { const b = vakje(x), k = q.kl ? q.kl(x) : q.kleur; tel[b] = (tel[b] || 0) + 1; s += `<circle cx="${b * 6}" cy="${(y0 - 4 - (tel[b] - 1) * st).toFixed(1)}" r="2.7" fill="${k}" fill-opacity=".85"/>`; }); s += `<line x1="${l}" y1="${y0}" x2="${B - l}" y2="${y0}" stroke="#94a3b8"/>`; });
     if (o.lijn !== undefined) s += `<line x1="${X0(o.lijn)}" y1="26" x2="${X0(o.lijn)}" y2="${H - 26}" stroke="${KL.o}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
-    for (let v = o.x[0]; v <= o.x[1] + 1e-9; v += o.stap) s += svgT(Math.max(12, Math.min(B - 16, X0(v))), H - 8, nt(v) + (o.een || ''), { g: 11, v: false });
+    for (let v = o.x[0], t; v <= o.x[1] + 1e-9; v += o.stap) t = nt(v) + (o.een || ''), s += svgT(Math.max(12, 3 * t.length + 2, Math.min(B - 16, B - 3 * t.length - 2, X0(v))), H - 8, t, { g: 11, v: false });
     return s + '</svg>';
 }
 const trekProp = (p, n, zaad, m = 40) => { const r = new Rnd(zaad); return Array.from({ length: m }, () => { let k = 0; for (let i = 0; i < n; i++) if (r.r() < p) k++; return 100 * k / n; }); };
@@ -3607,7 +3621,7 @@ const ON_wortel = { opdracht: 'Eén pakje weegt gemiddeld $500$ g met $\\sigma =
     uit: w => { const n = w.k * w.k; return `$\\sigma_S = \\sqrt{${n}} \\cdot 10 = ${10 * w.k}$ g, en niet $${n} \\cdot 10 = ${10 * n}$ g.${w.k === 1 ? ' Neem een grotere $n$.' : ''}`; } };
 lpTwee('lp_wortel', 'disc', 2, 'Som van onafhankelijke waarden', r => {
     const c = r.pick(SOMC), [m, s] = r.pick(c[5]), n = r.pick([4, 9, 16, 25, 36]), S1 = Math.sqrt(n) * s, w = Math.sqrt(n);
-    const M = D.st('Bepaal de verwachtingswaarde van $S$.', n * m, { label: L`\mu_S`, eenheid: c[2], soort: 'somverw', tip: L`$\mu_S = n \cdot \mu$` }), Sg = D.st('Bepaal de standaardafwijking van $S$. (2 decimalen)', S1, { label: L`\sigma_S`, eenheid: c[2], soort: 'wortelwet', fouten: [F_(n * s, 'Afwijkingen heffen elkaar deels op. Tel de varianties op, niet de standaardafwijkingen.', 'wortelwet'), F_(n * s * s, 'Dat is de variantie. Trek nog de vierkantswortel.', 'variantie')], tip: L`$\sigma_S = \sqrt{n} \cdot \sigma$` });
+    const M = D.st('Bepaal de verwachtingswaarde van $S$.', n * m, { label: L`\mu_S`, eenheid: c[2], soort: 'somverw', tip: L`$\mu_S = n \cdot \mu$` }), Sg = D.st(`Bepaal de standaardafwijking van $S$.${exactOp(S1, 2) ? '' : ' (2 decimalen)'}`, S1, { label: L`\sigma_S`, eenheid: c[2], soort: 'wortelwet', fouten: [F_(n * s, 'Afwijkingen heffen elkaar deels op. Tel de varianties op, niet de standaardafwijkingen.', 'wortelwet'), F_(n * s * s, 'Dat is de variantie. Trek nog de vierkantswortel.', 'variantie')], tip: L`$\sigma_S = \sqrt{n} \cdot \sigma$` });
     return { opgave: `${c[0]} $${nx(m)}$ ${c[1]}, met een standaardafwijking van $${nx(s)}$ ${c[2]}. Je neemt ${n} willekeurige ${c[3]}. $S$ is ${c[4]}.`, S: [[M, 'Verwachtingswaarden mag je gewoon optellen.', `$\\mu_S = ${n} \\cdot ${nx(m)} = ${nx(n * m)}$ ${c[2]}`], [D.st('Bepaal de variantie van $S$.', n * s * s, { label: L`\operatorname{Var}[S]`, dec: 2, soort: 'variantie', fouten: [F_(n * s, 'Kwadrateer eerst de standaardafwijking.', 'variantie'), F_((n * s) ** 2, 'Kwadrateer enkel $\\sigma$, niet $n$.', 'variantie')], tip: L`$n \cdot \sigma^2$` }), 'Bij onafhankelijke waarden tel je de varianties op.', `$${n} \\cdot ${nx(s)}^2 = ${nx(n * s * s)}$`], [Sg, 'Trek de vierkantswortel uit de variantie.', `$\\sigma_S = \\sqrt{${nx(n * s * s)}} = \\sqrt{${n}} \\cdot ${nx(s)} = ${nx(w)} \\cdot ${nx(s)} = ${nx(S1)}$ ${c[2]}`]], Z: [M, Sg], hints: [L`$\mu_S = n \cdot \mu$`, L`$\sigma_S = \sqrt{n} \cdot \sigma$`], stappen: [`$\\mu_S = ${n} \\cdot ${nx(m)} = ${nx(n * m)}$ ${c[2]}`, `$\\sigma_S^2 = ${n} \\cdot ${nx(s)}^2 = ${nx(n * s * s)}$`, `!$\\sigma_S = \\sqrt{${n}} \\cdot ${nx(s)} = ${nx(S1)}$ ${c[2]}`] };
 });
 const rijen5 = k => { const uit = []; for (let b = 0; b < 32; b++) { const s = b.toString(2).padStart(5, '0'); if ([...s].filter(c => c === '1').length === k) uit.push(s); } return uit.reverse(); };
@@ -3904,7 +3918,7 @@ function leesDeel(el) {
     el.querySelectorAll('input[data-k]').forEach(inp => { if (inp.type === 'radio') { if (inp.checked) w[inp.dataset.k] = inp.value; } else w[inp.dataset.k] = inp.value; });
     return w;
 }
-const isLeeg = w => !w || Object.values(w).every(v => v === undefined || v === null || String(v).trim() === '');
+const isLeeg = w => !w || Object.entries(w).every(([k, v]) => k[0] === '_' || v === undefined || v === null || String(v).trim() === '');
 // Voorbeeld = opgave + uitwerking, nooit eerst het antwoord (Tom, 19/12/2026).
 // De deelvragen staan er enkel bij als de opgave zelf niet zegt wat je moet doen; bij 'zoek de fout' staan de regels erbij.
 function voorbeeldVragen(o) {
@@ -4323,33 +4337,46 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 //         teken(w, gok): gok = gekozen optie of null (dan kan de figuur pas na de keuze méér tonen),
 //         vraag?: { t, opties:[{t, j?, uitleg}] } }
 // Bij 'voorspel' verschijnt uit(w) pas nadat de leerling gekozen heeft. Nergens punten.
+// Een schuif die vóór de voorspelling niets aan de figuur kan veranderen, staat dan op slot ("Kies eerst een antwoord"); na de keuze blijft
+// alles zichtbaar terwijl je schuift, met een knop om een nieuwe stand te voorspellen (Tom, 23/12/2026: sliders die niets doen).
 function verkennen(el, cfg) {
     const w = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), p = cfg.voorspel;
-    let gok = null;
+    let gok = null, bewogen = false;
+    const standen = s => { const uit = []; for (let v = s.min; v <= s.max + 1e-9; v += s.stap) uit.push(+v.toFixed(6)); return uit; };
+    const slot = p ? stilleSchuiven(cfg, standen) : [], vrij = slot.length > 0 && !p.behoud;
     const toon = (s, v) => s.toon ? s.toon(v) : gTekst(v);
     el.innerHTML = `<div class="verken-opdracht">${wis(cfg.opdracht)}</div><div class="figuur" data-v="fig"></div>
         ${cfg.schuiven.map(s => `<label class="verken-schuif"><span>${wis(s.label)}</span><input type="range" data-v="${s.id}" min="${s.min}" max="${s.max}" step="${s.stap}" value="${s.waarde}"><output data-vu="${s.id}">${toon(s, s.waarde)}</output></label>`).join('')}
+        ${slot.length ? '<div class="verken-slot" data-v="slot">🔒 Kies eerst een antwoord hieronder. Daarna kan je schuiven.</div>' : ''}
         ${cfg.uit ? '<div class="verken-uit" data-v="uit" aria-live="polite"></div>' : ''}
         ${cfg.vraag ? `<div class="verken-vraag"><b>${wis(cfg.vraag.t)}</b><div class="opties">${cfg.vraag.opties.map((o, i) => `<button type="button" class="optie" data-vk="${i}"><span>${wis(o.t)}</span></button>`).join('')}</div><div data-v="antw"></div></div>` : ''}`;
     const fig = el.querySelector('[data-v="fig"]'), uit = el.querySelector('[data-v="uit"]');
     const teken = () => {
         fig.innerHTML = cfg.teken(w, gok);
+        if (slot.length) {
+            slot.forEach(id => { const i = el.querySelector(`input[data-v="${id}"]`); i.disabled = gok === null; i.closest('.verken-schuif').classList.toggle('op-slot', gok === null); });
+            el.querySelector('[data-v="slot"]').hidden = gok !== null;
+        }
         if (!cfg.uit) return;
         if (!p) { uit.innerHTML = wis(cfg.uit(w), true); return; }
         const j = p.juist(w);
         uit.innerHTML = gok === null
             ? `<b>${wis(p.vraag)}</b><div class="opties janee" style="margin-top:8px">${p.opties.map((t, i) => `<button type="button" class="optie" data-gok="${i}"><span>${wis(t)}</span></button>`).join('')}</div>`
-            : `<div class="feedback ${gok === j ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j ? '✔' : '🔍'}</span><div>${gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}`;
+            : `<div class="feedback ${gok === j && !bewogen ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j && !bewogen ? '✔' : '🔍'}</span><div>${bewogen ? `Nu is het <b>${wis(p.opties[j])}</b>.` : gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}${vrij ? '<div class="knop-rij" style="margin-top:8px"><button type="button" class="knop knop-licht knop-klein" data-opnieuw>Nieuwe voorspelling</button></div>' : ''}`;
     };
     el.oninput = e => {
         const s = cfg.schuiven.find(q => q.id === e.target.dataset.v); if (!s) return;
         w[s.id] = +e.target.value; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]);
-        if (!(p && p.behoud)) gok = null;
+        if (p && !p.behoud) { if (vrij && gok !== null) bewogen = true; else gok = null; }
         teken();
     };
     el.onclick = e => {
         const g = e.target.closest('[data-gok]'), k = e.target.closest('[data-vk]');
-        if (g) { gok = +g.dataset.gok; teken(); }
+        if (g) { gok = +g.dataset.gok; bewogen = false; teken(); }
+        if (e.target.closest('[data-opnieuw]')) {   // nieuwe stand kiezen en die eerst laten voorspellen
+            cfg.schuiven.filter(s => slot.includes(s.id)).forEach(s => { const m = standen(s).filter(v => v !== w[s.id]); w[s.id] = m[Math.floor(Math.random() * m.length)]; el.querySelector(`input[data-v="${s.id}"]`).value = w[s.id]; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]); });
+            gok = null; bewogen = false; teken();
+        }
         if (k) {
             const o = cfg.vraag.opties[+k.dataset.vk];
             el.querySelectorAll('[data-vk]').forEach(b => b.classList.toggle('gekozen', b === k));
@@ -4357,6 +4384,11 @@ function verkennen(el, cfg) {
         }
     };
     teken();
+}
+// schuiven die vóór de voorspelling niets aan de figuur veranderen
+function stilleSchuiven(cfg, standen) {
+    const b = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), f0 = cfg.teken(b, null);
+    return cfg.schuiven.filter(s => standen(s).every(v => cfg.teken({ ...b, [s.id]: v }, null) === f0)).map(s => s.id);
 }
 // zelftest: elke stand van elke schuif moet een geldige tekening en geldige LaTeX geven
 function verkenControle(x, fouten) {
@@ -4368,6 +4400,14 @@ function verkenControle(x, fouten) {
             if (/NaN|Infinity|undefined/.test(c.teken(w, null) + (c.voorspel ? c.teken(w, 0) : '') + (c.uit ? c.uit(w) : ''))) fouten.push(['leerpad', x.id, `werkvorm ${s.id} = ${v}`, 'NaN of undefined']);
             if (c.uit) wis(c.uit(w));
             if (c.voorspel) { const j = c.voorspel.juist(w); if (!c.voorspel.opties[j]) fouten.push(['leerpad', x.id, 'voorspelling', j]); wis(c.voorspel.waarom(w)); }
+        }
+        for (const s of c.schuiven) {   // een schuif moet zichtbaar iets doen: elke stap verandert de figuur of de tekst eronder
+            let vorig = null;
+            for (let v = s.min; v <= s.max + 1e-9; v += s.stap) {
+                const w = { ...basis, [s.id]: +v.toFixed(6) }, nu = c.teken(w, c.voorspel ? 0 : null) + (c.uit ? c.uit(w) : '');
+                if (nu === vorig) { fouten.push(['leerpad', x.id, `schuif ${s.id} = ${v}`, 'schuiven verandert niets']); break; }
+                vorig = nu;
+            }
         }
         if (c.vraag) { wis(c.vraag.t); c.vraag.opties.forEach(o => { wis(o.t); wis(o.uitleg); }); if (c.vraag.opties.filter(o => o.j).length !== 1) fouten.push(['leerpad', x.id, 'werkvorm', 'niet precies één juist antwoord']); }
     } catch (e) { fouten.push(['leerpad', x.id, 'werkvorm', e.message]); }
@@ -4733,6 +4773,23 @@ function toetsVorm(o) {
 }
 const inToets = g => !g.lp && !g.nietToets && !((INST.toets || {}).niet || []).includes(g.id);
 const puntenVan = g => g.ptn || (g.ptn = maakOefening(g, 1).punten);
+// Vangnet (23/12/2026): met enkel vragen van het gekozen niveau is een puntentotaal soms niet te maken (bv. alleen vragen op 4 punten en een
+// toets op 10). Dan komen er zo weinig mogelijk vragen van een ander niveau bij; kan het totaal echt niet, dan het grootste totaal eronder.
+function toetsVangnet(r, alle, niveau, totaal) {
+    const eigen = niveau ? alle.filter(g => g.niveau === niveau) : alle;
+    let beste = { lijst: [], afstand: 0 }, laagst = Infinity;
+    for (let k = 0; k < 1500; k++) {
+        const lijst = []; let rest = totaal;
+        while (rest > 0) {
+            const past = q => q.filter(g => puntenVan(g) <= rest), vers = q => { const n = q.filter(g => !lijst.includes(g)); return n.length ? n : q; };
+            let pool = r.r() < .75 ? past(eigen) : []; if (!pool.length) pool = past(alle); if (!pool.length) break;
+            const g = r.pick(vers(pool)); lijst.push(g); rest -= puntenVan(g);
+        }
+        const straf = 100 * rest + lijst.length - new Set(lijst).size + (niveau ? .7 * lijst.filter(g => g.niveau !== niveau).length : 0);
+        if (lijst.length && straf < laagst) { laagst = straf; beste = { lijst, afstand: 0 }; }
+    }
+    return beste;
+}
 function kiesToets(cats, totaal, niveau, seed) {
     const r = new Rnd(seed), alle = GEN.filter(g => inToets(g) && cats.includes(g.cat));
     const past = niveau ? alle.filter(g => g.niveau === niveau) : alle, basis = past.length ? past : alle;
@@ -4754,15 +4811,25 @@ function kiesToets(cats, totaal, niveau, seed) {
     };
     let kand = [];
     for (const dubbel of [false, true]) { for (let i = 0; i < 400; i++) { const k = stel(dubbel); if (k) kand.push(k); } if (kand.length) break; }
+    if (!kand.length) kand = [toetsVangnet(r, alle, niveau, totaal)];
     // elke samenstelling telt één keer mee, ook als ze vaker gevonden is
     kand = [...new Map(kand.map(k => [k.lijst.map(g => g.id).sort().join(), k])).values()];
     const best = Math.min(...kand.map(k => k.afstand)), goed = kand.filter(k => k.afstand <= best + 0.3);
     // afwisseling: eerst één oefentype loten, dan een evenwichtige toets waar dat type in zit
     const types = [...new Set(goed.flatMap(k => k.lijst))], kop = r.pick(types);
     const gekozen = gewogenKeuze(r, goed.filter(k => k.lijst.includes(kop)), k => Math.exp(-6 * k.afstand));
+    // nooit twee keer dezelfde opgave in één toets: dan andere getallen (23/12/2026)
+    const gezien = new Set(), sleutel = o => o.opgave + (o.figuur || '') + JSON.stringify(o.delen.map(d => [d.vraag, d.juistTex, d.juistHtml, d.juist]));
     const vragen = gekozen.lijst.map(g => {
-        for (let i = 0; i < 40; i++) { try { const o = maakOefening(g, r.int(1, 2147483646)); if (o.punten === puntenVan(g)) return toetsVorm(o); } catch (e) { /* andere getallen */ } }
-        return toetsVorm(maakOefening(g, 1));
+        let reserve = null;
+        for (let i = 0; i < 60; i++) {
+            try {
+                const o = maakOefening(g, r.int(1, 2147483646)); if (o.punten !== puntenVan(g)) continue;
+                const v = toetsVorm(o), k = sleutel(v); if (!gezien.has(k)) { gezien.add(k); return v; }
+                reserve = reserve || v;
+            } catch (e) { /* andere getallen */ }
+        }
+        return reserve || toetsVorm(maakOefening(g, 1));
     });
     vragen.sort((a, b) => CATS.findIndex(c => c.id === a.gen.cat) - CATS.findIndex(c => c.id === b.gen.cat) || a.gen.niveau - b.gen.niveau);
     return vragen;
@@ -5106,7 +5173,37 @@ const APPTEST = (() => {
         }
         return { vergeleken: lijst.length, raak };
     }
-    return { zelftest, verboden };
+    // Start elke toets die in het menu te kiezen is (onderdeel × punten × niveau), n keer. Altijd draaien vóór je een app online zet:
+    //   APPTEST.toetsen(6).then(r => { window.R = r; })   en daarna window.R lezen; r.problemen moet leeg zijn.
+    async function toetsen(n = 6) {
+        const wacht = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+        const knop = act => [...APP.querySelectorAll(`[data-act="${act}"]`)], bewaard = { modus: ST.modus, toetsCat: ST.toetsCat, toetsPunten: ST.toetsPunten, toetsNiveau: ST.toetsNiveau };
+        const problemen = {}; let gestart = 0;
+        const menu = c => { ST.modus = 'toets'; ST.scherm = 'menu'; ST.toets = null; if (c) ST.toetsCat = c; render(); };
+        menu();
+        for (const c of knop('cat').map(b => b.dataset.cat)) {
+            menu(c);
+            const punten = knop('tpunten').map(b => +b.dataset.p), niveaus = knop('tniveau').map(b => +b.dataset.n);
+            for (const p of punten) for (const nv of niveaus) {
+                for (let k = 0; k < n; k++) {
+                    menu(c); ST.toetsPunten = p; ST.toetsNiveau = nv; gestart++;
+                    let m = '';
+                    try {
+                        startToets(); const v = ST.toets.vragen, t = v.reduce((s, q) => s + q.punten, 0);
+                        if (!v.length) m = 'lege toets';
+                        else if (Math.abs(t - p) > 1e-9) m = 'totaal ' + t;
+                        else if (v.some(q => !inToets(q.gen) && !q.gen.nietToets)) m = 'vraag die niet in een toets mag';
+                        else if (new Set(v.map(q => q.opgave + (q.figuur || '') + JSON.stringify(q.delen.map(d => [d.vraag, d.juistTex, d.juistHtml, d.juist])))).size < v.length) m = 'twee keer dezelfde opgave';
+                    } catch (e) { m = 'start niet: ' + e.message; }
+                    if (m) { const s = `${c} | ${p} punten | niveau ${nv} | ${m}`; problemen[s] = (problemen[s] || 0) + 1; }
+                }
+                await wacht();
+            }
+        }
+        Object.assign(ST, bewaard); ST.toets = null; ST.scherm = 'menu'; render();
+        return { gestart, problemen };
+    }
+    return { zelftest, verboden, toetsen };
 })();
 </script>
 <script src="tracker.js"></script>
