@@ -28,7 +28,7 @@ REM_REGISTREER({
         { type: 'getal', label: '$\\tan\\alpha=$', ok: '-3/4', hulp: 'Exact: een breuk typ je met /.' },
         { type: 'mc', ok: 2, label: 'Welke uitspraak over $\\beta=\\pi-\\alpha$ is juist?', opties: ['$\\cos\\beta=-0{,}8$ en $\\sin\\beta=0{,}6$', '$\\cos\\beta=0{,}8$ en $\\sin\\beta=-0{,}6$', '$\\cos\\beta=0{,}8$ en $\\sin\\beta=0{,}6$', '$\\cos\\beta=0{,}6$ en $\\sin\\beta=-0{,}8$'], waarom: ['Dat zijn de waarden van $\\alpha$ zelf.', 'Zo zou het zijn voor $\\pi+\\alpha$.', '', 'Bij supplementaire hoeken wisselen sinus en cosinus niet.'] }
       ],
-      tip: 'De coördinaat van P is $(\\cos\\alpha\\,;\\,\\sin\\alpha)$. Supplementaire hoeken: spiegelbeeld om de $y$-as.',
+      tip: 'De coördinaten van P zijn $(\\cos\\alpha\\,;\\,\\sin\\alpha)$. Supplementaire hoeken: spiegelbeeld om de $y$-as.',
       uitwerking: '$\\cos\\alpha=-0{,}8$ en $\\sin\\alpha=0{,}6$\n$\\tan\\alpha=\\dfrac{\\sin\\alpha}{\\cos\\alpha}=\\dfrac{0{,}6}{-0{,}8}=-\\dfrac{3}{4}$\n$\\cos(\\pi-\\alpha)=-\\cos\\alpha=0{,}8$ en $\\sin(\\pi-\\alpha)=\\sin\\alpha=0{,}6$' }
   ]
 });
