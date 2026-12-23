@@ -20,6 +20,6 @@ REM_REGISTREER({
         { type: 'matrix', label: 'De aankoop met de meeste ballen:', kol: 3, ok: ['4', '5', '7'], kop: ['x', 'y', 'z'] }
       ],
       tip: 'Je hebt 2 vergelijkingen en 3 onbekenden. Schrijf $x$ en $y$ in functie van $z$ en zoek de gehele, positieve oplossingen.',
-      uitwerking: '$\\begin{cases}x+y+z=16\\\\5x+8y+3z=81\\end{cases}$\nRREF: $x+\\dfrac{5}{3}z=\\dfrac{47}{3}$ en $y-\\dfrac{2}{3}z=\\dfrac{1}{3}$\nStel $z=3t+1$: $y=2t+1$ en $x=14-5t$\n$x\\geq 1$, $y\\geq 1$, $z\\geq 1$ geeft $t=0,1,2$\n(14 hoepels, 1 bal, 1 lint) of (9, 3, 4) of (4, 5, 7): 3 mogelijkheden' }
+      uitwerking: '$\\begin{cases}x+y+z=16\\\\5x+8y+3z=81\\end{cases}$\nRREF: $x+\\dfrac{5}{3}z=\\dfrac{47}{3}$ en $y-\\dfrac{2}{3}z=\\dfrac{1}{3}$\nStel $z=t$: $x=\\dfrac{47-5t}{3}$ en $y=\\dfrac{1+2t}{3}$\n$x$, $y$ en $z$ zijn gehele getallen vanaf 1: dat geeft $t=1,4,7$\n(14 hoepels, 1 bal, 1 lint) of (9, 3, 4) of (4, 5, 7): 3 mogelijkheden' }
   ]
 });
