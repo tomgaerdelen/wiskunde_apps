@@ -462,6 +462,7 @@ const INST = {
         { id: 'sin', so: 'SO 5', naam: 'Sinusfuncties', kort: 'kenmerken, amplitude, periode, standaardvorm, voorschrift uit een grafiek, vraagstukken', ico: '∿', kleur: '#c2410c' },
         { id: 'gvgl', so: 'SO 5', naam: 'Goniometrische vergelijkingen', kort: 'twee reeksen oplossingen, delen door b, oplossingen in een interval', ico: '<span style="font-size:.8em">+k2π</span>', kleur: '#0f766e' },
         { id: 'mat', so: 'SO 6', naam: 'Bewerkingen met matrices', kort: 'som, product, transponeren, machten, parameters', ico: '<span style="font-size:.8em">[A]</span>', kleur: '#6d28d9' },
+        { id: 'mtoe', so: 'SO 7', naam: 'Toepassingen op matrices', kort: 'betekenis van een product, Leslie, overgangen, wegen', ico: '<span style="font-size:.8em">A→B</span>', kleur: '#0e7490' },
         { id: 'aanpak', so: '', naam: 'Welke aanpak?', kort: 'enkel kiezen, niet uitrekenen', ico: '🔎', kleur: '#475569', geenToets: true, nietGemengd: true },
     ],
     extraModi: [{ cat: 'aanpak', naam: '🔎 Welke aanpak?', tekst: 'Kies de juiste werkwijze bij een vergelijking of een grafiek, zonder uit te rekenen.' }],
@@ -470,14 +471,15 @@ const INST = {
         so3: { naam: 'SO 3', cats: ['rij', 'som', 'fin'], kort: 'rijen, sommen, sparen en lenen', kleur: '#0369a1' },
         so4: { naam: 'SO 4', cats: ['gget'], kort: 'goniometrische getallen, verwante hoeken, radialen', kleur: '#4338ca' },
         so5: { naam: 'SO 5', cats: ['sin', 'gvgl'], kort: 'sinusfuncties, goniometrische vergelijkingen', kleur: '#c2410c', zonder: ['gv_tan'] },
-        so6: { naam: 'SO 6', cats: ['mat'], kort: 'bewerkingen met matrices, zonder hulpmiddel', kleur: '#6d28d9' } },
+        so6: { naam: 'SO 6', cats: ['mat'], kort: 'bewerkingen met matrices, zonder hulpmiddel', kleur: '#6d28d9' },
+        so7: { naam: 'SO 7', cats: ['mtoe'], kort: 'toepassingen op matrices, met GeoGebra', kleur: '#0e7490' } },
     // één kaart per onderwerp op het portaal (Tom, 22/12/2026): zie delen.js. opslag = eigen voortgang, nooit meer wijzigen
     kaarten: {
         explog: { titel: 'Exponentiële functies en logaritmen', so: ['so1', 'so2'], aanpak: ['ap_vgl', 'ap_graf'], toernooi: true },
         rijen: { titel: 'Rijen', so: ['so3'], opslag: 'do52r', aanpak: ['ap_rij'], aanpakTekst: 'Kies de juiste formule bij een situatie, zonder uit te rekenen.', typhulp: [
             ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['voorschrift van een R.R.', ['7 + (n-1)*4'], '7 + (n - 1) \\cdot 4'], ['voorschrift van een M.R.', ['5*2^(n-1)'], '5 \\cdot 2^{n - 1}'],
             ['q is een breuk of negatief: haakjes!', ['6*(1/2)^(n-1)', '3*(-2)^(n-1)'], '6 \\cdot \\left(\\frac12\\right)^{n - 1},\\; 3 \\cdot (-2)^{n - 1}'], ['de vorige term', ['u_(n-1)', '3*u_(n-1)'], 'u_{n - 1},\\; 3 \\cdot u_{n - 1}'], ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'], ['decimaal getal', ['0,001652', '2964,82'], '0{,}001652,\\; 2964{,}82']] },
-        matrices: { titel: 'Matrices en stelsels', so: ['so6'], opslag: 'do52m', typhulp: [
+        matrices: { titel: 'Matrices en stelsels', so: ['so6', 'so7'], opslag: 'do52m', mix: { 10: [{ mat: 5, mtoe: 5 }, { mat: 4, mtoe: 6 }], 25: [{ mat: 12, mtoe: 13 }] }, typhulp: [
             ['matrix', ['1 2 3', '4 5 6'], '\\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}'], ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['decimaal getal', ['0,25'], '0{,}25']] },
         gonio: { titel: 'Goniometrische functies', so: ['so4', 'so5'], opslag: 'do52g', mix: { 10: [{ gget: 4, sin: 3, gvgl: 3 }, { gget: 3, sin: 5, gvgl: 2 }], 25: [{ gget: 9, sin: 10, gvgl: 6 }] },
             werkbalk: { uitdr: [['sin', 'sin('], ['π', 'pi'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']], interval: [[']', ']'], ['[', '['], [';', ' ; '], ['∞', 'inf'], ['π', 'pi'], ['/', '/']], lijst: [[';', ' ; '], ['π', 'pi'], ['/', '/'], ['−', '-']], rechte: [['y =', 'y = '], ['x =', 'x = '], ['π', 'pi'], ['/', '/']], pt: [['π', 'pi'], ['/', '/'], ['−', '-']], vakken: [['π', 'pi'], ['/', '/'], ['−', '-']] }, typhulp: [
@@ -492,10 +494,11 @@ const INST = {
         so4: { 10: [{ gget: 10 }], 25: [{ gget: 25 }] },
         so5: { 10: [{ sin: 6, gvgl: 4 }, { sin: 7, gvgl: 3 }], 25: [{ sin: 17, gvgl: 8 }] },
         so6: { 10: [{ mat: 10 }], 25: [{ mat: 25 }] },
+        so7: { 10: [{ mtoe: 10 }], 25: [{ mtoe: 25 }] },
         mix: { 10: [{ groei: 2, log: 1, rekr: 2, logf: 3, expv: 2 }, { groei: 2, expf: 2, log: 1, rekr: 3, expv: 2 }, { groei: 3, log: 2, rekr: 3, expv: 2 }, { expf: 2, log: 2, rekr: 3, logf: 3 }], 25: [{ groei: 6, expf: 3, log: 4, rekr: 5, logf: 4, expv: 3 }] },
     },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
-    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij'], ['ma_sym', 'ma_waar', 'ma_comm']] },
+    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij'], ['ma_sym', 'ma_waar', 'ma_comm'], ['mt_lees', 'mt_wann']] },
     toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
     groepen: {
         groei: [
@@ -557,6 +560,12 @@ const INST = {
             { id: 'product', deel: 0.3, gens: ['ma_min', 'ma_eig', 'ma_uit'] },
             { id: 'macht', deel: 0.15, gens: ['ma_macht'] },
             { id: 'inzicht', deel: 0.2, gens: ['ma_param', 'ma_sym', 'ma_waar', 'ma_comm'] },
+        ],
+        mtoe: [
+            { id: 'betekenis', deel: 0.35, gens: ['mt_bet', 'mt_tot'] },
+            { id: 'leslie', deel: 0.25, gens: ['mt_les', 'mt_lesn', 'mt_wann', 'mt_lees'] },
+            { id: 'overgang', deel: 0.15, gens: ['mt_over', 'mt_lang'] },
+            { id: 'wegen', deel: 0.25, gens: ['mt_weg', 'mt_weg2'] },
         ],
         aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij'] }],
     },
@@ -667,6 +676,13 @@ const INST = {
         transponeer: { label: 'Transponeren', tip: 'De rijen worden kolommen, en $(A \\cdot B)^T = B^T \\cdot A^T$.' },
         symmetrisch: { label: 'Symmetrische matrix', tip: '$A^T = A$: spiegel om de hoofddiagonaal.' },
         index:       { label: 'Rij en kolom verwisseld', tip: 'In $c_{23}$ is 2 het nummer van de rij en 3 het nummer van de kolom.' },
+        labels:      { label: 'Labels van rijen en kolommen', tip: 'Schrijf bij elke matrix wat in de rijen en wat in de kolommen staat. De binnenste labels moeten gelijk zijn.' },
+        vannaar:     { label: 'Van en naar verwisseld', tip: 'De kolom zegt waar je vertrekt (van), de rij waar je aankomt (naar).' },
+        leslie:      { label: 'Lesliematrix', tip: 'Rij 1: aantal jongen per dier. Net onder de diagonaal: overlevingskansen. $P_n = L^n \\cdot P_0$.' },
+        overgang:    { label: 'Overgangsmatrix', tip: 'Decimale getallen, en de som van elke kolom is 1. $P_n = M^n \\cdot P_0$.' },
+        langetermijn: { label: 'Lange termijn', tip: 'Bereken twee hoge machten, bijvoorbeeld $n = 50$ en $n = 100$, en vergelijk.' },
+        wegen:       { label: 'Wegenmatrix', tip: '$M$: rechtstreeks. $M^2$: in precies 2 stappen.' },
+        hoogstens:   { label: 'Hoogstens of precies', tip: 'Hoogstens 3 stappen betekent 1, 2 of 3 stappen: $M + M^2 + M^3$.' },
         ongelijk:    { label: 'Verkeerde kant van het snijpunt', tip: 'Kijk links en rechts van het snijpunt welke grafiek het hoogst ligt.' },
     },
     controle(o, meld) {
@@ -831,6 +847,7 @@ const Ex = (() => {
                 continue;
             }
             if ('+-*/^'.includes(c)) { t.push({ k: 'op', v: c }); i++; continue; }
+            if (c === '!' && window.FACULTEIT) { t.push({ k: 'op', v: '!' }); i++; continue; }   // enkel in een app die window.FACULTEIT = true zet (reeksen 6doTW, 23/12/2026)
             if (c === '(' || c === ')') { t.push({ k: c }); i++; continue; }
             if (c === '|') {
                 const v = t[t.length - 1];
@@ -912,7 +929,8 @@ const Ex = (() => {
             return a;
         }
         function macht() {
-            const grond = basis();
+            let grond = basis();
+            while (isOp(kijk(), '!')) { i++; grond = { t: 'fac', a: grond }; }
             if (isOp(kijk(), '^')) { i++; return { t: 'pow', a: grond, b: exponent() }; }
             return grond;
         }
@@ -991,6 +1009,7 @@ const Ex = (() => {
             case 'sub': return waarde(n.a, env) - waarde(n.b, env);
             case 'mul': return waarde(n.a, env) * waarde(n.b, env);
             case 'div': return waarde(n.a, env) / waarde(n.b, env);
+            case 'fac': { const m = waarde(n.a, env); if (!Number.isInteger(m) || m < 0 || m > 160) return NaN; let f = 1; for (let j = 2; j <= m; j++) f *= j; return f; }
             case 'pow': return machtWaarde(waarde(n.a, env), waarde(n.b, env));
             case 'fn': {
                 const a = waarde(n.a, env);
@@ -1033,6 +1052,7 @@ const Ex = (() => {
                 return A + (punt ? L` \cdot ` : ' ') + B;
             }
             case 'div': return L`\frac{${tex(n.a)}}{${tex(n.b)}}`;
+            case 'fac': return (atoom(n.a) ? tex(n.a) : haak(tex(n.a))) + '!';
             case 'pow': {
                 if (n.a.t === 'fn' && !['sqrt', 'abs'].includes(n.a.v) && n.b.t === 'num' && Number.isInteger(n.b.v) && n.b.v > 0)
                     return fnNaam(n.a) + '^{' + getal(n.b.v) + '}' + fnArg(n.a.a);
@@ -3049,6 +3069,48 @@ D.matrix = (vraag, juist, opt = {}) => {
         if (a === 'geen') { const aan = !w.geen, m = MX.maat(w._n); mx._w = w; teken(mx, { ...w, geen: aan ? '1' : '', _n: aan ? '' : mx._n || '' }); mx._n = m ? w._n : ''; const h = mx.querySelector('input[data-k="geen"]'); h.dispatchEvent(new Event('input', { bubbles: true })); if (typeof ST !== 'undefined' && ST.scherm === 'toets') bewaarToetsWaarden(); return; }
         const [r, k] = maat(mx), d = +b.dataset.d, n = a === 'rijen' ? [r + d, k] : [r, k + d]; teken(mx, { ...w, _g: '', _n: MX.toonMaat(...n) }, a === 'rijen' ? [Math.min(r, n[0] - 1), 0] : [0, Math.min(k, n[1] - 1)]);
     });
+}
+
+// ########## ../../../../../portaal-tools/app-motor/graaf.js ##########
+// ===================== GRAAF MET PIJLEN (Leslie, overgangen, wegen) =====================
+// Los bestand (23/12/2026, voor 5doSW semester 2): zet het in volgorde.txt, vóór de inhoud. Gebruikt figLabel en metLabels (meetfiguur.js).
+// graaf({ W, H, knopen: [{ x, y, naam (LaTeX), b? (breedte), lus? (graden: 90 = boven) }], pijlen: [{ van, naar (index), label?, bocht?, kleur?, dik? }] })
+//   bocht > 0: de pijl buigt links weg van zijn richting; heen en terug vallen zo nooit samen. van = naar geeft een lus.
+// graafLeslie(f, s, o): rij leeftijdsklassen met vruchtbaarheden f en overlevingskansen s; graafKring(namen, M, o): knopen in een kring, M[naar][van]
+//   o.tekst(v) = label bij een waarde, o.aan = [rij, kolom] licht één pijl op, o.tel = true: M telt wegen (elke weg een eigen pijl, zonder label)
+function graaf({ W = 330, H = 200, knopen, pijlen }) {
+    const lab = [], K = '#475569', hh = 17, rad = (k, ux, uy, extra = 3) => { const a = (k.b || 38) / 2 + extra, b = hh + extra; return 1 / Math.sqrt((ux / a) ** 2 + (uy / b) ** 2); }, f = x => x.toFixed(1); let s = '', kop = '';
+    const punt = (x, y, ux, uy, k) => `<path d="M${f(x)} ${f(y)}L${f(x - 9 * ux - 4.2 * uy)} ${f(y - 9 * uy + 4.2 * ux)}L${f(x - 9 * ux + 4.2 * uy)} ${f(y - 9 * uy - 4.2 * ux)}Z" fill="${k}"/>`;
+    pijlen.forEach(p => {
+        const A = knopen[p.van], B = knopen[p.naar], k = p.kleur || K, d = p.dik || 1.8;
+        if (p.van === p.naar) {
+            const g = (A.lus === undefined ? 90 : A.lus) * Math.PI / 180, e = (t, r = 0) => { const x = Math.cos(t), y = -Math.sin(t), q = rad(A, x, y) + r; return [A.x + x * q, A.y + y * q]; }, [x1, y1] = e(g + .5), [x2, y2] = e(g - .5), [c1, c2] = e(g + .62, 34), [d1, d2] = e(g - .62, 34), l = Math.hypot(x2 - d1, y2 - d2), [tx, ty] = e(g, 34 + 8 * Math.abs(Math.cos(g)));
+            s += `<path d="M${f(x1)} ${f(y1)}C${f(c1)} ${f(c2)} ${f(d1)} ${f(d2)} ${f(x2)} ${f(y2)}" fill="none" stroke="${k}" stroke-width="${d}"/>`; kop += punt(x2, y2, (x2 - d1) / l, (y2 - d2) / l, k);
+            if (p.label) lab.push(figLabel(W, H, tx, ty, p.label, k)); return;
+        }
+        const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy), nx = dy / l, ny = -dx / l, b = p.bocht === undefined ? .18 : p.bocht, cx = (A.x + B.x) / 2 + nx * b * l * 2, cy = (A.y + B.y) / 2 + ny * b * l * 2;
+        const la = Math.hypot(cx - A.x, cy - A.y), lb = Math.hypot(cx - B.x, cy - B.y), ua = [(cx - A.x) / la, (cy - A.y) / la], ub = [(cx - B.x) / lb, (cy - B.y) / lb], ra = rad(A, ...ua), rb = rad(B, ...ub), x1 = A.x + ua[0] * ra, y1 = A.y + ua[1] * ra, x2 = B.x + ub[0] * rb, y2 = B.y + ub[1] * rb;
+        s += `<path d="M${f(x1)} ${f(y1)}Q${f(cx)} ${f(cy)} ${f(x2 + ub[0] * 5)} ${f(y2 + ub[1] * 5)}" fill="none" stroke="${k}" stroke-width="${d}"/>`; kop += punt(x2, y2, -ub[0], -ub[1], k);
+        if (p.label) { const t = p.plek || .5, u = 1 - t, qx = u * u * x1 + 2 * u * t * cx + t * t * x2, qy = u * u * y1 + 2 * u * t * cy + t * t * y2, z = (b < 0 ? -1 : 1) * (p.binnen ? -1 : 1), w = 13 + Math.abs(nx) * 8; lab.push(figLabel(W, H, qx + nx * z * w, qy + ny * z * w, p.label, k)); }
+    });
+    s += kop; knopen.forEach(k => { const b = k.b || 38; s += `<rect x="${f(k.x - b / 2)}" y="${f(k.y - hh)}" width="${b}" height="${2 * hh}" rx="${hh}" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>`; lab.push(figLabel(W, H, k.x, k.y, k.naam, '#1e3a8a')); });
+    return metLabels(W, `<svg class="meetfig" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="graaf met pijlen">${s}</svg>`, lab);
+}
+const GRKLEUR = ['#475569', '#D85A30'];
+const graafStijl = (aan, i, j) => (aan && aan[0] === i && aan[1] === j ? { kleur: GRKLEUR[1], dik: 3.4 } : aan ? { kleur: '#94a3b8' } : {});
+function graafLeslie(f, s, { aan, tekst = v => kommaTex(v) } = {}) {
+    const n = f.length, st = n === 4 ? 88 : 116, x0 = n === 4 ? 36 : 44, W = x0 * 2 + st * (n - 1), boog = n === 4 ? [0, .28, .27, .26] : [0, .27, .31], ver = Math.max(...f.map((v, i) => (v ? i : 0))), H = 74 + ver * st * boog[ver], y = H - 36, P = [];
+    s.forEach((v, i) => P.push({ van: i, naar: i + 1, label: tekst(v), bocht: 0, binnen: true, ...graafStijl(aan, i + 1, i) }));
+    f.forEach((v, i) => { if (v) P.push({ van: i, naar: 0, label: tekst(v), bocht: i ? -boog[i] : 0, binnen: i < ver, ...graafStijl(aan, 0, i) }); });
+    return graaf({ W, H, knopen: f.map((_, i) => ({ x: x0 + i * st, y, b: 56, naam: `[${i}, ${i + 1}[` })), pijlen: P });
+}
+function graafKring(namen, M, { aan, tekst = v => kommaTex(v), tel = false } = {}) {
+    const n = namen.length, W = n === 2 ? 330 : 330, H = n === 2 ? 136 : n === 3 ? (tel ? 216 : 306) : 212, pos = n === 2 ? [[80, 86, 90], [250, 86, 90]] : n === 3 ? (tel ? [[165, 28, 90], [270, 180, -90], [60, 180, -90]] : [[165, 68, 90], [274, 232, -90], [56, 232, -90]]) : [[60, 34, 90], [270, 34, 90], [270, 178, -90], [60, 178, -90]], P = [];
+    M.forEach((r, i) => r.forEach((v, j) => {
+        if (!v) return; if (tel) { for (let k = 0; k < v; k++) P.push({ van: j, naar: i, bocht: v === 1 ? (M[j][i] ? .1 : .03) : [.07, .24, .4][k], ...graafStijl(aan, i, j) }); return; }
+        P.push({ van: j, naar: i, label: tekst(v), bocht: .12, plek: n === 3 ? .34 : .5, ...graafStijl(aan, i, j) });
+    }));
+    return graaf({ W, H, knopen: namen.map((t, i) => ({ x: pos[i][0], y: pos[i][1], lus: pos[i][2], naam: t, b: /text/.test(t) ? Math.max(38, 22 + 8.2 * (t.length - 7)) : 38 })), pijlen: P });
 }
 
 // ########## aanpassingen.js ##########
@@ -5419,7 +5481,8 @@ const mRnd = (r, m, n, lo = -4, hi = 5) => {
         if ([...A, ...mTr(A)].some(q => q.filter(x => !x).length > (q.length > 1 ? 1 : 0) || (q.length === 2 && !q[0] && !q[1]))) continue; return A;
     }
 };
-const mKort = (A, B, i, j) => A[i].map((x, k) => L`${hv(x)} \cdot ${hv(B[k][j])}`).join(' + ').replace(/^\((-\d+)\)/, '$1');   // rij i maal kolom j
+const hvK = x => (typeof x === "number" && !Number.isInteger(x) ? (x < 0 ? `(${kommaTex(x)})` : kommaTex(x)) : hv(x));   // ook voor kommagetallen
+const mKort = (A, B, i, j) => A[i].map((x, k) => L`${hvK(x)} \cdot ${hvK(B[k][j])}`).join(" + ").replace(/^\((-\d+)\)/, "$1");   // rij i maal kolom j
 const mCel = (A, B, a, b) => (i, j) => `Rij ${i + 1} van $${a}$ maal kolom ${j + 1} van $${b}$: $${mKort(A, B, i, j)}$.`;
 // uitwerking van een product: afmetingen, invullen, één element voorgerekend
 const mProdStap = (A, B, a, b, uit = '!') => { const C = mMaal(A, B); return [L`$${mOnder(a, A)} \cdot ${mOnder(b, B)}$ geeft een $${mDim(C)}$-matrix`, L`${uit}$${a} \cdot ${b} = ${mxT(A)} \cdot ${mxT(B)} = ${mxT(C)}$`, `Bijvoorbeeld rij 1 maal kolom 1: $${mKort(A, B, 0, 0)} = ${C[0][0]}$`]; };
@@ -5605,6 +5668,190 @@ THEORIE.mat = [
     { titel: 'Eigenschappen van het product', gens: ['ma_waar', 'ma_comm'], html: L`<table class="th-tabel"><tr><th>geldt altijd</th><th>geldt niet altijd</th></tr>${rijT(L`$A \cdot I = I \cdot A = A$`, L`$A \cdot B = B \cdot A$`)}${rijT(L`$A \cdot (B \cdot C) = (A \cdot B) \cdot C$`, L`uit $A \cdot B = O$ volgt $A = O$ of $B = O$`)}${rijT(L`$A \cdot (B + C) = A \cdot B + A \cdot C$`, L`$(A \cdot B)^T = A^T \cdot B^T$`)}</table>` },
     { titel: 'Machten', gens: ['ma_macht'], html: KADER(L`$A^2 = A \cdot A \qquad A^3 = A^2 \cdot A$`) + '<p>Blijft een macht gelijk, dan ken je ook alle volgende machten. Is $A^3 = A^2$, dan is ook $A^{12} = A^2$.</p>' },
     { titel: 'Parameters', gens: ['ma_param'], html: L`<ol><li>Werk beide leden uit tot één matrix.</li><li>Gelijke matrices: de elementen op dezelfde plaats zijn gelijk.</li><li>Schrijf een stelsel met één vergelijking per element en los op.</li></ol>` + KADER(L`$\begin{bmatrix} a & 1 \\ 2 & b \end{bmatrix} \cdot \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 7 \\ 1 \end{bmatrix} \Leftrightarrow \begin{cases} 2a + 1 = 7 \\ 4 + b = 1 \end{cases} \Leftrightarrow \begin{cases} a = 3 \\ b = -3 \end{cases}$`) },
+];
+
+// ########## inhoud_mtoe.js ##########
+// ===================== TOEPASSINGEN OP MATRICES (SO 7, stappenplannen M3 tot M6) =====================
+const TL = l => l.map(t => `\\text{${t}}`), uniek = (l, f) => l.filter(x => x === f(...l)).length === 1, pctT = v => `$${nl(+(v * 100).toFixed(4))}\\,\\%$`, opsom = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : l[0]);
+const VANNAAR = 'Kolom = van, rij = naar.', AFGEH = 'Rond elk aantal af op een geheel getal.', GEOG = { gg: 'rekenwerk' };
+const mAf = (M, d = 0) => M.map(r => r.map(x => +x.toFixed(d)));
+// betekenis van een product: [rijen, binnen, kolommen, tabel(r), tweede(r), intro, zin(kolom, getallen), betekenis, foute betekenissen, vraag over de tweede kolom, min of max, naam T, naam G]
+const BETC = [
+    { lab: ['drukkerij', 'artikel', 'ploeg'], rij: ['drukkerij 1', 'drukkerij 2', 'drukkerij 3'], mid: ['T-shirt', 'trui', 'pet'], kol: ['U15', 'U17'], T: r => [0, 1, 2].map(() => [r.int(7, 12), r.int(17, 26), r.int(5, 9)]), G: r => [0, 1, 2].map(() => [r.int(6, 18), r.int(6, 18)]), intro: 'Een club vergelijkt drie drukkerijen. De tabel $T$ geeft de prijs per stuk in euro.', zin: (k, g) => `Ploeg ${k} bestelt ${g[0]} T‑shirts, ${g[1]} truien en ${g[2]} petten.`, bet: 'de totale prijs die elke ploeg bij elke drukkerij betaalt', niet: [['het aantal stuks dat elke ploeg bestelt', 'Dat staat in $G$.'], ['de prijs per stuk bij elke drukkerij', 'Dat staat in $T$.'], ['de totale prijs van de twee ploegen samen', 'Elke ploeg heeft nog een eigen kolom.']], vraag: 'Bij welke drukkerij is de bestelling van ploeg U17 het goedkoopst?', f: Math.min, eh: 'euro' },
+    { lab: ['atleet', 'activiteit', 'tempo'], rij: ['atleet 1', 'atleet 2', 'atleet 3'], mid: ['lopen', 'roeien', 'touwspringen'], kol: ['rustig', 'snel'], T: r => [0, 1, 2].map(() => [r.pick([20, 25, 30, 40, 45]), r.pick([10, 15, 20, 30]), r.pick([5, 10, 15])]), G: r => [[r.int(38, 44), r.int(55, 64)], [r.int(28, 34), r.int(48, 56)], [r.int(40, 46), r.int(60, 68)]], intro: 'Drie atleten trainen. De tabel $T$ geeft per atleet het aantal minuten per activiteit.', zin: (k, g) => `In ${k === 'snel' ? 'een snel' : 'een rustig'} tempo verbruik je per minuut ${g[0]} kJ bij lopen, ${g[1]} kJ bij roeien en ${g[2]} kJ bij touwspringen.`, bet: 'het totale energieverbruik van elke atleet bij elk tempo', niet: [['het aantal minuten dat elke atleet traint', 'Dat staat in $T$.'], ['het energieverbruik per minuut bij elke activiteit', 'Dat staat in $G$.'], ['het totale energieverbruik van de drie atleten samen', 'Elke atleet heeft nog een eigen rij.']], vraag: 'Welke atleet verbruikt het meest in een snel tempo?', f: Math.max, eh: 'kJ' },
+    { lab: ['reep', 'ingrediënt', 'leverancier'], rij: ['reep 1', 'reep 2', 'reep 3'], mid: ['havermout', 'noten', 'honing'], kol: ['P', 'Q'], T: r => [0, 1, 2].map(() => [r.pick([20, 25, 30, 35]), r.pick([5, 10, 15]), r.pick([4, 6, 8, 10])]), G: r => [[r.pick([.2, .3]), r.pick([.2, .3, .4])], [r.pick([1.5, 1.8, 2]), r.pick([1.4, 1.6, 2.2])], [r.pick([.8, 1, 1.2]), r.pick([.9, 1.1, 1.3])]], intro: 'Een sportbar maakt zelf drie soorten repen. De tabel $T$ geeft het aantal gram van elk ingrediënt per reep.', zin: (k, g) => `Leverancier ${k} vraagt per gram ${nl(g[0])} cent voor havermout, ${nl(g[1])} cent voor noten en ${nl(g[2])} cent voor honing.`.replace(/(\d)\{,\}(\d)/g, '$1,$2'), bet: 'de kostprijs van elke reep bij elke leverancier', niet: [['het aantal gram per reep', 'Dat staat in $T$.'], ['de prijs per gram bij elke leverancier', 'Dat staat in $G$.'], ['de kostprijs van de drie repen samen', 'Elke reep heeft nog een eigen rij.']], vraag: 'Welke reep is bij leverancier Q het goedkoopst?', f: Math.min, eh: 'cent' },
+    { lab: ['ploeg', 'uitslag', 'systeem'], rij: ['ploeg A', 'ploeg B', 'ploeg C'], mid: ['gewonnen', 'gelijk', 'verloren'], kol: ['systeem 1', 'systeem 2'], T: r => [0, 1, 2].map(() => { const w = r.int(3, 9), g = r.int(1, 6); return [w, g, 16 - w - g]; }), G: r => r.pick([[[3, 2], [1, 1], [0, 0]], [[3, 4], [1, 2], [0, -1]], [[2, 5], [1, 2], [0, 1]]]), intro: 'Drie ploegen speelden elk 16 wedstrijden. De tabel $T$ geeft het aantal gewonnen, gelijke en verloren wedstrijden.', zin: (k, g) => `In puntensysteem ${k.slice(-1)} krijg je ${g[0]} punten per gewonnen wedstrijd, ${g[1]} per gelijke wedstrijd en ${g[2]} per verloren wedstrijd.`, bet: 'het totale aantal punten van elke ploeg in elk puntensysteem', niet: [['het aantal gespeelde wedstrijden van elke ploeg', 'Tel daarvoor een rij van $T$ op.'], ['het aantal punten per wedstrijd', 'Dat staat in $G$.'], ['het totale aantal punten van de drie ploegen samen', 'Elke ploeg heeft nog een eigen rij.']], vraag: 'Welke ploeg wint in puntensysteem 2?', f: Math.max, eh: 'punten' },
+];
+const betData = (r, c = r.pick(BETC)) => { for (;;) { const T = c.T(r), G = c.G(r), H = mMaal(T, G); if (uniek(H.map(q => q[1]), c.f) && uniek(H.map(q => q[0]), c.f)) return { c, T, G, H, w: H.map(q => q[1]).indexOf(c.f(...H.map(q => q[1]))) }; } };
+const betFig = (c, T, l = 'T =') => MX.tabel(T, { boven: TL(c.mid), rechts: TL(c.rij), label: l });
+const betZin = (c, G) => c.kol.map((k, j) => c.zin(k, G.map(q => q[j]))).join(' ');
+regGen({ id: 'mt_bet', cat: 'mtoe', niveau: 1, titel: 'Betekenis van een product', maak(r) {
+    const { c, T, G, H, w } = betData(r), n = r.kies(c.niet, 2);
+    return { opgave: c.intro + ' ' + betZin(c, G), figuur: betFig(c, T), verb: vMat(T, G), delen: [D.matrix('Noteer de tweede tabel als een matrix $G$, zodat je $T \\cdot G$ kan berekenen.', G, { label: 'G =', vast: false, soort: 'labels', maat: `De rijen van $G$ zijn dezelfde als de kolommen van $T$: ${opsom(c.mid)}.`, fouten: [{ w: mTr(G), msg: 'Dit is de getransponeerde. De rijen van $G$ moeten passen bij de kolommen van $T$.', soort: 'labels' }], tip: 'Kijk elk gegeven na in de tekst.' }),
+        D.matrix('Bereken $H = T \\cdot G$.', H, { label: 'H =', boven: TL(c.kol), rechts: TL(c.rij), vast: true, soort: 'matproduct', ...GEOG, cel: (i, j) => `Rij ${i + 1} van $T$ maal kolom ${j + 1} van $G$: $${mKort(T, G, i, j)}$.`.replace(/(\d)\.(\d)/g, '$1{,}$2') }),
+        D.keuzeR(r, 'Wat betekenen de elementen van $H$?', { t: c.bet }, n.map(q => ({ t: q[0], uitleg: q[1], soort: 'labels' }))),
+        D.keuze(c.vraag, c.rij.map((t, i) => ({ t, uitleg: i === w ? '' : `Vergelijk de getallen in de kolom «${c.kol[1]}» van $H$.`, soort: 'labels' })), w)],
+        hints: ['Schrijf de labels bij de afmetingen: wat staat in de rijen, wat in de kolommen?', 'De binnenste labels moeten gelijk zijn. De buitenste labels blijven over.', `Hier: ${c.lab[0]} × ${c.lab[1]} maal ${c.lab[1]} × ${c.lab[2]}.`],
+        stappen: [`$H = T \\cdot G = ${mxT(T)} \\cdot ${mxT(G)}$`, `!$\\phantom{H} = ${mxT(H)}$`, `(${c.lab[0]} × ${c.lab[1]}) maal (${c.lab[1]} × ${c.lab[2]}) geeft (${c.lab[0]} × ${c.lab[2]}): $H$ geeft ${c.bet}`, `!Opl: ${c.rij[w]} ($${nl(H[w][1])}$ ${c.eh})`] };
+} });
+regGen({ id: 'mt_tot', cat: 'mtoe', niveau: 2, titel: 'Een totaal met een matrixproduct', maak(r) {
+    const { c, H } = betData(r, r.pick([BETC[0], BETC[1]])), club = c === BETC[0], a = r.int(2, 5), b = r.int(2, 6), X = [[a], [b]], W = mMaal(H, X), gelijk = a === b;
+    return { opgave: `$H$ geeft ${c.bet} (in ${c.eh}). ${club ? `Ploeg U15 plaatst die bestelling ${a} keer, ploeg U17 ${b} keer.` : `Elke atleet doet die training ${a} keer rustig en ${b} keer snel.`} Bepaal ${club ? 'het totale bedrag per drukkerij' : 'het totale energieverbruik per atleet'}.`, figuur: MX.tabel(H, { boven: TL(c.kol), rechts: TL(c.rij), label: 'H =' }), verb: vMat(H), delen: [
+        D.keuzeR(r, 'Welk product geeft dit totaal?', { t: L`$H \cdot \begin{bmatrix} ${a} \\ ${b} \end{bmatrix}$` }, [{ t: L`$\begin{bmatrix} ${a} & ${b} \end{bmatrix} \cdot H$`, uitleg: 'Dit product bestaat niet: $1 \\times 2$ en $3 \\times 2$.', soort: 'afmeting' }, { t: L`$H \cdot \begin{bmatrix} ${a} & ${b} \end{bmatrix}$`, uitleg: 'Dit product bestaat niet: $3 \\times 2$ en $1 \\times 2$.', soort: 'afmeting' }]),
+        D.matrix('Bereken dit product.', W, { boven: ['\\text{totaal}'], rechts: TL(c.rij), vast: true, soort: 'matproduct', ...GEOG, toetsVraag: 'Bereken dit totaal met een matrixproduct.', cel: i => `Rij ${i + 1}: $${H[i][0]} \\cdot ${a} + ${H[i][1]} \\cdot ${b}$.`, fouten: [{ w: mMaal(H, [[1], [1]]), msg: 'Hou rekening met het aantal keer.', soort: 'labels' }, ...(gelijk ? [] : [{ w: mMaal(H, [[b], [a]]), msg: `Welk getal hoort bij de kolom «${c.kol[0]}»?`, soort: 'labels' }])] })],
+        hints: ['De kolommen van $H$ moeten samengeteld worden, elk een aantal keer.', 'Vermenigvuldig rechts met een kolommatrix: één getal per kolom van $H$.'], stappen: [`!$H \\cdot ${mxT(X)} = ${mxT(W)}$`, `${club ? 'Het totale bedrag per drukkerij' : 'Het totale energieverbruik per atleet'}, in ${c.eh}`] };
+} });
+// Leslie: [overlevingskansen, vruchtbaarheid], afloop: -1 sterft uit, 0 stabiliseert, 1 groeit
+const LESL = [[[.5, .4], [0, 1, 2.5], 0], [[.5, .5], [0, 1.2, 1.6], 0], [[.25, .8], [0, 2, 2.5], 0], [[.8, .5], [0, .5, 1.5], 0], [[.4, .25], [0, 1, 3], -1], [[.6, .5], [0, .5, 1], -1], [[.3, .5], [0, 2, 1], -1], [[.5, .2], [0, 1.5, 1], -1], [[.5, .6], [0, 1, 3], 1], [[.6, .5], [0, 1, 3], 1], [[.4, .5], [0, 2, 3], 1], [[.5, .8], [0, 1.5, 2], 1]], DIER = ['eekhoorns', 'otters', 'steenmarters', 'dassen', 'egels', 'reeën'];
+const LESP = [[400, 200, 100], [600, 200, 100], [800, 400, 200], [500, 300, 100], [1000, 400, 200], [600, 400, 300]], AFLOOP = ['De populatie zal uitsterven.', 'De populatie stabiliseert.', 'De populatie blijft groeien.'];
+const jng = x => (x === 1 ? 'jong' : 'jongen');
+const lesM = (s, f) => f.map((_, i) => f.map((v, j) => (i === 0 ? v : j === i - 1 ? s[j] : 0)));
+const lesTekst = (d, s, f) => `Bij een populatie ${d} overleeft ${pctT(s[0])} het eerste levensjaar. Van de dieren van 1 jaar wordt ${pctT(s[1])} 2 jaar. Geen enkel dier wordt 3 jaar. Per jaar zijn er gemiddeld $${nl(f[1])}$ ${jng(f[1])} per dier van 1 jaar en $${nl(f[2])}$ per dier van 2 jaar.`;
+const KLAS = ['[0, 1[', '[1, 2[', '[2, 3['], lesDeel = (A, o = {}) => D.matrix('Stel de Lesliematrix $L$ op.', A, { label: 'L =', soort: 'leslie', maat: 'Er zijn drie leeftijdsklassen, dus $L$ is een $3 \\times 3$-matrix.', cel: (i, j) => (i === 0 ? `Rij 1 bevat het aantal jongen per dier. Kijk naar klasse $${KLAS[j]}$.` : A[i][j] ? `Hier hoort de kans om van klasse $${KLAS[j]}$ naar klasse $${KLAS[i]}$ te gaan, als decimaal getal.` : `Kan een dier in één jaar van klasse $${KLAS[j]}$ naar klasse $${KLAS[i]}$ gaan?`), fouten: [{ w: mTr(A), msg: 'Je wisselde rijen en kolommen. ' + VANNAAR, soort: 'vannaar' }, { w: A.map((q, i) => (i ? q.map(x => x * 100) : q)), msg: 'Schrijf een percentage als decimaal getal.', soort: 'leslie' }], ...o });
+regGen({ id: 'mt_les', cat: 'mtoe', niveau: 2, titel: 'Lesliematrix opstellen', maak(r) {
+    const [s, f] = r.pick(LESL), d = r.pick(DIER), P = r.pick(LESP), A = lesM(s, f), P0 = P.map(x => [x]), P1 = mMaal(A, P0);
+    return { opgave: `${lesTekst(d, s, f)} Nu zijn er ${P[0]} dieren jonger dan 1 jaar, ${P[1]} van 1 jaar en ${P[2]} van 2 jaar.`, verb: vMatK(A), delen: [lesDeel(A, { punten: 1.5 }), D.matrix('Hoeveel dieren zijn er na 1 jaar in elke klasse?', P1, { label: 'P_1 =', vast: true, rechts: KLAS, boven: [''], tol: .55, punten: 1.5, soort: 'leslie', cel: i => `$${mKort(A, P0, i, 0)}$`.replace(/(\d)\.(\d)/g, '$1{,}$2') })],
+        hints: ['Teken eerst de graaf met de klassen $[0, 1[$, $[1, 2[$ en $[2, 3[$.', 'Jongen komen altijd in de eerste klasse: dat is rij 1 van $L$.', 'De overlevingskansen staan net onder de diagonaal.', '$P_1 = L \\cdot P_0$, met $P_0$ als kolom.'],
+        stappen: ['>' + graafLeslie(f, s), `!$L = ${mxT(A)}$`, `!$P_1 = L \\cdot P_0 = ${mxT(A)} \\cdot ${mxT(P0)} = ${mxT(P1)}$`] };
+} });
+const afloopUit = (A, P0) => { const a = mMaal(mMacht(A, 50), P0), b = mMaal(mMacht(A, 100), P0); return [mAf(a), mAf(b)]; };
+regGen({ id: 'mt_lesn', cat: 'mtoe', niveau: 2, titel: 'Een populatie op lange termijn', maak(r) {
+    const [s, f, z] = r.pick(LESL), d = r.pick(DIER), P = r.pick(LESP), n = r.pick([4, 5, 6, 8]), A = lesM(s, f), P0 = P.map(x => [x]), Pn = mMaal(mMacht(A, n), P0), [a, b] = afloopUit(A, P0);
+    return { opgave: `De graaf toont hoe een populatie ${d} per jaar verandert. Nu zijn er ${P[0]} dieren in klasse $[0, 1[$, ${P[1]} in $[1, 2[$ en ${P[2]} in $[2, 3[$.`, figuur: graafLeslie(f, s), verb: vMatK(A), delen: [lesDeel(A), D.matrix(`Hoeveel dieren zijn er na ${n} jaar in elke klasse? ${AFGEH}`, mAf(Pn), { label: `P_{${n}} =`, vast: true, rechts: KLAS, boven: [''], tol: .55, soort: 'leslie', ...GEOG, tip: `$P_{${n}} = L^{${n}} \\cdot P_0$`, fouten: [{ w: mAf(mMaal(mMacht(A, n - 1), P0)), msg: `Je nam een macht te weinig: $P_{${n}} = L^{${n}} \\cdot P_0$.`, soort: 'leslie' }, { w: mAf(mMaal(mMacht(A, n + 1), P0)), msg: `Je nam een macht te veel: $P_{${n}} = L^{${n}} \\cdot P_0$.`, soort: 'leslie' }] }),
+        D.keuze('Wat gebeurt er op lange termijn?', AFLOOP.map((t, i) => ({ t, uitleg: i === z + 1 ? '' : 'Vergelijk $L^{50} \\cdot P_0$ en $L^{100} \\cdot P_0$ in GeoGebra.', soort: 'langetermijn' })), z + 1)],
+        hints: ['Een pijl van klasse $j$ naar klasse $i$ hoort in kolom $j$ en rij $i$.', `$P_{${n}} = L^{${n}} \\cdot P_0$`, 'Lange termijn: bereken twee hoge machten en vergelijk.'],
+        stappen: [`!$L = ${mxT(A)}$ en $P_0 = ${mxT(P0)}$`, `!$P_{${n}} = L^{${n}} \\cdot P_0 \\approx ${mxT(mAf(Pn))}$`, ...(z > 0 ? ['$L^{50} \\cdot P_0$ is al veel groter dan $P_0$, en $L^{100} \\cdot P_0$ nog groter'] : [`$L^{50} \\cdot P_0 \\approx ${mxT(a)}$ en $L^{100} \\cdot P_0 \\approx ${mxT(b)}$`]), `!${AFLOOP[z + 1]}`] };
+} });
+// overgangen: M[naar][van], kolomsom 1
+const OVC = [{ bij: 'met de ', nr: 'de ', n: ['fiets', 'bus', 'auto'], per: 'elk schooljaar', t: 'jaar', wat: 'leerlingen', intro: 'Op een school komen de leerlingen met de fiets, de bus of de auto.', zin: (v, l) => `Van wie met de ${v} komt, blijft ${l.shift()[1]} dat doen${l.map(([a, p]) => `, ${p} kiest daarna de ${a}`).join('')}.`, P: [[500, 300, 200], [400, 350, 250], [600, 240, 160]] },
+    { bij: 'in zone ', nr: 'zone ', n: ['Noord', 'Centrum', 'Zuid'], per: 'elke dag', t: 'dagen', wat: 'steps', intro: 'De deelsteps in een gemeente staan verspreid over de zones Noord, Centrum en Zuid.', zin: (v, l) => `Van de steps in zone ${v} staat ${l.shift()[1]} de volgende dag weer in ${v}${l.map(([a, p]) => `, ${p} in ${a}`).join('')}.`, P: [[120, 200, 80], [100, 100, 100], [150, 90, 60]] },
+    { bij: 'bij ', nr: '', n: ['P', 'Q'], per: 'elk jaar', t: 'jaar', wat: 'klanten', intro: 'Twee telecombedrijven P en Q verdelen de markt in een regio.', zin: (v, l) => `Van de klanten van ${v} blijft elk jaar ${l.shift()[1]}, ${l.map(([a, p]) => `${p} stapt over naar ${a}`).join('')}.`, P: [[6000, 4000], [9000, 3000], [2000, 8000]] },
+    { bij: 'bij ', nr: '', n: ['atletiek', 'volleybal'], per: 'elk seizoen', t: 'seizoenen', wat: 'leden', intro: 'Een omnisportclub heeft een afdeling atletiek en een afdeling volleybal.', zin: (v, l) => `Van de leden van ${v} blijft elk seizoen ${l.shift()[1]}, ${l.map(([a, p]) => `${p} kiest voor ${a}`).join('')}.`, P: [[200, 300], [400, 200], [150, 350]] }];
+const ovMat = (r, n) => { for (;;) { const K = Array.from({ length: n }, (_, j) => { const b = r.pick([.6, .65, .7, .75, .8, .85, .9]), rest = +(1 - b).toFixed(2); if (n === 2) return j ? [rest, b] : [b, rest]; const p = r.pick([.05, .1, .15, .2, .25, .3].filter(x => x < rest - .01)); const q = +(rest - p).toFixed(2), k = [0, 0, 0]; k[j] = b; k[(j + 1) % 3] = p; k[(j + 2) % 3] = q; return k; }); if (K.every(k => k.every(x => x >= .05)) && new Set(K.map((k, j) => k[j])).size > 1) return mTr(K); } };
+const ovTekst = (c, M) => c.intro + ' ' + c.n.map((v, j) => c.zin(v, [[v, pctT(M[j][j])], ...c.n.map((a, i) => [a, pctT(M[i][j])]).filter((_, i) => i !== j)])).join(' ');
+const ovDeel = (c, M, o = {}) => D.matrix('Stel de overgangsmatrix $M$ op.', M, { label: 'M =', vast: true, boven: TL(c.n), rechts: TL(c.n), kopB: 'van', kopR: 'naar', soort: 'overgang', cel: (i, j) => `Hier hoort het deel dat van ${c.n[j]} naar ${c.n[i]} gaat, als decimaal getal.`, fouten: [{ w: mTr(M), msg: 'Je wisselde van en naar. ' + VANNAAR, soort: 'vannaar' }, { w: mKeer(100, M), msg: 'Schrijf een percentage als decimaal getal.', soort: 'overgang' }], ...o });
+regGen({ id: 'mt_over', cat: 'mtoe', niveau: 2, titel: 'Overgangsmatrix opstellen', maak(r) {
+    const c = r.pick(OVC), M = ovMat(r, c.n.length), P = r.pick(c.P), P0 = P.map(x => [x]), n = r.pick([2, 3, 4]), Pn = mMaal(mMacht(M, n), P0);
+    return { opgave: `${ovTekst(c, M)} Nu: ${opsom(c.n.map((t, i) => `${P[i]} ${c.wat} ${c.bij}${t}`))}.`, verb: vMatK(M), delen: [ovDeel(c, M, { punten: 1.5 }), D.matrix(`Hoe zijn de ${c.wat} verdeeld na ${n} ${c.t}? ${AFGEH}`, mAf(Pn), { label: `P_{${n}} =`, vast: true, boven: [''], rechts: TL(c.n), tol: .55, punten: 1.5, soort: 'overgang', ...GEOG, tip: `$P_{${n}} = M^{${n}} \\cdot P_0$`, fouten: [{ w: mAf(mMaal(M, P0)), msg: `Dat is $P_1$. Gevraagd is $P_{${n}} = M^{${n}} \\cdot P_0$.`, soort: 'overgang' }, { w: mAf(mMaal(mMacht(mTr(M), n), P0)), msg: 'Je wisselde van en naar in $M$. ' + VANNAAR, soort: 'vannaar' }] })],
+        hints: ['Teken een graaf. Wie blijft, krijgt een lus.', VANNAAR + ' De som van elke kolom is 1.', `$P_{${n}} = M^{${n}} \\cdot P_0$, met $P_0$ als kolom.`],
+        stappen: ['>' + graafKring(TL(c.n), M), `!$M = ${mxT(M)}$`, `!$P_{${n}} = M^{${n}} \\cdot P_0 = ${mxT(M)}^{${n}} \\cdot ${mxT(P0)} \\approx ${mxT(mAf(Pn))}$`] };
+} });
+regGen({ id: 'mt_lang', cat: 'mtoe', niveau: 2, titel: 'Verdeling op lange termijn', maak(r) {
+    let c, M, P, P0, Pl, Pk; do { c = r.pick(OVC); M = ovMat(r, c.n.length); P = r.pick(c.P); P0 = P.map(x => [x]); Pl = mMaal(mMacht(M, 200), P0); Pk = mMaal(mMacht(M, 60), P0); } while (!mIs(mAf(Pl), mAf(Pk)) || Pl.some(q => Math.abs(Math.abs(q[0] % 1) - .5) < .06));
+    return { opgave: `${c.intro} De matrix $M$ geeft de overgangen voor ${c.per}. Nu is $ {P_0 = ${mxT(P0)}}$ (aantal ${c.wat}).`, figuur: MX.tabel(M, { boven: TL(c.n), rechts: TL(c.n), kopB: 'van', kopR: 'naar', label: 'M =' }), verb: vMatK(M), delen: [D.matrix(`Hoe zijn de ${c.wat} op lange termijn verdeeld? ${AFGEH}`, mAf(Pl), { vast: true, boven: [''], rechts: TL(c.n), tol: .55, soort: 'langetermijn', punten: 1.5, ...GEOG, tip: 'Bereken $M^n \\cdot P_0$ voor een grote $n$ (bijvoorbeeld 50 en 100). Blijft het gelijk?', fouten: [{ w: mAf(mMaal(M, P0)), msg: 'Dat is de verdeling na één stap.', soort: 'langetermijn' }] }),
+        D.keuzeR(r, 'Wat betekent dit?', { t: 'De verdeling stabiliseert: de aantallen veranderen niet meer.' }, [{ t: `Er stapt niemand meer over.`, uitleg: 'Er verhuizen er nog altijd, maar per groep vertrekken er evenveel als er bijkomen.', soort: 'langetermijn' }, { t: 'De grootste groep blijft groeien.', uitleg: 'Vergelijk twee hoge machten: de aantallen zijn gelijk.', soort: 'langetermijn' }], { punten: .5 })],
+        hints: ['Lange termijn: neem een hoge macht van $M$.', '$M^{50} \\cdot P_0$ en $M^{100} \\cdot P_0$: zijn ze gelijk?'], stappen: [`$M^{50} \\cdot P_0 \\approx ${mxT(mAf(mMaal(mMacht(M, 50), P0)))}$ en $M^{100} \\cdot P_0 \\approx ${mxT(mAf(Pl))}$`, `!Stabilisatie: ${opsom(c.n.map((t, i) => `$${mAf(Pl)[i][0]}$ (${t})`))}`] };
+} });
+// wegen: M[naar][van]
+const WEGC = [{ n: ['K', 'L', 'M'], wat: 'vluchten', w: 'vluchten', plek: 'luchthaven', intro: 'De graaf toont de dagelijkse vluchten tussen drie luchthavens.' }, { n: ['P', 'Q', 'R'], wat: 'veerboten', w: 'overtochten', plek: 'eiland', intro: 'De graaf toont de veerboten tussen drie eilanden.' }, { n: ['A', 'B', 'C'], wat: 'wandelpaden', w: 'wandelpaden', plek: 'berghut', intro: 'De graaf toont de bewegwijzerde wandelpaden tussen drie berghutten. Je volgt ze enkel in de richting van de pijl.' }, { n: ['A', 'B', 'C', 'D'], wat: 'buslijnen', w: 'buslijnen', plek: 'halte', intro: 'De graaf toont de rechtstreekse buslijnen tussen vier haltes.' }];
+const wegM = (r, n) => { for (;;) { const M = mNul(n, n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) M[i][j] = n === 3 ? r.pick([0, 1, 1, 2]) : r.pick([0, 0, 1]); const p = M.flat(), s = p.reduce((a, b) => a + b, 0); if (s < 4 || s > (n === 3 ? 5 : 7) || (n === 3 && p.filter(x => x === 2).length !== 1) || mIs(M, mTr(M)) || M.some(q => q.every(x => !x)) || mTr(M).some(q => q.every(x => !x))) continue; return M; } };
+const wegDeel = (c, M, o = {}) => D.matrix('Stel de wegenmatrix $M$ op.', M, { label: 'M =', vast: true, boven: c.n, rechts: c.n, kopB: 'van', kopR: 'naar', soort: 'wegen', cel: (i, j) => `Hoeveel pijlen vertrekken in $${c.n[j]}$ en komen rechtstreeks aan in $${c.n[i]}$?`, fouten: [{ w: mTr(M), msg: 'Je wisselde van en naar. ' + VANNAAR, soort: 'vannaar' }], ...o });
+regGen({ id: 'mt_weg', cat: 'mtoe', niveau: 1, titel: 'Wegenmatrix opstellen', maak(r) {
+    const c = r.pick(WEGC), n = c.n.length, M = wegM(r, n), K = []; M.forEach((q, i) => q.forEach((v, j) => { if (i !== j && v !== M[j][i]) K.push([i, j]); })); const [i, j] = r.pick(K);
+    return { opgave: c.intro, figuur: graafKring(c.n, M, { tel: true }), verb: vMatK(M), delen: [wegDeel(c, M, { punten: 1 }), D.keuzeR(r, `Wat betekent het element in rij ${i + 1} en kolom ${j + 1}?`, { t: `het aantal rechtstreekse ${c.w} van $${c.n[j]}$ naar $${c.n[i]}$` }, [{ t: `het aantal rechtstreekse ${c.w} van $${c.n[i]}$ naar $${c.n[j]}$`, uitleg: VANNAAR, soort: 'vannaar' }, { t: `het aantal manieren om van $${c.n[j]}$ naar $${c.n[i]}$ te gaan in twee stappen`, uitleg: 'Daarvoor heb je $M^2$ nodig.', soort: 'wegen' }], { punten: 1 })],
+        hints: [VANNAAR, 'Neem plaats per plaats: volg alle pijlen die er vertrekken en vul zo een kolom in.'], stappen: ['>' + MX.tabel(M, { boven: c.n, rechts: c.n, kopB: 'van', kopR: 'naar', label: 'M =' }), `!Rij ${i + 1}, kolom ${j + 1}: het aantal rechtstreekse ${c.w} van $${c.n[j]}$ naar $${c.n[i]}$, hier $${M[i][j]}$`] };
+} });
+const wegData = r => { for (;;) { const c = r.pick(WEGC), n = c.n.length, M = wegM(r, n), M2 = mMaal(M, M), M3 = mMaal(M2, M), S3 = mSom(mSom(M, M2), M3), K = []; M2.forEach((q, i) => q.forEach((v, j) => { if (i !== j && v > 0 && v !== M2[j][i] && S3[i][j] !== S3[j][i]) K.push([i, j]); })); if (!K.length) continue; const a = r.pick(K), b = r.pick(K); return { c, M, M2, M3, S3, a, b }; } };
+regGen({ id: 'mt_weg2', cat: 'mtoe', niveau: 2, titel: 'Wegen in meer stappen', maak(r) {
+    const { c, M, M2, M3, S3, a: [i, j], b: [k, l] } = wegData(r), nm = c.n;
+    return { opgave: c.intro, figuur: graafKring(nm, M, { tel: true }), verb: vMatK(M), delen: [wegDeel(c, M, { punten: 1 }), D.matrix('Bereken $M^2$.', M2, { label: 'M^2 =', vast: true, boven: nm, rechts: nm, kopB: 'van', kopR: 'naar', soort: 'matmacht', ...GEOG, punten: .5, fouten: [{ w: M.map(q => q.map(x => x * x)), msg: '$M^2 = M \\cdot M$: kwadrateer niet elk element.', soort: 'matmacht' }] }),
+        zeef(D.getal(`Op hoeveel manieren kan je in precies 2 stappen van $${nm[j]}$ naar $${nm[i]}$?`, String(M2[i][j]), { gewoon: true, punten: .5, soort: 'wegen', tip: `Zoek in $M^2$ de kolom van $${nm[j]}$ en de rij van $${nm[i]}$.`, fouten: [{ w: String(M2[j][i]), msg: `Dat is van $${nm[i]}$ naar $${nm[j]}$. ${VANNAAR}`, soort: 'vannaar' }, { w: String(M[i][j]), msg: 'Dat is het aantal in één stap.', soort: 'wegen' }] })),
+        zeef(D.getal(`Op hoeveel manieren kan je in hoogstens 3 stappen van $${nm[l]}$ naar $${nm[k]}$?`, String(S3[k][l]), { gewoon: true, punten: 1, soort: 'hoogstens', gg: 'rekenwerk', tip: 'Hoogstens 3 stappen is 1, 2 of 3 stappen: $M + M^2 + M^3$.', fouten: [{ w: String(M3[k][l]), msg: 'Dat is in precies 3 stappen. Hoogstens 3 is ook 1 of 2 stappen: $M + M^2 + M^3$.', soort: 'hoogstens' }, { w: String(S3[l][k]), msg: `Dat is van $${nm[k]}$ naar $${nm[l]}$. ${VANNAAR}`, soort: 'vannaar' }, { w: String(M[k][l] + M2[k][l]), msg: 'Dat is in hoogstens 2 stappen.', soort: 'hoogstens' }] }))],
+        hints: [VANNAAR, '$M^2$ geeft het aantal manieren in precies 2 stappen.', 'Hoogstens 3 stappen: $M + M^2 + M^3$.'], stappen: [`!$M = ${mxT(M)}$`, `!$M^2 = ${mxT(M2)}$`, `!Van $${nm[j]}$ (kolom ${j + 1}) naar $${nm[i]}$ (rij ${i + 1}): $${M2[i][j]}$`, `$M + M^2 + M^3 = ${mxT(S3)}$`, `!Van $${nm[l]}$ (kolom ${l + 1}) naar $${nm[k]}$ (rij ${k + 1}): $${S3[k][l]}$`] };
+} });
+regGen({ id: 'mt_lees', cat: 'mtoe', niveau: 1, titel: 'Een element van het model lezen', maak(r) {
+    if (r.bool()) {
+        const [s, f] = r.pick(LESL), d = r.pick(DIER), A = lesM(s, f), v = r.pick([[1, 0], [2, 1], [0, 1], [0, 2]]), x = A[v[0]][v[1]], jong = !v[0], oud = ['jonger dan 1 jaar', 'van 1 jaar', 'van 2 jaar'];
+        const ju = jong ? `Per dier ${oud[v[1]]} zijn er per jaar gemiddeld $${nl(x)}$ ${jng(x)}.` : `Van de dieren ${oud[v[1]]} overleeft ${pctT(x)} het volgende jaar.`, an = jong ? [[`Van de dieren ${oud[v[1]]} overleeft ${pctT(x / 10)} het volgende jaar.`, 'Rij 1 gaat over de jongen: die komen altijd in klasse $[0, 1[$.'], [`Per jong zijn er $${nl(x)}$ dieren ${oud[v[1]]}.`, 'Lees van kolom naar rij: van een dier in die klasse naar de jongen.']] : [[`Er sterft ${pctT(x)} van de dieren ${oud[v[1]]}.`, 'Het is de kans om naar de volgende klasse te gaan, dus om te overleven.'], [`Per dier ${oud[v[1]]} zijn er per jaar gemiddeld $${nl(x)}$ ${jng(x)}.`, 'De jongen staan in rij 1.']];
+        return { opgave: `Een populatie ${d} heeft de Lesliematrix $ {L = ${mxT(A)}}$ met klassen $[0, 1[$, $[1, 2[$ en $[2, 3[$ (in jaren).`, verb: vMatK(A), delen: [D.keuzeR(r, `Wat betekent $${nl(x)}$ in rij ${v[0] + 1}, kolom ${v[1] + 1}?`, { t: ju }, an.map(([t, uitleg]) => ({ t, uitleg, soort: 'leslie' })))], hints: [VANNAAR, 'Rij 1: jongen. Onder de diagonaal: overlevingskansen.'], stappen: [`Kolom ${v[1] + 1}: van klasse $${KLAS[v[1]]}$. Rij ${v[0] + 1}: naar klasse $${KLAS[v[0]]}$`, '!' + ju] };
+    }
+    const c = r.pick(OVC), M = ovMat(r, c.n.length), n = c.n.length; let i, j; do { i = r.int(0, n - 1); j = r.int(0, n - 1); } while (i === j || M[i][j] === M[j][i]);
+    const ju = `Van de ${c.wat} ${c.bij}${c.n[j]} gaat ${pctT(M[i][j])} naar ${c.nr}${c.n[i]}.`;
+    return { opgave: `${c.intro} $M$ is de overgangsmatrix voor ${c.per}.`, figuur: MX.tabel(M, { boven: TL(c.n), rechts: TL(c.n), kopB: 'van', kopR: 'naar', label: 'M =' }), verb: vMatK(M), delen: [D.keuzeR(r, `Wat betekent $${nl(M[i][j])}$ in rij ${i + 1}, kolom ${j + 1}?`, { t: ju }, [{ t: `Van de ${c.wat} ${c.bij}${c.n[i]} gaat ${pctT(M[i][j])} naar ${c.nr}${c.n[j]}.`, uitleg: VANNAAR, soort: 'vannaar' }, { t: `Van alle ${c.wat} samen gaat ${pctT(M[i][j])} naar ${c.nr}${c.n[i]}.`, uitleg: `Het percentage geldt enkel voor de ${c.wat} ${c.bij}${c.n[j]}: elke kolom heeft som 1.`, soort: 'overgang' }])],
+        hints: [VANNAAR], stappen: [`Kolom ${j + 1}: van ${c.n[j]}. Rij ${i + 1}: naar ${c.n[i]}`, '!' + ju] };
+} });
+regGen({ id: 'mt_wann', cat: 'mtoe', niveau: 3, titel: 'Na hoeveel jaar?', maak(r) {
+    for (;;) {
+        const [s, f, z] = r.pick(LESL.filter(q => q[2])), d = r.pick(DIER), P = r.pick(LESP), A = lesM(s, f), P0 = P.map(x => [x]), t = k => mMaal(mMacht(A, k), P0).reduce((q, x) => q + x[0], 0), T0 = t(0), g = z > 0 ? r.pick([5000, 10000, 2000]) : r.pick([100, 200, 50]), ok = v => (z > 0 ? v > g : v < g); let n = 0; while (!ok(t(n)) && n < 60) n++;
+        if (n < 4 || n > 30 || Math.abs(t(n) - g) < 2 || Math.abs(t(n - 1) - g) < 2 || [1, 2, 3].some(k => !ok(t(n + k)))) continue;
+        const v = z > 0 ? 'meer' : 'minder';
+        return { opgave: `Een populatie ${d} heeft de Lesliematrix $ {L = ${mxT(A)}}$. Nu is $ {P_0 = ${mxT(P0)}}$.`, verb: vMatK(A), delen: [zeef(D.getal(`Na hoeveel jaar zijn er voor het eerst ${v} dan ${g} dieren in totaal?`, String(n), { gewoon: true, punten: 2, gg: 'rekenwerk', soort: 'langetermijn', tip: `Bereken $L^n \\cdot P_0$ voor opeenvolgende waarden van $n$ en tel telkens de drie aantallen op.`, fouten: [{ w: String(n - 1), msg: `Kijk na: zijn er na ${n - 1} jaar al ${v} dan ${g} dieren?`, soort: 'langetermijn' }, { w: String(n + 1), msg: `Kijk na: was het na ${n} jaar ook al zo?`, soort: 'langetermijn' }] }))],
+            hints: ['$P_n = L^n \\cdot P_0$. Het totaal is de som van de drie elementen.', 'Probeer in GeoGebra oplopende waarden van $n$, tot de voorwaarde voor het eerst klopt.', 'Het totaal kan je ook meteen berekenen: $\\begin{bmatrix} 1 & 1 & 1 \\end{bmatrix} \\cdot L^n \\cdot P_0$'],
+            stappen: [`Totaal nu: $${T0}$`, `$n = ${n - 1}$: totaal $\\approx ${dg(Math.round(t(n - 1)))}$`, `$n = ${n}$: totaal $\\approx ${dg(Math.round(t(n)))}$, dus voor het eerst ${v} dan ${g}`, `!Na ${n} jaar`] };
+    }
+} });
+
+// ########## leerpad_so7.js ##########
+// ===================== LEERPAD EN THEORIE SO 7: betekenis, Leslie en overgangen, wegen (23/12/2026) =====================
+lpTwee('lp_bet', 'mtoe', 1, 'Betekenis van een product', r => {
+    const { c, T, G, H, w } = betData(r), i = r.int(0, 2), j = r.int(0, 1), kolW = c.kol.map(k => k), n = r.kies(c.niet, 2), betK = o => D.keuzeR(r, 'Wat betekenen de elementen van $T \\cdot G$?', { t: c.bet }, n.map(q => ({ t: q[0], uitleg: q[1], soort: 'labels' })), o);
+    return { opgave: c.intro + ' ' + betZin(c, G), figuur: betFig(c, T), verb: vMat(T, G),
+        B: [D.matrix('Vul de matrix $G$ in. De labels staan al klaar.', G, { label: 'G =', vast: true, boven: TL(kolW), rechts: TL(c.mid), punten: .5, soort: 'labels', cel: (a, b) => `Zoek het getal voor ${c.mid[a]} bij «${c.kol[b]}».` }), betK({ punten: .5 }),
+            zeef(D.getal(`Bereken het element voor ${c.rij[i]} en «${c.kol[j]}».`, String(H[i][j]), { gewoon: true, punten: .5, soort: 'matproduct', ...GEOG, tip: `Neem rij ${i + 1} van $T$ en kolom ${j + 1} van $G$.`, fouten: [{ w: String(H[i][1 - j]), msg: `Dat is het element voor «${c.kol[1 - j]}».`, soort: 'labels' }] })),
+            D.matrix('Bereken $H = T \\cdot G$.', H, { label: 'H =', boven: TL(c.kol), rechts: TL(c.rij), vast: true, punten: .5, soort: 'matproduct', ...GEOG })],
+        Z: [D.matrix('Bereken $H = T \\cdot G$.', H, { label: 'H =', boven: TL(c.kol), rechts: TL(c.rij), vast: true, soort: 'matproduct', ...GEOG }), D.keuze(c.vraag, c.rij.map((t, k) => ({ t, uitleg: k === w ? '' : `Vergelijk de getallen in de kolom «${c.kol[1]}» van $H$.`, soort: 'labels' })), w)],
+        hints: ['De rijen van $G$ moeten dezelfde labels hebben als de kolommen van $T$.', 'De buitenste labels blijven over: die staan bij de rijen en de kolommen van $H$.'],
+        hintsB: [[`De eerste kolom hoort bij «${c.kol[0]}», de tweede bij «${c.kol[1]}».`], ['Kijk naar de buitenste labels: die van de rijen van $T$ en die van de kolommen van $G$.'], [`$${mKort(T, G, i, j)}$`.replace(/(\d)\.(\d)/g, '$1{,}$2')], ['Voer $T$ en $G$ in GeoGebra in en bereken $T \\cdot G$.']],
+        uitlegB: [[`$G = ${mxT(G)}$`], [`$T \\cdot G$ geeft ${c.bet}.`], [`$${mKort(T, G, i, j)} = ${nl(H[i][j])}$ ${c.eh}`.replace(/(\d)\.(\d)/g, '$1{,}$2')], [`$H = ${mxT(H)}$`]],
+        stappen: [`$G = ${mxT(G)}$`, `!$H = T \\cdot G = ${mxT(H)}$`, `$H$ geeft ${c.bet}`, `!Opl: ${c.rij[w]} ($${nl(H[w][1])}$ ${c.eh})`] };
+});
+lpTwee('lp_model', 'mtoe', 2, 'Van graaf naar matrix', r => {
+    const les = r.bool(), n = r.pick([3, 4, 5]); let A, P, fig, namen, lab, s, f, c, wat;
+    if (les) { [s, f] = r.pick(LESL); A = lesM(s, f); P = r.pick(LESP); fig = graafLeslie(f, s); lab = KLAS; namen = KLAS.map(k => `klasse $${k}$`); wat = 'dieren'; } else { c = r.pick(OVC); A = ovMat(r, c.n.length); P = r.pick(c.P); fig = graafKring(TL(c.n), A); lab = TL(c.n); namen = c.n; wat = c.wat; }
+    const P0 = P.map(x => [x]), P1 = mMaal(A, P0), Pn = mMaal(mMacht(A, n), P0), nm = les ? 'L' : 'M', K = []; A.forEach((q, i) => q.forEach((v, j) => { if (v && i !== j) K.push([i, j]); })); const [a, b] = r.pick(K), k = A.length, ps = [[b, a], [a, a], [b, b]].filter(q => String(q) !== String([a, b])), pT = q => `rij ${q[0] + 1}, kolom ${q[1] + 1}`;
+    const mat = o => (les ? lesDeel(A, { vast: true, boven: KLAS, rechts: KLAS, kopB: 'van', kopR: 'naar', ...o }) : ovDeel(c, A, o)), pn = o => D.matrix(`Hoeveel ${wat} zijn er na ${n} stappen? ${AFGEH}`, mAf(Pn), { label: `P_{${n}} =`, vast: true, boven: [''], rechts: lab, tol: .55, soort: les ? 'leslie' : 'overgang', ...GEOG, tip: `$P_{${n}} = ${nm}^{${n}} \\cdot P_0$`, fouten: [{ w: mAf(P1), msg: `Dat is $P_1$. Gevraagd is $P_{${n}}$.`, soort: les ? 'leslie' : 'overgang' }], ...o });
+    return { opgave: `De graaf toont ${les ? `hoe een populatie ${r.pick(DIER)} per jaar verandert` : `de overgangen: ${c.per} verandert een deel van de ${c.wat}`}. Nu is $ {P_0 = ${mxT(P0)}}$.`, figuur: fig, verb: vMatK(A),
+        B: [D.keuzeR(r, `Waar in de matrix staat de pijl met $${nl(A[a][b])}$, van ${namen[b]} naar ${namen[a]}?`, { t: pT([a, b]) }, ps.map(q => ({ t: pT(q), uitleg: VANNAAR, soort: 'vannaar' })), { punten: .5 }), mat({ punten: .5 }),
+            D.matrix(`Bereken $P_1 = ${nm} \\cdot P_0$.`, P1, { label: 'P_1 =', vast: true, boven: [''], rechts: lab, tol: .55, punten: .5, soort: 'matproduct', cel: i => `$${mKort(A, P0, i, 0)}$`.replace(/(\d)\.(\d)/g, '$1{,}$2') }), pn({ punten: .5 })],
+        Z: [mat({ punten: 1 }), pn({ punten: 1 })],
+        hints: [VANNAAR, `$P_n = ${nm}^n \\cdot P_0$`],
+        hintsB: [[VANNAAR, `Vertrek: ${namen[b]}, dat is kolom ${b + 1}.`], ['Neem pijl per pijl. Waar geen pijl is, staat 0.', ...(les ? [] : ['De som van elke kolom is 1.'])], ['Elke rij van de matrix maal de kolom $P_0$.'], [`$P_{${n}} = ${nm}^{${n}} \\cdot P_0$: gebruik GeoGebra.`]],
+        uitlegB: [[`Van ${namen[b]}: kolom ${b + 1}. Naar ${namen[a]}: rij ${a + 1}.`], [`$${nm} = ${mxT(A)}$`], [`$P_1 = ${mxT(P1)}$`], [`$P_{${n}} \\approx ${mxT(mAf(Pn))}$`]],
+        stappen: [`!$${nm} = ${mxT(A)}$`, `$P_1 = ${nm} \\cdot P_0 = ${mxT(P1)}$`, `!$P_{${n}} = ${nm}^{${n}} \\cdot P_0 \\approx ${mxT(mAf(Pn))}$`] };
+});
+lpTwee('lp_weg', 'mtoe', 2, 'Wegen in twee en drie stappen', r => {
+    let q; do q = wegData(r); while (q.c.n.length > 3); const { c, M, M2, M3, S3, a: [i, j], b: [k, l] } = q, nm = c.n;
+    const g2 = o => zeef(D.getal(`Op hoeveel manieren kan je in precies 2 stappen van $${nm[j]}$ naar $${nm[i]}$?`, String(M2[i][j]), { gewoon: true, soort: 'wegen', tip: `Zoek in $M^2$ de kolom van $${nm[j]}$ en de rij van $${nm[i]}$.`, fouten: [{ w: String(M2[j][i]), msg: `Dat is van $${nm[i]}$ naar $${nm[j]}$. ${VANNAAR}`, soort: 'vannaar' }], ...o })), g3 = o => zeef(D.getal(`Op hoeveel manieren kan je in hoogstens 3 stappen van $${nm[l]}$ naar $${nm[k]}$?`, String(S3[k][l]), { gewoon: true, soort: 'hoogstens', gg: 'rekenwerk', tip: '$M + M^2 + M^3$', fouten: [{ w: String(M3[k][l]), msg: 'Dat is in precies 3 stappen. Hoogstens 3 is ook 1 of 2 stappen.', soort: 'hoogstens' }, { w: String(S3[l][k]), msg: `Dat is van $${nm[k]}$ naar $${nm[l]}$. ${VANNAAR}`, soort: 'vannaar' }], ...o }));
+    return { opgave: c.intro, figuur: graafKring(nm, M, { tel: true }), verb: vMatK(M),
+        B: [wegDeel(c, M, { punten: .5 }), D.matrix('Bereken $M^2$.', M2, { label: 'M^2 =', vast: true, boven: nm, rechts: nm, kopB: 'van', kopR: 'naar', punten: .5, soort: 'matmacht', ...GEOG, cel: mCel(M, M, 'M', 'M') }), g2({ punten: .5 }), D.keuzeR(r, 'Welke uitdrukking geeft het aantal manieren in hoogstens 3 stappen?', { t: '$M + M^2 + M^3$' }, [{ t: '$M^3$', uitleg: 'Dat zijn de manieren in precies 3 stappen.', soort: 'hoogstens' }, { t: '$M \\cdot M^2 \\cdot M^3$', uitleg: 'Je kiest 1, 2 of 3 stappen: tel de aantallen op.', soort: 'hoogstens' }], { punten: .5 }), g3({ punten: .5 })],
+        Z: [g2({ punten: 1, ...GEOG }), g3({ punten: 1 })], hints: ['Stel eerst de wegenmatrix $M$ op. ' + VANNAAR, 'Precies 2 stappen: $M^2$. Hoogstens 3 stappen: $M + M^2 + M^3$.'],
+        hintsB: [[VANNAAR, `Kolom 1: volg alle pijlen die in $${nm[0]}$ vertrekken.`], ['$M^2 = M \\cdot M$'], [`Kolom $${nm[j]}$, rij $${nm[i]}$.`], ['Hoogstens 3 is 1, 2 of 3.'], [`Bereken de som in GeoGebra. Kolom $${nm[l]}$, rij $${nm[k]}$.`]],
+        uitlegB: [[`$M = ${mxT(M)}$`], [`$M^2 = ${mxT(M2)}$`], [`Kolom ${j + 1}, rij ${i + 1}: $${M2[i][j]}$ manieren.`], ['Je telt de manieren in 1, in 2 en in 3 stappen op.'], [`$M + M^2 + M^3 = ${mxT(S3)}$, dus $${S3[k][l]}$ manieren.`]],
+        stappen: [`$M = ${mxT(M)}$`, `!$M^2 = ${mxT(M2)}$: van $${nm[j]}$ naar $${nm[i]}$ op $${M2[i][j]}$ manieren`, `!$M + M^2 + M^3 = ${mxT(S3)}$: van $${nm[l]}$ naar $${nm[k]}$ op $${S3[k][l]}$ manieren`] };
+});
+// ---------- werkvormen ----------
+const OBT = [[8, 20], [10, 18], [9, 22]], OBG = [[12, 5], [4, 10]], OBH = mMaal(OBT, OBG), OBR = ['drukkerij 1', 'drukkerij 2', 'drukkerij 3'], OBM = ['T-shirt', 'trui'], OBK = ['U15', 'U17'];
+const OLS = [.6, .5], OLF = [0, 2, 1], OLA = lesM(OLS, OLF), OOM = [[.8, .3], [.2, .7]], OLP = [[[1, 0], 'Van klasse $[0, 1[$ naar klasse $[1, 2[$: 60 % overleeft.'], [[2, 1], 'Van klasse $[1, 2[$ naar klasse $[2, 3[$: 50 % overleeft.'], [[0, 1], 'Van klasse $[1, 2[$ naar klasse $[0, 1[$: 2 jongen per dier.'], [[0, 2], 'Van klasse $[2, 3[$ naar klasse $[0, 1[$: 1 jong per dier.']], OOP = [[[0, 0], 'Van P naar P: 80 % blijft bij P.'], [[1, 0], 'Van P naar Q: 20 % stapt over naar Q.'], [[0, 1], 'Van Q naar P: 30 % stapt over naar P.'], [[1, 1], 'Van Q naar Q: 70 % blijft bij Q.']];
+const OWM = [[0, 1, 0], [2, 0, 1], [1, 1, 0]], OWN = ['K', 'L', 'M'], OW2 = mMaal(OWM, OWM);
+Object.assign(ONTDEK, {
+    bet: { opdracht: '$T$ geeft de prijs per stuk, $G$ het aantal stuks per ploeg. Kies een element van $T \\cdot G$ en lees de labels.', schuiven: [{ id: 'i', label: 'rij', min: 1, max: 3, stap: 1, waarde: 1 }, { id: 'j', label: 'kolom', min: 1, max: 2, stap: 1, waarde: 1 }],
+        voorspel: { vraag: 'Wat zal in de rijen en de kolommen van $T \\cdot G$ staan?', opties: ['rijen: drukkerijen, kolommen: ploegen', 'rijen: ploegen, kolommen: drukkerijen', 'rijen: kledingstukken, kolommen: ploegen'], juist: () => 0, waarom: () => 'De binnenste labels (T-shirt, trui) vallen weg. De buitenste blijven over, in dezelfde volgorde.', behoud: true },
+        teken: (w, gok) => { const T = mKleur(OBT, { rij: gok === null ? -1 : w.i - 1, boven: TL(OBM), rechts: TL(OBR) }), G = mKleur(OBG, { kol: gok === null ? -1 : w.j - 1, boven: OBK, rechts: TL(OBM) }); return NAAST(T, G) + (gok === null ? '' : NAAST(mKleur(OBH, { el: [w.i - 1, w.j - 1], boven: OBK, rechts: TL(OBR), label: 'T \\cdot G =' }))); },
+        uit: w => `$${mKort(OBT, OBG, w.i - 1, w.j - 1)} = ${OBH[w.i - 1][w.j - 1]}$<br>Ploeg ${OBK[w.j - 1]} betaalt bij ${OBR[w.i - 1]} in totaal <b>${OBH[w.i - 1][w.j - 1]} euro</b>.` },
+    model: { opdracht: 'Kies een model en ga de pijlen één voor één af. Bekijk welk vakje van de matrix erbij hoort.', schuiven: [{ id: 's', label: 'model', min: 1, max: 2, stap: 1, waarde: 1, toon: v => ['', 'Leslie', 'overgang'][v] }, { id: 'k', label: 'pijl', min: 1, max: 4, stap: 1, waarde: 1 }],
+        voorspel: { vraag: 'Een pijl gaat van de eerste naar de tweede groep. In welk vakje komt het getal?', opties: ['rij 1, kolom 2', 'rij 2, kolom 1'], juist: () => 1, waarom: () => 'De kolom zegt waar je vertrekt (van), de rij waar je aankomt (naar).', behoud: true },
+        teken: (w, gok) => { const l = w.s === 1, [e] = (l ? OLP : OOP)[w.k - 1], aan = gok === null ? null : e; return NAAST(l ? graafLeslie(OLF, OLS, { aan }) : graafKring(['P', 'Q'], OOM, { aan }), gok === null ? '' : mKleur(l ? OLA : OOM, { el: e, boven: l ? KLAS : ['P', 'Q'], rechts: l ? KLAS : ['P', 'Q'], kopB: 'van', kopR: 'naar' })); },
+        uit: w => { const [e, t] = (w.s === 1 ? OLP : OOP)[w.k - 1]; return `${t.replace(/ %/g, ' %')}<br>Dus <b>kolom ${e[1] + 1}</b> (van), <b>rij ${e[0] + 1}</b> (naar).`; } },
+    weg: { opdracht: 'Kies een vertrekpunt en een aankomstpunt. Je ziet alle routes in precies 2 stappen.', schuiven: [{ id: 'j', label: 'van (kolom)', min: 1, max: 3, stap: 1, waarde: 1, toon: v => OWN[v - 1] }, { id: 'i', label: 'naar (rij)', min: 1, max: 3, stap: 1, waarde: 1, toon: v => OWN[v - 1] }],
+        voorspel: { vraag: 'Volg de pijlen. Op hoeveel manieren kan je in precies 2 stappen van $K$ naar $K$?', opties: ['0', '1', '2'], juist: () => 2, waarom: () => 'Je gaat eerst naar $L$ (dat kan op 2 manieren) en dan terug naar $K$ (1 manier): $2 \\cdot 1 = 2$.', behoud: true },
+        teken: (w, gok) => NAAST(graafKring(OWN, OWM, { tel: true }), gok === null ? '' : mKleur(OW2, { el: [w.i - 1, w.j - 1], boven: OWN, rechts: OWN, kopB: 'van', kopR: 'naar', label: 'M^2 =' })),
+        uit: w => { const i = w.i - 1, j = w.j - 1, l = [0, 1, 2].filter(k => OWM[k][j] && OWM[i][k]).map(k => `$${OWN[j]} \\to ${OWN[k]} \\to ${OWN[i]}$: $${OWM[k][j]} \\cdot ${OWM[i][k]} = ${OWM[k][j] * OWM[i][k]}$`); return `${l.length ? l.join('<br>') : 'Er is geen enkele route in 2 stappen.'}<br>Samen <b>${OW2[i][j]}</b>. Dat is precies rij ${w.i} maal kolom ${w.j} van $M \\cdot M$.`; } },
+});
+LP_ETAPPES.push({ id: 'so7', naam: 'Toepassingen op matrices (SO 7)' });
+LP.push(
+    { id: 'bet', etappe: 'so7', titel: 'Wat betekent het product?', kort: 'labels bij rijen en kolommen', ontdek: ONTDEK.bet, B: 'lp_bet_b', Z: ['lp_bet_z', 'mt_bet', 'mt_tot'],
+        kern: KADER(L`$\underset{\text{drukkerij} \times \text{artikel}}{T} \cdot \underset{\text{artikel} \times \text{ploeg}}{G} = \underset{\text{drukkerij} \times \text{ploeg}}{H}$`) + '<p>Schrijf onder elke matrix wat in de rijen en wat in de kolommen staat. De <b>binnenste</b> labels moeten gelijk zijn. De <b>buitenste</b> zeggen wat het resultaat betekent.</p><p>Een totaal over alle kolommen: vermenigvuldig rechts met een kolom enen.</p>' },
+    { id: 'model', etappe: 'so7', titel: 'Leslie en overgangen', kort: 'van graaf naar matrix, een hoge macht', ontdek: ONTDEK.model, B: 'lp_model_b', Z: ['lp_model_z', 'mt_les', 'mt_over', 'mt_lesn'],
+        kern: KADER(L`$\text{kolom} = \text{van} \qquad \text{rij} = \text{naar} \qquad P_n = M^n \cdot P_0$`) + '<ul><li><b>Lesliematrix</b>: rij 1 bevat het aantal jongen per dier, net onder de diagonaal staan de overlevingskansen.</li><li><b>Overgangsmatrix</b>: op de diagonaal staat wie blijft. De som van elke kolom is 1.</li></ul><p>Lange termijn: vergelijk twee hoge machten, bijvoorbeeld $M^{50} \\cdot P_0$ en $M^{100} \\cdot P_0$.</p>' },
+    { id: 'weg', etappe: 'so7', titel: 'Wegenmatrix', kort: 'aantal routes in 2 of 3 stappen', ontdek: ONTDEK.weg, B: 'lp_weg_b', Z: ['lp_weg_z', 'mt_weg2'],
+        kern: '<table class="th-tabel"><tr><th>vraag</th><th>matrix</th></tr>' + rijT('rechtstreeks', '$M$') + rijT('in precies 2 stappen', '$M^2$') + rijT('in hoogstens 2 stappen', '$M + M^2$') + rijT('in hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table><p>Lees af: kolom = van, rij = naar.</p>' },
+);
+// ---------- theorie ----------
+THEORIE.mtoe = [
+    { titel: 'Betekenis van een product', gens: ['mt_bet', 'mt_tot'], html: KADER(L`$\underset{\text{drukkerij} \times \text{artikel}}{T} \cdot \underset{\text{artikel} \times \text{ploeg}}{G} = \underset{\text{drukkerij} \times \text{ploeg}}{H}$`) + '<p>De binnenste labels moeten gelijk zijn, de buitenste blijven over. Noteer altijd de eenheid.</p><p>Totaal per rij: vermenigvuldig rechts met een kolommatrix, bijvoorbeeld $\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}$.</p>' },
+    { titel: 'Lesliematrix', gens: ['mt_les', 'mt_lesn', 'mt_wann', 'mt_lees'], html: `<div class="figuur">${NAAST(graafLeslie(OLF, OLS), mKleur(OLA, { boven: KLAS, rechts: KLAS, kopB: 'van', kopR: 'naar', label: 'L =' }))}</div>` + KADER(L`$P_n = L^n \cdot P_0$`) + '<ul><li>rij 1: gemiddeld aantal jongen per dier</li><li>net onder de diagonaal: overlevingskansen</li><li>$P_0$ is een kolommatrix</li></ul><p>Op lange termijn sterft de populatie uit, stabiliseert ze of groeit ze. Je ziet het door twee hoge machten te vergelijken.</p>' },
+    { titel: 'Overgangsmatrix', gens: ['mt_over', 'mt_lang'], html: `<div class="figuur">${NAAST(graafKring(['P', 'Q'], OOM), mKleur(OOM, { boven: ['P', 'Q'], rechts: ['P', 'Q'], kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<p>Kolom = van, rij = naar. De som van elke kolom is 1. $P_n = M^n \\cdot P_0$.</p><p>Op lange termijn <b>stabiliseert</b> de verdeling: de aantallen veranderen niet meer.</p>' },
+    { titel: 'Wegenmatrix', gens: ['mt_weg', 'mt_weg2'], html: `<div class="figuur">${NAAST(graafKring(OWN, OWM, { tel: true }), mKleur(OWM, { boven: OWN, rechts: OWN, kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<table class="th-tabel">' + rijT('precies 2 stappen (1 tussenstop)', '$M^2$') + rijT('hoogstens 2 stappen', '$M + M^2$') + rijT('hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table>' },
 ];
 
 // ########## delen.js ##########
