@@ -3,7 +3,7 @@ REM_REGISTREER({
   leerstof: 'Omwentelingslichamen om de x-as, om een andere rechte en om de y-as, booglengte van een parameterkromme, manteloppervlakte en inhoud met doorsneden (GeoGebra toegelaten).', sem: 2, minuten: 30, scheiding: ';',
   vragen: [
     { id: 'q1', onderwerp: 'Wentelen om twee assen', pt: 3,
-      opgave: 'Het gebied tussen de grafiek van $f(x)=e^x$ en de $x$-as, met $x\\in[0;\\,1]$, wentelt om de gegeven as. Bereken telkens de exacte inhoud.',
+      opgave: 'Het gebied tussen de grafiek van $f(x)=e^x$ en de $x$-as, met $x\\in[0,\\,1]$, wentelt om de gegeven as. Bereken telkens de exacte inhoud.',
       velden: [
         { type: 'getal', label: '• om de $x$-as: $V=$', ok: 'pi*(e^2-1)/2', check: { integraal: { f: 'pi*e^(2x)', a: 0, b: 1 } }, hulp: 'Exact: gebruik de knoppen π en e.' },
         { type: 'getal', label: '• om de rechte $y=-2$: $V=$', ok: 'pi*(e^2+8e-9)/2', check: { integraal: { f: 'pi*((e^x+2)^2-4)', a: 0, b: 1 } }, hulp: 'Exact: gebruik de knoppen π en e.' }
@@ -18,7 +18,7 @@ REM_REGISTREER({
       tip: 'Om de $y$-as: $V=\\pi\\displaystyle\\int x^2\\,\\mathrm{d}y$. Schrijf eerst $x$ in functie van $y$ en let op de grenzen voor $y$.',
       uitwerking: '$y=2x^3\\iff x=\\sqrt[3]{\\dfrac y2}$; $y$ loopt van 0 tot 16.\n$V=\\pi\\displaystyle\\int_0^{16}\\left(\\dfrac y2\\right)^{\\frac23}\\mathrm{d}y=\\pi\\cdot\\dfrac{3}{5\\cdot 2^{\\frac23}}\\left[y^{\\frac53}\\right]_0^{16}=\\dfrac{192\\pi}{5}$' },
     { id: 'q3', onderwerp: 'Booglengte van een parameterkromme', pt: 3,
-      opgave: 'Bereken de lengte van de kromme $\\begin{cases}x(t)=t^3\\\\ y(t)=\\dfrac32t^2\\end{cases}$ voor $t\\in[0;\\,\\sqrt3]$.',
+      opgave: 'Bereken de lengte van de kromme $\\begin{cases}x(t)=t^3\\\\ y(t)=\\dfrac32t^2\\end{cases}$ voor $t\\in[0,\\,\\sqrt3]$.',
       velden: [
         { type: 'expr', label: '$(x\')^2+(y\')^2=$ (in functie van $t$)', ok: '9t^2(t^2+1)', var: 't', dom: [-2, 2], hulp: 'Typ een uitdrukking in t.' },
         { type: 'getal', label: 'Lengte:', ok: '7', check: { integraal: { f: 'sqrt((3x^2)^2+(3x)^2)', a: 0, b: 'sqrt(3)' } }, hulp: 'Typ een getal.' }
@@ -26,7 +26,7 @@ REM_REGISTREER({
       tip: 'Zet in $(x\'(t))^2+(y\'(t))^2$ een factor voorop. Onder de wortel blijft een integraal die je met een substitutie oplost.',
       uitwerking: '$x\'(t)=3t^2$, $y\'(t)=3t$\n$(x\')^2+(y\')^2=9t^4+9t^2=9t^2(t^2+1)$\n$\\ell=\\displaystyle\\int_0^{\\sqrt3}3t\\sqrt{t^2+1}\\,\\mathrm{d}t$\n$=\\left[\\sqrt{(t^2+1)^3}\\right]_0^{\\sqrt3}=8-1=7$' },
     { id: 'q4', onderwerp: 'Manteloppervlakte', pt: 2, gg: 'rekenwerk',
-      opgave: 'De grafiek van $f(x)=\\dfrac{x^2}{2}$, $x\\in[0;\\,2]$, wentelt om de $x$-as. Schrijf de integraal op en bereken de manteloppervlakte op 2 decimalen.',
+      opgave: 'De grafiek van $f(x)=\\dfrac{x^2}{2}$, $x\\in[0,\\,2]$, wentelt om de $x$-as. Schrijf de integraal op en bereken de manteloppervlakte op 2 decimalen.',
       velden: [
         { type: 'integraal', label: 'De integraal zonder de factor $2\\pi$:', ok: ['0', '2', 'x^2/2*sqrt(1+x^2)'] },
         { type: 'getal', label: 'Manteloppervlakte $\\approx$', ok: '15.24', tol: 0.0111, check: { integraal: { f: '2pi*x^2/2*sqrt(1+x^2)', a: 0, b: 2 } }, hulp: 'Typ een getal met 2 decimalen.' }
