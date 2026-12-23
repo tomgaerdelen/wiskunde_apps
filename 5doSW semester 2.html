@@ -464,6 +464,8 @@ const INST = {
         { id: 'mat', so: 'SO 6', naam: 'Bewerkingen met matrices', kort: 'som, product, transponeren, machten, parameters', ico: '<span style="font-size:.8em">[A]</span>', kleur: '#6d28d9' },
         { id: 'mtoe', so: 'SO 7', naam: 'Toepassingen op matrices', kort: 'betekenis van een product, Leslie, overgangen, wegen', ico: '<span style="font-size:.8em">A→B</span>', kleur: '#0e7490' },
         { id: 'stel', so: 'SO 8', naam: 'Stelsels', kort: 'echelonvorm, aantal oplossingen, vraagstukken', ico: '<span style="font-size:.8em">~</span>', kleur: '#be123c' },
+        { id: 'cplx', so: 'SO 9', naam: 'Rekenen met complexe getallen', kort: 'som, product, quotiënt, machten van i, vergelijkingen in C', ico: '<i>i</i>²', kleur: '#a21caf' },
+        { id: 'cgon', so: 'SO 10', naam: 'Goniometrische vorm', kort: 'modulus en argument, product, quotiënt, macht', ico: '<i>r</i>∠<i>θ</i>', kleur: '#1d4ed8' },
         { id: 'aanpak', so: '', naam: 'Welke aanpak?', kort: 'enkel kiezen, niet uitrekenen', ico: '🔎', kleur: '#475569', geenToets: true, nietGemengd: true },
     ],
     extraModi: [{ cat: 'aanpak', naam: '🔎 Welke aanpak?', tekst: 'Kies de juiste werkwijze bij een vergelijking of een grafiek, zonder uit te rekenen.' }],
@@ -474,7 +476,9 @@ const INST = {
         so5: { naam: 'SO 5', cats: ['sin', 'gvgl'], kort: 'sinusfuncties, goniometrische vergelijkingen', kleur: '#c2410c', zonder: ['gv_tan'] },
         so6: { naam: 'SO 6', cats: ['mat'], kort: 'bewerkingen met matrices, zonder hulpmiddel', kleur: '#6d28d9' },
         so7: { naam: 'SO 7', cats: ['mtoe'], kort: 'toepassingen op matrices, met GeoGebra', kleur: '#0e7490' },
-        so8: { naam: 'SO 8', cats: ['stel'], kort: 'stelsels oplossen met matrices', kleur: '#be123c' } },
+        so8: { naam: 'SO 8', cats: ['stel'], kort: 'stelsels oplossen met matrices', kleur: '#be123c' },
+        so9: { naam: 'SO 9', cats: ['cplx'], kort: 'rekenen met complexe getallen, vergelijkingen in C', kleur: '#a21caf' },
+        so10: { naam: 'SO 10', cats: ['cgon'], kort: 'goniometrische vorm van complexe getallen', kleur: '#1d4ed8' } },
     // één kaart per onderwerp op het portaal (Tom, 22/12/2026): zie delen.js. opslag = eigen voortgang, nooit meer wijzigen
     kaarten: {
         explog: { titel: 'Exponentiële functies en logaritmen', so: ['so1', 'so2'], aanpak: ['ap_vgl', 'ap_graf'], toernooi: true },
@@ -483,6 +487,8 @@ const INST = {
             ['q is een breuk of negatief: haakjes!', ['6*(1/2)^(n-1)', '3*(-2)^(n-1)'], '6 \\cdot \\left(\\frac12\\right)^{n - 1},\\; 3 \\cdot (-2)^{n - 1}'], ['de vorige term', ['u_(n-1)', '3*u_(n-1)'], 'u_{n - 1},\\; 3 \\cdot u_{n - 1}'], ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'], ['decimaal getal', ['0,001652', '2964,82'], '0{,}001652,\\; 2964{,}82']] },
         matrices: { titel: 'Matrices en stelsels', so: ['so6', 'so7', 'so8'], opslag: 'do52m', mix: { 10: [{ mat: 3, mtoe: 3, stel: 4 }, { mat: 3, mtoe: 4, stel: 3 }], 25: [{ mat: 8, mtoe: 8, stel: 9 }] }, typhulp: [
             ['matrix', ['1 2 3', '4 5 6'], '\\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}'], ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['decimaal getal', ['0,25'], '0{,}25'], ['rijoperatie', ['R12', 'R2 - 3R1', 'R3/(-2)'], 'R_{12},\\; R_2 - 3R_1,\\; R_3/(-2)'], ['oplossing met t', ['3 - 2t'], '3 - 2t']] },
+        complex: { titel: 'Complexe getallen', so: ['so9', 'so10'], opslag: 'do52c', mix: { 10: [{ cplx: 5, cgon: 5 }], 25: [{ cplx: 13, cgon: 12 }] }, typhulp: [
+            ['complex getal', ['2 - 7i', '-i'], '2 - 7i,\\; -i'], ['met een breuk', ['3/2 + 1/2i', '(3+i)/2'], '\\frac32 + \\frac12i'], ['met een wortel', ['2 - 2√3 i', '2 - 2sqrt(3) i'], '2 - 2\\sqrt{3}\\,i'], ['modulus en argument', ['2√2 en -45'], 'r = 2\\sqrt{2},\\; \\theta = -45^\\circ']] },
         gonio: { titel: 'Goniometrische functies', so: ['so4', 'so5'], opslag: 'do52g', mix: { 10: [{ gget: 4, sin: 3, gvgl: 3 }, { gget: 3, sin: 5, gvgl: 2 }], 25: [{ gget: 9, sin: 10, gvgl: 6 }] },
             werkbalk: { uitdr: [['sin', 'sin('], ['π', 'pi'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']], interval: [[']', ']'], ['[', '['], [';', ' ; '], ['∞', 'inf'], ['π', 'pi'], ['/', '/']], lijst: [[';', ' ; '], ['π', 'pi'], ['/', '/'], ['−', '-']], rechte: [['y =', 'y = '], ['x =', 'x = '], ['π', 'pi'], ['/', '/']], pt: [['π', 'pi'], ['/', '/'], ['−', '-']], vakken: [['π', 'pi'], ['/', '/'], ['−', '-']] }, typhulp: [
             ['sinusfunctie', ['3*sin(2(x - pi/7)) + 1'], '3 \\sin\\left[2\\left(x - \\frac{\\pi}{7}\\right)\\right] + 1'], ['oplossingen van een vergelijking', ['x = pi/7 + k2pi ∨ x = 6pi/7 + k2pi', '±pi/7 + k2pi'], 'x = \\pm\\frac{\\pi}{7} + k \\cdot 2\\pi'],
@@ -498,11 +504,13 @@ const INST = {
         so6: { 10: [{ mat: 10 }], 25: [{ mat: 25 }] },
         so7: { 10: [{ mtoe: 10 }], 25: [{ mtoe: 25 }] },
         so8: { 10: [{ stel: 10 }], 25: [{ stel: 25 }] },
+        so9: { 10: [{ cplx: 10 }], 25: [{ cplx: 25 }] },
+        so10: { 10: [{ cgon: 10 }], 25: [{ cgon: 25 }] },
         mix: { 10: [{ groei: 2, log: 1, rekr: 2, logf: 3, expv: 2 }, { groei: 2, expf: 2, log: 1, rekr: 3, expv: 2 }, { groei: 3, log: 2, rekr: 3, expv: 2 }, { expf: 2, log: 2, rekr: 3, logf: 3 }], 25: [{ groei: 6, expf: 3, log: 4, rekr: 5, logf: 4, expv: 3 }] },
     },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
     zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij'], ['ma_sym', 'ma_waar', 'ma_comm'], ['mt_lees', 'mt_wann'], ['st_param', 'st_mk', 'st_voorst']] },
-    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit', 'st_ech'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2], st_geo: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
+    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit', 'st_ech', 'cg_macht'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2], st_geo: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
     groepen: {
         groei: [
             { id: 'omvorm', deel: 0.35, gens: ['gr_lang', 'gr_kort', 'gr_zin'] },
@@ -575,6 +583,17 @@ const INST = {
             { id: 'echelon', deel: 0.25, gens: ['st_terug', 'st_ech'] },
             { id: 'rref', deel: 0.3, gens: ['st_rref', 'st_geo', 'st_mk', 'st_voorst', 'st_param'] },
             { id: 'vraagstuk', deel: 0.25, gens: ['st_vraag', 'st_uniek'] },
+        ],
+        cplx: [
+            { id: 'rekenen', deel: 0.35, gens: ['cx_vlak', 'cx_som', 'cx_prod', 'cx_kwad', 'cx_toeg', 'cx_macht', 'cx_gelijk'] },
+            { id: 'lang', deel: 0.2, gens: ['cx_comb'] },
+            { id: 'quotient', deel: 0.25, gens: ['cx_quot', 'cx_quot2'] },
+            { id: 'vergelijking', deel: 0.2, gens: ['cx_zuiver', 'cx_vgl'] },
+        ],
+        cgon: [
+            { id: 'vorm', deel: 0.3, gens: ['cg_naar', 'cg_as', 'cg_terug'] },
+            { id: 'product', deel: 0.25, gens: ['cg_prod', 'cg_prodab', 'cg_draai'] },
+            { id: 'macht', deel: 0.45, gens: ['cg_macht', 'cg_comb'] },
         ],
         aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij'] }],
     },
@@ -694,6 +713,22 @@ const INST = {
         vrij:        { label: 'Oplossingen met t', tip: 'Stel $z = t$ en breng de term met $z$ naar de andere kant.' },
         stelopl:     { label: 'Oplossing van het stelsel', tip: 'Vul je oplossing in elke vergelijking in.' },
         mogelijk:    { label: 'Mogelijke oplossingen', tip: 'Aantallen zijn gehele getallen. Kijk na of elk aantal groot genoeg is.' },
+        cvorm:       { label: 'Nog niet in de vorm a + bi', tip: 'Eén reëel deel en één imaginair deel: $a + bi$.' },
+        cteken:      { label: 'Tekenfout', tip: 'Zet haakjes rond elk complex getal dat je invult. Een minteken geldt voor beide delen.' },
+        crekenen:    { label: 'Rekenfout', tip: 'Werk stap voor stap: haakjes uitwerken, $i^2 = -1$, dan samennemen.' },
+        ikwad:       { label: '$i^2 = -1$', tip: 'Elke $i^2$ wordt $-1$, dus $-i^2 = 1$.' },
+        chaak:       { label: 'Haakjes uitwerken', tip: 'Elke term maal elke term: een product van twee haakjes geeft vier termen.' },
+        cdelen:      { label: 'Reëel en imaginair deel', tip: 'In $z = a + bi$ is $a$ het reële deel ($x$-as) en $b$ het imaginaire deel ($y$-as).' },
+        ctoeg:       { label: 'Toegevoegde', tip: '$\\overline{a + bi} = a - bi$: enkel het teken van het imaginaire deel verandert.' },
+        imacht:      { label: 'Macht van i', tip: 'Schrijf $i^n$ met $i^2$: $i^{15} = (i^2)^7 \\cdot i = (-1)^7 \\cdot i = -i$.' },
+        cnoemer:     { label: 'Quotiënt', tip: 'Vermenigvuldig teller en noemer met de toegevoegde van de noemer. $(a + bi)(a - bi) = a^2 + b^2$.' },
+        cgelijk:     { label: 'Gelijke complexe getallen', tip: 'Eén vergelijking voor de reële delen, één voor de imaginaire delen.' },
+        cdiscr:      { label: 'Negatieve discriminant', tip: 'Schrijf $D$ met $i^2$: $-64 = 64i^2 = (8i)^2$.' },
+        copl:        { label: 'Oplossingen in C', tip: 'De twee oplossingen zijn elkaars toegevoegde. Vul er één in ter controle.' },
+        cmod:        { label: 'Modulus', tip: '$r = \\sqrt{a^2 + b^2}$: de afstand van het beeldpunt tot de oorsprong.' },
+        carg:        { label: 'Argument', tip: '$\\tan \\theta = \\frac{b}{a}$, en kies de hoek in het kwadrant van het beeldpunt.' },
+        ckwad:       { label: 'Verkeerd kwadrant', tip: 'Schets altijd eerst het beeldpunt.' },
+        cregel:      { label: 'Rekenregels in goniometrische vorm', tip: 'Product: $r$ vermenigvuldigen, $\\theta$ optellen. Quotiënt: delen en aftrekken. Macht: $r^n$ en $n \\cdot \\theta$.' },
         labels:      { label: 'Labels van rijen en kolommen', tip: 'Schrijf bij elke matrix wat in de rijen en wat in de kolommen staat. De binnenste labels moeten gelijk zijn.' },
         vannaar:     { label: 'Van en naar verwisseld', tip: 'De kolom zegt waar je vertrekt (van), de rij waar je aankomt (naar).' },
         leslie:      { label: 'Lesliematrix', tip: 'Rij 1: aantal jongen per dier. Net onder de diagonaal: overlevingskansen. $P_n = L^n \\cdot P_0$.' },
@@ -3312,6 +3347,185 @@ D.oplt = (vraag, M, opt = {}) => { const opl = RO.opl(M); return { type: 'oplt',
         const deel = inp.closest('.deel'), vak = deel && deel.querySelector(`[data-prev="${inp.dataset.k}"]`); if (!vak) return; try { vak.innerHTML = inp.value.trim() ? kt(RO.opT(RO.lees(inp.value, 9))) : ''; } catch (e) { vak.innerHTML = ''; }
     };
     document.addEventListener('DOMContentLoaded', () => { WERKBALK.rijop = [['R1', 'R1'], ['R2', 'R2'], ['R3', 'R3'], ['+', ' + '], ['−', ' - '], ['/', '/'], ['(', '('], [')', ')']]; });
+}
+
+// ########## ../../../../../portaal-tools/app-motor/complex.js ##########
+// ===================== COMPLEXE GETALLEN: a + bi, twee oplossingen en r(cos θ + i sin θ) =====================
+// Los bestand (23/12/2026, voor 5doSW semester 2): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór de inhoud:
+//     ../../../../../portaal-tools/app-motor/complex.js
+// Getallen: q·√k met q een breuk (Fr) en k zonder kwadraat: CW.of(q, k). Een complex getal is [a, b] met a en b zo'n getal, een Fr of een geheel getal.
+//   CW.tex(w) .txt(w) .v(w) .maal(a, b) .deel(a, b) .neg(w) .macht(w, n)      CX.tex([a, b]) .txt([a, b]) .haak([a, b])   CX.pol(r, g) = LaTeX van r(cos g° + i sin g°)
+//   CX.maal(x, y) .plus(x, y) .min(x, y) .conj(x) .deel(x, y)  enkel met breuken (Fr of geheel)     CX.cos(g) CX.sin(g) exacte waarde van een bijzondere hoek (graden)     CX.naar(r, g) = [a, b]
+// Vragen:
+//   D.cx(vraag, [a, b], { label, fouten: [{ w: [a, b], msg, soort }], soort, tip })          één vak, antwoord in de vorm a + bi
+//   D.cxs(vraag, [[a, b], [c, d]], { fouten: [{ w: [z1, z2], msg, soort }] })               twee oplossingen, volgorde telt niet
+//   D.cpol(vraag, r, g, { label, foutR: [{ w, msg, soort }], foutG: [{ w, msg, soort }] })  modulus en argument in graden; g op 360° na juist, met een melding buiten ]−180°, 180°]
+// Figuur: gaussVlak({ x: [-5, 5], y: [-4, 4], punten: [{ z: [a, b], kleur, naam (LaTeX), pijl, hoek (graden: hoekboog), hoeknaam, r (LaTeX bij de pijl), hulp (stippellijnen naar de assen) }] })
+// Foutsoorten in INST.fouten: cvorm, cteken, crekenen, copl, cmod, carg.
+const CW = {
+    of(q, k = 1) { q = q && q.q ? q.q.maal(1) : Fr.of(q); if (arguments[0] && arguments[0].q) k = arguments[0].k; for (const s of [2, 3, 5, 7, 11]) while (k % (s * s) === 0) { k /= s * s; q = q.maal(s); } return { q, k: q.nul ? 1 : k }; },
+    v: w => { w = CW.of(w); return w.q.v * Math.sqrt(w.k); },
+    maal: (a, b) => { a = CW.of(a); b = CW.of(b); return CW.of(a.q.maal(b.q), a.k * b.k); },
+    deel: (a, b) => { b = CW.of(b); return CW.maal(a, CW.of(Fr.of(1).deel(b.q.maal(b.k)), b.k)); },
+    neg: w => { w = CW.of(w); return CW.of(w.q.neg(), w.k); },
+    macht: (w, n) => { let u = CW.of(1); for (let i = 0; i < n; i++) u = CW.maal(u, w); return u; },
+    gelijk: (a, b) => { a = CW.of(a); b = CW.of(b); return a.q.gelijk(b.q) && a.k === b.k; },
+    tex(w) { w = CW.of(w); if (w.k === 1) return w.q.tex(); const n = Math.abs(w.q.n), t = `${n === 1 ? '' : n}\\sqrt{${w.k}}`; return (w.q.n < 0 ? '-' : '') + (w.q.d === 1 ? t : `\\frac{${t}}{${w.q.d}}`); },
+    txt(w) { w = CW.of(w); if (w.k === 1) return w.q.txt(); const n = Math.abs(w.q.n); return `${w.q.n < 0 ? '-' : ''}${n === 1 ? '' : n}sqrt(${w.k})${w.q.d === 1 ? '' : '/' + w.q.d}`; },
+};
+const CX = {
+    paar: z => (Array.isArray(z) ? z : [z, 0]).map(x => CW.of(x)),
+    _im(b, tex) { const p = CW.of(b.q.abs(), b.k); if (p.k === 1 && p.q.gelijk(1)) return 'i'; return tex ? CW.tex(p) + (p.k > 1 && p.q.d === 1 ? '\\,i' : 'i') : (p.k > 1 && p.q.d === 1 ? CW.txt(p) + ' i' : p.k > 1 ? `(${CW.txt(p)})i` : CW.txt(p) + 'i'); },
+    _s(z, tex) { const [a, b] = CX.paar(z), n = tex ? CW.tex : CW.txt; if (b.q.nul) return n(a); const i = CX._im(b, tex); return a.q.nul ? (b.q.n < 0 ? '-' : '') + i : `${n(a)} ${b.q.n < 0 ? '-' : '+'} ${i}`; },
+    tex: z => CX._s(z, true), txt: z => CX._s(z, false),
+    haak(z) { const [a, b] = CX.paar(z), t = CX.tex(z); return (a.q.nul && b.q.n > 0) || (b.q.nul && a.q.n >= 0) ? t : /frac|sqrt/.test(t) ? `\\left(${t}\\right)` : `(${t})`; },
+    plus: (x, y) => { x = CX.fr(x); y = CX.fr(y); return [x[0].plus(y[0]), x[1].plus(y[1])]; }, min: (x, y) => CX.plus(x, CX.fr(y).map(q => q.neg())),
+    fr: z => (Array.isArray(z) ? z : [z, 0]).map(x => (x && x.q ? x.q : Fr.of(x))),
+    maal: (x, y) => { x = CX.fr(x); y = CX.fr(y); return [x[0].maal(y[0]).min(x[1].maal(y[1])), x[0].maal(y[1]).plus(x[1].maal(y[0]))]; },
+    conj: x => { x = CX.fr(x); return [x[0], x[1].neg()]; },
+    deel: (x, y) => { const n = CX.maal(y, CX.conj(y))[0], t = CX.maal(x, CX.conj(y)); return t.map(q => q.deel(n)); },
+    norm(g) { g = ((g % 360) + 360) % 360; return g > 180 ? g - 360 : g; },
+    cos(g) { const a = Math.abs(CX.norm(g)), t = { 0: [1, 1], 30: [F(1, 2), 3], 45: [F(1, 2), 2], 60: [F(1, 2), 1], 90: [0, 1] }, s = a > 90 ? 180 - a : a; if (!t[s]) throw new Error('CX.cos: ' + g); const w = CW.of(...t[s]); return a > 90 ? CW.neg(w) : w; },
+    sin: g => CX.cos(g - 90),
+    naar: (r, g) => [CW.maal(r, CX.cos(g)), CW.maal(r, CX.sin(g))],
+    pol(r, g, vorm) { const R = typeof r === 'string' ? r : CW.gelijk(r, 1) ? '' : CW.tex(r), h = typeof g === 'string' ? g : g < 0 ? `(${g}^\\circ)` : `${g}^\\circ`, t = `\\cos ${h} + i\\sin ${h}`; return R || vorm ? `${R}\\left(${t}\\right)` : t; },
+    // ---------- lezen ----------
+    schoon: s => String(s == null ? '' : s).replace(/(√|sqrt)\s*(\d+(?:[.,]\d+)?)/gi, 'sqrt($2)').replace(/^\s*z\s*[₁₂12]?\s*=/i, '').replace(/I(?![a-z])/g, 'i'),
+    boom(s) { const t = CX.schoon(s); if (/j/i.test(t)) throw new LeesFout('Schrijf de imaginaire eenheid als i.'); return Ex.ontleed(t, { vars: ['i'] }); },
+    w(n) {   // waarde als [re, im]
+        const m = (x, y) => [x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]], inv = x => { const d = x[0] * x[0] + x[1] * x[1]; if (d < 1e-18) throw new LeesFout('Je deelt door 0.'); return [x[0] / d, -x[1] / d]; };
+        switch (n.t) {
+            case 'num': return [n.v, 0];
+            case 'var': return [0, 1];
+            case 'neg': return CX.w(n.a).map(x => -x);
+            case 'add': { const a = CX.w(n.a), b = CX.w(n.b); return [a[0] + b[0], a[1] + b[1]]; }
+            case 'sub': { const a = CX.w(n.a), b = CX.w(n.b); return [a[0] - b[0], a[1] - b[1]]; }
+            case 'mul': return m(CX.w(n.a), CX.w(n.b));
+            case 'div': return m(CX.w(n.a), inv(CX.w(n.b)));
+            case 'pow': { const b = CX.w(n.b); if (Math.abs(b[1]) > 1e-12) throw new LeesFout('Een exponent met i kan ik niet lezen.'); let a = CX.w(n.a), k = Math.round(b[0]); if (Math.abs(k - b[0]) > 1e-9) { if (Math.abs(a[1]) > 1e-12 || a[0] < 0) throw new LeesFout('Schrijf je antwoord in de vorm a + bi.'); return [Math.pow(a[0], b[0]), 0]; } if (Math.abs(k) > 60) throw new LeesFout('Reken de macht uit.'); if (k < 0) { a = inv(a); k = -k; } let u = [1, 0]; while (k--) u = m(u, a); return u; }
+            case 'fn': if (n.v === 'sqrt') { const a = CX.w(n.a); if (Math.abs(a[1]) > 1e-12) throw new LeesFout('Staat de i onder de wortel? Zet haakjes: sqrt(3) i.'); if (a[0] < 0) throw new LeesFout('Onder een wortel staat nooit een negatief getal. Gebruik i.'); return [Math.sqrt(a[0]), 0]; } throw new LeesFout('Reken de cosinus en de sinus uit en schrijf a + bi.');
+        }
+        throw new LeesFout('Schrijf je antwoord in de vorm a + bi.');
+    },
+    metI: n => !!n && ((n.t === 'var') || CX.metI(n.a) || CX.metI(n.b)),
+    // staat er echt a + bi? null = ja, anders een melding
+    vorm(n) {
+        const T = [], loop = k => { if (k.t === 'add' || k.t === 'sub') { loop(k.a); loop(k.b); } else if (k.t === 'neg') loop(k.a); else T.push(k); }; loop(n);
+        if (T.length === 1 && T[0].t === 'div' && !CX.metI(T[0].b) && ['add', 'sub', 'neg'].includes(T[0].a.t)) return CX.vorm(T[0].a);
+        for (const t of T) {
+            const fac = []; let noemer = false; const g = k => { if (k.t === 'mul') { g(k.a); g(k.b); } else if (k.t === 'neg') g(k.a); else if (k.t === 'div') { g(k.a); if (CX.metI(k.b)) noemer = true; } else fac.push(k); }; g(t);
+            if (noemer) return 'Er staat nog i in de noemer. Schrijf je antwoord in de vorm a + bi.';
+            const I = fac.filter(CX.metI);
+            if (I.length > 1 || I.some(k => k.t === 'pow')) return 'Gebruik nog i² = −1 en schrijf je antwoord in de vorm a + bi.';
+            if (I.some(k => k.t !== 'var') || fac.some(k => ['add', 'sub'].includes(k.t))) return 'Werk de haakjes nog uit tot a + bi.';
+        }
+        const i = T.filter(CX.metI).length; if (i > 1 || T.length - i > 1) return 'Tel de reële delen op en tel de imaginaire delen op. Schrijf a + bi.';
+        return null;
+    },
+    lees(s) { if (!CX.schoon(s).trim()) throw new LeesFout('Vul je antwoord in.'); const n = CX.boom(s), w = CX.w(n); if (!w.every(Number.isFinite)) throw new LeesFout('Dit kan ik niet uitrekenen.'); return { n, w }; },
+    eq: (p, q) => p.every((x, i) => Math.abs(x - q[i]) < 1e-7 * Math.max(1, Math.abs(q[i]))),
+    num: z => CX.paar(z).map(CW.v),
+    prev(s) { const t = CX.schoon(s); if (!t.trim()) return ''; const r = Ex.leesVoorbeeld(t, { vars: ['i'] }); if (r.fout) throw new LeesFout(r.fout); return Ex.tex(r.boom); },
+    veilig: s => { try { return CX.prev(s); } catch (e) { return `\\text{${String(s).replace(/[\\{}$%#&_^~]/g, '')}}`; } },
+    // wat is er mis? voor a + bi
+    mis(d, w, J) {
+        const [a, b] = CX.num(J), gelijk = (x, y) => Math.abs(x - y) < 1e-7;
+        for (const f of d.fouten || []) if (!Array.isArray(f.w[0]) && CX.eq(w, CX.num(f.w)) && !CX.eq(CX.num(f.w), [a, b])) return NOK(f.msg, { soort: f.soort || d.soort || 'crekenen', score: f.score || 0 });
+        if (gelijk(w[0], a) && gelijk(w[1], -b)) return NOK('Het imaginaire deel heeft het verkeerde teken.', { soort: 'cteken' });
+        if (gelijk(w[1], b) && gelijk(w[0], -a)) return NOK('Het reële deel heeft het verkeerde teken.', { soort: 'cteken' });
+        if (gelijk(w[0], a)) return NOK('Het reële deel klopt. Kijk het imaginaire deel na.', { soort: d.soort || 'crekenen' });
+        if (gelijk(w[1], b)) return NOK('Het imaginaire deel klopt. Kijk het reële deel na.', { soort: d.soort || 'crekenen' });
+        return NOK(d.tip || 'Dit is niet juist.', { soort: d.soort || 'crekenen' });
+    },
+};
+TYPES.cx = {
+    velden: d => [{ soort: 'tekst', key: 'c', label: d.label || '', ph: 'bv. 2 - 7i', kind: 'cx' }],
+    controleer(d, w) {
+        const { n, w: v } = CX.lees(w.c);
+        if (!CX.eq(v, CX.num(d.z))) return CX.mis(d, v, d.z);
+        const m = CX.vorm(n); if (m && !TOETSMODUS) throw new LeesFout(m);
+        return m ? NOK(m, { soort: 'cvorm', score: d.punten / 2 }) : OK();
+    },
+    toon: (d, w) => (d.label ? d.label + ' ' : '') + CX.veilig(w.c), invoer: d => ({ c: CX.txt(d.z) }),
+    varianten(d) {
+        const [a, b] = CX.paar(d.z), t = CW.txt, z = (x, y) => ({ c: `(${t(x)}) + (${t(y)})i` });
+        const p = x => CW.of(x.q.plus(1), x.k), fout = [z(p(a), b), z(a, p(b)), z(CW.neg(p(a)), p(b))]; if (!b.q.nul) fout.push({ c: CX.txt([a, CW.neg(b)]), _s: null });
+        return { goed: [{ c: `(${t(b)})*i + (${t(a)})` }, z(a, b)].slice(b.q.nul || a.q.nul ? 1 : 0), fout: [...fout, ...(d.fouten || []).filter(f => !CX.eq(CX.num(f.w), CX.num(d.z))).map(f => ({ c: CX.txt(f.w), _s: f.soort || d.soort || 'crekenen' }))] };
+    },
+};
+D.cx = (vraag, z, opt = {}) => ({ type: 'cx', vraag, z, punten: 1, juistTex: (opt.label ? opt.label + ' ' : '') + CX.tex(z), ...opt });
+TYPES.cxs = {
+    velden: d => [1, 2].map(k => ({ soort: 'tekst', key: 'z' + k, label: `z_${k} =`, ph: k === 1 ? 'bv. 2 + 7i' : '', kind: 'cx' })),
+    controleer(d, w) {
+        const K = ['z1', 'z2'], leeg = K.filter(k => !String(w[k] || '').trim()); if (leeg.length) throw new LeesFout(leeg.length === 1 ? 'Er is nog één vak leeg. Zoek twee oplossingen.' : 'Vul beide oplossingen in.', false, leeg);
+        const L = K.map(k => { try { return CX.lees(w[k]); } catch (e) { if (e.leesfout) throw new LeesFout(e.message, false, [k]); throw e; } }), J = d.zz.map(CX.num), pas = (i, j) => CX.eq(L[i].w, J[j]);
+        if ((pas(0, 0) && pas(1, 1)) || (pas(0, 1) && pas(1, 0))) { const i = L.findIndex(l => CX.vorm(l.n)); if (i < 0) return OK(); const m = CX.vorm(L[i].n); if (!TOETSMODUS) throw new LeesFout(m, false, [K[i]]); return NOK(m, { soort: 'cvorm', score: d.punten / 2, vak: [K[i]] }); }
+        const recht = [pas(0, 0), pas(1, 1)], kruis = [pas(0, 1), pas(1, 0)], goed = recht[0] || recht[1] ? recht : kruis, mis = K.filter((_, i) => !goed[i]);
+        if (mis.length === 1) return NOK(CX.eq(L[0].w, L[1].w) ? 'Je schreef twee keer dezelfde oplossing. De tweede oplossing is de toegevoegde.' : 'Eén oplossing klopt. De andere is de toegevoegde: enkel het teken van het imaginaire deel verschilt.', { soort: 'copl', score: d.punten / 2, vak: mis });
+        const f = (d.fouten || []).find(q => { const F2 = q.w.map(CX.num); return (CX.eq(L[0].w, F2[0]) && CX.eq(L[1].w, F2[1])) || (CX.eq(L[0].w, F2[1]) && CX.eq(L[1].w, F2[0])); });
+        return NOK(f ? f.msg : d.tip || 'Dit zijn niet de oplossingen. Vul ze in de vergelijking in.', { soort: (f && f.soort) || d.soort || 'copl', vak: K });
+    },
+    toon: (d, w) => ['z1', 'z2'].map((k, i) => `z_${i + 1} = ${String(w[k] || '').trim() ? CX.veilig(w[k]) : '\\ldots'}`).join('\\;\\text{ of }\\;'), invoer: d => ({ z1: CX.txt(d.zz[0]), z2: CX.txt(d.zz[1]) }),
+    varianten(d) {
+        const [p, q] = d.zz.map(CX.txt), an = CX.txt([CX.paar(d.zz[0])[0].q.plus(1), CX.paar(d.zz[0])[1]].map((x, i) => (i ? x : CW.of(x, CX.paar(d.zz[0])[0].k))));
+        return { goed: [{ z1: q, z2: p }], fout: [{ z1: p, z2: p, _s: 'copl' }, { z1: q, z2: q, _s: 'copl' }, { z1: an, z2: q }, { z1: an, z2: an }, ...(d.fouten || []).map(f => ({ z1: CX.txt(f.w[0]), z2: CX.txt(f.w[1]), _s: f.soort || 'copl' }))] };
+    },
+};
+D.cxs = (vraag, zz, opt = {}) => ({ type: 'cxs', vraag, zz, punten: 1, juistTex: zz.map((z, i) => `z_${i + 1} = ${CX.tex(z)}`).join('\\;\\text{ of }\\;'), ...opt });
+const CP = {
+    spiegel(g) { g = String(g || '').replace(/[°º]/g, '').trim(); if (!g) return '\\ldots^\\circ'; const t = CX.veilig(g); return /^-/.test(t) ? `(${t}^\\circ)` : `${t}^\\circ`; },
+    r(s) { const n = CX.boom(s); if (CX.metI(n)) throw new LeesFout('De modulus is een reëel getal, zonder i.'); return { n, v: CX.w(n)[0] }; },
+    g(s) { const n = Ex.ontleed(CX.schoon(String(s).replace(/[°º]|graden/g, '')), { vars: [] }); if (/pi|π/i.test(s)) throw new LeesFout('Schrijf het argument in graden.'); return { n, v: Ex.waarde(n) }; },
+    tex(w) { const t = (k, f) => { if (!String(w[k] || '').trim()) return '\\ldots'; try { return Ex.tex(f(w[k]).n); } catch (e) { return `\\text{${String(w[k]).replace(/[\\{}$%#&_^~]/g, '')}}`; } }, g = t('g', CP.g), h = /^-/.test(g) ? `(${g}^\\circ)` : `${g}^\\circ`; return `${t('r', CP.r)}\\left(\\cos ${h} + i\\sin ${h}\\right)`; },
+};
+TYPES.cpol = {
+    velden: d => [{ soort: 'keuze', key: 'r', html: (w, slot) => { const v = k => esc(w && w[k] !== undefined ? w[k] : ''), dis = slot ? 'disabled' : '', A = `${dis} autocomplete="off" autocapitalize="off" spellcheck="false" style="min-width:0;`; return `<div class="cpol" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 5px;margin:8px 0">${d.label ? `<span>${kt(d.label)}</span>` : ''}<input class="invoer" data-k="r" data-kind="cpol" value="${v('r')}" aria-label="modulus" placeholder="r" ${A}width:76px;flex:none"><span>${kt('\\big(\\cos')}</span><input class="invoer" data-k="g" data-kind="cpol" value="${v('g')}" aria-label="argument in graden" placeholder="θ" ${A}width:70px;flex:none"><span>${kt('^\\circ + i\\sin')}</span><span class="cp-g">${kt(CP.spiegel(w && w.g))}</span><span>${kt('\\big)')}</span></div>${slot ? '' : `<div class="werkbalk">${[['√', 'sqrt('], [')', ')'], ['/', '/'], ['−', '-']].map(([t, i]) => `<button type="button" data-act="ins" data-t="${i}" tabindex="-1">${t}</button>`).join('')}</div>`}`; }, cellen: [{ k: 'r', wat: 'de modulus' }, { k: 'g', wat: 'het argument' }] }],
+    controleer(d, w) {
+        const leeg = ['r', 'g'].filter(k => !String(w[k] || '').trim()); if (leeg.length) throw new LeesFout(leeg.length === 2 ? 'Vul de modulus en het argument in.' : leeg[0] === 'r' ? 'Vul ook de modulus in.' : 'Vul ook het argument in.', false, leeg);
+        const L = {}; ['r', 'g'].forEach(k => { try { L[k] = CP[k](w[k]).v; if (!Number.isFinite(L[k])) throw new LeesFout('Dit is geen getal.'); } catch (e) { if (e.leesfout) throw new LeesFout(e.message, false, [k]); throw e; } });
+        const r = CW.v(d.r), okr = Math.abs(L.r - r) < 1e-7, n = (L.g - d.g) / 360, okg = Math.abs(n - Math.round(n)) < 1e-7, g0 = CX.norm(d.g);
+        if (okr && okg) return OK(L.g > -180 - 1e-9 && L.g <= 180 + 1e-9 ? 'Juist!' : `Juist! Tussen $-180^\\circ$ en $180^\\circ$ is het argument $${g0}^\\circ$.`);
+        const uit = [], vak = [], z = (l, v, m) => (l || []).find(f => m(typeof f.w === 'number' ? f.w : CW.v(f.w), v)); let soort;
+        if (!okr) { const f = z(d.foutR, L.r, (p, q) => Math.abs(p - q) < 1e-7); vak.push('r'); soort = (f && f.soort) || 'cmod'; uit.push(L.r < 0 ? 'Een modulus is nooit negatief.' : f ? f.msg : d.tipR || 'De modulus klopt niet: $r = \\sqrt{a^2 + b^2}$.'); }
+        if (!okg) { const f = z(d.foutG, L.g, (p, q) => { const t = (p - q) / 360; return Math.abs(t - Math.round(t)) < 1e-7; }), h = (L.g - d.g - 180) / 360; vak.push('g'); soort = soort || (f && f.soort) || 'carg'; uit.push(f ? f.msg : d.tipG || (Math.abs(h - Math.round(h)) < 1e-7 ? 'Kijk naar het kwadrant: het beeldpunt ligt aan de andere kant van de oorsprong.' : 'Het argument klopt niet. Schets het beeldpunt.')); }
+        return NOK(uit.join(' '), { soort, vak, score: vak.length === 1 && d.punten >= 1 ? d.punten / 2 : 0 });
+    },
+    toon: (d, w) => (d.label ? d.label + ' ' : '') + CP.tex(w), invoer: d => ({ r: CW.txt(d.r), g: String(CX.norm(d.g)) }),
+    varianten(d) {
+        const r = CW.txt(d.r), g = CX.norm(d.g), o = CW.of(CW.of(d.r).q.plus(1), CW.of(d.r).k);
+        return { goed: [{ r: `(${r})*1`, g: String(g + 360) }, { r, g: g + '°' }], fout: [{ r: CW.txt(o), g: String(g) }, { r, g: String(g + 15) }, { r, g: String(g + 180) }, { r: '-' + (CW.of(d.r).k === 1 ? `(${r})` : r), g: String(g) }, { r: CW.txt(o), g: String(g - 25) }, ...(d.foutR || []).map(f => ({ r: typeof f.w === 'number' ? String(f.w) : CW.txt(f.w), g: String(g), _s: f.soort || 'cmod' })), ...(d.foutG || []).map(f => ({ r, g: String(f.w), _s: f.soort || 'carg' }))] };
+    },
+};
+D.cpol = (vraag, r, g, opt = {}) => ({ type: 'cpol', vraag, r, g, punten: 1, juistTex: (opt.label ? opt.label + ' ' : '') + CX.pol(r, CX.norm(g), true), ...opt });
+// ---------- vlak van Gauss ----------
+function gaussVlak(o) {
+    const [x0, x1] = o.x || [-5, 5], [y0, y1] = o.y || [-4, 4], e = o.e || Math.min(30, 300 / (x1 - x0)), m = 14, W = Math.round((x1 - x0) * e + 2 * m), H = Math.round((y1 - y0) * e + 2 * m), X = x => +(m + (x - x0) * e).toFixed(1), Y = y => +(m + (y1 - y) * e).toFixed(1), lab = [], T = (x, y, t, k, a, v) => lab.push(figLabel(W, H, x, y, t, k, a, v)), as = '#334155';
+    let s = `<svg class="meetfig" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vlak van Gauss" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
+    for (let i = Math.ceil(x0); i <= x1; i++) s += `<line x1="${X(i)}" y1="${Y(y0)}" x2="${X(i)}" y2="${Y(y1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+    for (let i = Math.ceil(y0); i <= y1; i++) s += `<line x1="${X(x0)}" y1="${Y(i)}" x2="${X(x1)}" y2="${Y(i)}" stroke="#e2e8f0" stroke-width="1"/>`;
+    s += `<line x1="2" y1="${Y(0)}" x2="${W - 7}" y2="${Y(0)}" stroke="${as}" stroke-width="1.2"/><path d="M${W - 1} ${Y(0)}l-8 -4v8z" fill="${as}"/><line x1="${X(0)}" y1="${H - 2}" x2="${X(0)}" y2="7" stroke="${as}" stroke-width="1.2"/><path d="M${X(0)} 1l-4 8h8z" fill="${as}"/><text x="${W - 4}" y="${Y(0) - 7}" font-size="12" text-anchor="end" fill="${as}">Re</text><text x="${X(0) + 8}" y="12" font-size="12" fill="${as}">Im</text><text x="${X(0) - 5}" y="${Y(0) + 14}" font-size="11" text-anchor="end" fill="#475569">O</text>`;
+    const st = o.stap || (e < 20 ? 2 : 1);
+    for (let i = Math.ceil(x0); i <= x1 - .5; i++) if (i && i % st === 0) s += `<text x="${X(i)}" y="${Y(0) + 14}" font-size="10.5" text-anchor="middle" fill="#64748b">${String(i).replace('-', '−')}</text>`;
+    for (let i = Math.ceil(y0); i <= y1 - .5; i++) if (i && i % st === 0) s += `<text x="${X(0) - 5}" y="${Y(i) + 4}" font-size="10.5" text-anchor="end" fill="#64748b">${String(i).replace('-', '−')}</text>`;
+    (o.cirkels || []).forEach(c => { s += `<circle cx="${X(0)}" cy="${Y(0)}" r="${(c.r * e).toFixed(1)}" fill="none" stroke="${c.kleur || '#94a3b8'}" stroke-width="1.4" stroke-dasharray="5 4"/>`; });
+    (o.punten || []).forEach(p => {
+        const [a, b] = p.z, k = p.kleur || '#1d4ed8', L = Math.hypot(a, b) || 1, ux = a / L, uy = b / L;
+        if (p.hulp) s += `<path d="M${X(a)} ${Y(0)}L${X(a)} ${Y(b)}L${X(0)} ${Y(b)}" fill="none" stroke="${k}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+        if (p.pijl) { const px = X(a), py = Y(b); s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${(px - 6 * ux).toFixed(1)}" y2="${(py + 6 * uy).toFixed(1)}" stroke="${k}" stroke-width="2.4"/><path d="M${px} ${py}L${(px - 11 * ux - 4.5 * uy).toFixed(1)} ${(py + 11 * uy - 4.5 * ux).toFixed(1)}L${(px - 11 * ux + 4.5 * uy).toFixed(1)} ${(py + 11 * uy + 4.5 * ux).toFixed(1)}Z" fill="${k}"/>`; } else s += `<circle cx="${X(a)}" cy="${Y(b)}" r="4.5" fill="${k}"/>`;
+        if (p.hoek) { const R = p.boog || 26, N = Math.max(6, Math.ceil(Math.abs(p.hoek) / 6)); let q = ''; for (let i = 0; i <= N; i++) { const t = p.hoek * i / N * Math.PI / 180; q += `${i ? 'L' : 'M'}${(X(0) + R * Math.cos(t)).toFixed(1)} ${(Y(0) - R * Math.sin(t)).toFixed(1)}`; } const t = p.hoek * Math.PI / 180, z = p.hoek > 0 ? 1 : -1, ex = X(0) + R * Math.cos(t), ey = Y(0) - R * Math.sin(t), dx = -z * Math.sin(t), dy = -z * Math.cos(t); s += `<path d="${q}" fill="none" stroke="${k}" stroke-width="1.8"/>`; if (Math.abs(p.hoek) > 20) s += `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${(ex - 7 * dx - 3.4 * dy).toFixed(1)} ${(ey - 7 * dy + 3.4 * dx).toFixed(1)}L${(ex - 7 * dx + 3.4 * dy).toFixed(1)} ${(ey - 7 * dy - 3.4 * dx).toFixed(1)}Z" fill="${k}"/>`; if (p.hoeknaam) { const h = p.hoek / 2 * Math.PI / 180, q2 = R + (p.hoekweg || 18); T(X(0) + q2 * Math.cos(h), Y(0) - q2 * Math.sin(h), p.hoeknaam, k); } }
+        if (p.r) T((X(0) + X(a)) / 2 - 13 * uy * (a < 0 ? -1 : 1), (Y(0) + Y(b)) / 2 - 13 * Math.abs(ux), p.r, k);
+        if (p.naam) { const [dx, dy] = p.bij || [ux * 16, -uy * 16 - (Math.abs(uy) < .3 ? 12 : 0)]; T(X(a) + dx, Y(b) + dy, p.naam, k); }
+    });
+    return metLabels(W, s + '</svg>', lab);
+}
+{
+    const gewoon = werkPreviewBij, F1 = e => `<span class="lees-fout">${wis(e.leesfout ? e.message : 'Kan dit (nog) niet lezen.')}</span>`;
+    werkPreviewBij = inp => {
+        if (inp.dataset.kind === 'cx') { const deel = inp.closest('.deel'), v = deel && deel.querySelector(`[data-prev="${inp.dataset.k}"]`); if (!v) return; try { const t = CX.prev(inp.value); v.innerHTML = t ? kt(t) : ''; } catch (e) { v.innerHTML = F1(e); } return; }
+        if (inp.dataset.kind === 'cpol') { const p = inp.closest('.cpol'), g = p && p.querySelector('[data-k="g"]').value; if (p) p.querySelector('.cp-g').innerHTML = kt(CP.spiegel(g)); return; }
+        return gewoon(inp);
+    };
+    document.addEventListener('DOMContentLoaded', () => { WERKBALK.cx = [['i', 'i'], ['√', 'sqrt('], ['/', '/'], ['+', ' + '], ['−', ' - '], ['(', '('], [')', ')']]; });
 }
 
 // ########## aanpassingen.js ##########
@@ -6250,6 +6464,338 @@ THEORIE.stel = [
     { titel: 'Echelonvorm', gens: ['st_terug', 'st_ech'], html: L`<div class="figuur">$\left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 0 & 1 & 3 & 5 \\ 0 & 0 & 1 & 2 \end{array}\right]$</div><p>Werk van onder naar boven:</p><ul><li>$z = 2$</li><li>$y = 5 - 3 \cdot 2 = -1$</li><li>$x = 3 - 2 \cdot (-1) + 2 = 7$</li></ul><p>$V = \{(7, -1, 2)\}$</p>` },
     { titel: 'Eén, geen of oneindig veel oplossingen', gens: ['st_rref', 'st_geo', 'st_mk', 'st_voorst', 'st_param'], html: '<table class="th-tabel"><tr><th>laatste rij</th><th>besluit</th></tr>' + rijT('$z = $ een getal', 'juist één oplossing') + rijT('$0 = 1$', 'strijdig stelsel, geen oplossingen: $V = \\varnothing$') + rijT('$0 = 0$', 'oneindig veel oplossingen: stel $z = t \\in \\text{IR}$') + L`</table><p>Voorbeeld: $x + 2z = 3$ en $y - z = 1$ geven $V = \{(3 - 2t, 1 + t, t) \mid t \in \text{IR}\}$.</p><p>GeoGebra: RREF van de volledige uitgebreide matrix.</p>` },
     { titel: 'Vraagstukken', gens: ['st_uniek', 'st_vraag'], html: '<ol><li>onbekenden benoemen</li><li>stelsel opstellen</li><li>RREF met GeoGebra</li><li>oneindig veel oplossingen? stel $z = t$ en zoek de waarden van $t$ die passen bij het vraagstuk</li><li>antwoordzin met alle mogelijkheden</li></ol>' },
+];
+
+// ########## inhoud_cplx.js ##########
+// ===================== REKENEN MET COMPLEXE GETALLEN (SO 9, stappenplannen 37 en 38) =====================
+// som van termen [coëfficiënt, letterdeel] netjes schrijven: [[2, ''], [-3, 'i'], [1, 'i^2']] → 2 - 3i + i^2
+const cSom = l => l.filter(([c]) => c).map(([c, s], k) => { const a = Math.abs(c), t = s ? (a === 1 ? '' : a) + s : String(a); return k ? (c < 0 ? ' - ' : ' + ') + t : (c < 0 ? '-' : '') + t; }).join('') || '0';
+const cN = z => CX.fr(z).map(x => x.n), cH = CX.haak, cT = CX.tex, cS = z => z.map(x => CW.txt(x)), cOver = z => `\\overline{${cT(z)}}`;
+const cZ = (r, m = 5) => [r.nz(-m, m), r.nz(-m, m)], cEq = (x, y) => CX.eq(CX.num(x), CX.num(y));
+const cVerb = (op, t, n) => ({ soort: 'cplx', op, t: t.map(cS), ...(n ? { n: n.map(String) } : {}) });
+// enkel fouten die echt verschillen van het juiste antwoord en van elkaar
+const cFout = (z, l) => l.filter((f, i) => f && f.w.every(x => x !== null) && !cEq(f.w, z) && l.findIndex(g => g && cEq(g.w, f.w)) === i);
+// product uitgeschreven tot met i²
+const cUit = (x, y) => { const [a, b] = cN(x), [c, d] = cN(y); return cSom([[a * c, ''], [a * d, 'i'], [b * c, 'i'], [b * d, 'i^2']]); };
+const cProdF = (x, y) => { const [a, b] = cN(x), [c, d] = cN(y); return cFout(CX.maal(x, y), [b * d ? { w: [a * c + b * d, a * d + b * c], msg: '$i^2$ is $-1$, niet $1$.', soort: 'ikwad' } : null, a * c && b * d ? { w: [a * c, b * d], msg: 'Vermenigvuldig elke term met elke term.', soort: 'chaak' } : null, a * c && b * d ? { w: [a * c - b * d, 0], msg: 'Vermenigvuldig elke term met elke term. Er zijn ook termen met $i$.', soort: 'chaak' } : null]); };
+// cRuim: minstens één getal met een deel van 5 of meer en een gewone bouw (geen al te bekende kleine getallen)
+const cRuim = (...l) => l.some(z => { const [a, b] = cN(z), m = Math.max(Math.abs(a), Math.abs(b)); return (!a && Math.abs(b) > 1) || (m > 4 && (a < 0 || (m < 7 && (b < -1 || (a > 4 && b > 1))) || (!b && m < 8))); });
+const VORM = 'Schrijf in de vorm $a + bi$.', IKW = 'Vervang $i^2$ door $-1$ en tel de reële en de imaginaire delen apart op.';
+const cKlein = (z, m = 40) => CX.num(z).every(x => Math.abs(x) <= m);
+regGen({
+    id: 'cx_vlak', cat: 'cplx', niveau: 1, titel: 'Beeldpunt, toegevoegde en tegengestelde', maak(r) {
+        let z; do z = [r.nz(-4, 4), r.nz(-3, 3)]; while (z[0] === z[1]); const [a, b] = z;
+        return { opgave: 'Het punt $P$ is het beeldpunt van het complexe getal $z$.', figuur: gaussVlak({ x: [-5, 5], y: [-4, 4], punten: [{ z, naam: 'P' }] }), verb: [],
+            delen: [D.cx('Lees $z$ af.', z, { label: 'z =', punten: .5, soort: 'cdelen', fouten: cFout(z, [{ w: [b, a], msg: 'Het reële deel lees je af op de $x$-as, het imaginaire deel op de $y$-as.' }]) }), D.cx('Bepaal de toegevoegde van $z$.', [a, -b], { label: '\\overline{z} =', punten: .5, soort: 'ctoeg', fouten: [{ w: [-a, b], msg: 'Bij de toegevoegde verandert enkel het teken van het imaginaire deel.' }, { w: [-a, -b], msg: 'Dit is het tegengestelde. Bij de toegevoegde verandert enkel het teken van het imaginaire deel.' }] }), D.cx('Bepaal het tegengestelde van $z$.', [-a, -b], { label: '-z =', punten: .5, soort: 'ctoeg', fouten: [{ w: [a, -b], msg: 'Dit is de toegevoegde. Bij het tegengestelde veranderen beide tekens.' }] })],
+            hints: ['Reëel deel: $x$-as. Imaginair deel: $y$-as.', 'Toegevoegde: enkel het imaginaire deel verandert van teken. Tegengestelde: beide delen.'],
+            stappen: [`!$z = ${cT(z)}$`, `!$\\overline{z} = ${cT([a, -b])}$`, `!$-z = ${cT([-a, -b])}$`] };
+    } });
+regGen({
+    id: 'cx_som', cat: 'cplx', niveau: 1, titel: 'Som en verschil', maak(r) {
+        let z, c, w; do { z = [cZ(r), cZ(r), cZ(r, 4)]; c = r.pick([[1, -1, 1], [2, -1, 0], [1, -3, 0], [-1, 2, 0], [1, 1, -2], [3, -2, 0]]); w = z.reduce((s, q, i) => CX.plus(s, CX.maal(q, c[i])), [0, 0]); } while (!cRuim(z[0], z[1]) || CX.fr(w).some(x => x.nul) || new Set(z.map(String)).size < 3);
+        const n = c.filter(Boolean).length, U = z.slice(0, n), ex = cSom(c.map((k, i) => [k, `z_${i + 1}`])), fw = z.reduce((s, q, i) => { const m = CX.fr(CX.maal(q, c[i])).map(x => x.n); return [s[0] + m[0], s[1] + (c[i] < 0 ? Math.abs(c[i]) * q[1] : m[1])]; }, [0, 0]);
+        return { opgave: `Gegeven: ${U.map((q, i) => `$z_${i + 1} = ${cT(q)}$`).join(i2(n))}.`, verb: [cVerb('geg', U)], delen: [D.cx(`Bereken $${ex}$.`, w, { label: '=', fouten: cFout(w, [{ w: fw, msg: 'Het minteken hoort bij het hele getal: zet haakjes.', soort: 'cteken' }]) })],
+            hints: ['Vul de getallen in, met haakjes.', 'Tel de reële delen op en tel de imaginaire delen op.'],
+            stappen: [`$${ex} = ${U.map((q, i) => `${i ? (c[i] < 0 ? ' - ' : ' + ') : c[i] < 0 ? '-' : ''}${Math.abs(c[i]) === 1 ? '' : Math.abs(c[i])}${i || Math.abs(c[i]) !== 1 || c[i] < 0 ? `(${cT(q)})` : cT(q)}`).join('')}$`, `$= ${cSom([...U.flatMap((q, i) => [[c[i] * q[0], ''], [c[i] * q[1], 'i']])])}$`, `!$= ${cT(w)}$`] };
+    } });
+function i2(n) { return n === 2 ? ' en ' : ', '; }
+regGen({
+    id: 'cx_prod', cat: 'cplx', niveau: 1, titel: 'Product', maak(r) {
+        let x, y, w; const kort = r.int(1, 4) === 1; do { x = kort ? [0, r.nz(-5, 5)] : cZ(r, 5); y = cZ(r, 5); w = CX.maal(x, y); } while (!cRuim(x, y) || !cKlein(w, 40) || CX.fr(w).some(q => q.nul) || Math.abs(x[1]) === Math.abs(y[1]) && Math.abs(x[0]) === Math.abs(y[0]) || (kort && Math.abs(x[1]) === 1));
+        return { opgave: `Bereken: $${cH(x)} \\cdot ${cH(y)}$`, verb: [cVerb('*', [x, y])], delen: [D.cx(VORM, w, { label: '=', fouten: cProdF(x, y) })], hints: ['Werk de haakjes uit: elke term maal elke term.', IKW], stappen: [`$${cH(x)} \\cdot ${cH(y)} = ${cUit(x, y)}$`, `$i^2 = -1$`, `!$= ${cT(w)}$`] };
+    } });
+regGen({
+    id: 'cx_kwad', cat: 'cplx', niveau: 2, titel: 'Kwadraat', maak(r) {
+        let x, w; do { x = cZ(r, 7); w = CX.maal(x, x); } while (!cRuim(x) || Math.abs(x[0]) === Math.abs(x[1])); const [a, b] = x;
+        return { opgave: `Bereken: $${cH(x)}^2$`, verb: [cVerb('macht', [x], [2]), cVerb('*', [x, x])], delen: [D.cx(VORM, w, { label: '=', fouten: cFout(w, [{ w: [a * a + b * b, 2 * a * b], msg: '$i^2$ is $-1$, niet $1$.', soort: 'ikwad' }, { w: [a * a - b * b, 0], msg: 'Je vergat het dubbel product $2ab$.', soort: 'chaak' }, { w: [a * a, b * b], msg: 'Je vergat het dubbel product $2ab$, en $i^2 = -1$.', soort: 'chaak' }, { w: [a * a + b * b, 0], msg: 'Je vergat het dubbel product $2ab$.', soort: 'chaak' }]) })],
+            hints: ['Merkwaardig product: $(a \\pm b)^2 = a^2 \\pm 2ab + b^2$.', IKW], stappen: [`$${cH(x)}^2 = ${cSom([[a * a, ''], [2 * a * b, 'i'], [b * b, 'i^2']])}$`, '$i^2 = -1$', `!$= ${cT(w)}$`] };
+    } });
+regGen({
+    id: 'cx_toeg', cat: 'cplx', niveau: 2, titel: 'Rekenen met de toegevoegde', maak(r) {
+        const s = r.int(0, 2); let x, y, w, ex, st, verb;
+        do { x = cZ(r, 5); y = cZ(r, 5); const k = CX.conj(x).map(q => q.n), k2 = CX.conj(y).map(q => q.n);
+            if (s === 0) { w = CX.maal(k, y); ex = `${cOver(x)} \\cdot ${cH(y)}`; st = [`$= ${cH(k)} \\cdot ${cH(y)} = ${cUit(k, y)}$`]; verb = [cVerb('*', [k, y])]; }
+            else if (s === 1) { w = CX.maal(x, k); ex = `${cH(x)} \\cdot ${cOver(x)}`; st = [`$= ${cH(x)} \\cdot ${cH(k)} = ${x[0] * x[0]} - ${x[1] * x[1] === 1 ? '' : x[1] * x[1]}i^2$`]; verb = [cVerb('*', [x, k])]; }
+            else { w = CX.min(CX.maal(k2, 2), x); ex = `2 \\cdot ${cOver(y)} - ${cH(x)}`; st = [`$= 2${cH(k2)} - ${cH(x)} = ${cSom([[2 * k2[0], ''], [2 * k2[1], 'i'], [-x[0], ''], [-x[1], 'i']])}$`]; verb = [cVerb('geg', [x, y])]; }
+        } while (!cRuim(x) || !cKlein(w, 41) || (s !== 1 && CX.fr(w).some(q => q.nul)) || String(x) === String(y));
+        const zonder = s === 0 ? CX.maal(x, y) : s === 1 ? CX.maal(x, x) : CX.min(CX.maal(y, 2), x);
+        return { opgave: `Bereken: $${ex}$`, verb, delen: [D.cx(VORM, w, { label: '=', fouten: cFout(w, [{ w: CX.fr(zonder), msg: 'Neem eerst de toegevoegde: enkel het teken van het imaginaire deel verandert.', soort: 'ctoeg' }]) })],
+            hints: ['Schrijf eerst de toegevoegde op: enkel het imaginaire deel verandert van teken.', s === 1 ? '$(a + b)(a - b) = a^2 - b^2$, en $i^2 = -1$.' : s === 0 ? IKW : 'Let op het minteken: het hoort bij het hele getal.'], stappen: [`$${ex}$`, ...st, `!$= ${cT(w)}$`] };
+    } });
+regGen({
+    id: 'cx_macht', cat: 'cplx', niveau: 2, titel: 'Machten van i', maak(r) {
+        const n = r.int(11, 99), m = r.int(3, 9), a = r.pick([2, 3, 4, 5]), I = k => [[1, 0], [0, 1], [-1, 0], [0, -1]][k % 4], k = Math.floor(n / 2), even = n % 2 === 0, w = CX.plus(CX.maal(a, I(n)), I(m)), w1 = I(n);
+        const st = q => { const h = Math.floor(q / 2); return q % 2 ? `i^{${q}} = (i^2)^{${h}} \\cdot i = (-1)^{${h}} \\cdot i = ${cT(I(q))}` : `i^{${q}} = (i^2)^{${h}} = (-1)^{${h}} = ${cT(I(q))}`; };
+        return { opgave: 'Bereken zonder hulpmiddel.', verb: [cVerb('macht', [[0, 1]], [n])], delen: [D.cx(`$i^{${n}}$`, w1, { label: '=', soort: 'imacht', fouten: [{ w: CX.maal(w1, -1), msg: `Kijk na of ${k} even of oneven is: dat bepaalt het teken.` }] }), D.cx(`$${a}i^{${n}} + i^{${m}}$`, w, { label: '=', soort: 'imacht' })],
+            hints: [even ? '$i^{2k} = (i^2)^k = (-1)^k$' : '$i^{2k + 1} = (i^2)^k \\cdot i = (-1)^k \\cdot i$', '$-1$ tot een even macht is $1$, tot een oneven macht $-1$.'], stappen: [`$${st(n)}$`, `$${st(m)}$`, `!$i^{${n}} = ${cT(w1)}$`, `!$${a}i^{${n}} + i^{${m}} = ${a} \\cdot ${/^-/.test(cT(w1)) ? `(${cT(w1)})` : cT(w1)} ${/^-/.test(cT(I(m))) ? '- ' + cT(I(m)).slice(1) : '+ ' + cT(I(m))} = ${cT(w)}$`] };
+    } });
+// langere uitdrukkingen met drie gegeven getallen
+const cVormen = [
+    (x, y, z) => { const c = CX.conj(x), p = CX.maal(c, y), q = CX.maal([0, 1], z); return { ex: '\\overline{z_1} \\cdot z_2 - i \\cdot z_3', in: `${cH(c)} \\cdot ${cH(y)} - i \\cdot ${cH(z)}`, st: `${cUit(c, y)} - (${cUit([0, 1], z)})`, tus: `(${cT(p)}) - (${cT(q)})`, w: CX.min(p, q), v: [cVerb('*', [c, y])], ok: cRuim(c, y) }; },
+    (x, y, z) => { const c = CX.conj(z), p = CX.maal(x, x), q = CX.maal(y, c), [a, b] = cN(x); return { ex: 'z_1^2 - 2 \\cdot z_2 \\cdot \\overline{z_3}', in: `${cH(x)}^2 - 2 \\cdot ${cH(y)} \\cdot ${cH(c)}`, st: `${cSom([[a * a, ''], [2 * a * b, 'i'], [b * b, 'i^2']])} - 2(${cUit(y, c)})`, tus: `(${cT(p)}) - 2(${cT(q)})`, w: CX.min(p, CX.maal(q, 2)), v: [cVerb('macht', [x], [2]), cVerb('*', [y, c])], ok: cRuim(x) && cRuim(y, c) }; },
+    (x, y, z) => { const c = CX.conj(y), s = CX.plus(x, c), t = CX.min(z, CX.maal([0, 1], x)); return { ex: '\\left(z_1 + \\overline{z_2}\\right)\\left(z_3 - i \\cdot z_1\\right)', in: `(${cT(x)} + ${cH(c)})(${cT(z)} - i \\cdot ${cH(x)})`, st: `${cH(s)} \\cdot ${cH(t)}`, tus: cUit(s, t), w: CX.maal(s, t), v: [cVerb('*', [s, t])], ok: cRuim(s, t) && !cN(s).includes(0) && !cN(t).includes(0) }; },
+    (x, y, z) => { const p = CX.maal(x, z), c = CX.conj(y); return { ex: 'z_1 \\cdot z_3 + 3 \\cdot \\overline{z_2}', in: `${cH(x)} \\cdot ${cH(z)} + 3 \\cdot ${cH(c)}`, st: `${cUit(x, z)} + 3${cH(c)}`, tus: `(${cT(p)}) + (${cT(CX.maal(c, 3))})`, w: CX.plus(p, CX.maal(c, 3)), v: [cVerb('*', [x, z])], ok: cRuim(x, z) }; },
+];
+regGen({
+    id: 'cx_comb', cat: 'cplx', niveau: 3, titel: 'Langere berekening', maak(r) {
+        let z, q; const f = r.pick(cVormen); do { z = [cZ(r, 5), cZ(r, 5), cZ(r, 5)]; q = f(...z); } while (!q.ok || !cRuim(...z) || !cKlein(q.w, 50) || CX.fr(q.w).some(x => x.nul) || new Set(z.map(k => k.map(Math.abs) + '')).size < 3);
+        return { opgave: `Gegeven: $z_1 = ${cT(z[0])}$, $z_2 = ${cT(z[1])}$ en $z_3 = ${cT(z[2])}$.`, verb: [cVerb('geg', z), ...q.v], delen: [D.cx(`Bereken $${q.ex}$.`, q.w, { label: '=', punten: 2 })], hints: ['Neem eerst elke toegevoegde. Vul dan alles in, met haakjes.', IKW, 'Staat er een minteken voor een product? Dan verandert elk teken.'], stappen: [`$${q.ex}$`, `$= ${q.in}$`, `$= ${q.st}$`, `$= ${q.tus}$`, `!$= ${cT(q.w)}$`] };
+    } });
+// quotiënt: gegevens en stappen
+const cQuot = (x, y) => {
+    const [c, d] = cN(y), m = c ? [c, -d] : [0, d > 0 ? -1 : 1], n = CX.maal(y, m)[0].n, t = CX.maal(x, m), w = CX.deel(x, y), nT = c ? `${c * c} - ${d * d === 1 ? '' : d * d}i^2` : cSom([[m[1] * d, 'i^2']]);
+    return { m, n, t, w, nT, st: [`$\\dfrac{${cT(x)}}{${cT(y)}} \\cdot \\dfrac{${cT(m)}}{${cT(m)}} = \\dfrac{${cUit(x, m)}}{${nT}}$`, `$= \\dfrac{${cT(t)}}{${n}}$`],
+        f: cFout(w, [c && c * c !== d * d ? { w: t.map(q => q.deel(c * c - d * d)), msg: `De noemer wordt $${c * c} + ${d * d}$, want $-(${Math.abs(d) === 1 ? '' : Math.abs(d)}i)^2 = +${d * d}$.`, soort: 'cnoemer' } : null, c ? { w: [CX.fr(x)[0].deel(c), CX.fr(x)[1].deel(d)], msg: 'Je mag het reële en het imaginaire deel niet apart delen.', soort: 'cnoemer' } : null, { w: t, msg: `Deel nog door de noemer: $${n}$.`, soort: 'cnoemer' }]) };
+};
+const cNoem = r => r.pick([[1, 1], [1, -1], [1, 2], [2, 1], [1, -2], [2, -1], [3, 1], [1, 3], [3, -1], [1, -3], [2, 3], [3, -2], [3, 2], [-1, 2], [-2, 1]]);
+regGen({
+    id: 'cx_quot', cat: 'cplx', niveau: 2, titel: 'Quotiënt', maak(r) {
+        let x, y, q; do { y = r.int(1, 5) === 1 ? [0, r.pick([1, 2, 3, -1, -2])] : cNoem(r); x = r.int(1, 7) === 1 ? [r.nz(-5, 5), 0] : cZ(r, 7); q = cQuot(x, y); } while (!cRuim(x) || q.w.some(k => k.d > 13) || (q.w.some(k => k.d > 1) && r.int(1, 3) > 1) || (q.w[1].nul) || q.w.some(k => Math.abs(k.n) > 30));
+        return { opgave: `Bereken: $\\dfrac{${cT(x)}}{${cT(y)}}$`, verb: [cVerb('/', [x, y]), cVerb('*', [x, q.m])], delen: [D.cx(VORM, q.w, { label: '=', punten: 2, fouten: q.f })], hints: [y[0] ? 'Vermenigvuldig teller en noemer met de toegevoegde van de noemer.' : `Vermenigvuldig teller en noemer met $${cT(q.m)}$. Dan staat er geen $i$ meer in de noemer.`, 'In de noemer staat dan een reëel getal. Splits de breuk in een reëel en een imaginair deel.'], stappen: [...q.st, `!$= ${cT(q.w)}$`] };
+    } });
+regGen({
+    id: 'cx_quot2', cat: 'cplx', niveau: 3, titel: 'Quotiënt met producten', maak(r) {
+        let a, b, c, d, t, n, q; const boven = r.bool();
+        do { a = cZ(r, 6); b = cZ(r, 4); c = boven ? cNoem(r) : r.pick([[-1, 1], [-1, -2], [-1, 3], [-1, -3], [-2, -1], [-3, 2]]); d = cNoem(r); t = boven ? cN(CX.maal(a, CX.conj(b))) : a; n = boven ? c : cN(CX.maal(c, d)); q = !n[1] ? null : cQuot(t, n); } while (!q || !cRuim(a) || !cRuim(t) || q.w.some(k => k.d > 5) || q.w.every(k => k.nul) || q.w[1].nul || t.includes(0) || t.some(k => Math.abs(k) > 25) || !cKlein(q.t, 90) || n.every(k => !k) || (!boven && (String(c) === String(d) || String(c) === String(cN(CX.conj(d))))) || String(a) === String(b));
+        const T = boven ? `${cH(a)} \\cdot ${cOver(b)}` : cT(a), N = boven ? cT(c) : `${cH(c)} \\cdot ${cH(d)}`, k = boven ? [a, cN(CX.conj(b))] : [c, d];
+        return { opgave: `Bereken: $\\dfrac{${T}}{${N}}$`, verb: [cVerb('*', k), cVerb('/', [t, n])], delen: [D.cx(VORM, q.w, { label: '=', punten: 2, fouten: q.f })], hints: [boven ? 'Werk eerst de teller uit. Neem daarbij de toegevoegde.' : 'Werk eerst de noemer uit.', 'Vermenigvuldig daarna teller en noemer met de toegevoegde van de noemer.'],
+            stappen: [`${boven ? 'Teller' : 'Noemer'}: $${cH(k[0])} \\cdot ${cH(k[1])} = ${cUit(...k)} = ${cT(boven ? t : n)}$`, ...q.st, `!$= ${cT(q.w)}$`] };
+    } });
+regGen({
+    id: 'cx_gelijk', cat: 'cplx', niveau: 2, titel: 'Gelijke complexe getallen', maak(r) {
+        const s = r.int(0, 2), v = r.nz(-5, 6), w = r.nz(-5, 6), a = r.pick([2, 3, 4]), b = r.nz(-6, 6), c = r.nz(-5, 5), d = r.pick([2, 3]); let L, R, e;
+        if (s === 0) { L = `(${a}v ${b < 0 ? '-' : '+'} ${Math.abs(b)}) + (w ${c < 0 ? '-' : '+'} ${Math.abs(c)})i`; R = [a * v + b, w + c]; e = [`${a}v ${b < 0 ? '-' : '+'} ${Math.abs(b)} = ${R[0]}`, `w ${c < 0 ? '-' : '+'} ${Math.abs(c)} = ${R[1]}`]; }
+        else if (s === 1) { L = `(v + w) + (v - w)i`; R = [v + w, v - w]; e = [`v + w = ${R[0]}`, `v - w = ${R[1]}`]; }
+        else { L = `(v ${b < 0 ? '-' : '+'} ${Math.abs(b)}) - ${d}wi`; R = [v + b, -d * w]; e = [`v ${b < 0 ? '-' : '+'} ${Math.abs(b)} = ${R[0]}`, `-${d}w = ${R[1]}`]; }
+        return { opgave: `Bepaal de reële getallen $v$ en $w$: $${L} = ${cT(R)}$`, verb: [], delen: [['v', v], ['w', w]].map(([k, x]) => D.getal(`Bepaal $${k}$.`, String(x), { label: `${k} =`, gewoon: true, soort: 'cgelijk', tip: 'Stel de reële delen gelijk en stel de imaginaire delen gelijk.', fouten: x ? [{ w: String(-x), msg: 'Kijk het teken na.', soort: 'cteken' }] : [] })),
+            hints: ['Twee complexe getallen zijn gelijk als de reële delen gelijk zijn en de imaginaire delen gelijk zijn.', ...(s === 1 ? ['Tel de twee vergelijkingen op: dan valt $w$ weg.'] : [])], stappen: [`$\\begin{cases} ${e.join(' \\\\ ')} \\end{cases}$`, ...(s === 1 ? [`Optellen: $2v = ${R[0] + R[1]}$`] : []), `!$v = ${v}$ en $w = ${w}$`] };
+    } });
+regGen({
+    id: 'cx_zuiver', cat: 'cplx', niveau: 1, titel: 'Vergelijking zonder term in z', maak(r) {
+        const wort = r.int(1, 4) === 1, a = r.pick([1, 2, 3, 4, 5]), k = wort ? r.pick([2, 3, 5, 6, 7]) : r.pick([4, 36, 49, 64, 100]), c = a * k, q = CW.of(1, k), z = [[0, q], [0, CW.neg(q)]], az = a === 1 ? '' : a, anders = r.bool();
+        return { opgave: `Los op in C: $${anders ? `${az}z^2 = ${-c}` : `${az}z^2 + ${c} = 0`}$`, verb: [cVerb('vgl', [[a, 0, c]])], delen: [D.cxs('Geef de oplossingen in de vorm $a + bi$.', z, { fouten: [{ w: [[q, 0], [CW.neg(q), 0]], msg: '$z^2$ is negatief: de oplossingen hebben een $i$.', soort: 'cdiscr' }, { w: [[0, k], [0, -k]], msg: `$(${k}i)^2 = -${k * k}$. Welk getal heeft als kwadraat $-${k}$?`, soort: 'cdiscr' }] })],
+            hints: ['Zonder $z^2$ af.', 'Schrijf het negatieve getal met $i^2$: bijvoorbeeld $-81 = 81i^2$.'], stappen: [`$${az}z^2 = ${-c}$`, ...(a > 1 ? [`$z^2 = ${-k}$`] : []), `$z^2 = ${k}i^2$`, `!$z_1 = ${cT(z[0])}$ of $z_2 = ${cT(z[1])}$`] };
+    } });
+// tweedegraadsvergelijking met D < 0: { a, b, c, D, w (√-D als CW), z }
+const cVgl = (r, soort) => {
+    let a = 1, b, c; const p = r.pick([-4, -2, -1, 1, 4, 5]), q = r.int(1, 5);
+    if (soort === 0) { b = -2 * p; c = p * p + q * q; } else if (soort === 1) { a = 2; const m = r.pick([-5, -3, -1, 1, 5]), n = r.pick([1, 3, 5]); b = -2 * m; c = (m * m + n * n) / 2; } else { b = -2 * p; c = p * p + r.pick([2, 3, 5]); }
+    return cVglVan(a, b, c);
+};
+function cVglVan(a, b, c) { const D0 = b * b - 4 * a * c, w = CW.of(1, -D0), re = new Fr(-b, 2 * a), im = CW.deel(w, 2 * a); return { a, b, c, D: D0, w, z: [[re, im], [re, CW.neg(im)]], tex: `${a === 1 ? '' : a}z^2 ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}z + ${c}` }; }
+const cVF = g => { const [re, im] = g.z[0], n = Fr.of(re).neg(), l = [{ w: [[n, im], [n, CW.neg(im)]], msg: 'In de formule staat $-b$: kijk het teken van het reële deel na.', soort: 'cteken' }, { w: [[re, g.w], [re, CW.neg(g.w)]], msg: 'Deel ook het imaginaire deel door $2a$.', soort: 'cdiscr' }]; if (g.w.k === 1) l.push({ w: [[Fr.of(re).plus(im.q), 0], [Fr.of(re).min(im.q), 0]], msg: '$D$ is negatief: er hoort een $i$ bij.', soort: 'cdiscr' }); return l; };
+const cVS = g => { const v = CX.tex([0, g.w]); return [`$D = b^2 - 4ac = ${g.b < 0 ? `(${g.b})` : g.b}^2 - 4 \\cdot ${g.a} \\cdot ${g.c} = ${g.D} = ${-g.D}i^2$`, `$z_{1,2} = \\dfrac{-b \\pm ${v}}{2a} = \\dfrac{${-g.b} \\pm ${v}}{${2 * g.a}}$`, `!$z_1 = ${cT(g.z[0])}$ of $z_2 = ${cT(g.z[1])}$`]; };
+regGen({
+    id: 'cx_vgl', cat: 'cplx', niveau: 2, titel: 'Tweedegraadsvergelijking', maak(r) {
+        const g = cVgl(r, r.pick([0, 0, 0, 1, 1, 2])), [b, c] = [g.b, g.c], s = r.int(1, 4) === 1, L = g.a === 1 && s ? `z(z ${b < 0 ? '-' : '+'} ${Math.abs(b)}) = ${-c}` : g.tex + ' = 0';
+        return { opgave: `Los op in C: $${L}$`, verb: [cVerb('vgl', [[g.a, g.b, g.c]])], delen: [D.cxs('Geef de oplossingen in de vorm $a + bi$.', g.z, { punten: 2, fouten: cVF(g) })], hints: [...(g.a === 1 && s ? ['Werk de haakjes uit en breng alles naar één kant.'] : []), 'Bereken $D = b^2 - 4ac$. Schrijf $D$ met $i^2$.', '$z_{1,2} = \\frac{-b \\pm \\ldots}{2a}$. Op de puntjes staat het getal met $i$ waarvan het kwadraat $D$ is.'], stappen: [...(g.a === 1 && s ? [`$${g.tex} = 0$`] : []), ...cVS(g)] };
+    } });
+
+// ########## leerpad_so9.js ##########
+// ===================== LEERPAD EN THEORIE SO 9: rekenen met i, quotiënt, vergelijking in C (23/12/2026) =====================
+lpTwee('lp_ci', 'cplx', 1, 'Product van twee complexe getallen', r => {
+    let x, y, w; do { x = cZ(r, 5); y = cZ(r, 4); w = CX.maal(x, y); } while (!cRuim(x) || CX.fr(w).some(q => q.nul) || x[0] * y[1] + x[1] * y[0] === 0 || x.map(Math.abs) + '' === y.map(Math.abs) + ''); const [a, b] = x, [c, d] = y, s = a * d + b * c, t = b * d;
+    return { opgave: `Bereken: $${cH(x)} \\cdot ${cH(y)}$`, verb: [cVerb('*', [x, y])],
+        B: [D.getal('Werk de haakjes uit. Welk getal zonder $i$ staat er dan?', String(a * c), { gewoon: true, punten: .5, soort: 'chaak', tip: 'Eerste term maal eerste term.' }), D.getal('Tel de twee termen met $i$ op. Hoeveel keer $i$ is dat?', String(s), { gewoon: true, punten: .5, soort: 'chaak', tip: 'De buitenste termen en de binnenste termen geven elk een term met $i$.', fouten: a * d - b * c !== s ? [{ w: String(a * d - b * c), msg: 'Kijk de tekens na en tel op.', soort: 'cteken' }] : [] }), D.getal(`De laatste term is $${cSom([[t, 'i^2']])}$. Welk getal is dat?`, String(-t), { gewoon: true, punten: .5, soort: 'ikwad', tip: '$i^2 = -1$', fouten: [{ w: String(t), msg: '$i^2$ is $-1$, niet $1$.', soort: 'ikwad' }] }), D.cx('Schrijf het resultaat in de vorm $a + bi$.', w, { label: '=', punten: .5, fouten: cProdF(x, y) })],
+        Z: [D.cx(VORM, w, { label: '=', punten: 2, fouten: cProdF(x, y) })], hints: ['Elke term maal elke term.', IKW],
+        hintsB: [[`Bereken $${a} \\cdot ${c < 0 ? `(${c})` : c}$.`], [`De termen met $i$: $${a} \\cdot ${d < 0 ? `(${cT([0, d])})` : cT([0, d])}$ en $${/^-/.test(cT([0, b])) ? cT([0, b]) : cT([0, b])} \\cdot ${c < 0 ? `(${c})` : c}$.`], ['Vervang $i^2$ door $-1$.'], ['Tel de twee getallen zonder $i$ op.']],
+        uitlegB: [[`$${a} \\cdot ${c < 0 ? `(${c})` : c} = ${a * c}$`], [`$${cSom([[a * d, 'i'], [b * c, 'i']])} = ${cSom([[s, 'i']])}$`], [`$${cSom([[t, 'i^2']])} = ${t} \\cdot (-1) = ${-t}$`], [`$${cSom([[a * c, ''], [-t, ''], [s, 'i']])} = ${cT(w)}$`]],
+        stappen: [`$${cH(x)} \\cdot ${cH(y)} = ${cUit(x, y)}$`, '$i^2 = -1$', `!$= ${cT(w)}$`] };
+});
+lpTwee('lp_cq', 'cplx', 2, 'Quotiënt van twee complexe getallen', r => {
+    let x, y, q; do { y = cNoem(r); x = cZ(r, 7); q = cQuot(x, y); } while (!cRuim(x) || q.w.some(k => k.d > 1) || q.w.some(k => k.nul) || x[0] === y[0]); const [c, d] = y;
+    return { opgave: `Bereken: $\\dfrac{${cT(x)}}{${cT(y)}}$`, verb: [cVerb('/', [x, y]), cVerb('*', [x, q.m])],
+        B: [D.cx('Met welk getal vermenigvuldig je teller en noemer?', q.m, { punten: .5, soort: 'ctoeg', tip: 'Neem de toegevoegde van de noemer.', fouten: [{ w: y, msg: 'Dan blijft er $i$ in de noemer staan. Neem de toegevoegde.', soort: 'ctoeg' }, { w: [-c, -d], msg: 'Dit is het tegengestelde. Neem de toegevoegde.', soort: 'ctoeg' }] }), D.getal('Bereken de nieuwe noemer.', String(q.n), { gewoon: true, punten: .5, soort: 'cnoemer', tip: '$(a + bi)(a - bi) = a^2 - b^2i^2 = a^2 + b^2$', fouten: c * c !== d * d ? [{ w: String(c * c - d * d), msg: '$-i^2 = +1$, dus de kwadraten tel je op.', soort: 'cnoemer' }] : [] }), D.cx('Bereken de nieuwe teller.', q.t, { punten: .5, fouten: cProdF(x, q.m) }), D.cx('Deel nu en schrijf in de vorm $a + bi$.', q.w, { label: '=', punten: .5, soort: 'cnoemer' })],
+        Z: [D.cx(VORM, q.w, { label: '=', punten: 2, fouten: q.f })], hints: ['Zorg dat er geen $i$ meer in de noemer staat.', 'Vermenigvuldig teller en noemer met de toegevoegde van de noemer.'],
+        hintsB: [['Bij de toegevoegde verandert enkel het teken van het imaginaire deel.'], [`Bereken $${cH(y)} \\cdot ${cH(q.m)}$ met $(a + b)(a - b) = a^2 - b^2$.`], [`Bereken $${cH(x)} \\cdot ${cH(q.m)}$. Vergeet niet: $i^2 = -1$.`], [`Deel beide delen door $${q.n}$.`]],
+        uitlegB: [[`De toegevoegde van $${cT(y)}$ is $${cT(q.m)}$.`], [`$${q.nT} = ${c * c} + ${d * d} = ${q.n}$`], [`$${cUit(x, q.m)} = ${cT(q.t)}$`], [`$\\dfrac{${cT(q.t)}}{${q.n}} = ${cT(q.w)}$`]],
+        stappen: [...q.st, `!$= ${cT(q.w)}$`] };
+});
+lpTwee('lp_cv', 'cplx', 2, 'Vergelijking in C', r => {
+    const g = cVgl(r, 0), n = Math.round(CW.v(g.w)), v = CX.tex([0, n]);
+    return { opgave: `Los op in C: $${g.tex} = 0$`, verb: [cVerb('vgl', [[g.a, g.b, g.c]])],
+        B: [D.getal('Bereken de discriminant.', String(g.D), { label: 'D =', gewoon: true, punten: .5, soort: 'cdiscr', tip: '$D = b^2 - 4ac$', fouten: [{ w: String(-g.b * g.b - 4 * g.c), msg: `$(${g.b})^2 = +${g.b * g.b}$`, soort: 'cteken' }] }), D.keuzeR(r, `Welke getallen hebben als kwadraat $${g.D}$?`, { t: `$${v}$ en $-${v}$` }, [{ t: `$${n}$ en $-${n}$`, uitleg: `$${n}^2 = ${n * n}$, niet $${g.D}$.`, soort: 'cdiscr' }, { t: `$${n * n}i$ en $-${n * n}i$`, uitleg: `$(${n * n}i)^2 = -${n ** 4}$`, soort: 'cdiscr' }], { punten: .5 }), D.cxs('Bepaal de oplossingen.', g.z, { fouten: cVF(g) })],
+        Z: [D.cxs('Geef de oplossingen in de vorm $a + bi$.', g.z, { punten: 2, fouten: cVF(g) })], hints: ['Bereken $D$ en schrijf $D$ met $i^2$.', '$z_{1,2} = \\frac{-b \\pm \\ldots}{2a}$'],
+        hintsB: [[`$a = 1$, $b = ${g.b}$ en $c = ${g.c}$`], [`Schrijf $${g.D} = ${-g.D}i^2$.`], [`$z_{1,2} = \\frac{-b \\pm ${v}}{2a}$. Deel beide delen door $2a$.`]],
+        uitlegB: [[`$D = ${g.b < 0 ? `(${g.b})` : g.b}^2 - 4 \\cdot ${g.c} = ${g.b * g.b} - ${4 * g.c} = ${g.D}$`], [`$(${v})^2 = ${n * n}i^2 = ${g.D}$`], [`$\\dfrac{${-g.b} \\pm ${v}}{2}$ geeft $${cT(g.z[0])}$ en $${cT(g.z[1])}$.`]], stappen: cVS(g) };
+});
+// ---------- werkvormen ----------
+const CKL = { a: '#1d4ed8', b: '#D85A30', c: '#15803d' };
+Object.assign(ONTDEK, {
+    ci: { opdracht: 'Begin bij $1$ en vermenigvuldig telkens met $i$. Volg het beeldpunt in het vlak van Gauss.', schuiven: [{ id: 'n', label: 'exponent n', min: 0, max: 9, stap: 1, waarde: 0 }],
+        voorspel: { vraag: '$i^2 = -1$. Hoeveel is $i^6$?', opties: ['$1$', '$i$', '$-1$', '$-i$'], juist: () => 2, waarom: () => '$i^6 = (i^2)^3 = (-1)^3 = -1$. Elke keer maal $i$ draait het beeldpunt een kwartslag. Na vier keer begin je opnieuw.', behoud: true },
+        teken: w => gaussVlak({ x: [-2, 2], y: [-2, 2], e: 52, stap: 9, cirkels: [{ r: 1 }], punten: [{ z: [[1, 0], [0, 1], [-1, 0], [0, -1]][w.n % 4], kleur: CKL.b, pijl: true, naam: `i^{${w.n}}`, bij: [[16, -14], [22, -4], [-12, -16], [22, 6]][w.n % 4] }] }),
+        uit: w => { const k = Math.floor(w.n / 2), t = ['1', 'i', '-1', '-i'][w.n % 4]; return w.n < 2 ? `$i^{${w.n}} = ${t}$` : `$i^{${w.n}} = (i^2)^{${k}}${w.n % 2 ? ' \\cdot i' : ''} = (-1)^{${k}}${w.n % 2 ? ' \\cdot i' : ''} = ${t}$`; } },
+    cq: { opdracht: 'In de noemer staat $2 + 3i$. Vermenigvuldig met $2 + ki$ en zoek de $k$ waarvoor er geen $i$ meer overblijft.', schuiven: [{ id: 'k', label: 'k', min: -5, max: 5, stap: 1, waarde: 0 }],
+        voorspel: { vraag: 'Met welk getal vermenigvuldig je $2 + 3i$ om een reëel getal te krijgen?', opties: ['$2 + 3i$', '$2 - 3i$', '$-3i$'], juist: () => 1, waarom: () => '$(2 + 3i)(2 - 3i) = 4 - 9i^2 = 4 + 9 = 13$. Met de toegevoegde vallen de termen met $i$ weg.', behoud: true },
+        teken: w => { const p = [4 - 3 * w.k, 6 + 2 * w.k]; return naastTex(`$(2 + 3i) \\cdot ${cH([2, w.k])}$`, `$= ${cSom([[4, ''], [2 * w.k, 'i'], [6, 'i'], [3 * w.k, 'i^2']])}$`, `<span style="padding:6px 12px;border-radius:10px;background:${p[1] ? '#fee2e2' : '#dcfce7'}">$= ${cT(p)}$</span>`); },
+        uit: w => (w.k === -3 ? 'De termen met $i$ vallen weg: er blijft $2^2 + 3^2 = 13$ over. Je vermenigvuldigde met de <b>toegevoegde</b>.' : `Er blijft een term met $i$ staan: $6 ${w.k < 0 ? '-' : '+'} ${Math.abs(2 * w.k)} = ${6 + 2 * w.k}$ keer $i$.`) },
+    cv: { opdracht: 'Verander $c$ in $z^2 - 4z + c = 0$. Volg de oplossingen in het vlak van Gauss.', schuiven: [{ id: 'c', label: 'c', min: 0, max: 13, stap: 1, waarde: 3 }],
+        voorspel: { vraag: 'Voor $c = 5$ is $D = -4$. Wat zijn de oplossingen in C?', opties: ['er zijn er geen', '$2 + i$ en $2 - i$', '$2$ en $-2$'], juist: () => 1, waarom: () => 'In IR zijn er geen oplossingen. In C wel: $-4 = 4i^2$, dus $z = \\frac{4 \\pm 2i}{2} = 2 \\pm i$.', behoud: true },
+        teken: w => { const D0 = 16 - 4 * w.c, s = Math.sqrt(Math.abs(D0)) / 2, z = D0 >= 0 ? [[2 + s, 0], [2 - s, 0]] : [[2, s], [2, -s]]; return gaussVlak({ x: [-1, 5], y: [-3, 3], e: 40, punten: D0 === 0 ? [{ z: z[0], kleur: CKL.b, naam: 'z' }] : z.map((q, i) => ({ z: q, kleur: CKL.b, naam: `z_${i + 1}`, bij: D0 > 0 ? [0, -16] : [18, 0] })) }); },
+        uit: w => { const D0 = 16 - 4 * w.c, k = CW.of(F(1, 2), Math.abs(D0) || 1), t = CW.tex(CW.of(1, Math.abs(D0) || 1)); return `$D = 16 - 4 \\cdot ${w.c} = ${D0}$<br>` + (D0 > 0 ? `$z_{1,2} = \\dfrac{4 \\pm ${t}}{2}$: twee reële oplossingen` : D0 === 0 ? '$z = 2$: één oplossing' : `$D = ${-D0}i^2$, dus $z_1 = ${cT([2, k])}$ en $z_2 = ${cT([2, CW.neg(k)])}$: elkaars <b>toegevoegde</b>`); } },
+});
+LP_ETAPPES.push({ id: 'so9', naam: 'Rekenen met complexe getallen (SO 9)' });
+LP.push(
+    { id: 'ci', etappe: 'so9', titel: 'Rekenen met i', kort: 'som, product en i² = −1', ontdek: ONTDEK.ci, B: 'lp_ci_b', Z: ['lp_ci_z', 'cx_kwad', 'cx_toeg'],
+        kern: KADER('$i^2 = -1$') + '<ul><li>Som: tel de reële delen op en tel de imaginaire delen op.</li><li>Product: elke term maal elke term. Vervang $i^2$ door $-1$.</li><li>Toegevoegde: $\\overline{a + bi} = a - bi$. Enkel het teken van het imaginaire deel verandert.</li></ul><p>Vul een getal altijd in met haakjes.</p>' },
+    { id: 'cq', etappe: 'so9', titel: 'Delen', kort: 'met de toegevoegde van de noemer', ontdek: ONTDEK.cq, B: 'lp_cq_b', Z: ['lp_cq_z', 'cx_quot'],
+        kern: KADER('$\\dfrac{z_1}{z_2} = \\dfrac{z_1}{z_2} \\cdot \\dfrac{\\overline{z_2}}{\\overline{z_2}}$') + '<p>In de noemer staat dan $(a + bi)(a - bi) = a^2 + b^2$: een reëel getal.</p><p>Splits daarna de breuk: $\\dfrac{7 - 4i}{5} = \\dfrac{7}{5} - \\dfrac{4}{5}i$.</p><p>Staat er enkel $3i$ in de noemer? Vermenigvuldig teller en noemer met $-i$.</p>' },
+    { id: 'cv', etappe: 'so9', titel: 'Vergelijkingen in C', kort: 'als D negatief is', ontdek: ONTDEK.cv, B: 'lp_cv_b', Z: ['lp_cv_z', 'cx_zuiver', 'cx_vgl'],
+        kern: '<ol><li>Bereken $D = b^2 - 4ac$.</li><li>Is $D < 0$? Schrijf $D$ met $i^2$: $-36 = 36i^2 = (6i)^2$.</li><li>$z_{1,2} = \\dfrac{-b \\pm 6i}{2a}$</li><li>Deel beide delen door $2a$. De oplossingen zijn elkaars toegevoegde.</li></ol><p>Schrijf nooit een wortel uit een negatief getal.</p>' },
+);
+// ---------- theorie ----------
+THEORIE.cplx = [
+    { titel: 'Complex getal en vlak van Gauss', gens: ['cx_vlak', 'cx_gelijk'], html: '<p>$z = a + bi$ met $a, b \\in \\text{IR}$ en $i^2 = -1$</p><ul><li>reëel deel: $a$ (op de $x$-as)</li><li>imaginair deel: $b$ (op de $y$-as)</li></ul>' + `<div class="figuur">${gaussVlak({ x: [-1, 5], y: [-3, 3], e: 36, punten: [{ z: [3, 2], kleur: CKL.a, naam: 'z = 3 + 2i', bij: [-4, -17], hulp: true }, { z: [3, -2], kleur: CKL.b, naam: '\\overline{z} = 3 - 2i', bij: [-4, 18], hulp: true }] })}</div>` + '<p>Gelijke complexe getallen: gelijke reële delen en gelijke imaginaire delen.</p>' },
+    { titel: 'Som, product en toegevoegde', gens: ['cx_som', 'cx_prod', 'cx_kwad', 'cx_toeg', 'cx_comb'], html: '<table class="th-tabel">' + rijT('som', '$(5 - i) + (1 + 4i) = 6 + 3i$') + rijT('product', '$(5 - i)(1 + 4i) = 5 + 20i - i - 4i^2 = 9 + 19i$') + rijT('kwadraat', '$(5 - i)^2 = 25 - 10i + i^2 = 24 - 10i$') + rijT('toegevoegde', '$\\overline{5 - i} = 5 + i$') + rijT('getal maal toegevoegde', '$(a + bi)(a - bi) = a^2 + b^2$') + '</table>' },
+    { titel: 'Machten van i', gens: ['cx_macht'], html: '<table class="th-tabel">' + rijT('even exponent', '$i^{14} = (i^2)^7 = (-1)^7 = -1$') + rijT('oneven exponent', '$i^{17} = (i^2)^8 \\cdot i = 1 \\cdot i = i$') + '</table>' },
+    { titel: 'Quotiënt', gens: ['cx_quot', 'cx_quot2'], html: '<p>Vermenigvuldig teller en noemer met de toegevoegde van de noemer.</p><div class="figuur">$\\dfrac{4 + i}{2 - i} \\cdot \\dfrac{2 + i}{2 + i} = \\dfrac{8 + 4i + 2i + i^2}{4 - i^2} = \\dfrac{7 + 6i}{5} = \\dfrac{7}{5} + \\dfrac{6}{5}i$</div>' },
+    { titel: 'Vergelijkingen in C', gens: ['cx_zuiver', 'cx_vgl'], html: '<p>Zonder term in $z$: $z^2 = -81 = 81i^2$, dus $z = 9i$ of $z = -9i$.</p><p>Voorbeeld met $D < 0$: $z^2 - 2z + 26 = 0$</p><ul><li>$D = 4 - 104 = -100 = 100i^2$</li><li>$z_{1,2} = \\dfrac{2 \\pm 10i}{2}$</li><li>$z_1 = 1 + 5i$ of $z_2 = 1 - 5i$</li></ul><p>Er bestaat geen wortel uit een negatief getal. Zeg: $10i$ is een vierkantswortel van $-100$.</p>' },
+];
+
+// ########## inhoud_cgon.js ##########
+// ===================== GONIOMETRISCHE VORM VAN EEN COMPLEX GETAL (SO 10, stappenplan 39) =====================
+const GH = [30, 45, 60, 120, 135, 150], cHoek = r => r.pick(GH) * (r.bool() ? 1 : -1), KWN = ['I', 'II', 'III', 'IV'], kwVan = g => { const h = (CX.norm(g) + 360) % 360; return Math.floor(h / 90); };
+const cMod = (r, g, klein) => (Math.abs(g) % 90 === 45 ? r.pick(klein ? [CW.of(1, 2)] : [CW.of(1, 2), CW.of(2, 2), CW.of(3, 2), CW.of(2)]) : r.pick(klein ? [CW.of(2)] : [CW.of(2), CW.of(4), CW.of(6), CW.of(2, 3), CW.of(1)]));
+// de bekendste getallen: scherpe hoek met modulus van hoogstens 2, of 4
+const cBekend = (m, g) => Math.abs(g) < 90 && (CW.v(m) <= 2 || CW.v(m) === 4);
+const gr = g => (g < 0 ? `(${g}^\\circ)` : `${g}^\\circ`), gT = g => `${g}^\\circ`, kwad = w => { const t = CW.tex(w); return /^[0-9]+$|^\\sqrt\{\d+\}$/.test(t) ? (/sqrt/.test(t) ? `(${t})^2` : `${t}^2`) : /frac/.test(t) ? `\\left(${t}\\right)^2` : `(${t})^2`; };
+const maalT = w => { const t = CW.tex(w); return /^-/.test(t) ? `\\left(${t}\\right)` : t; };
+// verschillende hoeken (op 360° na) die niet juist zijn
+const cFG = (g, l) => { const z = x => CX.norm(x); return l.filter((f, i) => z(f.w) !== z(g) && l.findIndex(q => z(q.w) === z(f.w)) === i).map(f => ({ ...f, w: z(f.w) })); };
+const cFR = (r, l) => l.filter((f, i) => f && CW.v(f.w) > 0 && !CW.gelijk(f.w, r) && l.findIndex(q => q && CW.gelijk(q.w, f.w)) === i);
+const cAs = g => Math.abs(g) % 90 === 0, cASN = { 0: 'de positieve $x$-as', 90: 'de positieve $y$-as', 180: 'de negatieve $x$-as', '-90': 'de negatieve $y$-as' };
+// naar goniometrische vorm: stappen, met naam (z of z_1)
+const naarStap = (r, g, naam = 'z') => {
+    const [a, b] = CX.naar(r, g), G = CX.norm(g); if (cAs(G)) return [`$r = ${CW.tex(r)}$. Het beeldpunt ligt op ${cASN[G]}, dus $\\theta = ${gT(G)}$`, `!$${naam} = ${CX.pol(r, G)}$`];
+    const s = w => CW.maal(w, w).q.tex(), rk = CW.maal(r, r).q, wt = `\\sqrt{${s(a)} + ${s(b)}}`;
+    return [`$r = \\sqrt{${kwad(a)} + ${kwad(b)}} = ${wt} = ${rk.d === 1 && CW.tex(r) !== `\\sqrt{${rk.tex()}}` ? `\\sqrt{${rk.tex()}} = ` : ''}${CW.tex(r)}$`, `$\\tan \\theta = \\dfrac{b}{a} = ${CW.tex(CW.deel(b, a))}$ en het beeldpunt ligt in kwadrant ${KWN[kwVan(G)]}, dus $\\theta = ${gT(G)}$`, `!$${naam} = ${CX.pol(r, G)}$`];
+};
+const cPolF = (r, g) => { const G = CX.norm(g), [a, b] = CX.naar(r, g), at = cAs(G) ? null : Math.round(Math.atan2(CW.v(b), CW.v(a)) * 180 / Math.PI), t = at === null ? null : (at > 90 ? at - 180 : at < -90 ? at + 180 : at);
+    return { foutR: cFR(r, [{ w: CW.maal(r, r), msg: 'Dit is $r^2$. Neem nog de wortel.', soort: 'cmod' }, a.k === b.k ? { w: CW.of(a.q.abs().plus(b.q.abs()), a.k), msg: '$r = \\sqrt{a^2 + b^2}$: tel de kwadraten op, niet de delen.', soort: 'cmod' } : null]),
+        foutG: cFG(G, [...(t === null ? [{ w: G + 180, msg: 'Schets het beeldpunt: aan welke kant van de oorsprong ligt het?', soort: 'ckwad' }] : [{ w: t, msg: `$\\tan \\theta$ is hetzelfde voor $\\theta$ en $\\theta + 180^\\circ$. Het beeldpunt ligt in kwadrant ${KWN[kwVan(G)]}.`, soort: 'ckwad' }, { w: -G, msg: 'Kijk naar het teken van $b$: boven of onder de $x$-as?', soort: 'ckwad' }, { w: (G < 0 ? -1 : 1) * (Math.abs(G) > 90 ? 270 - Math.abs(G) : 90 - Math.abs(G)), msg: '$\\tan \\theta = \\frac{b}{a}$, niet $\\frac{a}{b}$.', soort: 'carg' }])]) }; };
+// herleiden tussen -180° en 180°
+const redStap = t => { const G = CX.norm(t), k = Math.round((G - t) / 360); return k ? [`$${gT(t)} ${k > 0 ? '+' : '-'} ${Math.abs(k) === 1 ? '' : Math.abs(k) + ' \\cdot '}360^\\circ = ${gT(G)}$`] : []; };
+// goniometrische vorm uitrekenen tot a + bi
+const naarAB = (r, g) => { const G = CX.norm(g), c = CX.cos(G), s = CX.sin(G); return [`$\\cos ${gr(G)} = ${CW.tex(c)}$ en $\\sin ${gr(G)} = ${CW.tex(s)}$`, ...(cAs(G) ? [] : [`$${CW.gelijk(r, 1) ? '' : CW.tex(r)}\\left(${CX.tex([c, s])}\\right)$`]), `!$${CX.tex(CX.naar(r, G))}$`]; };
+const cABF = (r, g) => { const G = CX.norm(g), z = CX.naar(r, G), c = CX.cos(G), s = CX.sin(G), l = [{ w: [CW.maal(r, s), CW.maal(r, c)], msg: 'Je wisselde cosinus en sinus. De cosinus geeft het reële deel.', soort: 'sincos' }, { w: [CW.neg(z[0]), CW.neg(z[1])], msg: 'Schets de hoek op de cirkel en kijk beide tekens na.', soort: 'kwadrant' }]; return cFout(z, l); };
+const cGon = (t, n) => cVerb('gm', t, n), polV = (op, t, n) => ({ soort: 'cplx', op, t: t.map(([r, g]) => [CW.txt(r), String(g)]), ...(n ? { n: n.map(String) } : {}) });
+regGen({
+    id: 'cg_as', cat: 'cgon', niveau: 1, titel: 'Goniometrische vorm van een getal op een as', maak(r) {
+        const g = r.pick([90, -90, 180]), m = r.pick([CW.of(2), CW.of(4), CW.of(5), CW.of(7), CW.of(8), CW.of(9), CW.of(F(1, 2)), CW.of(1, 3)]), z = CX.naar(m, g);
+        return { opgave: `Schrijf in goniometrische vorm: $z = ${cT(z)}$`, verb: [], delen: [D.cpol('Neem $\\theta$ tussen $-180^\\circ$ en $180^\\circ$.', m, g, { label: 'z =', ...cPolF(m, g) })], hints: ['Schets het beeldpunt. Hoe ver ligt het van de oorsprong?', '$\\theta$ is de hoek vanaf de positieve $x$-as. Onder de $x$-as is $\\theta$ negatief.'], stappen: naarStap(m, g) };
+    } });
+regGen({
+    id: 'cg_naar', cat: 'cgon', niveau: 2, titel: 'Naar goniometrische vorm', maak(r) {
+        const g = cHoek(r), m = cMod(r, g), z = CX.naar(m, g);
+        return { opgave: `Schrijf in goniometrische vorm: $z = ${cT(z)}$`, verb: [], delen: [D.cpol('Neem $\\theta$ tussen $-180^\\circ$ en $180^\\circ$.', m, g, { label: 'z =', ...cPolF(m, g) })], hints: ['$r = \\sqrt{a^2 + b^2}$', '$\\tan \\theta = \\frac{b}{a}$. Schets het beeldpunt om het kwadrant te kennen.'], stappen: naarStap(m, g) };
+    } });
+regGen({
+    id: 'cg_terug', cat: 'cgon', niveau: 1, titel: 'Van goniometrische vorm naar a + bi', maak(r) {
+        const g = r.int(1, 6) === 1 ? r.pick([90, -90, 180]) : cHoek(r), m = r.pick(g % 45 ? [2, 3, 6, 8, 10] : [2, 4, 8, 10, 12]), M2 = CW.of(m), z = CX.naar(M2, g);
+        return { opgave: `Schrijf in de vorm $a + bi$: $z = ${CX.pol(M2, g)}$`, verb: [polV('polterug', [[M2, g]])], delen: [D.cx(VORM, z, { label: 'z =', soort: 'tabelhoek', fouten: cABF(M2, g) })], hints: ['Bereken de cosinus en de sinus exact. Gebruik de goniometrische cirkel.', 'Vermenigvuldig beide met de modulus.'], stappen: naarAB(M2, g) };
+    } });
+const cPar = (r, st = 5) => [CW.of(r.pick([2, 3, 4, 5, 6, 8, 10, 12])), r.int(-32, 34) * st];
+const cSomG = (l) => l.map(([k, g], i) => `${i ? (k < 0 ? ' - ' : ' + ') : k < 0 ? '-' : ''}${Math.abs(k) === 1 ? '' : Math.abs(k) + ' \\cdot '}${i && g < 0 || (Math.abs(k) !== 1 && g < 0) ? gr(g) : gT(g)}`).join('');
+regGen({
+    id: 'cg_prod', cat: 'cgon', niveau: 2, titel: 'Product en quotiënt in goniometrische vorm', maak(r) {
+        let p, q; do { p = cPar(r); q = cPar(r); } while (![6, 8, 12].some(k => CW.gelijk(p[0], k) || CW.gelijk(q[0], k)) || Math.abs(p[1] - q[1]) < 10 || CW.gelijk(p[0], q[0]) || !p[1] || !q[1] || CX.norm(p[1] * q[1]) === CX.norm(p[1] + q[1]) || CX.norm(p[1] + q[1]) === CX.norm(p[1] - q[1]) || CX.norm(2 * q[1]) === 0 || CW.deel(p[0], q[0]).q.d > 5);
+        const s = p[1] + q[1], v = p[1] - q[1], R = CW.maal(p[0], q[0]), Q = CW.deel(p[0], q[0]);
+        return { opgave: `Gegeven: $z_1 = ${CX.pol(...p)}$ en $z_2 = ${CX.pol(...q)}$. Bereken in goniometrische vorm.`, verb: [polV('pol*', [p, q]), polV('pol/', [p, q])],
+            delen: [D.cpol('$z_1 \\cdot z_2$', R, s, { label: '=', soort: 'cregel', tipR: 'Vermenigvuldig de moduli.', tipG: 'Tel de argumenten op.', foutR: cFR(R, [{ w: CW.of(p[0].q.plus(q[0].q)), msg: 'Vermenigvuldig de moduli, tel ze niet op.', soort: 'cregel' }]), foutG: cFG(s, [{ w: v, msg: 'Bij een product tel je de argumenten op.', soort: 'cregel' }]) }), D.cpol('$\\dfrac{z_1}{z_2}$', Q, v, { label: '=', tipR: 'Deel de moduli.', tipG: 'Trek de argumenten van elkaar af: eerst dat van de teller.', foutR: cFR(Q, [{ w: CW.deel(q[0], p[0]), msg: 'Omgekeerd: deel de modulus van de teller door die van de noemer.', soort: 'cregel' }]), foutG: cFG(v, [{ w: s, msg: 'Bij een quotiënt trek je de argumenten af.', soort: 'cregel' }, { w: -v, msg: 'Omgekeerd: argument van de teller min argument van de noemer.', soort: 'cregel' }]) })],
+            hints: ['Product: moduli vermenigvuldigen, argumenten optellen.', 'Quotiënt: moduli delen, argumenten aftrekken.'],
+            stappen: [`$z_1 \\cdot z_2$: $r = ${CW.tex(p[0])} \\cdot ${CW.tex(q[0])} = ${CW.tex(R)}$ en $\\theta = ${cSomG([[1, p[1]], [1, q[1]]])} = ${gT(s)}$`, ...redStap(s), `!$z_1 \\cdot z_2 = ${CX.pol(R, CX.norm(s), true)}$`, `$\\dfrac{z_1}{z_2}$: $r = ${Q.q.d === 1 ? `\\dfrac{${CW.tex(p[0])}}{${CW.tex(q[0])}} = ${CW.tex(Q)}` : (CW.tex(Q) === `\\frac{${CW.tex(p[0])}}{${CW.tex(q[0])}}` ? CW.tex(Q) : `\\dfrac{${CW.tex(p[0])}}{${CW.tex(q[0])}} = ${CW.tex(Q)}`)}$ en $\\theta = ${cSomG([[1, p[1]], [-1, q[1]]])} = ${gT(v)}$`, ...redStap(v), `!$\\dfrac{z_1}{z_2} = ${CX.pol(Q, CX.norm(v), true)}$`] };
+    } });
+regGen({
+    id: 'cg_prodab', cat: 'cgon', niveau: 2, titel: 'Product of quotiënt, uitkomst a + bi', maak(r) {
+        const keer = r.bool(); let p, q, g, R; do { p = [CW.of(r.pick([6, 8, 9, 12])), r.int(-16, 17) * 10 + 5 * r.int(0, 1)]; g = cHoek(r); q = [CW.of(r.pick([2, 3, 4, 5])), keer ? g - p[1] : p[1] - g]; R = keer ? CW.maal(p[0], q[0]) : CW.deel(p[0], q[0]); } while (Math.abs(q[1]) > 175 || Math.abs(q[1]) < 10 || Math.abs(p[1]) < 10 || q[1] % 30 === 0 || R.q.d > 1 || R.q.n < 2 || R.q.n > 40);
+        const z = CX.naar(R, g);
+        return { opgave: `Gegeven: $z_1 = ${CX.pol(...p)}$ en $z_2 = ${CX.pol(...q)}$.`, verb: [polV(keer ? 'pol*' : 'pol/', [p, q])], delen: [D.cx(`Bereken $${keer ? 'z_1 \\cdot z_2' : '\\dfrac{z_1}{z_2}'}$ in de vorm $a + bi$.`, z, { label: '=', punten: 2, soort: 'cregel', fouten: cABF(R, g) })],
+            hints: [keer ? 'Moduli vermenigvuldigen, argumenten optellen.' : 'Moduli delen, argumenten aftrekken.', 'Je krijgt een bijzondere hoek. Bereken de cosinus en de sinus exact.'], stappen: [`$r = ${keer ? `${CW.tex(p[0])} \\cdot ${CW.tex(q[0])}` : `\\dfrac{${CW.tex(p[0])}}{${CW.tex(q[0])}}`} = ${CW.tex(R)}$ en $\\theta = ${cSomG([[1, p[1]], [keer ? 1 : -1, q[1]]])} = ${gT(g)}$`, ...redStap(g), `$${CX.pol(R, CX.norm(g))}$`, ...naarAB(R, g)] };
+    } });
+regGen({
+    id: 'cg_draai', cat: 'cgon', niveau: 2, titel: 'Product als draaiing', maak(r) {
+        let g1, d, r1, f; do { g1 = r.int(-5, 6) * 30; d = r.pick([-120, -90, -60, -30, 30, 60, 90, 120, 150, 180]); r1 = r.pick([1, 2, 3]); f = r.pick([1, 2, 3, F(1, 2), F(3, 2)]); } while (CW.v(f) * r1 > 4 || CW.v(f) * r1 < 1 || CW.maal(f, r1).q.d > 1); const r2 = CW.maal(f, r1), P = (R, g) => [CW.v(R) * Math.cos(g * Math.PI / 180), CW.v(R) * Math.sin(g * Math.PI / 180)], g2 = CX.norm(g1 + d), nm = (g, r0) => [Math.cos(g * Math.PI / 180) * 17, -Math.sin(g * Math.PI / 180) * 17 - (Math.abs(Math.sin(g * Math.PI / 180)) < .3 ? 12 : 0)];
+        return { opgave: 'Vermenigvuldig je $z$ met een complex getal $u$, dan krijg je $w$. De hoeken zijn veelvouden van $30^\\circ$.', figuur: gaussVlak({ x: [-5, 5], y: [-5, 5], e: 27, cirkels: [1, 2, 3, 4].map(k => ({ r: k, kleur: '#cbd5e1' })), punten: [{ z: P(r1, g1), pijl: true, kleur: '#1d4ed8', naam: 'z', bij: nm(g1) }, { z: P(r2, g2), pijl: true, kleur: '#D85A30', naam: 'w', bij: nm(g2) }] }), verb: [],
+            delen: [D.cpol('Bepaal $u$ in goniometrische vorm.', f, d, { label: 'u =', tipR: 'De modulus van $w$ is de modulus van $z$ maal die van $u$.', tipG: 'Het argument van $u$ is de hoek waarover je $z$ draait.', foutR: cFR(f, [{ w: r2, msg: 'Dit is de modulus van $w$. Hoeveel keer zo lang is $w$ als $z$?', soort: 'cregel' }, { w: CW.deel(1, f), msg: 'Omgekeerd: hoeveel keer zo lang is $w$ als $z$?', soort: 'cregel' }]), foutG: cFG(d, [{ w: g2, msg: 'Dit is het argument van $w$. Over welke hoek draait $z$?', soort: 'cregel' }, { w: -d, msg: 'Kijk naar de draaizin. Tegenwijzerzin is positief.', soort: 'cregel' }]) })],
+            hints: ['Vergelijk de lengtes: elke cirkel is één eenheid verder.', 'Over welke hoek draait de pijl van $z$ naar $w$?'], stappen: [`$z$: $r = ${r1}$ en $\\theta = ${gT(CX.norm(g1))}$`, `$w$: $r = ${CW.tex(r2)}$ en $\\theta = ${gT(g2)}$`, `$u = \\dfrac{w}{z}$: $r = \\dfrac{${CW.tex(r2)}}{${r1}}${r1 === 1 || CW.tex(CW.of(f)) !== `\\frac{${CW.tex(r2)}}{${r1}}` ? ` = ${CW.tex(CW.of(f))}` : ''}$ en $\\theta = ${cSomG([[1, g2], [-1, CX.norm(g1)]])} = ${gT(g2 - CX.norm(g1))}$`, ...redStap(g2 - CX.norm(g1)), `!$u = ${CX.pol(CW.of(f), CX.norm(d), true)}$`] };
+    } });
+regGen({
+    id: 'cg_macht', cat: 'cgon', niveau: 3, titel: 'Macht via de goniometrische vorm', maak(r) {
+        let g, m, n, R; do { g = cHoek(r); m = cMod(r, g); n = r.int(3, 10); R = CW.macht(m, n); } while (cBekend(m, g) || CW.v(R) > 1100 || CW.gelijk(m, 1) && n < 5); const x = CX.naar(m, g), t = n * g, z = CX.naar(R, t);
+        return { opgave: `Bereken via de goniometrische vorm: $${CX.haak(x)}^{${n}}$`, verb: [cGon([x], [n])], delen: [D.cpol(`Schrijf $${cT(x)}$ in goniometrische vorm.`, m, g, { label: '=', ...cPolF(m, g) }), D.cx('Bereken de macht en schrijf in de vorm $a + bi$.', z, { label: '=', punten: 2, soort: 'cregel', fouten: cFout(z, [...cABF(R, t), { w: CX.naar(R, g), msg: `Vermenigvuldig het argument met $${n}$.`, soort: 'cregel' }, { w: CX.naar(CW.maal(m, n), t), msg: `De modulus wordt $r^{${n}}$, niet $${n} \\cdot r$.`, soort: 'cregel' }]) })],
+            hints: ['Bepaal eerst $r$ en $\\theta$ van het grondtal. Maak een schets.', `De modulus wordt $r^{${n}}$ en het argument $${n} \\cdot \\theta$.`, 'Herleid het argument met $360^\\circ$ en reken uit.'], stappen: [...naarStap(m, g, cT(x)), `$r = ${/sqrt|frac/.test(CW.tex(m)) ? `\\left(${CW.tex(m)}\\right)` : CW.tex(m)}^{${n}} = ${CW.tex(R)}$ en $\\theta = ${n} \\cdot ${gr(g)} = ${gT(t)}$`, ...redStap(t), ...naarAB(R, t)] };
+    } });
+// twee getallen met machten: { p: [r, g], q, n, m, deel, R, t, z }
+const cCombi = (r, max = 520) => { for (;;) { const p1 = cHoek(r), q1 = cHoek(r), p = [cMod(r, p1, r.bool()), p1], q = [cMod(r, q1, r.bool()), q1], n = r.int(2, 5), m = r.int(2, 4), deel = r.int(1, 3) > 1, A = CW.macht(p[0], n), B = CW.macht(q[0], m), R = deel ? CW.deel(A, B) : CW.maal(A, B), t = n * p1 + (deel ? -m : m) * q1; if (p1 === q1 || cBekend(...p) || cBekend(...q) || (t % 30 && t % 45) || R.q.d > 1 || CW.v(R) > max || CW.v(A) > 1100 || CW.v(B) > 300 || CW.gelijk(p[0], 1) || CW.gelijk(q[0], 1) || (R.k > 1 && R.k !== 2 && R.k !== 3) || CX.naar(R, t).some(w => w.k > 3)) continue; return { p, q, n, m, deel, A, B, R, t, z: CX.naar(R, t), x: CX.naar(...p), y: CX.naar(...q) }; } };
+const mcT = (w, n) => { const t = CW.tex(w); return `${/sqrt|frac/.test(t) ? `\\left(${t}\\right)` : t}^{${n}}`; };
+const cCombiS = c => [`$r = ${c.deel ? `\\dfrac{${mcT(c.p[0], c.n)}}{${mcT(c.q[0], c.m)}} = \\dfrac{${CW.tex(c.A)}}{${CW.tex(c.B)}}` : `${mcT(c.p[0], c.n)} \\cdot ${mcT(c.q[0], c.m)} = ${CW.tex(c.A)} \\cdot ${CW.tex(c.B)}`} = ${CW.tex(c.R)}$`, `$\\theta = ${cSomG([[c.n, c.p[1]], [c.deel ? -c.m : c.m, c.q[1]]])} = ${gT(c.t)}$`, ...redStap(c.t)];
+const cCombiF = c => { const u = c.n * c.p[1] + (c.deel ? c.m : -c.m) * c.q[1]; return cFout(c.z, [...cABF(c.R, c.t), u % 30 === 0 || u % 45 === 0 ? { w: CX.naar(c.R, u), msg: c.deel ? 'Bij een quotiënt trek je de argumenten af.' : 'Bij een product tel je de argumenten op.', soort: 'cregel' } : null]); };
+regGen({
+    id: 'cg_comb', cat: 'cgon', niveau: 3, titel: 'Berekening met goniometrische vormen', maak(r) {
+        const c = cCombi(r), ex = c.deel ? `\\dfrac{z_1^{${c.n}}}{z_2^{${c.m}}}` : `z_1^{${c.n}} \\cdot z_2^{${c.m}}`;
+        return { opgave: `Gegeven: $z_1 = ${cT(c.x)}$ en $z_2 = ${cT(c.y)}$.`, verb: [cGon([c.x, c.y], [c.n, c.deel ? -c.m : c.m]), cVerb('geg', [c.x, c.y])], delen: [D.cpol('Schrijf $z_1$ in goniometrische vorm.', ...c.p, { label: 'z_1 =', ...cPolF(...c.p) }), D.cpol('Schrijf $z_2$ in goniometrische vorm.', ...c.q, { label: 'z_2 =', ...cPolF(...c.q) }), D.cx(`Bereken met deze goniometrische vormen $${ex}$ en schrijf in de vorm $a + bi$.`, c.z, { label: '=', punten: 3, soort: 'cregel', fouten: cCombiF(c) })],
+            hints: ['$r = \\sqrt{a^2 + b^2}$ en $\\tan \\theta = \\frac{b}{a}$. Maak telkens een schets.', c.deel ? 'Macht: $r^n$ en $n \\cdot \\theta$. Quotiënt: moduli delen, argumenten aftrekken.' : 'Macht: $r^n$ en $n \\cdot \\theta$. Product: moduli vermenigvuldigen, argumenten optellen.', 'Herleid het argument met $360^\\circ$ en reken uit.'], stappen: [...naarStap(...c.p, 'z_1'), ...naarStap(...c.q, 'z_2'), ...cCombiS(c), ...naarAB(c.R, c.t)] };
+    } });
+
+// ########## leerpad_so10.js ##########
+// ===================== LEERPAD EN THEORIE SO 10: goniometrische vorm (23/12/2026) =====================
+const thetaD = (vraag, g, o = {}) => D.getal(vraag, String(CX.norm(g)), { label: '\\theta =', graden: true, gewoon: true, punten: .5, soort: 'carg', tip: 'Neem de hoek tussen $-180^\\circ$ en $180^\\circ$.', ph: 'in graden', juistTex: gT(CX.norm(g)), ...o });
+lpTwee('lp_gv', 'cgon', 2, 'Modulus en argument', r => {
+    const g = cHoek(r), m = cMod(r, g), z = CX.naar(m, g), k = kwVan(g), F0 = cPolF(m, g), t = CW.tex(CW.deel(z[1], z[0]));
+    return { opgave: `Schrijf in goniometrische vorm: $z = ${cT(z)}$`, verb: [],
+        B: [D.getal('Bereken de modulus.', CW.txt(m), { label: 'r =', gewoon: false, punten: .5, soort: 'cmod', tip: '$r = \\sqrt{a^2 + b^2}$', juistTex: CW.tex(m), fouten: F0.foutR.map(f => ({ w: CW.txt(f.w), msg: f.msg, soort: 'cmod' })) }), D.keuze('In welk kwadrant ligt het beeldpunt?', KWN.map((n, i) => ({ t: n, uitleg: i === k ? '' : `Het reële deel is ${CW.v(z[0]) > 0 ? 'positief: rechts' : 'negatief: links'} van de $y$-as. Het imaginaire deel is ${CW.v(z[1]) > 0 ? 'positief: boven' : 'negatief: onder'} de $x$-as.`, soort: 'ckwad' })), k, { punten: .5 }), thetaD('Bepaal het argument.', g, { fouten: F0.foutG.map(f => ({ w: String(f.w), msg: f.msg, soort: f.soort })) }), D.cpol('Schrijf nu de goniometrische vorm.', m, g, { label: 'z =', punten: .5 })],
+        Z: [D.cpol('Neem $\\theta$ tussen $-180^\\circ$ en $180^\\circ$.', m, g, { label: 'z =', punten: 2, ...F0 })], hints: ['$r = \\sqrt{a^2 + b^2}$', 'Schets het beeldpunt en gebruik $\\tan \\theta = \\frac{b}{a}$.'],
+        hintsB: [[`$a = ${CW.tex(z[0])}$ en $b = ${CW.tex(z[1])}$`], ['Kijk naar de tekens van $a$ en $b$.'], [`$\\tan \\theta = \\dfrac{b}{a} = ${t}$`, 'Welke bijzondere hoek in dat kwadrant heeft die tangens?'], ['$z = r(\\cos \\theta + i\\sin \\theta)$']],
+        uitlegB: [[naarStap(m, g)[0]], [`Het beeldpunt ligt ${CW.v(z[0]) > 0 ? 'rechts' : 'links'} van de $y$-as en ${CW.v(z[1]) > 0 ? 'boven' : 'onder'} de $x$-as: kwadrant ${KWN[k]}.`], [`$\\tan \\theta = ${t}$ in kwadrant ${KWN[k]} geeft $\\theta = ${gT(g)}$.`], [`$z = ${CX.pol(m, g)}$`]], stappen: naarStap(m, g) };
+});
+lpTwee('lp_gp', 'cgon', 2, 'Vermenigvuldigen in goniometrische vorm', r => {
+    let p, q, g, R; do { p = [CW.of(r.pick([2, 3, 4, 5])), r.int(4, 17) * 10 + 5 * r.int(0, 1)]; q = [CW.of(r.pick([2, 3, 4])), r.int(1, 17) * 10 + 5 * r.int(0, 1)]; g = p[1] + q[1]; R = CW.maal(p[0], q[0]); } while (!(g % 30 === 0 || g % 45 === 0) || g % 90 === 0 || g % 15 !== 0 || CW.gelijk(p[0], q[0]) || p[1] === q[1] || g < 200 || p[1] > 175 || p[1] % 30 === 0); const G = CX.norm(g), z = CX.naar(R, G);
+    return { opgave: `Gegeven: $z_1 = ${CX.pol(...p)}$ en $z_2 = ${CX.pol(...q)}$. Bereken $z_1 \\cdot z_2$.`, verb: [polV('pol*', [p, q])],
+        B: [D.getal('Welke modulus heeft het product?', CW.txt(R), { label: 'r =', gewoon: true, punten: .5, soort: 'cregel', tip: 'Vermenigvuldig de moduli.', fouten: CW.v(p[0]) + CW.v(q[0]) !== CW.v(R) ? [{ w: String(CW.v(p[0]) + CW.v(q[0])), msg: 'Vermenigvuldig de moduli, tel ze niet op.', soort: 'cregel' }] : [] }), D.getal('Welk argument krijg je met de rekenregel?', String(g), { label: '\\theta =', graden: true, juistTex: gT(g), ph: 'in graden', gewoon: true, punten: .5, soort: 'cregel', tip: 'Tel de argumenten op.', fouten: [{ w: String(p[1] - q[1]), msg: 'Bij een product tel je de argumenten op.', soort: 'cregel' }] }), thetaD('Herleid dat argument tot een hoek tussen $-180^\\circ$ en $180^\\circ$.', g, { fouten: [{ w: String(g - 180), msg: 'Een volledige toer is $360^\\circ$.', soort: 'carg' }] }), D.cx('Schrijf het product in de vorm $a + bi$.', z, { label: '=', punten: .5, soort: 'tabelhoek', fouten: cABF(R, g) })],
+        Z: [D.cx('Schrijf je antwoord in de vorm $a + bi$.', z, { label: '=', punten: 2, soort: 'cregel', fouten: cABF(R, g) })], hints: ['Moduli vermenigvuldigen, argumenten optellen.', 'Herleid het argument met $360^\\circ$ en gebruik de goniometrische cirkel.'],
+        hintsB: [[`De moduli zijn $${CW.tex(p[0])}$ en $${CW.tex(q[0])}$.`], [`De argumenten zijn $${gT(p[1])}$ en $${gT(q[1])}$.`], ['Trek $360^\\circ$ af.'], [`Bereken $\\cos ${gr(G)}$ en $\\sin ${gr(G)}$ exact.`]],
+        uitlegB: [[`$${CW.tex(p[0])} \\cdot ${CW.tex(q[0])} = ${CW.tex(R)}$`], [`$${gT(p[1])} + ${gT(q[1])} = ${gT(g)}$`], redStap(g), naarAB(R, g).map(s => s.replace(/^!/, ''))], stappen: [`$r = ${CW.tex(p[0])} \\cdot ${CW.tex(q[0])} = ${CW.tex(R)}$ en $\\theta = ${gT(p[1])} + ${gT(q[1])} = ${gT(g)}$`, ...redStap(g), ...naarAB(R, g)] };
+});
+lpTwee('lp_gm', 'cgon', 3, 'Machten en quotiënten', r => {
+    let c; do c = cCombi(r, 130); while (Math.abs(c.t) < 181 || c.R.k > 1 || c.n + c.m > 7); const ex = c.deel ? `\\dfrac{${cH(c.x)}^{${c.n}}}{${cH(c.y)}^{${c.m}}}` : `${cH(c.x)}^{${c.n}} \\cdot ${cH(c.y)}^{${c.m}}`, S0 = cCombiS(c);
+    return { opgave: `Bereken via de goniometrische vorm: $${ex}$`, verb: [cGon([c.x, c.y], [c.n, c.deel ? -c.m : c.m]), cVerb('geg', [c.x, c.y])],
+        B: [D.cpol(`Schrijf $${cT(c.x)}$ in goniometrische vorm.`, ...c.p, { label: '=', punten: .5, ...cPolF(...c.p) }), D.cpol(`Schrijf $${cT(c.y)}$ in goniometrische vorm.`, ...c.q, { label: '=', punten: .5, ...cPolF(...c.q) }), D.getal('Bereken de modulus van de volledige uitdrukking.', CW.txt(c.R), { label: 'r =', punten: .5, soort: 'cregel', tip: c.deel ? 'Macht van de ene modulus gedeeld door de macht van de andere.' : 'Macht van de ene modulus maal de macht van de andere.', juistTex: CW.tex(c.R) }), D.getal('Welk argument krijg je met de rekenregels?', String(c.t), { label: '\\theta =', graden: true, juistTex: gT(c.t), ph: 'in graden', gewoon: true, punten: .5, soort: 'cregel', tip: `Elk argument maal de exponent, en dan ${c.deel ? 'aftrekken' : 'optellen'}.`, fouten: [{ w: String(c.n * c.p[1] + (c.deel ? c.m : -c.m) * c.q[1]), msg: c.deel ? 'Bij een quotiënt trek je de argumenten af.' : 'Bij een product tel je de argumenten op.', soort: 'cregel' }] }), D.cx('Herleid het argument en schrijf in de vorm $a + bi$.', c.z, { label: '=', punten: .5, soort: 'tabelhoek', fouten: cABF(c.R, c.t) })],
+        Z: [D.cx('Schrijf je antwoord in de vorm $a + bi$.', c.z, { label: '=', punten: 2, soort: 'cregel', fouten: cCombiF(c) })], hints: ['Schrijf eerst elk getal in goniometrische vorm.', c.deel ? 'Macht: $r^n$ en $n \\cdot \\theta$. Quotiënt: moduli delen, argumenten aftrekken.' : 'Macht: $r^n$ en $n \\cdot \\theta$. Product: moduli vermenigvuldigen, argumenten optellen.', 'Herleid het argument met $360^\\circ$.'],
+        hintsB: [['$r = \\sqrt{a^2 + b^2}$. Schets het beeldpunt voor $\\theta$.'], ['Doe hetzelfde voor het tweede getal.'], [`Bereken eerst $${mcT(c.p[0], c.n)}$ en $${mcT(c.q[0], c.m)}$.`], [`Bereken $${c.n} \\cdot ${gr(c.p[1])}$ en $${c.m} \\cdot ${gr(c.q[1])}$.`], ['Tel $360^\\circ$ op of trek $360^\\circ$ af tot de hoek tussen $-180^\\circ$ en $180^\\circ$ ligt.']],
+        uitlegB: [naarStap(...c.p).slice(0, -1), naarStap(...c.q).slice(0, -1), [S0[0]], [S0[1]], [...redStap(c.t), ...naarAB(c.R, c.t).map(s => s.replace(/^!/, ''))]], stappen: [...naarStap(...c.p, cT(c.x)), ...naarStap(...c.q, cT(c.y)), ...S0, ...naarAB(c.R, c.t)] };
+});
+// ---------- werkvormen ----------
+const pX = (R, g) => [R * Math.cos(g * Math.PI / 180), R * Math.sin(g * Math.PI / 180)], kom1 = v => kommaTex(+v.toFixed(1));
+Object.assign(ONTDEK, {
+    gv: { opdracht: 'Verplaats het beeldpunt van $z = a + bi$. Kijk naar de lengte $r$ en de hoek $\\theta$.', schuiven: [{ id: 'a', label: 'a', min: -3, max: 3, stap: 1, waarde: 2 }, { id: 'b', label: 'b', min: -3, max: 3, stap: 1, waarde: 2 }],
+        voorspel: { vraag: 'Voor $z = -2 + 2i$ is $\\tan \\theta = \\frac{2}{-2} = -1$. Hoe groot is $\\theta$?', opties: ['$-45^\\circ$', '$135^\\circ$', '$45^\\circ$'], juist: () => 1, waarom: () => 'Het beeldpunt ligt links boven, in kwadrant II. De tangens alleen volstaat niet: maak altijd een schets.', behoud: true },
+        teken: w => { const g = Math.round(Math.atan2(w.b, w.a) * 180 / Math.PI); return gaussVlak({ x: [-4, 4], y: [-4, 4], e: 34, punten: w.a || w.b ? [{ z: [w.a, w.b], pijl: true, kleur: '#1d4ed8', naam: 'z', hulp: true, hoek: g, hoeknaam: Math.abs(g) > 25 ? '\\theta' : '', r: 'r' }] : [{ z: [0, 0], naam: 'z', bij: [14, -12] }] }); },
+        uit: w => { if (!w.a && !w.b) return '$z = 0$ heeft geen argument.'; const k = w.a * w.a + w.b * w.b, R = CW.of(1, k), bij = !w.a || !w.b || Math.abs(w.a) === Math.abs(w.b), g = Math.atan2(w.b, w.a) * 180 / Math.PI; return `$z = ${cT([w.a, w.b])}$<br>$r = \\sqrt{${kwad(CW.of(w.a))} + ${kwad(CW.of(w.b))}} = ${CW.tex(R)}$<br>` + (w.a ? `$\\tan \\theta = ${CW.tex(CW.of(new Fr(w.b, w.a)))}$, en $\\theta ${bij ? '=' : '\\approx'} ${bij ? Math.round(g) : kom1(g)}^\\circ$` : `Op de $y$-as: $\\theta = ${Math.round(g)}^\\circ$`) + (bij ? `<br>$z = ${CX.pol(R, Math.round(g))}$` : ''); } },
+    gp: { opdracht: 'Vermenigvuldig $z = 2(\\cos 30^\\circ + i\\sin 30^\\circ)$ met $u = r(\\cos \\theta + i\\sin \\theta)$. Verander $r$ en $\\theta$.', schuiven: [{ id: 'r', label: 'r van u', min: .5, max: 2, stap: .5, waarde: 1.5 }, { id: 'g', label: 'θ van u (in graden)', min: -90, max: 180, stap: 15, waarde: 45 }],
+        voorspel: { vraag: 'Wat gebeurt er met de pijl van $z$ als je vermenigvuldigt met $i = \\cos 90^\\circ + i\\sin 90^\\circ$?', opties: ['ze draait $90^\\circ$ en blijft even lang', 'ze wordt langer', 'ze spiegelt om de $x$-as'], juist: () => 0, waarom: () => 'De moduli vermenigvuldig je: maal $1$. De argumenten tel je op: plus $90^\\circ$.', behoud: true },
+        teken: w => gaussVlak({ x: [-5, 5], y: [-5, 5], e: 27, punten: [{ z: pX(2 * w.r, 30 + w.g), pijl: true, kleur: '#D85A30', naam: 'z \\cdot u', bij: w.g === 0 && w.r === 1 ? [26, 6] : [pX(26, 30 + w.g)[0], -pX(17, 30 + w.g)[1] - (Math.abs(pX(1, 30 + w.g)[1]) < .3 ? 12 : 0)] }, { z: pX(2, 30), pijl: true, kleur: '#1d4ed8', naam: 'z', bij: w.g > 0 ? [8, 13] : [-2, -15] }] }),
+        uit: w => { const u = CW.of(F(2 * w.r, 2)), t = 30 + w.g; return `Modulus: $2 \\cdot ${CW.tex(u)} = ${2 * w.r}$<br>Argument: $30^\\circ + ${gr(w.g)} = ${gT(t)}$<br>${w.r === 1 ? 'Even lang' : w.r > 1 ? 'Langer' : 'Korter'}${w.g ? `, en gedraaid over $${gT(w.g)}$` : ', niet gedraaid'}.`; } },
+    gm: { opdracht: 'Na het rekenen is het argument soms groter dan $180^\\circ$. Herleid $1020^\\circ$: trek volledige toeren af tot je tussen $-180^\\circ$ en $180^\\circ$ zit.', schuiven: [{ id: 'k', label: 'aantal toeren', min: 0, max: 4, stap: 1, waarde: 0 }],
+        voorspel: { vraag: '$z = 2(\\cos 100^\\circ + i\\sin 100^\\circ)$. Wat is het argument van $z^3$?', opties: ['$103^\\circ$', '$300^\\circ$', '$100^\\circ$'], juist: () => 1, waarom: () => '$z^3 = z \\cdot z \\cdot z$: je telt drie keer hetzelfde argument op, dus $3 \\cdot 100^\\circ = 300^\\circ$. Dat is dezelfde hoek als $-60^\\circ$. De modulus wordt $2^3 = 8$.', behoud: true },
+        teken: w => { const t = 1020 - 360 * w.k; return gaussVlak({ x: [-1.4, 1.4], y: [-1.4, 1.4], e: 78, stap: 9, cirkels: [{ r: 1 }], punten: [{ z: pX(1, t), pijl: true, kleur: '#1d4ed8', naam: gT(t), bij: [24, 12], hoek: Math.abs(t) <= 360 ? t : 0 }] }); },
+        uit: w => { const t = 1020 - 360 * w.k; return `$1020^\\circ - ${w.k} \\cdot 360^\\circ = ${gT(t)}$: ${Math.abs(t) <= 180 ? '<b>tussen $-180^\\circ$ en $180^\\circ$</b>' : t > 180 ? 'nog te groot' : 'te klein'}. Het beeldpunt blijft op dezelfde plaats.<br>$\\cos ${gr(t)} = \\frac12$ en $\\sin ${gr(t)} = -\\frac{\\sqrt{3}}{2}$`; } },
+});
+LP_ETAPPES.push({ id: 'so10', naam: 'Goniometrische vorm (SO 10)' });
+LP.push(
+    { id: 'gv', etappe: 'so10', titel: 'Modulus en argument', kort: 'van a + bi naar goniometrische vorm', ontdek: ONTDEK.gv, B: 'lp_gv_b', Z: ['lp_gv_z', 'cg_naar', 'cg_as'],
+        kern: KADER('$z = r(\\cos \\theta + i\\sin \\theta)$') + '<ol><li>$r = \\sqrt{a^2 + b^2}$</li><li>Schets het beeldpunt. In welk kwadrant ligt het?</li><li>$\\tan \\theta = \\dfrac{b}{a}$. Kies de hoek in het juiste kwadrant, tussen $-180^\\circ$ en $180^\\circ$.</li></ol><p>Ligt het beeldpunt op een as? Lees $r$ en $\\theta$ dan af op je schets.</p>' },
+    { id: 'gp', etappe: 'so10', titel: 'Vermenigvuldigen en delen', kort: 'draaien en verlengen', ontdek: ONTDEK.gp, B: 'lp_gp_b', Z: ['lp_gp_z', 'cg_prod', 'cg_draai'],
+        kern: '<table class="th-tabel"><tr><th></th><th>modulus</th><th>argument</th></tr><tr><td>product</td><td>vermenigvuldigen</td><td>optellen</td></tr><tr><td>quotiënt</td><td>delen</td><td>aftrekken</td></tr></table>' + KADER('$z_1 \\cdot z_2 = r_1r_2\\left(\\cos(\\theta_1 + \\theta_2) + i\\sin(\\theta_1 + \\theta_2)\\right)$') },
+    { id: 'gm', etappe: 'so10', titel: 'Machten en langere berekeningen', kort: 'via de goniometrische vorm', ontdek: ONTDEK.gm, B: 'lp_gm_b', Z: ['lp_gm_z', 'cg_macht', 'cg_comb'],
+        kern: KADER('$z^n = r^n(\\cos n\\theta + i\\sin n\\theta)$') + '<ol><li>Schrijf elk getal in goniometrische vorm.</li><li>Bereken de modulus.</li><li>Bereken het argument en herleid met $360^\\circ$.</li><li>Bereken cosinus en sinus exact op de cirkel.</li><li>Schrijf $a + bi$.</li></ol>' },
+);
+// ---------- theorie ----------
+THEORIE.cgon = [
+    { titel: 'Goniometrische vorm', gens: ['cg_naar', 'cg_as'], html: `<div class="figuur">${gaussVlak({ x: [-1, 5], y: [-1, 4], e: 38, punten: [{ z: [3.46, 2], pijl: true, kleur: '#1d4ed8', naam: 'P(a, b)', bij: [4, -16], hulp: true, hoek: 30, boog: 46, hoeknaam: '\\theta', hoekweg: 13, r: 'r' }] })}</div>` + '<p>$z = a + bi = r(\\cos \\theta + i\\sin \\theta)$</p><ul><li>modulus: $r = \\sqrt{a^2 + b^2}$</li><li>argument: $\\tan \\theta = \\dfrac{b}{a}$, en kijk naar het kwadrant</li></ul><p>Voorbeeld: $z = -5 + 5i$</p><ul><li>$r = \\sqrt{25 + 25} = 5\\sqrt{2}$</li><li>$\\tan \\theta = -1$ en kwadrant II, dus $\\theta = 135^\\circ$</li><li>$z = 5\\sqrt{2}(\\cos 135^\\circ + i\\sin 135^\\circ)$</li></ul>' },
+    { titel: 'Terug naar a + bi', gens: ['cg_terug'], html: '<p>Bereken cosinus en sinus exact:</p><p>$12(\\cos 60^\\circ + i\\sin 60^\\circ) = 12\\left(\\frac12 + \\frac{\\sqrt{3}}{2}i\\right) = 6 + 6\\sqrt{3}\\,i$</p>' },
+    { titel: 'Product en quotiënt', gens: ['cg_prod', 'cg_prodab', 'cg_draai'], html: '<ul><li>product: moduli vermenigvuldigen, argumenten optellen</li><li>quotiënt: moduli delen, argumenten aftrekken</li></ul><p>Vermenigvuldigen met $r(\\cos \\theta + i\\sin \\theta)$: de pijl wordt $r$ keer zo lang en draait over $\\theta$.</p>' },
+    { titel: 'Macht', gens: ['cg_macht', 'cg_comb'], html: '<p>$z^n = r^n(\\cos n\\theta + i\\sin n\\theta)$</p><p>Voorbeeld: $(-1 - i)^4$</p><ul><li>$-1 - i = \\sqrt{2}(\\cos(-135^\\circ) + i\\sin(-135^\\circ))$</li><li>$r = (\\sqrt{2})^4 = 4$ en $\\theta = 4 \\cdot (-135^\\circ) = -540^\\circ$</li><li>$-540^\\circ + 2 \\cdot 360^\\circ = 180^\\circ$</li><li>$4(\\cos 180^\\circ + i\\sin 180^\\circ) = -4$</li></ul>' },
 ];
 
 // ########## delen.js ##########
