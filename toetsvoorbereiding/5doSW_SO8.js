@@ -18,7 +18,7 @@ REM_REGISTREER({
       ],
       tip: 'De weekafstanden vormen een R.R. Je zoekt $S_{12}$.',
       uitwerking: 'R.R. met $u_1=400$, $v=150$\n$u_{12}=400+11\\cdot 150=2050$\n$S_{12}=12\\cdot\\dfrac{400+2050}{2}=14\\,700$ m $=14{,}7$ km\nDe bewering klopt.' },
-    { id: 'q3', onderwerp: 'Trainingsschema', pt: 4, opgave: 'Een wielrenner rijdt in week 1 een trainingsafstand van 60 km. Elke week rijdt hij 8 km meer dan de week ervoor.',
+    { id: 'q3', onderwerp: 'Trainingsschema', pt: 4, gg: 'rekenwerk', opgave: 'Een wielrenner rijdt in week 1 een trainingsafstand van 60 km. Elke week rijdt hij 8 km meer dan de week ervoor.',
       velden: [
         { type: 'expr', label: 'Expliciet voorschrift: $u_n=$', ok: '8n+52', var: 'n', dom: [1, 12], hulp: 'Typ een uitdrukking in n.' },
         { type: 'getal', label: 'Afstand in week 12 (km):', ok: '148' },
