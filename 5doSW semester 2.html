@@ -294,6 +294,10 @@
     /* html2canvas legt een pagina het betrouwbaarst vast als ze linksboven in het document staat (achter de app) */
     .pdf-pagina { position: absolute; left: 0; top: 0; z-index: -1; width: 700px; background: #fff; font-size: 14px; }
     .pdf-pagina .katex-display { overflow: visible; }
+    /* pdf: zonder vaste plaats zet html2canvas hoge strepen, haken, accolades, hoedjes en doorstrepingen van KaTeX verkeerd (enkel de pdf, niet het scherm) */
+    .pdf-pagina .katex .delimsizing .vlist > span > span:not([class]), .pdf-pagina .katex .svg-align > span:not([class]) { position: relative; }
+    .pdf-pagina .katex .svg-align > span:not([class]) { width: 100%; }
+    .pdf-pagina .katex .delimsizing svg, .pdf-pagina .katex .svg-align > span:not([class]) > svg { top: 0; left: 0; }
     .pdf-pagina .vk, .pdf-bron .vk, .pdf-pagina .leerkracht, .pdf-bron .leerkracht { overflow: visible; }
     .pdf-pagina .antw-grid, .pdf-bron .antw-grid { grid-template-columns: 1fr 1fr; }
 
@@ -457,6 +461,7 @@ const INST = {
         { id: 'gget', so: 'SO 4', naam: 'Goniometrische getallen en radialen', kort: 'radialen, bijzondere en verwante hoeken, aflezen op de cirkel, grondformules', ico: '∠', kleur: '#4338ca' },
         { id: 'sin', so: 'SO 5', naam: 'Sinusfuncties', kort: 'kenmerken, amplitude, periode, standaardvorm, voorschrift uit een grafiek, vraagstukken', ico: '∿', kleur: '#c2410c' },
         { id: 'gvgl', so: 'SO 5', naam: 'Goniometrische vergelijkingen', kort: 'twee reeksen oplossingen, delen door b, oplossingen in een interval', ico: '<span style="font-size:.8em">+k2π</span>', kleur: '#0f766e' },
+        { id: 'mat', so: 'SO 6', naam: 'Bewerkingen met matrices', kort: 'som, product, transponeren, machten, parameters', ico: '<span style="font-size:.8em">[A]</span>', kleur: '#6d28d9' },
         { id: 'aanpak', so: '', naam: 'Welke aanpak?', kort: 'enkel kiezen, niet uitrekenen', ico: '🔎', kleur: '#475569', geenToets: true, nietGemengd: true },
     ],
     extraModi: [{ cat: 'aanpak', naam: '🔎 Welke aanpak?', tekst: 'Kies de juiste werkwijze bij een vergelijking of een grafiek, zonder uit te rekenen.' }],
@@ -464,13 +469,16 @@ const INST = {
     so: { so1: { naam: 'SO 1', cats: ['groei', 'expf', 'log'], kort: 'groeifactoren, exponentiële functies, logaritmen', kleur: '#0f766e' }, so2: { naam: 'SO 2', cats: ['rekr', 'logf', 'expv'], kort: 'rekenregels, logaritmische functies, vergelijkingen', kleur: '#9d174d', zonder: ['ev_tijd', 'ev_half', 'ev_ongel'] },
         so3: { naam: 'SO 3', cats: ['rij', 'som', 'fin'], kort: 'rijen, sommen, sparen en lenen', kleur: '#0369a1' },
         so4: { naam: 'SO 4', cats: ['gget'], kort: 'goniometrische getallen, verwante hoeken, radialen', kleur: '#4338ca' },
-        so5: { naam: 'SO 5', cats: ['sin', 'gvgl'], kort: 'sinusfuncties, goniometrische vergelijkingen', kleur: '#c2410c', zonder: ['gv_tan'] } },
+        so5: { naam: 'SO 5', cats: ['sin', 'gvgl'], kort: 'sinusfuncties, goniometrische vergelijkingen', kleur: '#c2410c', zonder: ['gv_tan'] },
+        so6: { naam: 'SO 6', cats: ['mat'], kort: 'bewerkingen met matrices, zonder hulpmiddel', kleur: '#6d28d9' } },
     // één kaart per onderwerp op het portaal (Tom, 22/12/2026): zie delen.js. opslag = eigen voortgang, nooit meer wijzigen
     kaarten: {
         explog: { titel: 'Exponentiële functies en logaritmen', so: ['so1', 'so2'], aanpak: ['ap_vgl', 'ap_graf'], toernooi: true },
         rijen: { titel: 'Rijen', so: ['so3'], opslag: 'do52r', aanpak: ['ap_rij'], aanpakTekst: 'Kies de juiste formule bij een situatie, zonder uit te rekenen.', typhulp: [
             ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['voorschrift van een R.R.', ['7 + (n-1)*4'], '7 + (n - 1) \\cdot 4'], ['voorschrift van een M.R.', ['5*2^(n-1)'], '5 \\cdot 2^{n - 1}'],
             ['q is een breuk of negatief: haakjes!', ['6*(1/2)^(n-1)', '3*(-2)^(n-1)'], '6 \\cdot \\left(\\frac12\\right)^{n - 1},\\; 3 \\cdot (-2)^{n - 1}'], ['de vorige term', ['u_(n-1)', '3*u_(n-1)'], 'u_{n - 1},\\; 3 \\cdot u_{n - 1}'], ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'], ['decimaal getal', ['0,001652', '2964,82'], '0{,}001652,\\; 2964{,}82']] },
+        matrices: { titel: 'Matrices en stelsels', so: ['so6'], opslag: 'do52m', typhulp: [
+            ['matrix', ['1 2 3', '4 5 6'], '\\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}'], ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['decimaal getal', ['0,25'], '0{,}25']] },
         gonio: { titel: 'Goniometrische functies', so: ['so4', 'so5'], opslag: 'do52g', mix: { 10: [{ gget: 4, sin: 3, gvgl: 3 }, { gget: 3, sin: 5, gvgl: 2 }], 25: [{ gget: 9, sin: 10, gvgl: 6 }] },
             werkbalk: { uitdr: [['sin', 'sin('], ['π', 'pi'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']], interval: [[']', ']'], ['[', '['], [';', ' ; '], ['∞', 'inf'], ['π', 'pi'], ['/', '/']], lijst: [[';', ' ; '], ['π', 'pi'], ['/', '/'], ['−', '-']], rechte: [['y =', 'y = '], ['x =', 'x = '], ['π', 'pi'], ['/', '/']], pt: [['π', 'pi'], ['/', '/'], ['−', '-']], vakken: [['π', 'pi'], ['/', '/'], ['−', '-']] }, typhulp: [
             ['sinusfunctie', ['3*sin(2(x - pi/7)) + 1'], '3 \\sin\\left[2\\left(x - \\frac{\\pi}{7}\\right)\\right] + 1'], ['oplossingen van een vergelijking', ['x = pi/7 + k2pi ∨ x = 6pi/7 + k2pi', '±pi/7 + k2pi'], 'x = \\pm\\frac{\\pi}{7} + k \\cdot 2\\pi'],
@@ -483,11 +491,12 @@ const INST = {
         so3: { 10: [{ rij: 4, som: 4, fin: 2 }, { rij: 5, som: 5 }], 25: [{ rij: 10, som: 10, fin: 5 }] },
         so4: { 10: [{ gget: 10 }], 25: [{ gget: 25 }] },
         so5: { 10: [{ sin: 6, gvgl: 4 }, { sin: 7, gvgl: 3 }], 25: [{ sin: 17, gvgl: 8 }] },
+        so6: { 10: [{ mat: 10 }], 25: [{ mat: 25 }] },
         mix: { 10: [{ groei: 2, log: 1, rekr: 2, logf: 3, expv: 2 }, { groei: 2, expf: 2, log: 1, rekr: 3, expv: 2 }, { groei: 3, log: 2, rekr: 3, expv: 2 }, { expf: 2, log: 2, rekr: 3, logf: 3 }], 25: [{ groei: 6, expf: 3, log: 4, rekr: 5, logf: 4, expv: 3 }] },
     },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
-    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij']] },
-    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm'], delen: { ex_kenm: [1, 3] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
+    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij'], ['ma_sym', 'ma_waar', 'ma_comm']] },
+    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
     groepen: {
         groei: [
             { id: 'omvorm', deel: 0.35, gens: ['gr_lang', 'gr_kort', 'gr_zin'] },
@@ -542,6 +551,12 @@ const INST = {
         gvgl: [
             { id: 'kort', deel: 0.4, gens: ['gv_basis', 'gv_tan', 'gv_rond'] },
             { id: 'lang', deel: 0.6, gens: ['gv_b', 'gv_c', 'gv_vol', 'gv_interval', 'gv_snij'] },
+        ],
+        mat: [
+            { id: 'basis', deel: 0.3, gens: ['ma_ij', 'ma_lin', 'ma_afm', 'ma_prod', 'ma_elem'] },
+            { id: 'product', deel: 0.3, gens: ['ma_min', 'ma_eig', 'ma_uit'] },
+            { id: 'macht', deel: 0.15, gens: ['ma_macht'] },
+            { id: 'inzicht', deel: 0.2, gens: ['ma_param', 'ma_sym', 'ma_waar', 'ma_comm'] },
         ],
         aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij'] }],
     },
@@ -642,6 +657,16 @@ const INST = {
         reekswaarde: { label: 'Startwaarde van een reeks', tip: 'Vul je startwaarde in de vergelijking in ter controle.' },
         tweedereeks: { label: 'Tweede reeks oplossingen', tip: 'Sinus: $\\alpha$ en $\\pi - \\alpha$. Cosinus: $\\alpha$ en $-\\alpha$.' },
         periodevergeten: { label: '$+\\,k \\cdot 2\\pi$ vergeten', tip: 'Een goniometrische vergelijking heeft oneindig veel oplossingen: schrijf altijd de periode erbij, met $k \\in Z$.' },
+        afmeting:    { label: 'Afmetingen', tip: 'Schrijf de afmetingen onder elke matrix. De binnenste getallen moeten gelijk zijn, de buitenste blijven over.' },
+        matsom:      { label: 'Som, verschil of veelvoud', tip: 'Werk element per element. Een getal voor een matrix hoort bij elk element.' },
+        matproduct:  { label: 'Rij maal kolom', tip: 'Elk element: neem een volledige rij en een volledige kolom, vermenigvuldig twee aan twee en tel op.' },
+        matvolgorde: { label: 'Volgorde van het product', tip: '$A \\cdot B$ is meestal niet gelijk aan $B \\cdot A$. Neem de rijen altijd uit de eerste matrix.' },
+        matmacht:    { label: 'Macht van een matrix', tip: '$A^2 = A \\cdot A$ en $A^3 = A^2 \\cdot A$. Zoek daarna een patroon.' },
+        matgelijk:   { label: 'Gelijke matrices', tip: 'De elementen op dezelfde plaats zijn gelijk: één vergelijking per element.' },
+        mateig:      { label: 'Eigenschap van matrices', tip: 'Wat geldt voor getallen, geldt niet altijd voor matrices. Zoek een tegenvoorbeeld.' },
+        transponeer: { label: 'Transponeren', tip: 'De rijen worden kolommen, en $(A \\cdot B)^T = B^T \\cdot A^T$.' },
+        symmetrisch: { label: 'Symmetrische matrix', tip: '$A^T = A$: spiegel om de hoofddiagonaal.' },
+        index:       { label: 'Rij en kolom verwisseld', tip: 'In $c_{23}$ is 2 het nummer van de rij en 3 het nummer van de kolom.' },
         ongelijk:    { label: 'Verkeerde kant van het snijpunt', tip: 'Kijk links en rechts van het snijpunt welke grafiek het hoogst ligt.' },
     },
     controle(o, meld) {
@@ -2841,6 +2866,189 @@ D.reeks = (vraag, reeksen, opt = {}) => {
         catch (e) { vak.innerHTML = `<span class="lees-fout">${wis(e.leesfout ? e.message : 'Kan dit (nog) niet lezen.')}</span>`; }
     };
     document.addEventListener('DOMContentLoaded', () => { WERKBALK.reeks = [['π', 'pi'], ['k', 'k'], ['/', '/'], ['+', ' + '], ['−', '-'], ['±', '±'], ['∨', ' ∨ '], ['geen oplossing', 'geen oplossing']]; });
+}
+
+// ########## ../../../../../portaal-tools/app-motor/matrixvak.js ##########
+// ===================== MATRIX INVULLEN =====================
+// Los bestand (23/12/2026, voor 5doSW semester 2): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór de inhoud.
+// D.matrix(vraag, [[1, 2], [3, '1/2']], opties)     juist = null: de matrix bestaat niet (opt.reden = waarom niet)
+//   label: LaTeX links van de matrix ('A \\cdot B ='), vars: ['a'] (letters in de vakjes), geen: true (knop 'bestaat niet' tonen; vanzelf bij juist = null)
+//   vast: true (de afmetingen staan al klaar), streep: k (verticale lijn na kolom k), boven / rechts: labels per kolom / rij (LaTeX), kopB / kopR: 'van' / 'naar'
+//   maat: uitleg bij foute afmetingen, soortMaat, tol (afgeronde getallen), fouten: [{ w: matrix, msg, soort, score }], cel: (i, j) => uitleg bij het eerste foute vakje (vanaf 0), soort, tip, max: [rijen, kolommen]
+// Invullen: eerst de afmetingen aanklikken in het rooster, of meteen typen: spatie = volgend getal, Enter = volgende rij, pijltjes = verplaatsen, plakken mag.
+//   Op een aanraakscherm komt er een eigen klein toetsenbord met cijfers, minteken, breukstreep, volgend vakje en volgende rij.
+// mxT(M, { streep, rood: ['c1_2'] }) = LaTeX van een matrix; MX.tabel(M, { boven, rechts, kopB, kopR }) = html met labels.
+{
+    const s = document.createElement('style');
+    s.textContent = `.mx { margin: 4px 0; } .mx-bord { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; } .mx-schuif { overflow-x: auto; max-width: 100%; padding: 3px; }
+    table.mx-tab { border-collapse: separate; border-spacing: 5px; position: relative; } table.mx-tab td, table.mx-tab th { padding: 0; text-align: center; font-weight: 400; }
+    .mx-l, .mx-r { width: 7px; border: 2.5px solid #1e293b; } .mx-l { border-right: 0; } .mx-r { border-left: 0; } td.mx-streep { border-left: 2px dashed #64748b; padding-left: 7px !important; }
+    th.mx-kop { color: #0f766e; font-size: .92rem; padding: 0 4px !important; white-space: nowrap; } th.mx-naam { color: #64748b; font-size: .82rem; font-weight: 700 !important; white-space: nowrap; } th.mx-zij { text-align: left !important; }
+    input.invoer.mx-cel { width: 54px; height: 44px; padding: 4px 3px; text-align: center; font-size: 1.08rem; border-radius: 8px; }
+    .mx-maat { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; margin-top: 6px; color: #475569; font-size: .9rem; } .mx-maat button { width: 34px; height: 34px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 1.15rem; line-height: 1; color: #1e293b; cursor: pointer; } .mx-maat button:disabled { opacity: .35; cursor: default; }
+    input.invoer.mx-n { width: 62px; padding: 5px 2px; text-align: center; font: inherit; font-weight: 700; border: 1px solid transparent; background: transparent; color: #1e293b; cursor: default; }
+    .mx-start { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-start; } .mx-rooster { display: inline-grid; gap: 4px; touch-action: manipulation; } .mx-rooster button { width: 34px; height: 34px; border: 1.5px solid #cbd5e1; border-radius: 6px; background: #fff; padding: 0; cursor: pointer; } .mx-rooster button.aan { background: #dbeafe; border-color: #378ADD; }
+    .mx-wat { font-weight: 700; color: #334155; margin-bottom: 6px; font-size: .95rem; } .mx-gekozen { min-height: 1.5em; font-weight: 800; color: #1d4ed8; margin-top: 4px; } .mx-hulp { color: #64748b; font-size: .85rem; margin-top: 5px; max-width: 300px; line-height: 1.45; } .mx-hulp kbd { font: inherit; font-weight: 700; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; color: #334155; white-space: nowrap; }
+    .mx-geen { border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 8px 13px; font: inherit; color: #334155; cursor: pointer; margin-top: 8px; } .mx-geen.aan { border-color: #1d4ed8; background: #eff6ff; font-weight: 700; } .mx-geen:disabled { cursor: default; }
+    .mx-toetsen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 340px; margin-top: 10px; background: #e2e8f0; border-radius: 12px; padding: 7px; touch-action: manipulation; user-select: none; -webkit-user-select: none; } .mx-toetsen[hidden] { display: none; }
+    .mx-toetsen button { height: 46px; border: 0; border-radius: 8px; background: #fff; font-size: 1.25rem; color: #0f172a; box-shadow: 0 1px 1px #94a3b8; cursor: pointer; } .mx-toetsen button.kl { background: #cbd5e1; } .mx-toetsen button.gr { background: #1e293b; color: #fff; font-size: 1.1rem; } .mx-toetsen button:active { background: #93c5fd; }
+    .lk-omcirkeld.lk-blok .katex-display { overflow: visible; } .mx-stap { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; white-space: nowrap; }
+    @media (pointer: coarse) { .mx-type { display: none; } .mx-rooster button { width: 42px; height: 42px; } }
+    @media (max-width: 680px) { table.mx-tab { border-spacing: 3px; } input.invoer.mx-cel { width: 46px; } }`;
+    document.head.appendChild(s);
+}
+const MX = {
+    raak: () => window.matchMedia && matchMedia('(pointer: coarse)').matches,
+    txt: x => (x instanceof Fr ? x.txt() : String(x)),
+    // LaTeX van een vakje: getal, breuk of invoertekst
+    cel: (x, vars) => { if (x instanceof Fr) return x.tex(); if (typeof x === 'number') return String(+x.toFixed(8)).replace('.', '{,}'); try { return Ex.tex(Ex.ontleed(String(x), { vars: vars || ['a', 'b', 'c', 'd', 'k', 'x', 'y', 'z', 't'] })); } catch (e) { return String(x); } },
+    k: (i, j) => `c${i + 1}_${j + 1}`,
+    maat: s => { const m = String(s || '').match(/^\s*(\d)\s*[×x]\s*(\d)\s*$/); return m ? [+m[1], +m[2]] : null; },
+    breed: n => `calc(${Math.min(n, 16)}ch + 14px)`,
+    toonMaat: (r, k) => `${r} × ${k}`,
+    // rijen van strings zoals de leerling ze invulde; lege rijen en kolommen achteraan vallen weg als de matrix al typend groeide
+    rooster(w) {
+        const m = MX.maat(w._n); if (!m) return null; let [r, k] = m; const v = (i, j) => String(w[MX.k(i, j)] || '').trim(), leegR = i => Array.from({ length: k }, (_, j) => v(i, j)).every(t => !t), leegK = j => Array.from({ length: r }, (_, i) => v(i, j)).every(t => !t);
+        if (w._g) { while (r > 1 && leegR(r - 1)) r--; while (k > 1 && leegK(k - 1)) k--; }
+        return Array.from({ length: r }, (_, i) => Array.from({ length: k }, (_, j) => v(i, j)));
+    },
+    env: vars => (vars && vars.length ? [1.37, -0.62, 2.19].map((x, i) => Object.fromEntries(vars.map((v, j) => [v, x + j * (0.73 + i)]))) : [{}]),
+    waarde: (s, vars) => { const b = Ex.ontleed(String(s), { vars: vars || [] }); return MX.env(vars).map(e => Ex.waarde(b, e)); },
+    zelfde: (p, q, tol) => p.every((x, i) => Number.isFinite(x) && Math.abs(x - q[i]) <= (tol || 1e-9) * (tol ? 1 : Math.max(1, Math.abs(q[i])))),
+    lees(d, w) {   // → { S: strings, W: waarden }
+        const S = MX.rooster(w); if (!S) throw new LeesFout('Kies eerst de afmetingen van de matrix.', false, ['_n']);
+        const leeg = S.flatMap((r, i) => r.map((t, j) => (t ? null : MX.k(i, j))).filter(Boolean));
+        if (leeg.length) throw new LeesFout(leeg.length === 1 ? 'Er is nog één vakje leeg.' : `Er zijn nog ${leeg.length} vakjes leeg.`, false, leeg);
+        return { S, W: S.map((r, i) => r.map((t, j) => { try { const x = MX.waarde(t, d.vars); if (!x.every(Number.isFinite)) throw new LeesFout('Dit kan ik niet berekenen.'); return x; } catch (e) { if (e.leesfout) throw new LeesFout(e.message, false, [MX.k(i, j)]); throw e; } })) };
+    },
+    bord(M, veld, o = {}) {   // de tabel met haken en labels; veld(i, j) = html van een vakje
+        const r = M.length, k = M[0].length, B = o.boven, R = o.rechts;
+        const kop = B ? `${o.kopB ? `<tr><th></th><th></th><th class="mx-naam" colspan="${k}">${o.kopB}</th></tr>` : ''}<tr><th></th><th></th>${B.map(t => `<th class="mx-kop">${kt(t)}</th>`).join('')}<th></th>${o.kopR ? `<th class="mx-naam mx-zij">${o.kopR}</th>` : ''}</tr>` : '';
+        return `<table class="mx-tab">${kop}${M.map((rij, i) => `<tr>${B ? '<td></td>' : ''}${i ? '' : `<td class="mx-l" rowspan="${r}"></td>`}${rij.map((_, j) => `<td class="${o.streep && j === o.streep ? 'mx-streep' : ''}">${veld(i, j)}</td>`).join('')}${i ? '' : `<td class="mx-r" rowspan="${r}"></td>`}${R ? `<th class="mx-kop mx-zij">${kt(R[i])}</th>` : ''}</tr>`).join('')}</table>`;
+    },
+    tabel: (M, o = {}) => `<div class="mx"><div class="mx-bord">${o.label ? kt(o.label) : ''}<div class="mx-schuif">${MX.bord(M, (i, j) => `<span style="display:inline-block;min-width:34px;padding:3px 5px">${kt(MX.cel(M[i][j], o.vars))}</span>`, o)}</div></div></div>`,
+    binnen(c, w, slot) {
+        const v = k => esc(w && w[k] !== undefined ? w[k] : ''), dis = slot ? 'disabled' : '', m = MX.maat(w && w._n), raak = MX.raak(), br = j => { const n = Math.max(...[0, 1, 2, 3, 4, 5].map(i => String((w && w[MX.k(i, j)]) || '').length)); return n > 4 ? `style="width:${MX.breed(n)}"` : ''; }, vak = (i, j) => `<input class="invoer mx-cel" data-k="${MX.k(i, j)}" data-kind="mx" value="${v(MX.k(i, j))}" ${br(j)} ${dis} ${raak ? 'inputmode="none"' : ''} aria-label="rij ${i + 1}, kolom ${j + 1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+        const geen = c.geen ? `<input type="hidden" data-k="geen" value="${v('geen')}"><div><button type="button" class="mx-geen ${w && w.geen ? 'aan' : ''}" data-mx="geen" ${dis}>bestaat niet</button></div>` : '';
+        const lab = c.label ? `<span class="lbl">${kt(c.label)}</span>` : '', nVak = (t, kl = '') => `<input class="invoer mx-n${kl}" data-k="_n" value="${t}" readonly tabindex="-1" aria-label="afmetingen">`;
+        if (w && w.geen) return `<div class="mx-bord">${lab}</div><input type="hidden" data-k="_n" value="">${geen}`;
+        if (!m) {
+            if (slot) return `<div class="mx-bord">${lab}</div>${geen}`;
+            const [R, K] = c.max;
+            return `<div class="mx-bord">${lab}</div><div class="mx-start"><div><div class="mx-wat">Kies de afmetingen</div><div class="mx-rooster" style="grid-template-columns:repeat(${K},auto)">${Array.from({ length: R * K }, (_, q) => `<button type="button" tabindex="-1" data-mx="kies" data-r="${Math.floor(q / K) + 1}" data-c="${q % K + 1}" aria-label="${Math.floor(q / K) + 1} rijen, ${q % K + 1} kolommen"></button>`).join('')}</div><div class="mx-gekozen">${nVak('', ' mx-leeg')}</div></div>
+                <div class="mx-type"><div class="mx-wat">of typ meteen</div><input class="invoer mx-cel mx-snel" data-k="${MX.k(0, 0)}" data-kind="mx" value="" aria-label="eerste getal van de matrix" autocomplete="off" spellcheck="false"><div class="mx-hulp"><kbd>spatie</kbd> volgend getal<br><kbd>Enter</kbd> volgende rij</div></div></div>${geen}`;
+        }
+        const [r, k] = m, M = Array.from({ length: r }, () => Array(k).fill(0)), stap = (wat, n, max) => `<span class="mx-stap">${wat} <button type="button" tabindex="-1" data-mx="${wat}" data-d="-1" ${n <= 1 ? 'disabled' : ''} aria-label="${wat} min 1">−</button><button type="button" tabindex="-1" data-mx="${wat}" data-d="1" ${n >= max ? 'disabled' : ''} aria-label="${wat} plus 1">+</button></span>`;
+        return `<div class="mx-bord">${lab}<div class="mx-schuif">${MX.bord(M, vak, c)}</div></div><input type="hidden" data-k="_g" value="${v('_g')}">${slot ? '' : c.vast ? `<input type="hidden" data-k="_n" value="${MX.toonMaat(r, k)}">` : `<div class="mx-maat">${nVak(MX.toonMaat(r, k))}${stap('rijen', r, 6)}${stap('kolommen', k, 6)}</div>`}${geen}
+            ${slot ? '' : `<div class="mx-toetsen" hidden>${[['7', '7'], ['8', '8'], ['9', '9'], ['⌫', 'wis', 'kl'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '-', 'kl'], ['1', '1'], ['2', '2'], ['3', '3'], [c.vars.length ? '+' : '/', c.vars.length ? '+' : '/', 'kl'], [',', ',', 'kl'], ['0', '0'], ['→', 'volgend', 'gr'], ['rij ↓', 'rij', 'gr'], ...(c.vars.length ? [...c.vars.map(x => [x, x, 'kl']), ['/', '/', 'kl'], ['(', '(', 'kl'], [')', ')', 'kl']] : [])].map(([t, a, kl]) => `<button type="button" tabindex="-1" class="${kl || ''}" data-mxt="${a}">${t}</button>`).join('')}</div>`}`;
+    },
+    html: (d, w, slot) => `<div class="mx" data-cfg="${esc(JSON.stringify(MX.cfg(d)))}">${MX.binnen(MX.cfg(d), d.vast && !MX.maat(w && w._n) ? { ...w, _n: MX.toonMaat(d.juist.length, d.juist[0].length) } : w, slot)}</div>`,
+    cfg: d => ({ label: d.label || '', vars: d.vars || [], geen: !!d.geen, vast: !!d.vast, streep: d.streep || 0, boven: d.boven, rechts: d.rechts, kopB: d.kopB, kopR: d.kopR, max: d.max || [4, 5] }),
+    plak(t) {   // {{1,2},{3,4}} of [1 2; 3 4] of een stuk uit een rekenblad
+        const a = /\{\s*\{/.test(t) ? [...t.matchAll(/\{([^{}]*)\}/g)].map(m => m[1].split(',')) : t.replace(/^\s*\[|\]\s*$/g, '').trim().split(/\r?\n|;|\\\\/).map(r => (/\t/.test(r) ? r.split('\t') : /&/.test(r) ? r.split('&') : r.trim().split(/\s+/)));
+        return a.map(r => r.map(x => x.trim().replace(/[−–]/g, '-'))).filter(r => r.some(Boolean));
+    },
+};
+const mxT = (M, o = {}) => { const k = M[0].length, r = M.map((rij, i) => rij.map((x, j) => ((o.rood || []).includes(MX.k(i, j)) ? roodTex(o.rood, MX.k(i, j), MX.cel(x, o.vars)) : MX.cel(x, o.vars))).join(' & ')).join(M.flat().some(x => (x instanceof Fr && x.d !== 1) || /\//.test(String(x))) ? ' \\\\[5pt] ' : ' \\\\ '); return o.streep ? `\\left[\\begin{array}{${'c'.repeat(o.streep)}|${'c'.repeat(k - o.streep)}} ${r} \\end{array}\\right]` : `\\begin{bmatrix} ${r} \\end{bmatrix}`; };
+TYPES.matrix = {
+    blok: true,
+    velden: d => [{ soort: 'keuze', key: '_n', html: (w, slot) => MX.html(d, w, slot), cellen: d.juist ? [...(d.vast ? [] : [{ k: '_n' }]), ...d.juist.flatMap((r, i) => r.map((_, j) => ({ k: MX.k(i, j), wat: `rij ${i + 1}, kolom ${j + 1}` })))] : [{ k: 'geen' }] }],
+    controleer(d, w) {
+        const J = d.juist, afm = d.soortMaat || 'afmeting';
+        if (w.geen) return J ? NOK(d.wel || 'Deze matrix bestaat wel. Kijk de afmetingen na.', { soort: afm, vak: ['_n'] }) : OK('Juist! ' + (d.reden || ''));
+        const { S, W } = MX.lees(d, w);
+        if (!J) return NOK(d.reden || 'Deze matrix bestaat niet.', { soort: afm, vak: ['geen'] });
+        const is = (M, tol) => M.length === W.length && M[0].length === W[0].length && M.every((r, i) => r.every((x, j) => MX.zelfde(W[i][j], MX.waarde(MX.txt(x), d.vars), tol)));
+        if (is(J, d.tol)) return OK();
+        const past = J.length === W.length && J[0].length === W[0].length, mis = past ? J.flatMap((r, i) => r.map((x, j) => (MX.zelfde(W[i][j], MX.waarde(MX.txt(x), d.vars), d.tol) ? null : [i, j])).filter(Boolean)) : [], vak = past ? mis.map(q => MX.k(...q)) : ['_n'], n = J.length * J[0].length;
+        const f = (d.fouten || []).find(q => is(q.w, d.tol)); if (f) return NOK(f.msg, { soort: f.soort || d.soort || 'onbekend', score: f.score || 0, vak });
+        if (!past) return NOK(d.maat || `Je matrix is ${MX.toonMaat(S.length, S[0].length)}. Die afmetingen kloppen niet.`, { soort: afm, vak });
+        const uit = d.cel && d.cel(...mis[0]);
+        return NOK(`${mis.length === 1 ? 'Eén vakje klopt niet.' : `${mis.length} vakjes kloppen niet.`}${uit ? ` ${mis.length === 1 ? '' : 'Begin met rij ' + (mis[0][0] + 1) + ', kolom ' + (mis[0][1] + 1) + '. '}${uit}` : d.tip ? ' ' + d.tip : ''}`, { soort: d.soort || 'onbekend', score: mis.length <= n / 2 ? d.punten / 2 : 0, vak });
+    },
+    toon(d, w, rood) { const l = d.label ? d.label + ' ' : ''; if (w.geen) return l + '\\text{bestaat niet}'; const S = MX.rooster(w); return S ? l + mxT(S.map(r => r.map(t => t || '?')), { streep: d.streep, rood, vars: d.vars }) : '\\text{geen matrix}'; },
+    invoer: d => (d.juist ? { _n: MX.toonMaat(d.juist.length, d.juist[0].length), ...Object.fromEntries(d.juist.flatMap((r, i) => r.map((x, j) => [MX.k(i, j), MX.txt(x)]))) } : { geen: '1' }),
+    varianten(d) {   // voor de zelftest
+        if (!d.juist) return { goed: [], fout: [{ _n: '2 × 2', c1_1: '1', c1_2: '0', c2_1: '0', c2_2: '1' }] };
+        const inv = M => TYPES.matrix.invoer({ juist: M }), J = d.juist, M = J.map(r => r.map(MX.txt)), g = inv(M.map(r => r.map(x => `1*(${x})`))), l = M.length - 1, een = M.map(r => [...r]); een[l][0] = `(${een[l][0]}) + 1`;
+        return { goed: [g, { ...inv(M), _g: '1', _n: MX.toonMaat(Math.min(6, M.length + 1), M[0].length) }], fout: [inv(een), ...(d.geen ? [{ geen: '1' }] : []), ...(d.vast ? [] : [inv([...M, M[0]].slice(0, 7))]), ...(d.fouten || []).map(f => ({ ...inv(f.w.map(r => r.map(MX.txt))), _s: f.soort || d.soort }))] };
+    },
+};
+D.matrix = (vraag, juist, opt = {}) => {
+    const d = { type: 'matrix', vraag, juist, punten: 1, ...opt }; if (!juist) d.geen = true;
+    const gelijk = (A, B) => A && B && A.length === B.length && A[0].length === B[0].length && A.every((r, i) => r.every((x, j) => MX.zelfde(MX.waarde(MX.txt(x), d.vars), MX.waarde(MX.txt(B[i][j]), d.vars), d.tol)));
+    d.fouten = (opt.fouten || []).filter((f, i, l) => f.w && !gelijk(f.w, juist) && l.findIndex(q => gelijk(q.w, f.w)) === i);
+    d.juistTex = opt.juistTex || (juist ? `${d.label ? d.label + ' ' : ''}${mxT(juist, { streep: d.streep, vars: d.vars })}` : `${d.label ? d.label + ' ' : ''}\\text{bestaat niet}`); return d;
+};
+// ---------- bediening ----------
+{
+    const cfg = mx => JSON.parse(mx.dataset.cfg), W = mx => ({ ...(mx._w || {}), ...Object.fromEntries([...mx.querySelectorAll('input[data-k]')].map(i => [i.dataset.k, i.value])) });
+    const breed = mx => { const n = {}; mx.querySelectorAll('.mx-cel').forEach(c => { const j = c.dataset.k.split('_')[1]; n[j] = Math.max(n[j] || 0, c.value.length); }); mx.querySelectorAll('.mx-cel').forEach(c => { const j = c.dataset.k.split('_')[1]; c.style.width = n[j] > 4 ? MX.breed(n[j]) : ''; }); };
+    const meld = mx => { const i = mx.querySelector('input[data-k="_n"]'); if (i) i.dispatchEvent(new Event('input', { bubbles: true })); };
+    const naar = (mx, i, j, eind) => { const c = mx.querySelector(`[data-k="${MX.k(i, j)}"]`); if (!c) return false; c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (eind) c.setSelectionRange(c.value.length, c.value.length); else c.select(); return true; };
+    const teken = (mx, w, f, eind) => { mx._w = w; mx.innerHTML = MX.binnen(cfg(mx), w); breed(mx); toetsen(mx); meld(mx); if (f) naar(mx, f[0], f[1], eind); };
+    const plek = c => c.dataset.k.slice(1).split('_').map(x => x - 1);
+    const toetsen = (mx, aan = true) => document.querySelectorAll('.mx-toetsen').forEach(t => { t.hidden = !(aan && MX.raak() && mx && mx.contains(t)); });
+    const maat = mx => MX.maat(W(mx)._n) || [1, 1];
+    // volgend vakje; groeit de matrix al typend, dan komt er een kolom (eerste rij) of een rij bij
+    const volgend = (mx, c) => {
+        const [i, j] = plek(c), [r, k] = maat(mx), w = W(mx); if (j < k - 1) return naar(mx, i, j + 1); if (i < r - 1) return naar(mx, i + 1, 0);
+        if (!w._g || !c.value.trim()) return false; if (r === 1 && k < 6) { teken(mx, { ...w, _n: MX.toonMaat(1, k + 1) }, [0, k]); return true; } if (r > 1 && r < 6) { teken(mx, { ...w, _n: MX.toonMaat(r + 1, k) }, [r, 0]); return true; } return false;
+    };
+    // volgende rij; 'klaar' = de leerling is op het einde (dan controleert Enter)
+    const rij = (mx, c) => {
+        const [i] = plek(c), [r, k] = maat(mx), w = W(mx); if (i < r - 1) { naar(mx, i + 1, 0); return ''; }
+        if (!w._g || r >= 6) return 'klaar';
+        if (Array.from({ length: k }, (_, j) => String(w[MX.k(i, j)] || '').trim()).every(t => !t)) { if (r > 1) { teken(mx, { ...w, _g: '', _n: MX.toonMaat(r - 1, k) }, [r - 2, k - 1], true); return 'klaar'; } return ''; }
+        const nw = { ...w, _n: MX.toonMaat(r + 1, k) }; for (let j = 0; j < 6; j++) delete nw[MX.k(r, j)]; teken(mx, nw, [r, 0]); return '';
+    };
+    const typ = (c, t) => {
+        const a = c.selectionStart, b = c.selectionEnd, s = c.value, alles = a === 0 && b === s.length;
+        if (t === 'wis') { if (a !== b) c.setRangeText('', a, b, 'end'); else if (a > 0) c.setRangeText('', a - 1, a, 'end'); }
+        else if (t === '-' && !alles && /^-?[\d,.]*(\/\d*)?$/.test(s)) { c.value = s[0] === '-' ? s.slice(1) : '-' + s; c.setSelectionRange(c.value.length, c.value.length); }
+        else c.setRangeText(t, a, b, 'end');
+        c.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    document.addEventListener('input', e => {
+        const c = e.target; if (!c.matches || !c.matches('.mx-cel')) return; const mx = c.closest('.mx');
+        // tekst die in één keer binnenkomt (schermtoetsenbord, dicteren): "1 2 3" over de vakjes verdelen
+        if (/[\s;]/.test(c.value)) {
+            const eind = /[\s;]$/.test(c.value), T = c.value.split(/[\s;]+/).filter(Boolean); let k = c; c.value = T[0] || '';
+            if (T.length) { c.dispatchEvent(new Event('input', { bubbles: true })); T.slice(1).forEach(t => { k = document.activeElement; if (volgend(mx, k)) { k = document.activeElement; k.value = t; k.setSelectionRange(t.length, t.length); k.dispatchEvent(new Event('input', { bubbles: true })); } }); if (eind) volgend(mx, document.activeElement); }
+            return;
+        }
+        if (/[−–]/.test(c.value)) { const p = c.selectionStart; c.value = c.value.replace(/[−–]/g, '-'); c.setSelectionRange(p, p); }
+        if (c.classList.contains('mx-snel')) { if (c.value.trim()) teken(mx, { ...W(mx), _n: MX.toonMaat(1, 1), _g: '1', c1_1: c.value.trim() }, [0, 0], true); else c.value = ''; return; }
+        breed(mx);
+    });
+    document.addEventListener('keydown', e => {
+        const c = e.target; if (!c.matches || !c.matches('.mx-cel') || c.disabled || e.ctrlKey || e.metaKey || e.altKey) return;
+        const mx = c.closest('.mx'), [i, j] = plek(c), snel = c.classList.contains('mx-snel'), a = c.selectionStart, b = c.selectionEnd, L = c.value.length, stop = () => { e.preventDefault(); e.stopPropagation(); };
+        if (e.key === ' ' || e.key === ';') { stop(); if (c.value.trim() && !snel) volgend(mx, c); return; }
+        if (snel) { if (e.key === 'Enter') stop(); return; }
+        if (e.key === 'Tab' && !e.shiftKey) { const [r, k] = maat(mx); if (i === r - 1 && j === k - 1 && W(mx)._g && c.value.trim() && r === 1) { stop(); volgend(mx, c); } return; }
+        if (e.key === 'Enter') { const u = rij(mx, c); if (u === 'klaar') { const n = document.activeElement; if (n !== c && n.matches('.mx-cel')) { stop(); n.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } } else stop(); return; }
+        if (e.key === 'ArrowDown') { stop(); naar(mx, i + 1, j); return; } if (e.key === 'ArrowUp') { stop(); naar(mx, i - 1, j); return; }
+        if (e.key === 'ArrowLeft' && !e.shiftKey && j > 0 && (a === 0 || (a === L && !cfg(mx).vars.length))) { stop(); naar(mx, i, j - 1); return; } if (e.key === 'ArrowRight' && b === L && !e.shiftKey && naar(mx, i, j + 1)) { stop(); return; }
+        if (e.key === 'Backspace' && !L) { stop(); if (j > 0) naar(mx, i, j - 1, true); else if (i > 0) naar(mx, i - 1, maat(mx)[1] - 1, true); }
+    }, true);
+    document.addEventListener('paste', e => {
+        const c = e.target; if (!c.matches || !c.matches('.mx-cel')) return; const P = MX.plak((e.clipboardData || window.clipboardData).getData('text')); if (!P.length || (P.length === 1 && P[0].length === 1)) return;
+        e.preventDefault(); const mx = c.closest('.mx'), w = W(mx), [i, j] = plek(c), nieuw = c.classList.contains('mx-snel') || (w._g && !i && !j), [r, k] = nieuw ? [Math.min(6, P.length), Math.min(6, Math.max(...P.map(x => x.length)))] : maat(mx);
+        P.forEach((x, p) => x.forEach((t, q) => { if (i + p < r && j + q < k) w[MX.k(i + p, j + q)] = t; })); teken(mx, { ...w, _n: MX.toonMaat(r, k), _g: '' }, [Math.min(r, i + P.length) - 1, Math.min(k, j + P[0].length) - 1], true);
+    }, true);
+    document.addEventListener('focusin', e => { const mx = e.target.closest && e.target.closest('.mx'); if (e.target.matches && e.target.matches('.mx-cel:not(.mx-snel)')) { toetsen(mx); if (e.target.value) setTimeout(() => { if (document.activeElement === e.target && e.target.selectionStart === e.target.selectionEnd && !e.target._klik) e.target.select(); }, 0); } else if (e.target.matches && e.target.matches('input')) toetsen(null, false); });
+    document.addEventListener('mouseover', e => { const b = e.target.closest && e.target.closest('[data-mx="kies"]'); const g = b && b.parentElement; if (!g) return; g.querySelectorAll('button').forEach(x => x.classList.toggle('aan', +x.dataset.r <= +b.dataset.r && +x.dataset.c <= +b.dataset.c)); g.parentElement.querySelector('.mx-n').value = MX.toonMaat(b.dataset.r, b.dataset.c); });
+    document.addEventListener('mouseout', e => { const g = e.target.closest && e.target.closest('.mx-rooster'); if (!g || g.contains(e.relatedTarget)) return; g.querySelectorAll('.aan').forEach(x => x.classList.remove('aan')); g.parentElement.querySelector('.mx-n').value = ''; });
+    ['mousedown', 'pointerdown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('[data-mxt]')) e.preventDefault(); }));   // de cursor blijft in het vakje
+    document.addEventListener('click', e => {
+        const t = e.target.closest && e.target.closest('[data-mxt]');
+        if (t) { const mx = t.closest('.mx'); let c = document.activeElement; if (!mx.contains(c) || !c.matches('.mx-cel')) { naar(mx, 0, 0); c = document.activeElement; } const a = t.dataset.mxt; if (a === 'volgend') volgend(mx, c); else if (a === 'rij') rij(mx, c); else typ(c, a); return; }
+        const b = e.target.closest && e.target.closest('[data-mx]'); if (!b || b.disabled) return; const mx = b.closest('.mx'), w = W(mx), a = b.dataset.mx;
+        if (a === 'kies') { teken(mx, { ...w, geen: '', _g: '', _n: MX.toonMaat(b.dataset.r, b.dataset.c) }, [0, 0]); return; }
+        if (a === 'geen') { const aan = !w.geen, m = MX.maat(w._n); mx._w = w; teken(mx, { ...w, geen: aan ? '1' : '', _n: aan ? '' : mx._n || '' }); mx._n = m ? w._n : ''; const h = mx.querySelector('input[data-k="geen"]'); h.dispatchEvent(new Event('input', { bubbles: true })); if (typeof ST !== 'undefined' && ST.scherm === 'toets') bewaarToetsWaarden(); return; }
+        const [r, k] = maat(mx), d = +b.dataset.d, n = a === 'rijen' ? [r + d, k] : [r, k + d]; teken(mx, { ...w, _g: '', _n: MX.toonMaat(...n) }, a === 'rijen' ? [Math.min(r, n[0] - 1), 0] : [0, Math.min(k, n[1] - 1)]);
+    });
 }
 
 // ########## aanpassingen.js ##########
@@ -5192,6 +5400,213 @@ LP.push(
     { id: 'gvgl', etappe: 'so5', titel: 'Goniometrische vergelijkingen', kort: 'twee reeksen, delen door b', ontdek: ONTDEK.gvgl, B: 'lp_gvgl_b', Z: ['lp_gvgl_z', 'gv_b', 'gv_c'], kern: KADER(L`$\sin x = \sin \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = \pi - \alpha + k \cdot 2\pi$`) + KADER(L`$\cos x = \cos \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = -\alpha + k \cdot 2\pi$`) + L`<p>Afzonderen, cirkel, twee reeksen, delen door $b$ (ook de periode), $c$ naar rechts.</p>` },
 );
 
+// ########## hulp_mat.js ##########
+// ===================== HULP VOOR MATRICES (SO 6 tot 8, 23/12/2026) =====================
+const mTr = A => A[0].map((_, j) => A.map(r => r[j]));                                                  // transponeren
+const mKeer = (k, A) => A.map(r => r.map(x => +(k * x).toFixed(9)));
+const mSom = (A, B, k = 1) => A.map((r, i) => r.map((x, j) => +(x + k * B[i][j]).toFixed(9)));          // A + k·B
+const mMaal = (A, B) => (A[0].length !== B.length ? null : A.map(r => B[0].map((_, j) => +r.reduce((s, x, k) => s + x * B[k][j], 0).toFixed(9))));
+const mMacht = (A, n) => { let P = A.map((r, i) => r.map((_, j) => (i === j ? 1 : 0))); for (let k = 0; k < n; k++) P = mMaal(P, A); return P; };
+const mIs = (A, B) => !!A && !!B && A.length === B.length && A[0].length === B[0].length && A.every((r, i) => r.every((x, j) => Math.abs(x - B[i][j]) < 1e-9));
+const mNul = (r, k) => Array.from({ length: r }, () => Array(k).fill(0));
+const mDim = A => L`${A.length} \times ${A[0].length}`;
+const mOnder = (T, A) => L`\underset{${mDim(A)}}{${T}}`;                                                // afmetingen onder de letter
+// matrix met kleine gehele getallen: hoogstens één nul per drie vakjes, geen rij of kolom met enkel nullen
+const mRnd = (r, m, n, lo = -4, hi = 5) => {
+    for (;;) {
+        const A = Array.from({ length: m }, () => Array.from({ length: n }, () => r.int(lo, hi))), p = A.flat();
+        if (p.filter(x => !x).length > p.length / 3 || !p.some(x => x < 0) || new Set(p).size < Math.min(4, p.length)) continue;
+        if ([...A, ...mTr(A)].some(q => q.filter(x => !x).length > (q.length > 1 ? 1 : 0) || (q.length === 2 && !q[0] && !q[1]))) continue; return A;
+    }
+};
+const mKort = (A, B, i, j) => A[i].map((x, k) => L`${hv(x)} \cdot ${hv(B[k][j])}`).join(' + ').replace(/^\((-\d+)\)/, '$1');   // rij i maal kolom j
+const mCel = (A, B, a, b) => (i, j) => `Rij ${i + 1} van $${a}$ maal kolom ${j + 1} van $${b}$: $${mKort(A, B, i, j)}$.`;
+// uitwerking van een product: afmetingen, invullen, één element voorgerekend
+const mProdStap = (A, B, a, b, uit = '!') => { const C = mMaal(A, B); return [L`$${mOnder(a, A)} \cdot ${mOnder(b, B)}$ geeft een $${mDim(C)}$-matrix`, L`${uit}$${a} \cdot ${b} = ${mxT(A)} \cdot ${mxT(B)} = ${mxT(C)}$`, `Bijvoorbeeld rij 1 maal kolom 1: $${mKort(A, B, 0, 0)} = ${C[0][0]}$`]; };
+const vMatK = (...M) => M.map(m => ({ soort: 'mat', m })), vMat = (...M) => vMatK(...M.filter(m => m.flat().length > 4));   // kleine matrices enkel vergelijken als ze alleen staan
+const ROOSTER = L`$\text{rij} \times \text{kolom}$`;
+// matrix met gekleurde rij, kolom of vakje (leerpad)
+const mKleur = (M, { rij = -1, kol = -1, el = null, leeg = false, label = '', boven, rechts, kopB, kopR } = {}) => `<div class="mx-bord" style="display:inline-flex">${label ? `<span class="lbl">${kt(label)}</span>` : ''}<div class="mx-schuif">${MX.bord(M, (i, j) => { const aan = el ? el[0] === i && el[1] === j : false, k = aan ? '#fde68a' : i === rij ? '#bfdbfe' : j === kol ? '#fed7aa' : 'transparent'; return `<span style="display:inline-block;min-width:32px;padding:5px 4px;border-radius:6px;background:${k}">${leeg && !aan ? '<span style="color:#94a3b8">…</span>' : kt(MX.cel(M[i][j]))}</span>`; }, { boven, rechts, kopB, kopR })}</div></div>`;
+const NAAST = (...s) => `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px">${s.join('')}</div>`;
+
+// ########## inhoud_mat.js ##########
+// ===================== BEWERKINGEN MET MATRICES (SO 6, stappenplannen M1 en M2) =====================
+const GEG = (...l) => 'Gegeven: ' + l.map(([n, M], i) => `<span style="display:inline-block;white-space:nowrap;margin:4px 0">$${n} = ${typeof M === 'string' ? M : mxT(M)}$${i === l.length - 1 ? '.' : i === l.length - 2 ? ' en' : ','}</span>`).join(' ');   // naam en matrix blijven samen op een gsm
+const kT = (k, X) => (k === 1 ? X : k === -1 ? '-' + X : `${k}${X}`);
+regGen({ id: 'ma_lin', cat: 'mat', niveau: 1, titel: 'Som, verschil en veelvoud', maak(r) {
+    const T = r.bool(.65), [m, n] = r.pick([[2, 3], [3, 2], [2, 2], [2, 3], [3, 2]]), A = mRnd(r, m, n), B0 = T ? mRnd(r, n, m) : mRnd(r, m, n), B = T ? mTr(B0) : B0;
+    const k = r.pick([1, 2, 3]), l = r.pick(k === 1 ? [-2, -3, 2, 4] : [-1, 1, -2, -3]), bT = T ? 'B^T' : 'B', u = `${kT(k, 'A')} ${l < 0 ? '-' : '+'} ${kT(Math.abs(l), bT)}`, W = mSom(mKeer(k, A), B, l);
+    return { opgave: GEG(['A', A], ['B', B0]), verb: m * n > 4 ? vMat(A, B0) : [], delen: [D.matrix(`Bereken $${u}$.`, W, { label: u + ' =', punten: 2, soort: 'matsom', maat: T ? '$B^T$ heeft dezelfde afmetingen als $A$. Dat zijn ook de afmetingen van het resultaat.' : 'Bij een som of verschil blijven de afmetingen dezelfde.',
+        cel: (i, j) => `Rij ${i + 1}, kolom ${j + 1}: $${kT(k, '') ? `${k} \\cdot ${hv(A[i][j])}` : A[i][j]} ${l < 0 ? '-' : '+'} ${Math.abs(l) === 1 ? '' : Math.abs(l) + ' \\cdot '}${hv(B[i][j])}$.`,
+        fouten: [{ w: mSom(mKeer(k, A), B, -l), msg: 'Kijk na of je moet optellen of aftrekken. Let op bij min een negatief getal.', soort: 'teken' }, ...(Math.abs(l) > 1 ? [{ w: mSom(mKeer(k, A), B, Math.sign(l)), msg: `Vermenigvuldig ook elk element van $${bT}$ met ${Math.abs(l)}.`, soort: 'matsom' }] : []), ...(k > 1 ? [{ w: mSom(A, B, l), msg: `Vermenigvuldig ook elk element van $A$ met ${k}.`, soort: 'matsom' }] : []), ...(T && m === n ? [{ w: mSom(mKeer(k, A), B0, l), msg: 'Je gebruikte $B$ in plaats van $B^T$.', soort: 'transponeer' }] : [])] })],
+        hints: [T ? 'Schrijf eerst $B^T$: de rijen van $B$ worden kolommen.' : 'Vermenigvuldig eerst elk element met het getal voor de matrix.', 'Tel daarna de elementen op dezelfde plaats op, of trek ze af.', 'Trek je een negatief getal af, zet het dan eerst tussen haakjes.'],
+        stappen: [...(T ? [`$B^T = ${mxT(B)}$`] : []), ...(k > 1 || Math.abs(l) > 1 ? [`$${u} = ${mxT(mKeer(k, A))} ${l < 0 ? '-' : '+'} ${mxT(mKeer(Math.abs(l), B))}$`] : [`$${u} = ${mxT(A)} ${l < 0 ? '-' : '+'} ${mxT(B)}$`]), `!$\\phantom{${u}} = ${mxT(W)}$`] };
+} });
+const AFMN = [[2, 3], [3, 2], [2, 4], [4, 2], [3, 4], [4, 3], [1, 3], [3, 1], [1, 4], [2, 1]];
+regGen({ id: 'ma_afm', cat: 'mat', niveau: 1, titel: 'Bestaat het product?', maak(r) {
+    const [m, n] = r.pick(AFMN), D_ = { A: [m, n], B: [n, m], C: [m, m] }, d = X => (X.endsWith('^T') ? [...D_[X[0]]].reverse() : D_[X]);
+    const prod = [['A', 'B'], ['B', 'A'], ['C', 'A'], ['B', 'C'], ['A', 'A^T'], ['A', 'C'], ['C', 'B'], ['A', 'A'], ['B', 'A^T'], ['A^T', 'C']].map(([x, y]) => ({ x, y, p: d(x), q: d(y) })), ok = prod.filter(z => z.p[1] === z.q[0]), nee = prod.filter(z => z.p[1] !== z.q[0]);
+    const kies = r.shuffle([...r.kies(ok, 2), r.pick(nee)]), dT = q => `$${q[0]} \\times ${q[1]}$`, nm = z => (z.x === z.y ? `${z.x}^2` : `${z.x} \\cdot ${z.y}`);
+    return { opgave: `Gegeven: $A$ is een $${m} \\times ${n}$-matrix, $B$ een $${n} \\times ${m}$-matrix en $C$ een $${m} \\times ${m}$-matrix.`, verb: [], delen: kies.map(z => {
+        const goed = z.p[1] === z.q[0], uit = [z.p[0], z.q[1]], waarom = `$${z.p[0]} \\times ${z.p[1]}$ en $${z.q[0]} \\times ${z.q[1]}$: vergelijk de binnenste getallen.`, and = [...new Set([[...uit].reverse(), [z.p[1], z.q[0]], [z.p[0], z.p[0]], [z.q[1], z.q[1]], uit].map(String))].map(s => s.split(',')).filter(q => !goed || String(q) !== String(uit)).slice(0, 2);
+        return D.keuzeR(r, `Welke afmetingen heeft $${nm(z)}$?`, { t: goed ? dT(uit) : 'Dit product bestaat niet.' }, [...and.map(q => ({ t: dT(q), uitleg: waarom + (goed ? ' De buitenste blijven over, in deze volgorde.' : ''), soort: 'afmeting' })), ...(goed ? [{ t: 'Dit product bestaat niet.', uitleg: waarom, soort: 'afmeting' }] : [])]); }),
+        hints: ['Schrijf de afmetingen onder elke matrix.', 'De binnenste twee getallen moeten gelijk zijn. De buitenste twee zijn de afmetingen van het product.', 'Bij $A^T$ wissel je het aantal rijen en kolommen.'],
+        stappen: kies.map(z => (z.p[1] === z.q[0] ? `!$${nm(z)}$: $${z.p[0]} \\times \\underline{${z.p[1]}}$ en $\\underline{${z.q[0]}} \\times ${z.q[1]}$, dus $${z.p[0]} \\times ${z.q[1]}$` : `!$${nm(z)}$: $${z.p[0]} \\times \\underline{${z.p[1]}}$ en $\\underline{${z.q[0]}} \\times ${z.q[1]}$, dus dit product bestaat niet`)) };
+} });
+const PRDIM = [[2, 3, 2], [3, 2, 2], [2, 2, 3], [3, 3, 2], [2, 3, 3], [1, 3, 2], [3, 3, 1], [2, 2, 2], [3, 2, 3]];
+regGen({ id: 'ma_prod', cat: 'mat', niveau: 1, titel: 'Product van twee matrices', maak(r) {
+    const nee = r.bool(.22), [m, n, p] = r.pick(nee ? PRDIM.filter(q => q[2] !== q[0]) : PRDIM), A = mRnd(r, m, n, -3, 4), B = mRnd(r, n, p, -3, 4), X = nee ? B : A, Y = nee ? A : B, C = mMaal(X, Y), om = mMaal(Y, X);
+    return { opgave: GEG(['A', X], ['B', Y]), verb: vMat(...[X, Y].filter(M => M.flat().length > 4)), delen: [D.matrix('Bereken $A \\cdot B$.', C, { label: 'A \\cdot B =', geen: true, punten: 2, soort: 'matproduct', reden: `$A$ telt ${X[0].length} kolom${X[0].length > 1 ? 'men' : ''} en $B$ telt ${Y.length} rij${Y.length > 1 ? 'en' : ''}. Die aantallen zijn niet gelijk.`, maat: 'Het product telt evenveel rijen als $A$ en evenveel kolommen als $B$.', cel: C ? mCel(X, Y, 'A', 'B') : null,
+        fouten: C ? [{ w: om, msg: 'Je berekende $B \\cdot A$. De volgorde is belangrijk.', soort: 'matvolgorde' }, ...(mIs(mNul(m, n), mNul(n, p)) ? [{ w: X.map((q, i) => q.map((x, j) => x * Y[i][j])), msg: `Vermenigvuldig niet plaats per plaats, maar ${ROOSTER}.`, soort: 'matproduct' }] : [])] : [] })],
+        hints: ['Schrijf de afmetingen onder elke matrix. Zijn de binnenste getallen gelijk?', `Elk element is ${ROOSTER}: vermenigvuldig de getallen twee aan twee en tel op.`, ...(C ? [`Rij 1 maal kolom 1: $${mKort(X, Y, 0, 0)}$`] : [])],
+        stappen: C ? mProdStap(X, Y, 'A', 'B') : [`$${mOnder('A', X)} \\cdot ${mOnder('B', Y)}$`, `!Dit product bestaat niet, want ${X[0].length} is niet gelijk aan ${Y.length}`] };
+} });
+regGen({ id: 'ma_elem', cat: 'mat', niveau: 1, titel: 'Eén element van een product', maak(r) {
+    const [m, n, p] = r.pick([[3, 3, 3], [3, 4, 2], [2, 4, 3], [3, 3, 2], [3, 2, 3]]), A = mRnd(r, m, n), B = mRnd(r, n, p), C = mMaal(A, B), K = []; C.forEach((q, i) => q.forEach((_, j) => { if (i !== j) K.push([i, j]); })); const [i, j] = r.pick(K), nm = `c_{${i + 1}${j + 1}}`;
+    return { opgave: GEG(['A', A], ['B', B]) + ' Noem $C = A \\cdot B$.', verb: vMat(A, B), delen: [zeef(D.getal(`Bepaal enkel het element $${nm}$ van $C$.`, String(C[i][j]), { label: nm + ' =', gewoon: true, soort: 'matproduct', tip: `$${nm}$ staat in rij ${i + 1} en kolom ${j + 1} van $C$.`,
+        fouten: [...(C[j] && C[j][i] !== undefined ? [{ w: String(C[j][i]), msg: `Dat is $c_{${j + 1}${i + 1}}$. De eerste index is de rij, de tweede de kolom.`, soort: 'index' }] : []), { w: String(A[i][Math.min(j, n - 1)] * B[Math.min(i, n - 1)][j]), msg: `Neem de volledige rij en de volledige kolom, en tel de producten op.`, soort: 'matproduct' }] }))],
+        hints: [`De eerste index is het nummer van de rij, de tweede het nummer van de kolom.`, `Neem rij ${i + 1} van $A$ en kolom ${j + 1} van $B$.`, 'Vermenigvuldig twee aan twee en tel op.'], stappen: [`Rij ${i + 1} van $A$ maal kolom ${j + 1} van $B$`, `!$${nm} = ${mKort(A, B, i, j)} = ${C[i][j]}$`] };
+} });
+regGen({ id: 'ma_min', cat: 'mat', niveau: 2, titel: 'Product en verschil', maak(r) {
+    const [m, n, p] = r.pick([[3, 4, 2], [2, 4, 3], [3, 3, 2], [2, 3, 3], [2, 3, 2]]), C = mRnd(r, m, n, -2, 3), E = mRnd(r, n, p, -2, 3), A = mRnd(r, m, p, -4, 5), k = r.pick([1, 1, 2]), P = mMaal(C, E), W = mSom(P, A, -k), u = `(C \\cdot E) - ${kT(k, 'A')}`;
+    return { opgave: GEG(['A', A], ['C', C], ['E', E]), verb: vMat(...[A, C, E].filter(M => M.flat().length > 4)), delen: [D.matrix('Bereken eerst $C \\cdot E$.', P, { label: 'C \\cdot E =', soort: 'matproduct', punten: 2, maat: 'Het product telt evenveel rijen als $C$ en evenveel kolommen als $E$.', cel: mCel(C, E, 'C', 'E') }),
+        D.matrix(`Bereken nu $${u}$.`, W, { label: u + ' =', punten: 1, toetsVraag: `Bereken $${u}$.`, soort: 'matsom', maat: 'Het verschil heeft dezelfde afmetingen als $A$.', cel: (i, j) => `Rij ${i + 1}, kolom ${j + 1}: $${P[i][j]} - ${k > 1 ? k + ' \\cdot ' : ''}${hv(A[i][j])}$.`, fouten: [{ w: mSom(P, A, k), msg: 'Je telde op in plaats van af te trekken.', soort: 'teken' }, ...(k > 1 ? [{ w: mSom(P, A, -1), msg: 'Vermenigvuldig $A$ eerst met 2.', soort: 'matsom' }] : [])] })],
+        hints: ['Het product gaat voor. Schrijf het op een aparte regel.', `Elk element van het product is ${ROOSTER}.`, 'Let op bij min een negatief getal.'], stappen: [...mProdStap(C, E, 'C', 'E', ''), `$${u} = ${mxT(P)} - ${mxT(mKeer(k, A))}$`, `!$\\phantom{${u}} = ${mxT(W)}$`] };
+} });
+regGen({ id: 'ma_eig', cat: 'mat', niveau: 2, titel: 'Een eigenschap gebruiken', maak(r) {
+    const [m, n, p] = r.pick([[2, 3, 2], [2, 3, 3], [3, 3, 2], [3, 2, 3], [2, 4, 3]]), A = mRnd(r, m, n, -3, 4), B = mRnd(r, n, p, -3, 4), P = mMaal(A, B), W = mTr(P);
+    return { opgave: GEG(['A', A], ['B', B]), verb: vMat(...[A, B].filter(M => M.flat().length > 4)), delen: [D.matrix('Bereken $A \\cdot B$.', P, { label: 'A \\cdot B =', punten: 1.5, soort: 'matproduct', maat: 'Het product telt evenveel rijen als $A$ en evenveel kolommen als $B$.', cel: mCel(A, B, 'A', 'B') }),
+        D.keuzeR(r, 'Aan welke matrix is $B^T \\cdot A^T$ gelijk?', { t: '$(A \\cdot B)^T$' }, [{ t: '$(B \\cdot A)^T$', uitleg: 'Bij het transponeren van een product draait de volgorde om.', soort: 'transponeer' }, { t: '$A \\cdot B$', uitleg: 'Er is wel degelijk getransponeerd: kijk naar de afmetingen.', soort: 'transponeer' }], { punten: .5 }),
+        D.matrix('Geef $B^T \\cdot A^T$ zonder een nieuw product uit te rekenen.', W, { label: 'B^T \\cdot A^T =', punten: 1, toetsVraag: 'Bepaal $B^T \\cdot A^T$. Gebruik een eigenschap.', soort: 'transponeer', maat: 'De rijen van $A \\cdot B$ worden de kolommen van het resultaat.', cel: (i, j) => `Dit element staat in $A \\cdot B$ in rij ${j + 1}, kolom ${i + 1}.`, fouten: [{ w: P, msg: 'Dat is $A \\cdot B$. Je moet nog transponeren.', soort: 'transponeer' }] })],
+        hints: [L`$(A \cdot B)^T = B^T \cdot A^T$`, 'Transponeren: de rijen worden kolommen.'], stappen: [...mProdStap(A, B, 'A', 'B'), `!$B^T \\cdot A^T = (A \\cdot B)^T = ${mxT(W)}$`] };
+} });
+// machten: [soort, matrix]. stil: A² = A³ = …; nul: A³ = O; wissel: A² = I; zelf: A² = A; groei: A^n volgt een patroon
+const machtM = r => {
+    const s = r.pick(['stil', 'stil', 'nul', 'wissel', 'zelf', 'groei']), v = () => r.pick([-3, -2, -1, 1, 2, 3, 4]);
+    if (s === 'stil') return [s, r.bool() ? [[0, v(), v()], [0, 0, v()], [0, 0, 1]] : [[1, v(), v()], [0, 0, v()], [0, 0, 0]]];
+    if (s === 'nul') return [s, r.bool() ? [[0, v(), v()], [0, 0, v()], [0, 0, 0]] : [[0, 0, 0], [v(), 0, 0], [v(), v(), 0]]];
+    if (s === 'groei') { const k = v(); return [s, r.bool() ? [[1, k], [0, 1]] : [[1, 0], [k, 1]]]; }
+    for (;;) { const a = r.pick([-3, -2, -1, 2, 3, 4]), t = s === 'wissel' ? 1 - a * a : a - a * a, b = r.pick([-6, -4, -3, -2, 2, 3, 4, 6]); if (t && t % b === 0) return [s, [[a, b], [t / b, s === 'wissel' ? -a : 1 - a]]]; }
+};
+const machtZin = (s, n, k) => ({ stil: '$A^3 = A^2$: verder vermenigvuldigen met $A$ verandert niets meer', nul: `$A^{${n}} = A^3 \\cdot A^{${n - 3}} = O \\cdot A^{${n - 3}} = O$`, wissel: `$A^2 = I$, dus de even machten zijn $I$ en de oneven machten zijn $A$. ${n} is ${n % 2 ? 'oneven' : 'even'}`, zelf: '$A^2 = A$, dus elke macht is gelijk aan $A$', groei: `Eén element groeit telkens met $${k}$: bij $A^n$ staat er $${k} \\cdot n$` }[s]);
+regGen({ id: 'ma_macht', cat: 'mat', niveau: 2, titel: 'Machten van een matrix', maak(r) {
+    const [s, A] = machtM(r), n = r.int(10, 25), A2 = mMaal(A, A), A3 = mMaal(A2, A), W = mMacht(A, n), k = s === 'groei' ? A[0][1] || A[1][0] : 0, z = machtZin(s, n, k);
+    return { opgave: GEG(['A', A]), verb: vMatK(A), delen: [D.matrix('Bereken $A^2$.', A2, { label: 'A^2 =', soort: 'matproduct', cel: mCel(A, A, 'A', 'A'), fouten: [{ w: A.map(q => q.map(x => x * x)), msg: `$A^2 = A \\cdot A$: reken ${ROOSTER}, kwadrateer niet elk element.`, soort: 'matmacht' }, { w: mKeer(2, A), msg: '$A^2 = A \\cdot A$, niet $2A$.', soort: 'matmacht' }] }),
+        D.matrix('Bereken $A^3$.', A3, { label: 'A^3 =', soort: 'matmacht', punten: 1, tip: '$A^3 = A^2 \\cdot A$', cel: mCel(A2, A, 'A^2', 'A'), fouten: [{ w: A2, msg: 'Dat is $A^2$. Vermenigvuldig nog eens met $A$.', soort: 'matmacht' }, { w: A.map(q => q.map(x => x ** 3)), msg: `Een macht van een matrix is een product: reken ${ROOSTER}.`, soort: 'matmacht' }] }),
+        D.matrix(`Geef $A^{${n}}$ zonder alles uit te rekenen.`, W, { label: `A^{${n}} =`, soort: 'matmacht', punten: 1, tip: 'Vergelijk $A$, $A^2$ en $A^3$. Zie je een patroon?', fouten: [{ w: A3, msg: 'Vergelijk $A$, $A^2$ en $A^3$ nog eens: hoe gaat het verder?', soort: 'matmacht' }, { w: A, msg: 'Vergelijk $A$, $A^2$ en $A^3$ nog eens: hoe gaat het verder?', soort: 'matmacht' }, { w: mKeer(n, A), msg: 'Een macht is herhaald vermenigvuldigen, niet herhaald optellen.', soort: 'matmacht' }] })],
+        hints: ['$A^2 = A \\cdot A$ en $A^3 = A^2 \\cdot A$. Doe het in twee stappen.', 'Vergelijk de machten. Wat blijft gelijk, wat verandert?'], stappen: [`$A^2 = ${mxT(A)} \\cdot ${mxT(A)} = ${mxT(A2)}$`, `!$A^3 = A^2 \\cdot A = ${mxT(A2)} \\cdot ${mxT(A)} = ${mxT(A3)}$`, z, `!$A^{${n}} = ${mxT(W)}$`] };
+} });
+regGen({ id: 'ma_param', cat: 'mat', niveau: 3, titel: 'Parameters uit een matrixgelijkheid', maak(r) {
+    const a = r.nz(-5, 6), b = r.nz(-5, 6), p = r.nz(-4, 5), q = r.nz(-4, 5), u = r.pick([-3, -2, 2, 3, 4]), v = r.pick([-3, -2, 2, 3, 4]), M = [[a, p], [q, b]], X = [[u], [v]], P = mMaal(M, X), S_ = r.bool() ? [[r.nz(-5, 5)], [r.nz(-5, 5)]] : null, R_ = S_ ? mSom(P, S_) : P;
+    const MT = L`\begin{bmatrix} a & ${p} \\ ${q} & b \end{bmatrix}`, rl = S_ ? `${mxT(R_)} - ${mxT(S_)}` : mxT(P), E = [[u, 'a', p * v], [v, 'b', q * u]], eT = e => somT([[e[0], e[1]], [e[2], '']]), eI = e => somI([[e[0], e[1]], [e[2], '']]), los = (e, w, uit) => `!$${eT(e)} = ${w} \\Leftrightarrow ${kT(e[0], e[1])} = ${w - e[2]} \\Leftrightarrow ${e[1]} = ${uit}$`;
+    return { opgave: `Bepaal $a$ en $b$ zodat $${MT} \\cdot ${mxT(X)} = ${rl}$.`, verb: vMatK(M), delen: [D.matrix('Werk het linkerlid uit tot één matrix.', [[eI(E[0])], [`${q * u} + ${eI([E[1][0], 'b', 0])}`.replace('+ -', '- ')]], { vars: ['a', 'b'], punten: 1, soort: 'matproduct', juistTex: L`\begin{bmatrix} ${eT(E[0])} \\ ${eT(E[1])} \end{bmatrix}`, maat: 'Een $2 \\times 2$-matrix maal een $2 \\times 1$-matrix geeft een $2 \\times 1$-matrix.', cel: i => `Rij ${i + 1} maal de kolom: $${i ? `${hv(q)} \\cdot ${hv(u)} + b \\cdot ${hv(v)}` : `a \\cdot ${hv(u)} + ${hv(p)} \\cdot ${hv(v)}`}$.` }),
+        ...[['a', a, 0], ['b', b, 1]].map(([n, w, i]) => zeef(D.getal(`Bepaal $${n}$.`, String(w), { label: n + ' =', gewoon: true, ph: 'geheel getal of breuk', soort: 'matgelijk', tip: 'Gelijke matrices: de elementen op dezelfde plaats zijn gelijk. Zo krijg je per rij één vergelijking.', fouten: [{ w: F(P[i][0] + E[i][2], E[i][0]).txt(), msg: 'Let op het teken als je het getal naar het andere lid brengt.', soort: 'teken' }, ...(S_ ? [{ w: F(R_[i][0] - E[i][2], E[i][0]).txt(), msg: 'Werk eerst het rechterlid uit tot één matrix.', soort: 'matsom' }] : []), { w: String(P[i][0] - E[i][2]), msg: `Deel nog door $${E[i][0]}$.`, soort: 'matgelijk' }] })))],
+        hints: ['Werk het product in het linkerlid uit. Behandel de letters als getallen.', ...(S_ ? ['Werk ook het rechterlid uit tot één matrix.'] : []), 'Twee matrices zijn gelijk als alle elementen op dezelfde plaats gelijk zijn. Schrijf het stelsel.'],
+        stappen: [`$${L`\begin{bmatrix} ${eT(E[0])} \\ ${eT(E[1])} \end{bmatrix}`} = ${mxT(P)}$`, L`$\Leftrightarrow \begin{cases} ${eT(E[0])} = ${P[0][0]} \\ ${eT(E[1])} = ${P[1][0]} \end{cases}$`, los(E[0], P[0][0], a), los(E[1], P[1][0], b)] };
+} });
+regGen({ id: 'ma_sym', cat: 'mat', niveau: 2, titel: 'Symmetrische matrix', maak(r) {
+    const a = r.nz(-4, 5), b = r.nz(-4, 5), k = r.pick([2, 3, -2]), c = r.nz(-5, 5), d = r.nz(-5, 5), e = r.nz(-6, 6), g = [r.nz(-5, 6), r.int(-5, 6), r.nz(-5, 6)], pa = somT([[k, 'a'], [c, '']]), pb = somT([[1, 'b'], [d, '']]), va = k * a + c, vb = b + d, w = r.bool(), z = w ? [[g[0], pa, e], [va, g[1], vb], [e, pb, g[2]]] : [[g[0], va, pb], [pa, g[1], e], [vb, e, g[2]]];
+    return { opgave: `Voor welke waarden van $a$ en $b$ is $A = \\begin{bmatrix} ${z.map(q => q.join(' & ')).join(' \\\\ ')} \\end{bmatrix}$ een symmetrische matrix?`, verb: [], delen: [['a', a, k, va, c], ['b', b, 1, vb, d]].map(([n, x, m, v, s]) => zeef(D.getal(`Bepaal $${n}$.`, String(x), { label: n + ' =', gewoon: true, soort: 'symmetrisch', tip: 'Symmetrisch betekent $A^T = A$: elementen die elkaars spiegelbeeld zijn om de hoofddiagonaal, zijn gelijk.', fouten: [{ w: F(v + s, m).txt(), msg: 'Let op het teken als je het getal naar het andere lid brengt.', soort: 'teken' }, { w: F(-v - s, m).txt(), msg: 'De elementen moeten gelijk zijn, niet elkaars tegengestelde.', soort: 'symmetrisch' }] }))),
+        hints: ['Een matrix is symmetrisch als $A^T = A$.', 'Spiegel om de hoofddiagonaal: welke elementen moeten gelijk zijn?'], stappen: ['$A^T = A$', `!$${pa} = ${va} \\Leftrightarrow a = ${a}$`, `!$${pb} = ${vb} \\Leftrightarrow b = ${b}$`] };
+} });
+const WAAR = [[L`$(A \cdot B)^T = B^T \cdot A^T$`, 'De volgorde draait om bij het transponeren.'], [L`$(A^T)^T = A$`, 'Twee keer transponeren brengt alles terug op zijn plaats.'], [L`$A \cdot I = A$`, '$I$ is het neutraal element voor het product.'], [L`$A \cdot (B + C) = A \cdot B + A \cdot C$`, 'Het product is distributief ten opzichte van de som.'], [L`$A + B = B + A$`, 'De som van matrices is wel commutatief.'], [L`$(A \cdot B) \cdot C = A \cdot (B \cdot C)$`, 'Het product is associatief: haakjes mag je verplaatsen, de volgorde niet.']];
+const VALS = [[L`$A \cdot B = B \cdot A$`, 'Reken maar na met twee matrices naar keuze: de volgorde maakt meestal een verschil.'], [L`$(A \cdot B)^T = A^T \cdot B^T$`, 'Bij het transponeren van een product draait de volgorde om.'], [L`Als $A \cdot B = O$, dan is $A = O$ of $B = O$`, L`Tegenvoorbeeld: $\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} \cdot \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix} = O$.`], [L`$(A + B)^2 = A^2 + 2 \cdot A \cdot B + B^2$`, L`Dat zou enkel kloppen als $A \cdot B = B \cdot A$.`], [L`$A^2 = B^2$ enkel als $A = B$ of $A = -B$`, L`Tegenvoorbeeld: neem $A = I$ en $B = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$. Dan is $A^2 = B^2 = I$.`]];
+regGen({ id: 'ma_waar', cat: 'mat', niveau: 2, titel: 'Welke eigenschap klopt?', maak(r) {
+    const g = r.pick(WAAR), f = r.kies(VALS, 2), n = r.pick([2, 3]);
+    return { opgave: '$A$, $B$ en $C$ zijn $' + n + ' \\times ' + n + '$-matrices.', verb: [], delen: [D.keuzeR(r, 'Welke uitspraak is altijd waar?', { t: g[0] }, f.map(q => ({ t: q[0], uitleg: q[1], soort: 'mateig' })))], hints: ['Probeer elke uitspraak uit met twee eenvoudige $2 \\times 2$-matrices.', 'Eén tegenvoorbeeld volstaat om een uitspraak te weerleggen.'], stappen: [`!${g[0]}`, g[1].replace(/\.$/, ''), ...f.map(q => `Niet altijd waar: ${q[0]}`)] };
+} });
+regGen({ id: 'ma_comm', cat: 'mat', niveau: 3, titel: 'Wanneer mag je de volgorde wisselen?', maak(r) {
+    let A, x, y; do { A = [[r.int(-3, 4), r.nz(-3, 4)], [r.nz(-3, 4), r.int(-3, 4)]]; x = r.pick([-2, -1, 2, 3]); y = r.nz(-4, 4); } while (A[0][0] === A[1][1] || !A[0][0] || !A[1][1]);
+    const [[p, q], [s, t]] = A, b11 = x * p + y, b21 = x * s, a = x * q, b = x * t + y, BT = L`\begin{bmatrix} ${b11} & a \\ ${b21} & b \end{bmatrix}`, l1 = p * b11 + q * b21, r1 = b11 * p, l2 = [[p, 'a'], [q, 'b']], r2 = [[b11 * q, ''], [t, 'a']];
+    return { opgave: `Bepaal $a$ en $b$ zodat $A \\cdot B = B \\cdot A$, met $A = ${mxT(A)}$ en $B = ${BT}$.`, verb: [], delen: [zeef(D.getal('Bepaal $a$.', String(a), { label: 'a =', gewoon: true, punten: 1, soort: 'matgelijk', tip: 'Vergelijk het element in rij 1, kolom 1 van beide producten.' })), zeef(D.getal('Bepaal $b$.', String(b), { label: 'b =', gewoon: true, punten: 1, soort: 'matgelijk', tip: 'Vergelijk het element in rij 1, kolom 2 van beide producten.' }))],
+        hints: ['Bereken $A \\cdot B$ en $B \\cdot A$ met de letters erin.', 'Stel de elementen op dezelfde plaats gelijk. Begin met rij 1, kolom 1: daar komt enkel $a$ voor.', 'Gebruik de gevonden $a$ in de vergelijking voor rij 1, kolom 2.'],
+        stappen: [`Rij 1, kolom 1: $${mKort(A, [[b11, 0], [b21, 0]], 0, 0)} = ${hv(b11).replace(/^\((.*)\)$/, '$1')} \\cdot ${hv(p)} + a \\cdot ${hv(s)}$`, `!$${l1} = ${somT([[r1, ''], [s, 'a']])} \\Leftrightarrow a = ${a}$`, `Rij 1, kolom 2: $${somT(l2)} = ${somT(r2)}$ met $a = ${a}$`, `!$${somT([[p * a, ''], [q, 'b']])} = ${b11 * q + t * a} \\Leftrightarrow b = ${b}$`] };
+} });
+// matrix opstellen met een formule voor a_ij: [LaTeX, functie]
+const AIJ = [[L`i + 2j`, (i, j) => i + 2 * j], [L`3i - j`, (i, j) => 3 * i - j], [L`i^2 - j`, (i, j) => i * i - j], [L`i \cdot j`, (i, j) => i * j], [L`2i \cdot j - 1`, (i, j) => 2 * i * j - 1], [L`j^2 - 2i`, (i, j) => j * j - 2 * i], [L`(-1)^i \cdot j`, (i, j) => (i % 2 ? -j : j)], [L`i - j`, (i, j) => i - j]];
+regGen({ id: 'ma_ij', cat: 'mat', niveau: 1, titel: 'Matrix opstellen', maak(r) {
+    const [t, f] = r.pick(AIJ), [m, n] = r.pick([[2, 3], [3, 2], [2, 4], [3, 3], [2, 2]]), A = Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i + 1, j + 1))), inv = (i, j) => t.replace(/(\d)i/g, `$1 \\cdot ${i}`).replace(/(\d)j/g, `$1 \\cdot ${j}`).replace(/i/g, i).replace(/j/g, j);
+    return { opgave: `Van een $${m} \\times ${n}$-matrix $A$ is gegeven dat $a_{ij} = ${t}$.`, verb: [], delen: [D.matrix('Noteer de matrix $A$.', A, { label: 'A =', soort: 'index', maat: `Een $${m} \\times ${n}$-matrix telt ${m} rijen en ${n} kolommen.`, cel: (i, j) => `In $a_{${i + 1}${j + 1}}$ is $i = ${i + 1}$ en $j = ${j + 1}$.`, fouten: [{ w: Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(j + 1, i + 1))), msg: '$i$ is het nummer van de rij, $j$ het nummer van de kolom.', soort: 'index' }] })],
+        hints: ['$i$ is het nummer van de rij, $j$ het nummer van de kolom.', `Begin met $a_{11}$: $i = 1$ en $j = 1$. Dan $a_{12}$: $i = 1$ en $j = 2$.`], stappen: [`$a_{11} = ${inv(1, 1)} = ${A[0][0]}$, $a_{12} = ${inv(1, 2)} = ${A[0][1]}$, $a_{21} = ${inv(2, 1)} = ${A[1][0]}$, …`, `!$A = ${mxT(A)}$`] };
+} });
+regGen({ id: 'ma_uit', cat: 'mat', niveau: 2, titel: 'Uitdrukking met een macht en een transponeerteken', maak(r) {
+    const n = r.pick([2, 2, 3]); let A; do A = mRnd(r, n, n, n === 2 ? -4 : -2, n === 2 ? 5 : 3); while (mIs(A, mTr(A))); const k = r.pick([-3, -2, -1, 2, 3]), A2 = mMaal(A, A), T = mTr(A), W = mSom(A2, T, k), t2 = kT(Math.abs(k), 'A^T'), u = `A^2 ${k < 0 ? '-' : '+'} ${t2}`;
+    return { opgave: GEG(['A', A]), verb: vMat(A), delen: [D.matrix('Bereken eerst $A^2$.', A2, { label: 'A^2 =', punten: 2, soort: 'matmacht', cel: mCel(A, A, 'A', 'A'), fouten: [{ w: A.map(q => q.map(x => x * x)), msg: `$A^2 = A \\cdot A$: reken ${ROOSTER}, kwadrateer niet elk element.`, soort: 'matmacht' }] }),
+        D.matrix(`Bereken nu $${u}$.`, W, { label: u + ' =', punten: 1, toetsVraag: `Bereken $${u}$.`, soort: 'matsom', cel: (i, j) => `Rij ${i + 1}, kolom ${j + 1}: $${A2[i][j]} ${k < 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k) + ' \\cdot '}${hv(T[i][j])}$.`, fouten: [{ w: mSom(A2, A, k), msg: 'Je gebruikte $A$ in plaats van $A^T$.', soort: 'transponeer' }, { w: mSom(A2, T, -k), msg: 'Kijk na of je moet optellen of aftrekken.', soort: 'teken' }, { w: mSom(A.map(q => q.map(x => x * x)), T, k), msg: '$A^2 = A \\cdot A$: kwadrateer niet elk element.', soort: 'matmacht' }] })],
+        hints: [`Bereken $A^2$ en $A^T$ elk op een aparte regel.`, `$A^2 = A \\cdot A$, met ${ROOSTER}.`, 'Bij $A^T$ worden de rijen van $A$ kolommen.'],
+        stappen: [`$A^2 = ${mxT(A)} \\cdot ${mxT(A)} = ${mxT(A2)}$`, `$A^T = ${mxT(T)}$`, `$${u} = ${mxT(A2)} ${k < 0 ? '-' : '+'} ${mxT(mKeer(Math.abs(k), T))}$`, `!$\\phantom{${u}} = ${mxT(W)}$`] };
+} });
+
+// ########## leerpad_so6.js ##########
+// ===================== LEERPAD EN THEORIE SO 6: product, transponeren, machten (23/12/2026) =====================
+lpTwee('lp_prod', 'mat', 1, 'Product van twee matrices', r => {
+    const [m, n, p] = r.pick([[2, 3, 2], [3, 2, 3], [2, 2, 3], [3, 2, 2]]), A = mRnd(r, m, n, -2, 4), B = mRnd(r, n, p, -2, 4), C = mMaal(A, B), dT = q => `$${q[0]} \\times ${q[1]}$`, and = [[n, n], [m, n], [p, m], [n, p], [m + 1, p + 1]].filter((q, i, l) => String(q) !== String([m, p]) && l.findIndex(z => String(z) === String(q)) === i), i = m - 1, j = 0;
+    return { opgave: GEG(['A', A], ['B', B]) + ' Bereken $A \\cdot B$.', verb: vMat(...[A, B].filter(M => M.flat().length > 4)),
+        B: [D.keuzeR(r, 'Welke afmetingen heeft $A \\cdot B$?', { t: dT([m, p]) }, and.slice(0, 2).map(q => ({ t: dT(q), uitleg: `$${m} \\times ${n}$ en $${n} \\times ${p}$: de buitenste getallen blijven over.`, soort: 'afmeting' })), { punten: .5 }),
+            zeef(D.getal('Bereken rij 1 maal kolom 1.', String(C[0][0]), { gewoon: true, punten: .5, label: 'c_{11} =', soort: 'matproduct', tip: `$${mKort(A, B, 0, 0)}$`, fouten: [{ w: String(A[0][0] * B[0][0]), msg: 'Neem de volledige rij en de volledige kolom, en tel de producten op.', soort: 'matproduct' }] })),
+            zeef(D.getal(`Bereken rij ${i + 1} maal kolom 1.`, String(C[i][j]), { gewoon: true, punten: .5, label: `c_{${i + 1}1} =`, soort: 'matproduct', tip: `Neem rij ${i + 1} van $A$ en opnieuw kolom 1 van $B$.`, fouten: [{ w: String((C[0] || [])[i]), msg: `Dat is rij 1 maal kolom ${i + 1}.`, soort: 'index' }].filter(f => f.w !== 'undefined') })),
+            D.matrix('Vul nu de volledige matrix in.', C, { label: 'A \\cdot B =', punten: 1, soort: 'matproduct', maat: `Je vond al dat $A \\cdot B$ een $${m} \\times ${p}$-matrix is.`, cel: mCel(A, B, 'A', 'B') })],
+        Z: [D.matrix('Bereken $A \\cdot B$.', C, { label: 'A \\cdot B =', punten: 2, geen: true, soort: 'matproduct', maat: 'Het product telt evenveel rijen als $A$ en evenveel kolommen als $B$.', cel: mCel(A, B, 'A', 'B'), fouten: [{ w: mMaal(B, A), msg: 'Je berekende $B \\cdot A$. De volgorde is belangrijk.', soort: 'matvolgorde' }] })],
+        hints: ['Schrijf de afmetingen onder elke matrix.', `Elk element is ${ROOSTER}.`, `Rij 1 maal kolom 1: $${mKort(A, B, 0, 0)}$`],
+        hintsB: [[`Schrijf de afmetingen onder elkaar: $${mOnder('A', A)} \\cdot ${mOnder('B', B)}$`], ['Eerste getal maal eerste getal, tweede maal tweede, en zo verder. Tel dan op.'], [`$${mKort(A, B, i, j)}$`], ['Werk rij per rij: neem rij 1 en ga alle kolommen van $B$ af. Neem dan rij 2.']],
+        uitlegB: [[`$${mOnder('A', A)} \\cdot ${mOnder('B', B)}$ geeft $${m} \\times ${p}$.`], [`$${mKort(A, B, 0, 0)} = ${C[0][0]}$`], [`$${mKort(A, B, i, j)} = ${C[i][j]}$`], [`$A \\cdot B = ${mxT(C)}$`]], stappen: mProdStap(A, B, 'A', 'B') };
+});
+lpTwee('lp_trans', 'mat', 2, 'Transponeren van een product', r => {
+    const [m, n, p] = r.pick([[2, 3, 3], [3, 2, 2], [3, 3, 2], [2, 4, 3], [3, 4, 2]]), A = mRnd(r, m, n, -3, 4), B = mRnd(r, n, p, -3, 4), P = mMaal(A, B), W = mTr(P), op = GEG(['A', A], ['B', B], ['A \\cdot B', P]);
+    const eind = o => D.matrix('Bepaal $B^T \\cdot A^T$ zonder een nieuw product uit te rekenen.', W, { label: 'B^T \\cdot A^T =', soort: 'transponeer', maat: 'De rijen van $A \\cdot B$ worden de kolommen van het resultaat.', cel: (i, j) => `Dit element staat in $A \\cdot B$ in rij ${j + 1}, kolom ${i + 1}.`, fouten: [{ w: P, msg: 'Dat is $A \\cdot B$. Je moet nog transponeren.', soort: 'transponeer' }], ...o });
+    return { opgave: op, verb: vMat(A, B),
+        B: [D.matrix('Bepaal $A^T$.', mTr(A), { label: 'A^T =', punten: .5, soort: 'transponeer', maat: 'Rij 1 van $A$ wordt kolom 1 van $A^T$. Tel de rijen en kolommen opnieuw.', cel: (i, j) => `Hier hoort het element uit rij ${j + 1}, kolom ${i + 1} van $A$.`, fouten: [{ w: A, msg: 'Dat is $A$ zelf. De rijen moeten kolommen worden.', soort: 'transponeer' }] }),
+            D.keuzeR(r, 'Welk product bestaat altijd als $A \\cdot B$ bestaat?', { t: L`$B^T \cdot A^T$` }, [{ t: L`$A^T \cdot B^T$`, uitleg: `$A^T$ is $${n} \\times ${m}$ en $B^T$ is $${p} \\times ${n}$: kijk naar de binnenste getallen.`, soort: 'transponeer' }], { punten: .5 }), eind({ punten: 1 })],
+        Z: [eind({ punten: 1 })],
+        hints: [L`$(A \cdot B)^T = B^T \cdot A^T$`, 'Schrijf de rijen van $A \\cdot B$ als kolommen.'],
+        hintsB: [[`Rij 1 van $A$ is $${A[0].join(',\\; ')}$. Dat wordt kolom 1.`], ['Schrijf de afmetingen onder elke matrix en vergelijk de binnenste getallen.'], [L`$B^T \cdot A^T = (A \cdot B)^T$`, 'Je kent $A \\cdot B$ al.']],
+        uitlegB: [[`$A^T = ${mxT(mTr(A))}$`], [`$B^T$ is $${p} \\times ${n}$ en $A^T$ is $${n} \\times ${m}$: de binnenste getallen zijn altijd gelijk.`], [`$B^T \\cdot A^T = (A \\cdot B)^T = ${mxT(W)}$`]], stappen: [`!$B^T \\cdot A^T = (A \\cdot B)^T = ${mxT(P)}^T = ${mxT(W)}$`] };
+});
+lpTwee('lp_macht', 'mat', 2, 'Machten van een matrix', r => {
+    let s, A; do [s, A] = machtM(r); while (s === 'groei' || Math.max(...A.flat().map(Math.abs)) > 4); const n = r.int(8, 20), A2 = mMaal(A, A), A3 = mMaal(A2, A), W = mMacht(A, n), O = ['Ze blijven vanaf een bepaald moment gelijk.', 'Ze worden de nulmatrix.', 'Ze wisselen af.'], ju = { stil: 0, zelf: 0, nul: 1, wissel: 2 }[s];
+    const m2 = o => D.matrix('Bereken $A^2$.', A2, { label: 'A^2 =', soort: 'matmacht', cel: mCel(A, A, 'A', 'A'), fouten: [{ w: A.map(q => q.map(x => x * x)), msg: `$A^2 = A \\cdot A$: reken ${ROOSTER}, kwadrateer niet elk element.`, soort: 'matmacht' }], ...o }), m3 = o => D.matrix('Bereken $A^3$.', A3, { label: 'A^3 =', soort: 'matmacht', cel: mCel(A2, A, 'A^2', 'A'), fouten: [{ w: A2, msg: 'Dat is $A^2$. Vermenigvuldig nog eens met $A$.', soort: 'matmacht' }], ...o }), mn = o => D.matrix(`Geef $A^{${n}}$ zonder alles uit te rekenen.`, W, { label: `A^{${n}} =`, soort: 'matmacht', tip: 'Vergelijk $A$, $A^2$ en $A^3$.', ...o });
+    return { opgave: GEG(['A', A]), verb: vMatK(A), B: [m2({ punten: .5 }), m3({ punten: .5 }), D.keuze('Hoe gaan de machten verder?', O.map((t, i) => ({ t, uitleg: i === ju ? '' : 'Vergelijk $A$, $A^2$ en $A^3$ element per element.', soort: 'matmacht' })), ju, { punten: .5 }), mn({ punten: .5 })], Z: [m3({ punten: 1 }), mn({ punten: 1 })],
+        hints: ['$A^2 = A \\cdot A$ en $A^3 = A^2 \\cdot A$.', 'Zie je een patroon in $A$, $A^2$ en $A^3$?'],
+        hintsB: [[`$A^2 = A \\cdot A$. Rij 1 maal kolom 1: $${mKort(A, A, 0, 0)}$`], ['$A^3 = A^2 \\cdot A$: gebruik je vorige antwoord.'], ['Welke van de drie matrices zijn gelijk?'], [machtZin(s, n)]],
+        uitlegB: [[`$A^2 = ${mxT(A2)}$`], [`$A^3 = A^2 \\cdot A = ${mxT(A3)}$`], [{ stil: '$A^3 = A^2$, en dan verandert er niets meer.', zelf: '$A^2 = A$, en dan verandert er niets meer.', nul: '$A^3 = O$, en $O$ maal iets blijft $O$.', wissel: '$A^2 = I$ en $A^3 = A$: het begint opnieuw.' }[s]], [`$A^{${n}} = ${mxT(W)}$`]],
+        stappen: [`$A^2 = ${mxT(A2)}$`, `!$A^3 = A^2 \\cdot A = ${mxT(A3)}$`, machtZin(s, n), `!$A^{${n}} = ${mxT(W)}$`] };
+});
+// ---------- werkvormen ----------
+const LPA = [[2, 0, 1], [-1, 3, 2]], LPB = [[1, 4], [2, -1], [3, 0]], LPC = mMaal(LPA, LPB);
+const LPMA = [null, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 0]], t: 'De machten worden de nulmatrix. Vanaf $A^3$ blijft er niets over.' }, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 1]], t: 'Vanaf $A^2$ verandert er niets meer: $A^2 = A^3 = A^4 = \\ldots$' }, { A: [[2, -3], [1, -2]], t: 'De machten wisselen af: $A^2 = I$, $A^3 = A$, $A^4 = I$, …' }];
+Object.assign(ONTDEK, {
+    prod: { opdracht: 'Kies een rij van $A$ en een kolom van $B$. Je ziet welk element van $A \\cdot B$ je dan berekent.', schuiven: [{ id: 'i', label: 'rij van $A$', min: 1, max: 2, stap: 1, waarde: 1 }, { id: 'j', label: 'kolom van $B$', min: 1, max: 2, stap: 1, waarde: 1 }],
+        voorspel: { vraag: '$A$ is een $2 \\times 3$-matrix en $B$ een $3 \\times 2$-matrix. Welke afmetingen heeft $A \\cdot B$?', opties: [L`$3 \times 3$`, L`$2 \times 2$`, L`$2 \times 3$`], juist: () => 1, waarom: () => 'Je combineert elke rij van $A$ (dat zijn er 2) met elke kolom van $B$ (dat zijn er ook 2).', behoud: true },
+        teken: (w, gok) => (gok === null ? NAAST(mKleur(LPA, { label: 'A =' }), mKleur(LPB, { label: 'B =' })) : NAAST(mKleur(LPA, { rij: w.i - 1 }), kt(L`\cdot`), mKleur(LPB, { kol: w.j - 1 }), kt('='), mKleur(LPC, { el: [w.i - 1, w.j - 1], leeg: true }))),
+        uit: w => `Rij ${w.i} maal kolom ${w.j}: $${mKort(LPA, LPB, w.i - 1, w.j - 1)} = ${LPC[w.i - 1][w.j - 1]}$.<br>Dat getal komt in <b>rij ${w.i}, kolom ${w.j}</b>.` },
+    trans: { opdracht: 'Vergelijk $(A \\cdot B)^T$ met de twee producten van de getransponeerde matrices.', schuiven: [{ id: 'k', label: 'product', min: 1, max: 2, stap: 1, waarde: 1, toon: v => ['', 'Aᵀ · Bᵀ', 'Bᵀ · Aᵀ'][v] }],
+        voorspel: { vraag: 'Aan welk product is $(A \\cdot B)^T$ gelijk?', opties: [L`$A^T \cdot B^T$`, L`$B^T \cdot A^T$`], juist: () => 1, waarom: () => 'Bij het transponeren wisselen rijen en kolommen van rol. Daarom draait ook de volgorde om.', behoud: true },
+        teken: (w, gok) => { const [X, Y, a, b] = w.k === 1 ? [mTr(LPA), mTr(LPB), 'A^T', 'B^T'] : [mTr(LPB), mTr(LPA), 'B^T', 'A^T'], q = mKleur(mTr(LPC), { label: L`(A \cdot B)^T =` }); return gok === null ? NAAST(mKleur(LPA, { label: 'A =' }), mKleur(LPB, { label: 'B =' })) + NAAST(q) : NAAST(q) + NAAST(mKleur(X, { label: '' }), kt(L`\cdot`), mKleur(Y), kt('='), mKleur(mMaal(X, Y))); },
+        uit: w => (w.k === 1 ? L`$\underset{3 \times 2}{A^T} \cdot \underset{2 \times 3}{B^T}$ geeft een $3 \times 3$-matrix. Dat kan niet gelijk zijn aan $(A \cdot B)^T$.` : L`$\underset{2 \times 3}{B^T} \cdot \underset{3 \times 2}{A^T}$ geeft precies $(A \cdot B)^T$.`) },
+    macht: { opdracht: 'Kies een matrix $A$ en bekijk de opeenvolgende machten.', schuiven: [{ id: 's', label: 'matrix', min: 1, max: 3, stap: 1, waarde: 1 }, { id: 'n', label: 'macht $n$', min: 1, max: 6, stap: 1, waarde: 1 }],
+        voorspel: { vraag: 'Wat gebeurt er met $A^2, A^3, A^4, \\ldots$?', opties: ['Er blijft enkel de nulmatrix over.', 'Ze veranderen op den duur niet meer.', 'Ze wisselen af.'], juist: w => w.s - 1, waarom: w => LPMA[w.s].t },
+        teken: (w, gok) => NAAST(mKleur(LPMA[w.s].A, { label: 'A =' }), ...(gok === null || w.n < 2 ? [] : [mKleur(mMacht(LPMA[w.s].A, w.n), { label: `A^{${w.n}} =` })])),
+        uit: w => (w.n < 2 ? 'Verhoog $n$ en vergelijk.' : `$A^{${w.n}} = A${w.n > 2 ? `^{${w.n - 1}}` : ''} \\cdot A$. ${w.n > 3 ? LPMA[w.s].t : ''}`) },
+});
+LP_ETAPPES.push({ id: 'so6', naam: 'Bewerkingen met matrices (SO 6)' });
+LP.push(
+    { id: 'prod', etappe: 'so6', titel: 'Het matrixproduct', kort: 'afmetingen, rij maal kolom', ontdek: ONTDEK.prod, B: 'lp_prod_b', Z: ['lp_prod_z', 'ma_prod', 'ma_elem'],
+        kern: KADER(L`$\underset{m \times \mathbf{n}}{A} \cdot \underset{\mathbf{n} \times p}{B} = \underset{m \times p}{C}$`) + `<p>De <b>binnenste</b> getallen moeten gelijk zijn, anders bestaat het product niet. De <b>buitenste</b> zijn de afmetingen van het resultaat.</p><p>Element in rij $i$ en kolom $j$: <b>rij $i$ van $A$ maal kolom $j$ van $B$</b>. Vermenigvuldig twee aan twee en tel op.</p><p>De volgorde is belangrijk: $A \\cdot B$ is meestal niet gelijk aan $B \\cdot A$.</p>` },
+    { id: 'trans', etappe: 'so6', titel: 'Transponeren', kort: 'rijen worden kolommen, een product transponeren', ontdek: ONTDEK.trans, B: 'lp_trans_b', Z: ['lp_trans_z', 'ma_eig', 'ma_lin'],
+        kern: KADER(L`$(A \cdot B)^T = B^T \cdot A^T$`) + `<p>$A^T$: de rijen van $A$ worden kolommen. Een $2 \\times 3$-matrix wordt een $3 \\times 2$-matrix.</p><p>Ken je $A \\cdot B$ al, dan vind je $B^T \\cdot A^T$ zonder te rekenen: transponeer gewoon $A \\cdot B$.</p>` },
+    { id: 'macht', etappe: 'so6', titel: 'Machten van een matrix', kort: 'stap voor stap, een patroon herkennen', ontdek: ONTDEK.macht, B: 'lp_macht_b', Z: ['lp_macht_z', 'ma_macht'],
+        kern: KADER(L`$A^2 = A \cdot A \qquad A^3 = A^2 \cdot A$`) + '<p>Enkel een vierkante matrix heeft machten. Kwadrateer nooit element per element.</p><p>Een hoge macht vind je door een patroon te zoeken: worden de machten $O$, blijven ze gelijk of wisselen ze af?</p>' },
+);
+// ---------- theorie ----------
+THEORIE.mat = [
+    { titel: 'Matrix, som en veelvoud', gens: ['ma_ij', 'ma_lin'], html: L`<p>In een $m \times n$-matrix staan $m$ rijen en $n$ kolommen. $a_{23}$ is het element in rij 2 en kolom 3.</p><p>Optellen en aftrekken kan enkel bij matrices met <b>dezelfde afmetingen</b>: element per element. Een getal maal een matrix: vermenigvuldig <b>elk</b> element.</p>` + KADER(L`$2 \cdot \begin{bmatrix} 1 & -3 \\ 0 & 4 \end{bmatrix} - \begin{bmatrix} 5 & 1 \\ -2 & 3 \end{bmatrix} = \begin{bmatrix} -3 & -7 \\ 2 & 5 \end{bmatrix}$`) },
+    { titel: 'Product', gens: ['ma_afm', 'ma_prod', 'ma_elem', 'ma_min'], html: KADER(L`$\underset{m \times \mathbf{n}}{A} \cdot \underset{\mathbf{n} \times p}{B} = \underset{m \times p}{C}$`) + `<p>Zijn de binnenste getallen niet gelijk, dan bestaat het product niet. Elk element is ${ROOSTER}.</p><div class="figuur">${NAAST(mKleur(LPA, { rij: 1 }), kt(L`\cdot`), mKleur(LPB, { kol: 0 }), kt('='), mKleur(LPC, { el: [1, 0] }))}</div><p style="text-align:center">$${mKort(LPA, LPB, 1, 0)} = ${LPC[1][0]}$</p>` },
+    { titel: 'Transponeren', gens: ['ma_eig', 'ma_uit', 'ma_sym'], html: KADER(L`$(A^T)^T = A \qquad (A \cdot B)^T = B^T \cdot A^T$`) + '<p>De rijen van $A$ worden de kolommen van $A^T$. Een matrix is <b>symmetrisch</b> als $A^T = A$: dan zijn de elementen aan weerszijden van de hoofddiagonaal gelijk.</p>' },
+    { titel: 'Eigenschappen van het product', gens: ['ma_waar', 'ma_comm'], html: L`<table class="th-tabel"><tr><th>geldt altijd</th><th>geldt niet altijd</th></tr>${rijT(L`$A \cdot I = I \cdot A = A$`, L`$A \cdot B = B \cdot A$`)}${rijT(L`$A \cdot (B \cdot C) = (A \cdot B) \cdot C$`, L`uit $A \cdot B = O$ volgt $A = O$ of $B = O$`)}${rijT(L`$A \cdot (B + C) = A \cdot B + A \cdot C$`, L`$(A \cdot B)^T = A^T \cdot B^T$`)}</table>` },
+    { titel: 'Machten', gens: ['ma_macht'], html: KADER(L`$A^2 = A \cdot A \qquad A^3 = A^2 \cdot A$`) + '<p>Blijft een macht gelijk, dan ken je ook alle volgende machten. Is $A^3 = A^2$, dan is ook $A^{12} = A^2$.</p>' },
+    { titel: 'Parameters', gens: ['ma_param'], html: L`<ol><li>Werk beide leden uit tot één matrix.</li><li>Gelijke matrices: de elementen op dezelfde plaats zijn gelijk.</li><li>Schrijf een stelsel met één vergelijking per element en los op.</li></ol>` + KADER(L`$\begin{bmatrix} a & 1 \\ 2 & b \end{bmatrix} \cdot \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 7 \\ 1 \end{bmatrix} \Leftrightarrow \begin{cases} 2a + 1 = 7 \\ 4 + b = 1 \end{cases} \Leftrightarrow \begin{cases} a = 3 \\ b = -3 \end{cases}$`) },
+];
+
 // ########## delen.js ##########
 // ===================== ELKE KAART OP HET PORTAAL TOONT ENKEL HAAR EIGEN ONDERWERP (Tom, 22/12/2026) =====================
 // Het portaal opent '5doSW semester 2.html?deel=rijen'. Zonder deel: exponentiële functies en logaritmen (de eerste kaart).
@@ -5438,7 +5853,7 @@ function leesDeel(el) {
     el.querySelectorAll('input[data-k]').forEach(inp => { if (inp.type === 'radio') { if (inp.checked) w[inp.dataset.k] = inp.value; } else w[inp.dataset.k] = inp.value; });
     return w;
 }
-const isLeeg = w => !w || Object.values(w).every(v => v === undefined || v === null || String(v).trim() === '');
+const isLeeg = w => !w || Object.entries(w).every(([k, v]) => k[0] === '_' || v === undefined || v === null || String(v).trim() === '');
 // Voorbeeld = opgave + uitwerking, nooit eerst het antwoord (Tom, 19/12/2026).
 // De deelvragen staan er enkel bij als de opgave zelf niet zegt wat je moet doen; bij 'zoek de fout' staan de regels erbij.
 function voorbeeldVragen(o) {
