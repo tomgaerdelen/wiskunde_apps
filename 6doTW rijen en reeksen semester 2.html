@@ -294,6 +294,10 @@
     /* html2canvas legt een pagina het betrouwbaarst vast als ze linksboven in het document staat (achter de app) */
     .pdf-pagina { position: absolute; left: 0; top: 0; z-index: -1; width: 700px; background: #fff; font-size: 14px; }
     .pdf-pagina .katex-display { overflow: visible; }
+    /* pdf: zonder vaste plaats zet html2canvas hoge strepen, haken, accolades, hoedjes en doorstrepingen van KaTeX verkeerd (enkel de pdf, niet het scherm) */
+    .pdf-pagina .katex .delimsizing .vlist > span > span:not([class]), .pdf-pagina .katex .svg-align > span:not([class]) { position: relative; }
+    .pdf-pagina .katex .svg-align > span:not([class]) { width: 100%; }
+    .pdf-pagina .katex .delimsizing svg, .pdf-pagina .katex .svg-align > span:not([class]) > svg { top: 0; left: 0; }
     .pdf-pagina .vk, .pdf-bron .vk, .pdf-pagina .leerkracht, .pdf-bron .leerkracht { overflow: visible; }
     .pdf-pagina .antw-grid, .pdf-bron .antw-grid { grid-template-columns: 1fr 1fr; }
 
@@ -441,7 +445,7 @@
 const INST = {
     titel: '6doTW rijen en reeksen semester 2',
     appId: '6doTW_rijen_sem2',                  // nooit meer wijzigen: het dashboard hangt eraan
-    ondertitel: 'Rijen: leerpad, theorie, oefenen en toetsen',
+    ondertitel: 'Leerpad, theorie, oefenen en toetsen',
     opslag: 'rr6',                              // voorvoegsel in localStorage: nooit meer wijzigen
     mix: { 1: 0.15, 2: 0.40, 3: 0.45 },
     onderdelen: [
@@ -453,8 +457,16 @@ const INST = {
         { id: 'rec', so: 'Rijen', naam: 'Recursieve rijen', kort: 'termen, limiet, vraagstukken met een vast percentage', ico: '<span style="font-size:.85em">uₙ₋₁</span>', kleur: '#0369a1' },
         { id: 'ind', so: 'Rijen', naam: 'Inductie en convergentie', kort: 'stijgend of dalend, begrensd, convergentie besluiten', ico: '∀n', kleur: '#4d7c0f' },
         { id: 'newt', so: 'Rijen', naam: 'Newton-Raphson', kort: 'raaklijn, wortels en vergelijkingen benaderen, procentuele fout', ico: '<span>x<sub>1</sub></span>', kleur: '#c2410c' },
+        { id: 'mre', so: 'Reeksen', naam: 'Meetkundige reeksen', kort: 'som, repeterend kommagetal, totale afstand, vraagstukken', ico: '<span>S<sub>∞</sub></span>', kleur: '#6d28d9' },
+        { id: 'cri', so: 'Reeksen', naam: 'Convergentiecriteria', kort: "nodige voorwaarde, d'Alembert, Cauchy", ico: 'L<1', kleur: '#0f766e' },
+        { id: 'pow', so: 'Reeksen', naam: 'Machtreeksen', kort: 'convergentie-interval, straal, functie als machtreeks', ico: '<span>x<sup>k</sup></span>', kleur: '#1d4ed8' },
+        { id: 'mac', so: 'Reeksen', naam: 'Maclaurinreeksen', kort: 'termen, algemene term, straal, benaderen', ico: '<span style="font-size:.8em">f<sup>(k)</sup></span>', kleur: '#9d174d' },
     ],
-    toets: { opgave: t => t.replace(' Bereken de limiet met de insluitstelling.', ' Bereken de limiet.'), laatste: ['li_insluit'], delen: {}, niet: ['in_vul', 'in_start', 'ep_afstand', 're_term'] },
+    toets: { opgave: t => t.replace(' Bereken de limiet met de insluitstelling.', ' Bereken de limiet.').replace(/^(Onderzoek de convergentie .*) met (d'Alembert|Cauchy)\.$/, '$1 met het gepaste criterium.').replace("Bepaal met d'Alembert de", 'Bepaal de'), laatste: ['li_insluit'], delen: { mg_conv: [1], cr_dal: [1, 2], po_int: [1, 2], ma_str: [1] }, niet: ['in_vul', 'in_start', 'ep_afstand', 're_term', 'cr_bes', 'cr_fac', 'cr_kies', 'po_vw', 'po_q', 'ma_coef', 'ma_tab'] },
+    so: {
+        so_rij: { naam: 'SO Rijen', kort: 'gemengde toets over alle onderdelen van de rijen', ico: 'uₙ', kleur: '#334155', cats: ['bas', 'rr', 'mr', 'lim', 'eps', 'rec', 'ind', 'newt'] },
+        so_reeks: { naam: 'SO Reeksen', kort: 'gemengde toets over alle onderdelen van de reeksen', ico: '∑', kleur: '#334155', cats: ['mre', 'cri', 'pow', 'mac'] },
+    },
     groepen: {
         bas: [{ id: 'voorschrift', deel: 0.6, gens: ['ba_term', 'ba_soort', 'ba_expl', 'ba_rec', 'ba_patroon'] }, { id: 'volgnummer', deel: 0.4, gens: ['ba_komt', 'ba_inhaal'] }],
         rr: [{ id: 'termen', deel: 0.5, gens: ['rr_term', 'rr_zoek', 'rr_par', 'rr_par2', 'rr_drie'] }, { id: 'som', deel: 0.5, gens: ['rr_som', 'rr_uit', 'rr_aantal', 'rr_ctx', 'rr_min'] }],
@@ -464,10 +476,14 @@ const INST = {
         rec: [{ id: 'reken', deel: 0.35, gens: ['re_term', 're_lim', 're_val'] }, { id: 'vraagstuk', deel: 0.65, gens: ['re_ctx', 're_inv'] }],
         ind: [{ id: 'bewijs', deel: 0.65, gens: ['in_start', 'in_vul', 'in_orde', 'in_grens', 'in_fout'] }, { id: 'besluit', deel: 0.35, gens: ['in_conv'] }],
         newt: [{ id: 'stap', deel: 0.4, gens: ['ne_f', 'ne_raak', 'ne_fout'] }, { id: 'volledig', deel: 0.6, gens: ['ne_twee', 'ne_func'] }],
+        mre: [{ id: 'som', deel: 0.45, gens: ['mg_som', 'mg_conv', 'mg_twee', 'mg_dec1', 'mg_dec2', 'mg_par'] }, { id: 'toepassen', deel: 0.55, gens: ['mg_afst', 'mg_ctx', 'mg_inv'] }],
+        cri: [{ id: 'basis', deel: 0.2, gens: ['cr_nood', 'cr_bes', 'cr_kies', 'cr_geen', 'cr_fout'] }, { id: 'dal', deel: 0.4, gens: ['cr_fac', 'cr_dal', 'cr_e'] }, { id: 'cau', deel: 0.4, gens: ['cr_cau', 'cr_par'] }],
+        pow: [{ id: 'interval', deel: 0.5, gens: ['po_vw', 'po_int', 'po_som'] }, { id: 'functie', deel: 0.5, gens: ['po_q', 'po_f1', 'po_f2'] }],
+        mac: [{ id: 'termen', deel: 0.35, gens: ['ma_coef', 'ma_tab', 'ma_vier', 'ma_fout', 'ma_ben'] }, { id: 'volledig', deel: 0.65, gens: ['ma_alg', 'ma_str', 'ma_vol', 'ma_eul'] }],
     },
     toetsPunten: { mix: [10, 20], een: [10, 15], naam: { 10: 'korte toets', 15: 'lange toets', 20: 'lange toets' } },
     toetsUitleg: 'Bij een vraag met het label GeoGebra gebruik je GeoGebra om te rekenen of om een grafiek te tekenen. De andere vragen los je op zonder hulpmiddel.',
-    leerpadTekst: 'Stap voor stap door de rijen: zelf ontdekken, kernidee, oefenen met en zonder tussenstappen.',
+    leerpadTekst: 'Stap voor stap door de rijen en de reeksen: zelf ontdekken, kernidee, oefenen met en zonder tussenstappen.',
     typhulp: [
         ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'],
         ['voorschrift van een R.R.', ['7 + (n-1)*4'], '7 + (n - 1) \\cdot 4'],
@@ -479,6 +495,10 @@ const INST = {
         ['wortel, logaritme', ['sqrt(5)', 'ln(3/2)'], '\\sqrt{5},\\; \\ln \\frac32'],
         ['epsilon', ['3/(2ε) - 1', '3/(2*eps) - 1'], '\\frac{3}{2\\varepsilon} - 1'],
         ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'],
+        ['faculteit', ['n!', '(2k+1)!'], 'n!,\\; (2k + 1)!'],
+        ['algemene term', ['(-1)^k*x^(2k)/(2k)!'], '\\frac{(-1)^k \\cdot x^{2k}}{(2k)!}'],
+        ['absolute waarde', ['|x/3|'], '\\left|\\frac{x}{3}\\right|'],
+        ['interval, alle reële getallen', [']-2 ; 2[', 'IR'], '\\left]-2, 2\\right[,\\; \\text{IR}'],
         ['raaklijn', ['y = 6x - 16', 'y - 2 = 6(x - 3)'], 'y = 6x - 16'],
     ],
     fouten: {
@@ -533,6 +553,26 @@ const INST = {
         raaklijn:    { label: 'Vergelijking van de raaklijn', tip: '$t_0 \\leftrightarrow y - f(x_0) = f\'(x_0)(x - x_0)$' },
         nulraak:     { label: 'Snijpunt van de raaklijn met de $x$-as', tip: 'Stel $y = 0$ in de vergelijking van de raaklijn en los op naar $x$.' },
         herhaal:     { label: 'Stap niet volledig herhaald', tip: 'Bij de volgende stap bereken je $f$ én $f\'$ opnieuw, in $x_1$.' },
+        u1reeks:     { label: 'Eerste term van de reeks', tip: 'Schrijf de eerste drie termen op. Kijk of de som bij $k = 0$ of bij $k = 1$ begint.' },
+        qreeks:      { label: 'Voorwaarde $|q| < 1$', tip: 'Een meetkundige reeks heeft enkel een som als $-1 < q < 1$.' },
+        reekssplits: { label: 'Reeks splitsen', tip: 'Splits in twee meetkundige reeksen. Bepaal van elke reeks apart $u_1$ en $q$.' },
+        decimaal:    { label: 'Repeterend kommagetal', tip: 'Zet het vaste deel apart. Herhalen er zich $m$ cijfers, dan is $q = \\frac{1}{10^m}$.' },
+        dubbel:      { label: 'Heen en terug', tip: 'De eerste afstand komt één keer voor, alle andere twee keer.' },
+        nodig:       { label: 'Nodige voorwaarde', tip: 'Termen niet naar 0: divergent. Termen naar 0: je weet nog niets.' },
+        crit1:       { label: 'Besluit uit $L$', tip: '$L < 1$: convergent. $L > 1$: divergent. $L = 1$: geen besluit.' },
+        criterium:   { label: 'Gepast criterium', tip: "Hele term tot de macht $k$: Cauchy. Faculteit of product: d'Alembert." },
+        faculteit:   { label: 'Rekenen met faculteiten en machten', tip: '$(n + 1)! = (n + 1) \\cdot n!$ en $a^{n + 1} = a \\cdot a^n$' },
+        wortelmacht: { label: 'De $n$-de wortel', tip: '$\\sqrt[n]{|x^n|} = |x|$ en $\\lim\\limits_{n \\to +\\infty} \\sqrt[n]{n} = 1$' },
+        emacht:      { label: 'Limiet met $e$', tip: '$\\lim\\limits_{n \\to +\\infty} \\left(1 + \\frac{1}{n}\\right)^n = e$' },
+        parreeks:    { label: 'Voorwaarde voor een letter', tip: 'Bereken $L$ met de letter erin en los $L < 1$ op.' },
+        centrum:     { label: 'Centrum van een machtreeks', tip: 'Bij $(x - a)^k$ is het centrum $a$. Let op het teken.' },
+        straal:      { label: 'Interval en straal', tip: 'Los $L < 1$ op naar $x$. De straal is de afstand van het centrum tot de rand.' },
+        mrx:         { label: 'Functie als meetkundige reeks', tip: '$\\frac{1}{1 - q} = 1 + q + q^2 + q^3 + \\ldots$ Vul $q$ in met haakjes.' },
+        afg0:        { label: 'Afgeleiden in 0', tip: 'Leid eerst verder af en vul pas daarna $x = 0$ in.' },
+        kfac:        { label: 'Delen door $k!$', tip: 'De coëfficiënt van $x^k$ is $\\frac{f^{(k)}(0)}{k!}$.' },
+        nulterm:     { label: 'Aantal termen', tip: 'Tel enkel de termen die niet 0 zijn.' },
+        algterm:     { label: 'Algemene term', tip: 'Vul de eerste twee waarden van $k$ in ter controle.' },
+        euler:       { label: 'Formule van Euler', tip: '$e^{i\\theta} = \\cos \\theta + i \\sin \\theta$' },
         procfout:    { label: 'Procentuele fout', tip: 'Verschil (positief) gedeeld door de echte waarde, maal 100.' },
     },
     controle(o, meld) {
@@ -699,6 +739,7 @@ const Ex = (() => {
                 continue;
             }
             if ('+-*/^'.includes(c)) { t.push({ k: 'op', v: c }); i++; continue; }
+            if (c === '!' && window.FACULTEIT) { t.push({ k: 'op', v: '!' }); i++; continue; }   // enkel in een app die window.FACULTEIT = true zet (reeksen 6doTW, 23/12/2026)
             if (c === '(' || c === ')') { t.push({ k: c }); i++; continue; }
             if (c === '|') {
                 const v = t[t.length - 1];
@@ -780,7 +821,8 @@ const Ex = (() => {
             return a;
         }
         function macht() {
-            const grond = basis();
+            let grond = basis();
+            while (isOp(kijk(), '!')) { i++; grond = { t: 'fac', a: grond }; }
             if (isOp(kijk(), '^')) { i++; return { t: 'pow', a: grond, b: exponent() }; }
             return grond;
         }
@@ -859,6 +901,7 @@ const Ex = (() => {
             case 'sub': return waarde(n.a, env) - waarde(n.b, env);
             case 'mul': return waarde(n.a, env) * waarde(n.b, env);
             case 'div': return waarde(n.a, env) / waarde(n.b, env);
+            case 'fac': { const m = waarde(n.a, env); if (!Number.isInteger(m) || m < 0 || m > 160) return NaN; let f = 1; for (let j = 2; j <= m; j++) f *= j; return f; }
             case 'pow': return machtWaarde(waarde(n.a, env), waarde(n.b, env));
             case 'fn': {
                 const a = waarde(n.a, env);
@@ -901,6 +944,7 @@ const Ex = (() => {
                 return A + (punt ? L` \cdot ` : ' ') + B;
             }
             case 'div': return L`\frac{${tex(n.a)}}{${tex(n.b)}}`;
+            case 'fac': return (atoom(n.a) ? tex(n.a) : haak(tex(n.a))) + '!';
             case 'pow': {
                 if (n.a.t === 'fn' && !['sqrt', 'abs'].includes(n.a.v) && n.b.t === 'num' && Number.isInteger(n.b.v) && n.b.v > 0)
                     return fnNaam(n.a) + '^{' + getal(n.b.v) + '}' + fnArg(n.a.a);
@@ -2587,7 +2631,7 @@ typhulpHtml = () => {
 };
 document.addEventListener('DOMContentLoaded', () => {
     const reken = [['^', '^'], ['·', '*'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']];
-    WERKBALK.uitdr = [...reken, ['√', 'sqrt('], ['ⁿ√', 'ⁿ√']];
+    WERKBALK.uitdr = [...reken, ['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['n!', '!'], ['| |', '|']];
     WERKBALK.uitdreps = [['ε', 'ε'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']];
     WERKBALK.vakken = reken;
     WERKBALK.getal = [['/', '/'], ['−', '-'], ['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['ln', 'ln('], ['e', 'e'], ['π', 'pi'], ['+∞', '+inf'], ['−∞', '-inf']];
@@ -2616,9 +2660,20 @@ regGen = g => regGen0({ ...g, maak(r) { const o = g.maak(r); o.opgave = groteBre
 { const i0 = TYPES.rond.invoer; TYPES.rond.invoer = d => { const w = i0(d); return { ...w, g: String(w.g).replace('.', ',') }; }; }
 // uitslag van de toets: bij 'zet het bewijs in volgorde' staat het juiste bewijs al bij het antwoord, dus onder Uitwerking enkel de aanpak
 { const t0 = toetsVorm; toetsVorm = o => { const v = t0(o); return ['in_orde', 'in_grens'].includes(o.gen.id) ? { ...v, stappen: o.hints } : v; }; }
-// pdf: html2canvas tekent de hoge strepen van een absolute waarde (KaTeX-svg, 333 breed) niet; daar een gewone lijn van maken
-const pdfStreep = h => h.replace(/<svg[^>]*?width=["']0\.333em["'] height=["']([\d.]+em)["'] viewBox=["']0 0 333 \d+["'][^>]*>[\s\S]*?<\/svg>/g, (m, hoog) => `<span style="display:block;position:relative;width:0.333em;height:${hoog}"><span style="display:block;position:absolute;left:0.145em;top:0;width:0;height:100%;border-left:0.05em solid currentColor"></span></span>`);
-{ const p0 = downloadPdf; downloadPdf = (blokken, ...rest) => p0(blokken.map(b => ({ ...b, html: pdfStreep(b.html) })), ...rest); }
+// toets per SO (INST.so), bovenaan bij Toets
+{
+    const gewoon = kiesToets;
+    kiesToets = (cats, totaal, niveau, seed) => gewoon(cats.length === 1 && INST.so[cats[0]] ? INST.so[cats[0]].cats : cats, totaal, niveau, seed);
+    const menu = renderMenu;
+    renderMenu = () => {
+        const een = INST.toetsPunten.een; if (INST.so[ST.toetsCat]) INST.toetsPunten.een = INST.toetsPunten.mix;
+        try { menu(); } finally { INST.toetsPunten.een = een; }
+        const rooster = ST.modus === 'toets' && APP.querySelector('.cat-grid'); if (!rooster) return;
+        rooster.insertAdjacentHTML('afterbegin', Object.entries(INST.so).map(([id, s]) => `<button class="cat ${ST.toetsCat === id ? 'aan' : ''}" data-act="cat" data-cat="${id}"><span class="ico" style="background:${s.kleur}">${s.ico}</span><span><b>${s.naam}</b><small>${s.kort}</small></span></button>`).join(''));
+        rooster.previousElementSibling.textContent = 'Kies een SO, één onderdeel of alles gemengd';
+    };
+}
+document.addEventListener('DOMContentLoaded', () => { Object.entries(INST.so).forEach(([id, q]) => { CAT[id] = { id, naam: q.naam }; }); });
 
 // ########## hulp.js ##########
 // ===================== HULPJES VOOR RIJEN =====================
@@ -2693,7 +2748,7 @@ const somRRf = (x, n) => [ft(x.t(n), `Dat is $u_{${n}}$, één term. Gevraagd is
 const somMRf = (x, n) => [ft(x.t(n), `Dat is $u_{${n}}$, één term. Gevraagd is de som.`, 'termsom'), ft(somMR(x, n - 1), `De exponent in de somformule is het aantal termen: ${n}.`, 'somformule'), ft(x.u.maal(F(1).min(mt(x.k, n))), 'Je vergat te delen door $1 - q$.', 'somformule')];
 // ---------- figuur: een rij als losse punten ----------
 const puntenFig = (t, m, opt = {}) => { const N = opt.N || m, w = Array.from({ length: m }, (_, i) => t(i + (opt.van ?? 1))), lo = opt.y ? opt.y[0] : Math.min(0, ...w), hi_ = opt.y ? opt.y[1] : Math.max(0, ...w), mg = opt.y ? 0 : Math.max(.5, (hi_ - lo) * .12);
-    return grafiek({ x: [-.06 * N, N + .07 * N + .3], y: [lo - mg, hi_ + mg], breed: opt.breed || 340, hoog: opt.hoog || 210, asX: 'n', asY: 'uₙ', eenheidX: opt.stapX ? { stap: opt.stapX } : undefined, krommen: opt.krommen || [], lijnen: opt.lijnen || [], tussen: opt.tussen || [], tekst: opt.tekst || [], punten: w.map((y, i) => [i + (opt.van ?? 1), y, { kleur: opt.kleur ? opt.kleur(y, i + 1) : KLEUR.kromme }]).filter(p => p[1] >= lo - mg && p[1] <= hi_ + mg), titel: opt.titel || 'de termen van de rij als losse punten' }); };
+    return grafiek({ x: [-.06 * N, N + .07 * N + .3], y: [lo - mg, hi_ + mg], breed: opt.breed || 340, hoog: opt.hoog || 210, asX: 'n', asY: opt.asY || 'uₙ', eenheidX: opt.stapX ? { stap: opt.stapX } : undefined, krommen: opt.krommen || [], lijnen: opt.lijnen || [], tussen: opt.tussen || [], tekst: opt.tekst || [], punten: w.map((y, i) => [i + (opt.van ?? 1), y, { kleur: opt.kleur ? opt.kleur(y, i + 1) : KLEUR.kromme }]).filter(p => p[1] >= lo - mg && p[1] <= hi_ + mg), titel: opt.titel || 'de termen van de rij als losse punten' }); };
 
 // ########## inhoud_bas.js ##########
 // ===================== VOORSCHRIFTEN EN TERMEN =====================
@@ -2830,7 +2885,7 @@ regGen({ id: 'rr_par2', cat: 'rr', niveau: 3, titel: 'Drie termen van een R.R.: 
     let a, b, p1, q1, p3, q3; do { a = r.nz(-4, 5); b = r.nz(-4, 6); p1 = r.nz(-3, 5); p3 = 2 * (a + b) - p1; q1 = r.nz(-9, 9); q3 = -2 * a * b - q1; } while (a >= b || p3 === 0 || Math.abs(p3) > 7 || Math.abs(q3) > 25 || q3 === 0 || p1 === p3 || [a, b].some(t => t * t === p1 * t + q1));
     const l = [linT(p1, q1, 'x'), 'x^2', linT(p3, q3, 'x')], s = a + b, pr = a * b, vgl = `x^2${s ? ` ${s > 0 ? '-' : '+'} ${cfT(Math.abs(s), 'x')}` : ''} ${pr < 0 ? '-' : '+'} ${Math.abs(pr)} = 0`, tr = t => [p1 * t + q1, t * t, p3 * t + q3];
     return { opgave: `Bepaal alle waarden van $x$ zodat ${drieT(l)} (in die volgorde) drie opeenvolgende termen van een rekenkundige rij zijn.`, verb: vTxt(`drie: ${l.join(' | ')}`),
-        delen: [zeef(D.getallen('Bereken $x$. Zijn het er meer, zet er dan ; tussen.', [a, b], { label: 'x =', punten: 2, gewoon: true, ph: 'bv. 3 ; -2', soort: 'middelste', tip: L`Gebruik $2b = a + c$ en los de tweedegraadsvergelijking op.`, fouten: [{ w: [-a, -b], msg: 'Kijk de tekens van je oplossingen na.', soort: 'teken' }] }))],
+        delen: [zeef(D.getallen('Bereken $x$. Zijn het er meer, zet er dan ; tussen.', [a, b], { label: 'x =', punten: 2, gewoon: true, ph: 'bv. 20 ; -31', soort: 'middelste', tip: L`Gebruik $2b = a + c$ en los de tweedegraadsvergelijking op.`, fouten: [{ w: [-a, -b], msg: 'Kijk de tekens van je oplossingen na.', soort: 'teken' }] }))],
         hints: [L`$b = \frac{a + c}{2}$ met $b = x^2$.`, 'Je krijgt een vergelijking van de tweede graad: breng alles naar één lid.', 'Zoek de som en het product van de oplossingen, of gebruik de discriminant.'],
         stappen: [L`R.R. $a, b, c$: $2b = a + c$`, `$2x^2 = ${linT(p1 + p3, q1 + q3, 'x')} ${EQV} ${vgl} ${EQV} x = ${a} \\text{ of } x = ${b}$`, `$x = ${a}$: de termen zijn $${tr(a).join('$, $')}$`, `$x = ${b}$: de termen zijn $${tr(b).join('$, $')}$`, `!$x = ${a}$ of $x = ${b}$`] };
 } });
@@ -2838,7 +2893,7 @@ const DRR = [[5, 3], [4, 6], [6, 1], [7, 2], [8, 5], [3, 7], [10, 4], [6, 9], [9
 regGen({ id: 'rr_drie', cat: 'rr', niveau: 3, titel: 'Drie termen van een R.R. met som en product', maak(r) {
     const [b, v] = r.pick(DRR), t = [b - v, b, b + v], pr = t[0] * t[1] * t[2];
     return { opgave: `Drie opeenvolgende termen van een rekenkundige rij hebben som ${3 * b} en product $${pr}$. Welke drie getallen zijn het?`, verb: vTxt(`rrdrie: ${3 * b} | ${pr}`),
-        delen: [zeef(D.getallen('Geef de drie getallen, met ; ertussen.', t, { en: true, punten: 3, gewoon: true, ph: 'bv. 1 ; 4 ; 7', soort: 'driekeuze', tip: 'Noem de termen $b - v$, $b$ en $b + v$: dan valt $v$ weg in de som.' }))],
+        delen: [zeef(D.getallen('Geef de drie getallen, met ; ertussen.', t, { en: true, punten: 3, gewoon: true, ph: 'bv. 20 ; 31 ; 42', soort: 'driekeuze', tip: 'Noem de termen $b - v$, $b$ en $b + v$: dan valt $v$ weg in de som.' }))],
         hints: ['Kies slimme namen: $b - v$, $b$ en $b + v$.', 'Tel ze op: $v$ valt weg en je vindt meteen $b$.', 'Vul $b$ in het product in: $b \\cdot (b^2 - v^2)$.'],
         stappen: ['Stel de termen gelijk aan $b - v$, $b$ en $b + v$.', `Som: $3b = ${3 * b} ${EQV} b = ${b}$`, `Product: $(${b} - v) \\cdot ${b} \\cdot (${b} + v) = ${pr} ${EQV} ${b * b} - v^2 = ${F(pr, b).tex()} ${EQV} v^2 = ${v * v} ${EQV} v = \\pm ${v}$`, `!De getallen zijn $${t.join('$, $')}$ (of in omgekeerde volgorde).`] };
 } });
@@ -2906,7 +2961,7 @@ const MRQ = [[3, 2, 2, 6], [5, 2, 3, 7], [2, 3, 2, 4], [4, 3, 1, 5], [7, 2, 1, 5
 regGen({ id: 'mr_zoek', cat: 'mr', niveau: 2, titel: 'Het quotiënt uit twee termen', maak(r) {
     const [u, q, a, b] = r.pick(MRQ), x = MRij(u, q), A = x.t(a), B = x.t(b), d = b - a, k = B.deel(A), even = d % 2 === 0, Q = x.k, n = a === 1 ? 'u_1' : `u_{${a}}`;
     return { opgave: `Van een meetkundige rij is $${n} = ${A.tex()}$ en $u_{${b}} = ${B.tex()}$. Bepaal alle mogelijke waarden van $q$.`, verb: vTxt(`mrzoek: ${A.txt()} | ${B.txt()} | ${d}`),
-        delen: [zeef(D.getallen('Geef $q$. Zijn er meer waarden, zet er dan ; tussen.', even ? [Q.txt(), Q.neg().txt()] : [Q.txt()], { label: 'q =', punten: 2, gewoon: true, ph: 'bv. 2 of 3 ; -3', soort: 'qmacht', tip: `$q^{${d}} = \\frac{u_{${b}}}{${n}}$`, fouten: even ? [{ w: [Q.txt()], msg: `De exponent ${d} is even: ook het tegengestelde getal voldoet.`, soort: 'qneg' }] : [{ w: [Q.txt(), Q.neg().txt()], msg: `De exponent ${d} is oneven: dan is er maar één oplossing.`, soort: 'qneg' }] }))],
+        delen: [zeef(D.getallen('Geef $q$. Zijn er meer waarden, zet er dan ; tussen.', even ? [Q.txt(), Q.neg().txt()] : [Q.txt()], { label: 'q =', punten: 2, gewoon: true, ph: 'bv. 20 of 31 ; -31', soort: 'qmacht', tip: `$q^{${d}} = \\frac{u_{${b}}}{${n}}$`, fouten: even ? [{ w: [Q.txt()], msg: `De exponent ${d} is even: ook het tegengestelde getal voldoet.`, soort: 'qneg' }] : [{ w: [Q.txt(), Q.neg().txt()], msg: `De exponent ${d} is oneven: dan is er maar één oplossing.`, soort: 'qneg' }] }))],
         hints: [`Van $${n}$ naar $u_{${b}}$ vermenigvuldig je ${d} keer met $q$.`, `$q^{${d}} = \\frac{u_{${b}}}{${n}}$`, 'Even exponent: twee oplossingen. Oneven exponent: één oplossing.'],
         stappen: [`$u_{${b}} = ${n} \\cdot q^{${d}}$`, `$${B.tex()} = ${A.tex()} \\cdot q^{${d}} ${EQV} q^{${d}} = ${k.tex()}$`, even ? `!$q = ${Q.tex()}$ of $q = ${Q.neg().tex()}$` : `!$q = ${Q.tex()}$`] };
 } });
@@ -2922,7 +2977,7 @@ regGen({ id: 'mr_par', cat: 'mr', niveau: 2, titel: 'Drie termen van een M.R. me
 regGen({ id: 'mr_par2', cat: 'mr', niveau: 3, titel: 'Drie termen van een M.R.: twee oplossingen', maak(r) {
     const k = r.pick([2, 3, 4]), b = r.nz(-9, 9), A = F(b, k - 1), B = F(-b, k + 1), l = ['x', linT(1, b, 'x'), cfT(k * k, 'x')], tr = t => [t, t.plus(b), t.maal(k * k)].map(q => `$${q.tex()}$`).join(', ');
     return { opgave: `Bepaal alle waarden van $x$ zodat ${drieT(l)} (in die volgorde) drie opeenvolgende termen van een meetkundige rij zijn.`, verb: vTxt(`drie: ${l.join(' | ')}`),
-        delen: [zeef(D.getallen('Bereken $x$. Zijn het er meer, zet er dan ; tussen.', [A.txt(), B.txt()], { label: 'x =', punten: 2, gewoon: true, ph: 'bv. 3 ; -1/2', soort: 'middelste', tip: L`Gebruik $b^2 = a \cdot c$.`, fouten: [{ w: [A.txt()], msg: `$t^2 = ${k * k}x^2$ geeft $t = ${k}x$ <b>of</b> $t = -${k}x$.`, soort: 'qneg' }] }))],
+        delen: [zeef(D.getallen('Bereken $x$. Zijn het er meer, zet er dan ; tussen.', [A.txt(), B.txt()], { label: 'x =', punten: 2, gewoon: true, ph: 'bv. 20 ; -1/31', soort: 'middelste', tip: L`Gebruik $b^2 = a \cdot c$.`, fouten: [{ w: [A.txt()], msg: `$t^2 = ${k * k}x^2$ geeft $t = ${k}x$ <b>of</b> $t = -${k}x$.`, soort: 'qneg' }] }))],
         hints: [L`$b^2 = a \cdot c$`, `$(${l[1]})^2 = ${k * k}x^2$`, `Twee gelijke kwadraten: $${l[1]} = ${k}x$ of $${l[1]} = -${k}x$.`],
         stappen: [L`M.R. $a, b, c$: $b^2 = a \cdot c$`, `$(${l[1]})^2 = ${k * k}x^2 ${EQV} ${l[1]} = ${k}x \\text{ of } ${l[1]} = -${k}x$`, `$x = ${A.tex()}$: de termen zijn ${tr(A)}`, `$x = ${B.tex()}$: de termen zijn ${tr(B)}`, `!$x = ${A.tex()}$ of $x = ${B.tex()}$`] };
 } });
@@ -2930,7 +2985,7 @@ const DMR = [[4, 2], [6, 2], [6, 3], [10, 2], [12, 2], [3, 3], [8, 4], [4, 4], [
 regGen({ id: 'mr_drie', cat: 'mr', niveau: 3, titel: 'Drie termen van een M.R. met som en product', maak(r) {
     const [b, q] = r.pick(DMR.filter(z => !(z[0] === 6 && z[1] === 3))), t = [F(b, q), F(b), F(b * q)], s = t[0].plus(t[1]).plus(t[2]), B = s.min(b).deel(b);
     return { opgave: `Drie opeenvolgende termen van een meetkundige rij hebben som $${s.tex()}$ en product ${b ** 3}. Welke drie getallen zijn het?`, verb: vTxt(`mrdrie: ${s.txt()} | ${b ** 3}`),
-        delen: [zeef(D.getallen('Geef de drie getallen, met ; ertussen.', t.map(x => x.txt()), { en: true, punten: 3, gewoon: true, ph: 'bv. 1 ; 3 ; 9', soort: 'driekeuze', tip: L`Noem de termen $\frac{b}{q}$, $b$ en $bq$: dan valt $q$ weg in het product.` }))],
+        delen: [zeef(D.getallen('Geef de drie getallen, met ; ertussen.', t.map(x => x.txt()), { en: true, punten: 3, gewoon: true, ph: 'bv. 20 ; 220 ; 2420', soort: 'driekeuze', tip: L`Noem de termen $\frac{b}{q}$, $b$ en $bq$: dan valt $q$ weg in het product.` }))],
         hints: [L`Kies slimme namen: $\frac{b}{q}$, $b$ en $bq$.`, 'Vermenigvuldig ze: $q$ valt weg en je vindt meteen $b$.', 'Vul $b$ in de som in en vermenigvuldig met $q$: je krijgt een tweedegraadsvergelijking.'],
         stappen: [L`Stel de termen gelijk aan $\frac{b}{q}$, $b$ en $bq$.`, `Product: $b^3 = ${b ** 3} ${EQV} b = ${b}$`, `Som: $\\frac{${b}}{q} + ${b} + ${b}q = ${s.tex()} ${EQV} \\frac{1}{q} + q = ${B.tex()} ${EQV} ${B.d === 1 ? '' : B.d}q^2 - ${B.n}q + ${B.d} = 0$`, `$q = ${q}$ of $q = \\frac{1}{${q}}$`, `!De getallen zijn $${t.map(x => x.tex()).join('$, $')}$ (of in omgekeerde volgorde).`] };
 } });
@@ -2953,7 +3008,7 @@ regGen({ id: 'mr_som', cat: 'mr', niveau: 2, titel: 'Som van een M.R.', maak(r) 
 const CMR = [
     [(p, G) => `Vuil water stroomt door filters na elkaar. Elke filter houdt ${p} % van het overgebleven vuil tegen. Na hoeveel filters blijft er minder dan ${G} % van het vuil over?`, 100, [25, 35, 45], -1, [2, 5, 1]],
     [(p, G) => `Een machine kost 24\u202f000 euro en verliest elk jaar ${p} % van haar waarde. Na hoeveel volledige jaren is ze voor het eerst minder dan ${G} euro waard?`, 24000, [12, 18, 22], -1, [5000, 8000, 3000]],
-    [(p, G) => `Een veer trilt met een amplitude van 80 mm. Bij elke trilling neemt de amplitude met ${p} % af. Na hoeveel trillingen is de amplitude kleiner dan ${G} mm?`, 80, [7, 9, 15], -1, [10, 5, 20]],
+    [(p, G) => `Een gitaarsnaar trilt met een amplitude van 80 mm. Bij elke trilling neemt de amplitude met ${p} % af. Na hoeveel trillingen is de amplitude kleiner dan ${G} mm?`, 80, [7, 9, 15], -1, [10, 5, 20]],
     [(p, G) => `Een laserstraal van 500 mW gaat door glasplaten. Elke plaat neemt ${p} % van het vermogen weg. Na hoeveel platen is het vermogen kleiner dan ${G} mW?`, 500, [6, 8, 14], -1, [100, 50, 250]],
     [(p, G) => `Een reactor bevat 300 bacteriën per ml. Elk uur komt er ${p} % bij. Na hoeveel volledige uren zijn het er voor het eerst meer dan ${G} per ml?`, 300, [24, 32, 45], 1, [5000, 10000, 2000]],
     [(p, G) => `Een datacenter slaat 40 terabyte op. Elk jaar komt er ${p} % bij. Na hoeveel volledige jaren is het voor het eerst meer dan ${G} terabyte?`, 40, [15, 28, 35], 1, [200, 500, 1000]],
@@ -3279,7 +3334,7 @@ regGen({ id: 'ne_raak', cat: 'newt', niveau: 2, titel: 'Eén stap van Newton-Rap
     const v = r.pick(NVT), N = nvt(v, r.pick(v[5]));
     return { opgave: `Gegeven is $f(x) = ${N.ft}$ met startwaarde $x_0 = ${N.x0}$. ${NB}`, verb: N.verb, delen: [raakD(N), x1D(N)], hints: [`Bereken $f(${N.x0})$ en $f'(${N.x0})$.`, `$t_0 \\leftrightarrow y - f(x_0) = f'(x_0)(x - x_0)$`, '$x_1$ is het snijpunt van $t_0$ met de <span class=nb>$x$-as</span>: stel $y = 0$.'], stappen: [...x1st(N).slice(0, 3), `$t_0 \\cap y = 0$: $${N.f0.neg().tex()} = ${raakR(N.x0, N.d0)} ${EQV} x = ${stapT(N.x0, N.f0.neg().deel(N.d0))}$`, `!$x_1 = ${N.x1.tex()}$`] };
 } });
-const pctD = (N, opt = {}) => D.rond(opt.vraag || `Bereken de procentuele fout van $x_1$ ten opzichte van $${N.wt}$. Rond af op 2 decimalen.`, N.fout, { dec: 2, label: L`\text{fout} =`, eenheid: '%', ph: 'getal in %', punten: 1, bereken: `\\frac{\\left|${N.x1.tex()} - ${N.wt}\\right|}{${N.wt}} \\cdot 100`, soort: 'procfout', tip: L`$\frac{|\text{benadering} - \text{echte waarde}|}{\text{echte waarde}}$, in procent.`, fouten: [{ w: N.fout / 100, msg: 'Vermenigvuldig nog met 100 om procent te krijgen.', soort: 'procfout' }, { w: Math.abs(N.x1v - N.e), msg: 'Deel nog door de echte waarde.', soort: 'procfout' }].filter(f => f.w > .01) });
+const pctD = (N, opt = {}) => D.rond(opt.vraag || `Bereken de procentuele fout van $x_1$ ten opzichte van $${N.wt}$. Rond af op 2 decimalen.`, N.fout, { dec: 2, label: L`\text{fout} =`, eenheid: '%', ph: 'getal in %', punten: 1, bereken: `\\frac{\\left|${N.x1.tex()} - ${N.wt}\\right|}{${N.wt}}`, soort: 'procfout', tip: L`$\frac{|\text{benadering} - \text{echte waarde}|}{\text{echte waarde}}$, in procent.`, fouten: [{ w: N.fout / 100, msg: 'Vermenigvuldig nog met 100 om procent te krijgen.', soort: 'procfout' }, { w: Math.abs(N.x1v - N.e), msg: 'Deel nog door de echte waarde.', soort: 'procfout' }].filter(f => f.w > .01) });
 regGen({ id: 'ne_fout', cat: 'newt', niveau: 2, titel: 'De procentuele fout', maak(r) {
     const N = Nw(...r.pick(NW)); return { opgave: `Met $x_0 = ${N.x0}$ geeft de methode van Newton-Raphson $x_1 = ${N.x1.tex()}$ als benadering van $${N.wt}$.`, verb: N.verb, delen: [pctD(N, { vraag: `Bereken de procentuele fout van deze benadering. Rond af op 2 decimalen.` })], hints: [`De echte waarde is $${N.wt}$, de benadering is $x_1$.`, 'Neem het verschil (positief), deel door de echte waarde en vermenigvuldig met 100.'], stappen: [`$\\frac{\\left|${N.x1.tex()} - ${N.wt}\\right|}{${N.wt}} \\approx ${komma(N.fout / 100, 5)}$`, `!De fout is ongeveer $${komma(N.fout, 2)}\\,\\%$`] };
 } });
@@ -3303,6 +3358,518 @@ regGen({ id: 'ne_func', cat: 'newt', niveau: 3, titel: 'Een vergelijking benader
     return { opgave: `Los de vergelijking $${vg}$ benaderend op met de methode van Newton-Raphson. Neem $f(x) = ${f}$ en $x_0 = ${x0}$.`, verb: vTxt(`newton ${km}`), delen: [zeef(D.getal('Bereken $x_1$ exact.', w, { label: 'x_1 =', juistTex: wt, ph: 'exacte waarde', punten: 2, soort: 'nulraak', tip: 'Stel de raaklijn in $x_0$ op en snijd ze met de <span class=nb>$x$-as</span>.', fouten: P ? [] : [ft(F(x0).plus(F(+f0, +d0)), 'Kijk het teken na bij het oplossen naar $x$.', 'teken')] })), D.rond('Bereken $x_2$. Rond af op 4 decimalen.', x2, { dec: 4, label: 'x_2 =', punten: 1, bereken: `x_1 - \\frac{f(x_1)}{f'(x_1)}`, soort: 'herhaal', tip: 'Herhaal hetzelfde, nu met de raaklijn in $x_1$.', fouten: Math.abs(v1 - x2) > 5e-4 ? [{ w: v1, msg: 'Dat is $x_1$. Stel nu de raaklijn op in $x_1$.', soort: 'herhaal' }] : [] })],
         hints: ["Bereken $f'(x)$, dan $f(x_0)$ en $f'(x_0)$.", `$t_0 \\leftrightarrow y - f(x_0) = f'(x_0)(x - x_0)$ en stel $y = 0$.`, 'Voor $x_2$ gebruik je GeoGebra.'],
         stappen: [`$f'(x) = ${df}$`, `$f(${x0}) = ${f0}$ en $f'(${x0}) = ${d0}$`, `$t_0 \\leftrightarrow y ${P ? `- (${f0})` : minPl(+f0)} = ${P ? `(${d0})` : d0 === '1' ? '' : d0}${x0 ? `(x - ${x0})` : 'x'}$`, `!$t_0 \\cap y = 0$: $x_1 = ${wt}$`, `!$x_2 = x_1 - \\frac{f(x_1)}{f'(x_1)} \\approx ${komma(x2, 4)}$`] };
+} });
+
+// ########## hulp_reeks.js ##########
+// ===================== HULPJES VOOR REEKSEN (fase 2, 23/12/2026) =====================
+// (2k + 1)! mag getypt worden: de lezer van de motor kent ! enkel als deze schakelaar aan staat
+window.FACULTEIT = true;
+const SOMK = (t, k = 1) => `\\sum\\limits_{k = ${k}}^{+\\infty} ${t}`;
+const DS = t => `$\\displaystyle ${t}$`;
+const absT = t => `\\left|${t}\\right|`;
+const CONV = 'Reeks convergent', DIV = 'Reeks divergent', GEENB = 'geen besluit';
+const fct = n => { let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; };
+const kommaV = v => kommaTex(+(+v).toFixed(8));                              // getal met komma, zonder overbodige nullen
+// ---------- vergelijken met de verboden lijst ----------
+const getT = v => (+v).toFixed(15);
+const vTermen = (f, k0 = 1) => [{ soort: 'stel', m: [Array.from({ length: k0 ? 6 : 8 }, (_, i) => getT(f(k0 + i)))] }];     // een veelvoud telt ook als dezelfde reeks
+const vMR = (u, q) => [{ soort: 'model', b: u instanceof Fr ? u.txt() : String(u), a: q instanceof Fr ? q.txt() : String(q) }];
+const vMacht = (a, c) => [{ soort: 'mat', m: [[String(a), ...Array.from({ length: 6 }, (_, k) => getT(c(k)))]] }];
+// ---------- besluit over een reeks ----------
+const BESR = {
+    dal: ['$L < 1$: convergent. $L > 1$ of $+\\infty$: divergent. $L = 1$: geen besluit.', 'crit1'],
+    nood: ['Gaan de termen niet naar 0, dan is de reeks divergent. Gaan ze wel naar 0, dan weet je nog niets.', 'nodig'],
+};
+const besD = (i, soort = 'dal', opt = {}) => D.keuze('Wat besluit je?', [CONV, DIV, GEENB].map(t => ({ t, soort: BESR[soort][1], uitleg: BESR[soort][0] })), i, { janee: true, toetsVraag: 'Wat is het besluit?', ...opt });
+const lD = (vraag, juist, opt = {}) => zeef(D.getal(vraag, juist instanceof Fr ? juist.txt() : juist, { label: 'L =', gewoon: true, ph: 'een getal of +∞', soort: 'graad', juistTex: juist === 'inf' ? PINF : undefined, toetsVraag: 'Bereken de limiet $L$ van het gepaste criterium.', ...opt }));
+const lUit = L => (L === 'inf' ? `${PINF} > 1` : L.gelijk(1) ? '1' : `${L.tex()} ${L.v < 1 ? '<' : '>'} 1`);
+const lBes = L => (L === 'inf' || L.v > 1 ? 1 : L.gelijk(1) ? 2 : 0);
+const BESZ = [CONV, DIV, 'Geen besluit!'];
+// een antwoord met een faculteit of met n in de exponent is nog niet vereenvoudigd
+const vormKort = letters => n => { let f = 0, e = 0; const loop = m => { if (!m || typeof m !== 'object') return; if (m.t === 'fac') f = 1; if (m.t === 'pow' && letters.some(v => Ex.letters(m.b).has(v))) e = 1; loop(m.a); loop(m.b); }; loop(n); return f ? 'Dat klopt, maar vereenvoudig verder: werk de faculteiten weg.' : e ? 'Dat klopt, maar vereenvoudig verder: werk de exponenten met $n$ weg.' : null; };
+// ---------- meetkundige reeks ----------
+const SINF = L`S = \frac{u_1}{1 - q}`;
+const somInf = (u, q) => fr(u).deel(F(1).min(q));
+const mrK = (u, q) => `M.R. $u_1 = ${fr(u).tex()}$, $q = ${fr(q).tex()}$`;
+const sinfT = (u, q) => `\\frac{${fr(u).tex()}}{1 - ${hv(q)}}`;
+const sinfSt = (u, q, naam = 'S') => { const n = F(1).min(q); return [mrK(u, q), '$|q| < 1$, dus de reeks is convergent.', `$${naam} = \\frac{u_1}{1 - q} = ${sinfT(u, q)} = \\frac{${fr(u).tex()}}{${n.tex()}}$`, `!$${naam} = ${somInf(u, q).tex()}$`]; };
+const sinfF = (u, q) => { u = fr(u); q = fr(q); const n = F(1).min(q); return [ft(u.deel(F(1).plus(q)), 'De noemer is $1 - q$. Zet haakjes rond $q$ als $q$ negatief is.', 'teken'), ft(u.deel(n).neg(), 'De noemer is $1 - q$, niet $q - 1$.', 'teken'), ft(F(1).deel(n), 'In de teller staat $u_1$, niet 1.', 'u1reeks'), ft(u.maal(q).deel(n), 'De teller is de eerste term van de reeks, niet de tweede.', 'u1reeks'), ft(u.maal(n), 'Je moet delen door $1 - q$, niet vermenigvuldigen.', 'somformule')]; };
+const somD = (u, q, opt = {}) => gt('Bereken de som van de reeks.', somInf(u, q), { label: 'S =', soort: 'somformule', tip: `$${SINF}$`, fouten: [...(opt.extra || []), ...sinfF(u, q)], ...opt });
+// drie schrijfwijzen van dezelfde meetkundige reeks: { t: LaTeX, u: eerste term, c: het getal vooraan }
+const mrVorm = (r, c, q, soort = r.pick(['termen', 'min1', 'k', 'nul'])) => {
+    c = fr(c); q = fr(q); const P = e => maalT(c, `${hk(q)}^{${e}}`), u = soort === 'k' ? c.maal(q) : c;
+    if (soort === 'termen') return { t: [0, 1, 2].map(i => c.maal(mt(q, i))).map((x, i) => (i === 0 ? x.tex() : `${x.n < 0 ? '-' : '+'} ${x.abs().tex()}`)).join(' ') + (q.n < 0 ? ` - ${RLD}` : ` + ${RLD}`), u, c, soort };
+    return { t: soort === 'nul' ? SOMK(P('k'), 0) : SOMK(P(soort === 'k' ? 'k' : 'k - 1')), u, c, soort };
+};
+const mrTermen = (u, q, m = 3) => Array.from({ length: m }, (_, i) => fr(u).maal(mt(q, i))).map((x, i) => (i === 0 ? x.tex() : `${x.n < 0 ? '-' : '+'} ${x.abs().tex()}`)).join(' ') + ` ${fr(q).n < 0 && m % 2 ? '-' : '+'} ${RLD}`;
+// ---------- totale afstand: figuur met pijlen (bal of trilling) ----------
+// soort 'bal': één keer naar beneden, dan telkens op en neer. soort 'tril': van onder de evenwichtsstand, telkens heen en terug.
+const pijlFig = (h, q, eenheid, soort = 'bal', opt = {}) => {
+    const W = 380, H = soort === 'bal' ? 190 : 230, n = opt.n || 4, y0 = soort === 'bal' ? H - 26 : H / 2 + (opt.dy || 6), S_ = (soort === 'bal' ? H - 62 : H / 2 - 30) / h, stap = (W - 46) / (2 * n + 1), P = [];
+    const lijn = (x, a, b, k) => `<line x1="${x.toFixed(1)}" y1="${a.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(b + (b > a ? -7 : 7)).toFixed(1)}" stroke="${k}" stroke-width="2.6"/><path d="M${x.toFixed(1)} ${b.toFixed(1)}l-5 ${b > a ? -9 : 9}h10z" fill="${k}"/>`;
+    const lab = (x, y, t, k) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${k}">${t}</text>`;
+    const g = v => String(+v.toFixed(3)).replace('.', ',');
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="pijlen voor elke afgelegde afstand" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><line x1="8" y1="${y0}" x2="${W - 8}" y2="${y0}" stroke="#334155" stroke-width="${soort === 'bal' ? 2 : 1.4}" ${soort === 'bal' ? '' : 'stroke-dasharray="6 5"'}/>`;
+    const grijs = '#334155', kl = i => (i % 2 ? KLEUR.boven : KLEUR.onder);
+    for (let i = 0; i <= n; i++) {
+        const a = h * q ** i, top = y0 - a * S_, on = y0 + a * S_;
+        if (soort === 'bal') {
+            if (i === 0) { s += lijn(30, top, y0, grijs) + lab(30, top - 7, g(a), grijs); continue; }
+            const x = 30 + stap * (2 * i - 1) + 4, k = kl(i); s += lijn(x, y0, top, k) + lijn(x + stap * .62, top, y0, k) + (i <= 3 ? lab(x + stap * .31, top - 7, (opt.kaal ? g(a) : `2 · ${g(a)}`), k) : '');
+        } else {
+            if (i === 0) { s += lijn(30, on, y0, grijs) + lab(30, on + 16, g(a), grijs); continue; }
+            const x = 30 + stap * (2 * i - 1) + 4, k = kl(i), e = i % 2 ? top : on; s += lijn(x, y0, e, k) + lijn(x + stap * .62, e, y0, k) + (i <= 3 ? lab(x + stap * .31, i % 2 ? e - 7 : e + 16, `2 · ${g(a)}`, k) : '');
+        }
+    }
+    return s + `<text x="${W - 14}" y="${y0 - 8}" font-size="17" font-weight="700" text-anchor="end" fill="#64748b">…</text><text x="${W - 10}" y="16" font-size="12" text-anchor="end" fill="#475569">afstanden in ${eenheid}</text></svg>`;
+};
+const afstSt = (h, q, e, soort) => { h = fr(h); q = fr(q); const u = h.maal(q), S = somInf(u, q), k = x => (x.d === 1 || !/^[125]+$/.test(String(x.d).replace(/0/g, '')) ? x.tex() : kommaV(x.v)), K = x => { const v = x.v; return Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-7 ? kommaV(v) : x.tex(); };
+    return ['>' + pijlFig(h.v, q.v, e, soort), `$${K(h)} + 2 \\cdot \\left(${K(u)} + ${K(u.maal(q))} + ${K(u.maal(q).maal(q))} + ${RLD}\\right)$`, `Tussen de haakjes: M.R. $u_1 = ${K(u)}$, $q = ${K(q)}$`, `$${K(h)} + 2 \\cdot \\frac{u_1}{1 - q} = ${K(h)} + 2 \\cdot \\frac{${K(u)}}{1 - ${K(q)}} = ${K(h)} + 2 \\cdot ${K(S)}$`, `!Totale afstand: $${K(h.plus(S.maal(2)))}$ ${e}`]; };
+const kT = x => { const v = fr(x).v; return Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-7 ? kommaV(v) : fr(x).tex(); };          // kommagetal als het stopt, anders een breuk
+// intervallen: komma tussen de grenzen (; bij een kommagetal) en IR, zoals in de cursus
+verzTex = iv => (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity ? L`\text{IR}`
+    : iv.map(I => { const a = I.a.v === -Infinity ? L`-\infty` : I.a.tex, b = I.b.v === Infinity ? L`+\infty` : I.b.tex; return `${I.la ? L`\left[` : L`\left]`}${a}${/\{,\}/.test(a + b) ? L`\,;` : ','} ${b}${I.lb ? L`\right]` : L`\right[`}`; }).join(L` \cup `));
+{   // IR of een halfrechte is nooit gelijk aan een begrensd interval
+    const gewoon = verzVergelijk, inf = S => S.map(I => [I.a.v, I.b.v].map(v => (Number.isFinite(v) ? 0 : v)).join()).join(';');
+    verzVergelijk = (p, q) => (inf(p) === inf(q) ? gewoon(p, q) : false);
+}
+const ivI = (a, b) => `]${fr(a).txt()} ; ${fr(b).txt()}[`, ivT = (a, b) => `\\left]${fr(a).tex()}, ${fr(b).tex()}\\right[`;
+const intD = (a, r, opt = {}) => { const A = fr(a), R_ = r === 'inf' ? null : fr(r), z = R_ ? [A.min(R_), A.plus(R_)] : null, gelijk = (p, q) => z && p.gelijk(z[0]) && q.gelijk(z[1]);
+    const f = z ? [[A.neg().min(R_), A.neg().plus(R_), 'Kijk het teken van het centrum na: bij $x - a$ is het centrum $a$.', 'centrum'], [A.min(F(1).deel(R_)), A.plus(F(1).deel(R_)), 'Los $|\\ldots| < 1$ op naar $x$: je keerde de straal om.', 'straal'], [R_.neg(), R_, 'Het interval ligt rond het centrum, niet rond 0.', 'centrum'], [A, A.plus(R_), 'Bij $|\\ldots| < 1$ horen twee ongelijkheden: $-1 < \\ldots < 1$.', 'straal']].filter(q => !gelijk(q[0], q[1])).map(q => ({ w: ivI(q[0], q[1]), msg: q[2], soort: q[3] })) : [];
+    return D.interval('Geef het convergentie-interval.', z ? ivI(z[0], z[1]) : 'IR', { ph: 'bv. ]-20 ; 31[ of IR', soort: 'straal', tip: '$|\\ldots| < 1 \\Leftrightarrow -1 < \\ldots < 1$', fouten: f.filter((q, i) => f.findIndex(p => p.w === q.w) === i), ...opt }); };
+const strD = (r, opt = {}) => zeef(D.getal('Geef de convergentiestraal.', r === 'inf' ? 'inf' : fr(r).txt(), { label: 'r =', gewoon: true, ph: 'een getal of +∞', soort: 'straal', tip: 'De straal is de afstand van het centrum tot de rand van het interval.', juistTex: r === 'inf' ? PINF : undefined, fouten: r === 'inf' ? [ft('1', 'De voorwaarde $L < 1$ geldt hier voor elke $x$.', 'straal')] : [ft('inf', 'De voorwaarde $L < 1$ geldt niet voor elke $x$.', 'straal'), ft(F(1).deel(r), 'Los de ongelijkheid op naar $x$: je keerde de straal om.', 'straal'), ft(fr(r).maal(2), 'Dat is de lengte van het hele interval. De straal is de helft.', 'straal')], ...opt }));
+// ---------- machtreeks als tekst: lijst [coëfficiënt, exponent] ----------
+const mxP = (e, v = 'x') => (e === 0 ? '' : e === 1 ? v : `${v}^{${e}}`);
+const mxT = t => t.map(([c, e], i) => { c = fr(c); const a = c.abs(), m = mxP(e), s = m ? (a.gelijk(1) ? m : a.n === 1 && a.d !== 1 ? `\\frac{${m}}{${a.d}}` : a.d === 1 ? a.tex() + m : `\\frac{${a.n}${m}}{${a.d}}`) : a.tex(); return i === 0 ? (c.n < 0 ? '-' : '') + s : `${c.n < 0 ? '-' : '+'} ${s}`; }).join(' ');
+const mxI = t => t.map(([c, e]) => `${hi(c)}*x^${e}`).join(' + ').replace(/\*x\^0/g, '').replace(/x\^1(?!\d)/g, 'x');
+const mxD = (t, opt = {}) => zeef(D.uitdr(`Geef de eerste vier termen${opt.nul === false ? '' : ' verschillend van 0'} van de reeks.`, L`\text{termen:}\;`, mxI(t), { dom: [-1.9, 1.7], punten: 2, ph: 'bv. 20 + 7x - 3x^2 + x^3/11', juistTex: `${mxT(t)}`, soort: 'algterm', ...opt }));
+
+// ########## inhoud_reeks.js ##########
+// ===================== MEETKUNDIGE REEKSEN =====================
+const QS1 = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [-1, 2], [-1, 3], [-2, 3], [-1, 4], [-3, 4], [-1, 5], [-2, 5]].map(([a, b]) => F(a, b));
+const teBek = (u, q) => [[4, F(2, 3)], [1, F(-1, 3)], [F(1, 2), F(-1, 3)], [F(1, 3), F(1, 3)], [F(1, 4), F(1, 4)], [F(1, 4), F(1, 3)], [1, 3], [1, F(3, 4)], [20, F(4, 5)], [12, F(4, 5)]].some(([a, b]) => fr(u).gelijk(a) && fr(q).gelijk(b));   // cursusoefeningen
+const mrKies = (r, qs = QS1, max = 24) => { let c, q, V; do { c = F(r.int(1, 12)); q = r.pick(qs); V = mrVorm(r, c, q); } while (teBek(V.u, q) || somInf(V.u, q).d > max || (V.soort === 'termen' && c.maal(mt(q, 2)).d > 40)); return { c, q, V }; };
+const mrExtra = (V, q) => (V.soort === 'k' ? [ft(somInf(V.c, q), `Vul $k = 1$ in: de eerste term is $${V.u.tex()}$, niet $${V.c.tex()}$.`, 'u1reeks')] : V.soort === 'nul' ? [ft(somInf(V.c.maal(q), q), `De som begint bij $k = 0$: de eerste term is $${V.c.tex()}$.`, 'u1reeks')] : []);
+const mrUit = (V, q) => (V.soort === 'termen' ? [] : [DS(`${V.t} = ${mrTermen(V.u, q)}`)]);
+regGen({ id: 'mg_som', cat: 'mre', niveau: 1, titel: 'Som van een meetkundige reeks', maak(r) {
+    const { q, V } = mrKies(r);
+    return { opgave: `Bereken de som van de reeks ${DS(V.t)}.`, verb: vMR(V.u, q), delen: [somD(V.u, q, { vraag: 'Bereken de som (exact).', extra: mrExtra(V, q) })],
+        hints: ['Schrijf de eerste drie termen op en bepaal $u_1$ en $q$.', `$${SINF}$ als $|q| < 1$`], stappen: [...mrUit(V, q), ...sinfSt(V.u, q)] };
+} });
+const QS2 = [F(3, 2), F(4, 3), F(5, 4), F(2), F(-2), F(-3, 2), F(-1), F(6, 5), F(-5, 4), F(7, 6), F(-4)];
+regGen({ id: 'mg_conv', cat: 'mre', niveau: 1, titel: 'Bestaat de som?', maak(r) {
+    let c, q, V; if (r.bool(.6)) { do { c = F(r.pick([1, 2, 3, 4, 5, 6, 8, 12])); q = r.pick(QS2); V = mrVorm(r, c, q, r.pick(['termen', 'min1', 'k'])); } while (c.maal(mt(q, 2)).d > 12); } else ({ c, q, V } = mrKies(r));
+    const j = q.abs().v < 1 ? 0 : 1, a = q.abs(), w = a.gelijk(1) ? '= 1' : a.v > 1 ? '> 1' : '< 1';
+    return { opgave: `Gegeven is de meetkundige reeks ${DS(V.t)}.`, verb: vMR(V.u, q),
+        delen: [gt('Bepaal het quotiënt $q$.', q, { label: 'q =', punten: .5, soort: 'qomgekeerd', tip: L`$q = \frac{u_2}{u_1}$`, fouten: [ft(F(1).deel(q), 'Deel een term door de vorige, niet omgekeerd.', 'qomgekeerd'), ft(q.neg(), 'Kijk het teken van $q$ na.', 'teken')] }), D.keuze('Wat besluit je?', [CONV, DIV].map(t => ({ t, soort: 'qreeks', uitleg: 'Een meetkundige reeks is enkel convergent als $|q| < 1$, dus als $-1 < q < 1$.' })), j, { janee: true, punten: .5, toetsVraag: 'Is deze reeks convergent of divergent?' })],
+        hints: ['Deel de tweede term door de eerste.', 'Vergelijk $|q|$ met 1.'], stappen: [...mrUit(V, q), `$q = ${q.tex()}$`, `!${j ? 'Divergent' : 'Convergent'} want $|q| ${w}$.`] };
+} });
+regGen({ id: 'mg_twee', cat: 'mre', niveau: 2, titel: 'Twee meetkundige reeksen samen', maak(r) {
+    if (r.bool(.4)) {   // twee reeksen door elkaar
+        let u, v, q; do { q = r.pick([F(1, 2), F(1, 3), F(1, 4), F(1, 5), F(2, 3)]); u = F(r.int(1, 6)); v = F(1, r.int(2, 6)); } while (u.gelijk(q) || teBek(u, q) || teBek(v, q) || v.maal(mt(q, 1)).d > 30 || somInf(u, q).plus(somInf(v, q)).d > 60);
+        const S1 = somInf(u, q), S2 = somInf(v, q), t = [0, 1].flatMap(i => [u, v].map(x => x.maal(mt(q, i)).tex())).join(' + ') + ` + ${u.maal(mt(q, 2)).tex()} + ${RLD}`;
+        return { opgave: `Bereken de som van de reeks ${DS(t)}.`, verb: [...vMR(u, q), ...vMR(v, q)], delen: [gt('Bereken de som (exact).', S1.plus(S2), { label: 'S =', punten: 2, soort: 'reekssplits', tip: 'Neem de eerste, derde, vijfde … term samen, en ook de tweede, vierde, zesde …', fouten: [ft(S1, 'Dat is enkel de reeks met de eerste, derde, vijfde … term.', 'reekssplits'), ft(S2, 'Dat is enkel de reeks met de tweede, vierde, zesde … term.', 'reekssplits')] })],
+            hints: ['Dit zijn twee meetkundige reeksen door elkaar. Neem telkens de termen op één plaats verder.', 'Bereken elke som apart en tel op.'], stappen: [`Eerste reeks: ${mrK(u, q)}`, `$S_1 = ${sinfT(u, q)} = ${S1.tex()}$`, `Tweede reeks: ${mrK(v, q)}`, `$S_2 = ${sinfT(v, q)} = ${S2.tex()}$`, `!$S = ${S1.tex()} + ${S2.tex()} = ${S1.plus(S2).tex()}$`] };
+    }
+    let a, b, c, m, p, q; do { [a, b, c] = r.pick([[2, 3, 5], [2, 5, 6], [1, 2, 5], [1, 3, 5], [1, 2, 4], [2, 4, 7], [3, 4, 6], [1, 4, 6], [2, 5, 8], [1, 5, 7], [4, 5, 9], [1, 3, 8]]); m = a === 1 ? r.int(1, 5) : 1; p = F(a, c); q = F(b, c); } while (teBek(p.maal(m), p) || teBek(q, q));
+    const u = p.maal(m), S1 = somInf(u, p), S2 = somInf(q, q), T = a === 1 ? `\\frac{${b}^k + ${m}}{${c}^k}` : `\\frac{${a}^k + ${b}^k}{${c}^k}`, A = a === 1 ? `\\frac{${m}}{${c}^k}` : `\\left(\\frac{${a}}{${c}}\\right)^k`, B = `\\left(\\frac{${b}}{${c}}\\right)^k`;
+    return { opgave: `Bereken de som van de reeks ${DS(SOMK(T))}.`, verb: vTermen(k => (m * a ** k + b ** k) / c ** k), delen: [gt('Bereken de som (exact).', S1.plus(S2), { label: 'S =', punten: 2, soort: 'reekssplits', tip: 'Splits de breuk: je krijgt twee meetkundige reeksen.', fouten: [ft(S1.deel(p).plus(S2.deel(q)), 'De som begint bij $k = 1$: vul $k = 1$ in om de eerste term van elke reeks te vinden.', 'u1reeks'), ft(S1, 'Tel ook de som van de andere reeks erbij.', 'reekssplits'), ft(S2, 'Tel ook de som van de andere reeks erbij.', 'reekssplits')] })],
+        hints: ['Splits de breuk in twee breuken met dezelfde noemer.', `$\\frac{${b}^k}{${c}^k} = ${B}$`, 'Bepaal van elke reeks $u_1$ en $q$.'], stappen: [`$${T} = ${A} + ${B}$`, `Eerste reeks: ${mrK(u, p)}`, `$S_1 = ${sinfT(u, p)} = ${S1.tex()}$`, `Tweede reeks: ${mrK(q, q)}`, `$S_2 = ${sinfT(q, q)} = ${S2.tex()}$`, `!$S = ${S1.tex()} + ${S2.tex()} = ${S1.plus(S2).tex()}$`] };
+} });
+// repeterende decimalen
+const decT = (n, m) => String(n).padStart(m, '0'), KM = (n, m) => `0{,}${decT(n, m)}`;
+regGen({ id: 'mg_dec1', cat: 'mre', niveau: 1, titel: 'Repeterend kommagetal als breuk', maxGetal: 1e9, maak(r) {
+    let m, p; do { m = r.pick([1, 2, 2, 2, 3]); p = r.int(m === 1 ? 4 : 1, 10 ** m - 2); } while ((m === 2 && p % 11 === 0) || (m === 3 && p % 111 === 0) || (m === 2 && [21, 45].includes(p)) || (m > 1 && F(p, 10 ** m - 1).d > (m === 2 ? 99 : 333)));
+    const d = decT(p, m), q = F(1, 10 ** m), n9 = 10 ** m - 1, W = F(p, n9), t = `0{,}${d.repeat(m === 1 ? 4 : 3)}${RLD}`;
+    return { opgave: `Schrijf $${t}$ als een breuk. Gebruik een meetkundige reeks.`, verb: vMR(F(p, 10 ** m), q), delen: [gt('Geef de breuk. Je hoeft niet te vereenvoudigen.', W, { label: '', ph: 'bv. 5/11', soort: 'decimaal', tip: `De eerste term is $${KM(p, m)}$ en $q = ${q.tex()}$.`, fouten: [ft(F(p, 10 ** m), `Dat is enkel $${KM(p, m)}$, de eerste term van de reeks.`, 'decimaal'), ft(F(p, 10 ** m).deel(F(9, 10)), `De groep die zich herhaalt telt ${m} cijfer${m > 1 ? 's' : ''}: $q = ${q.tex()}$.`, 'decimaal')] })],
+        hints: ['Schrijf het getal als een som: de eerste groep cijfers, dan de tweede groep, …', `Hoeveel cijfers herhalen zich? Dat geeft $q$.`], stappen: [`$${t} = ${KM(p, m)} + ${KM(p, 2 * m)} + ${RLD}$`, `M.R. $u_1 = ${KM(p, m)}$, $q = ${q.tex()}$`, `$S = \\frac{u_1}{1 - q} = \\frac{${KM(p, m)}}{1 - ${kommaV(q.v)}} = \\frac{${KM(p, m)}}{${kommaV(1 - q.v)}} = \\frac{${p}}{${n9}}$`, ...(W.d === n9 ? [`!$${t} = \\frac{${p}}{${n9}}$`] : [`!$${t} = \\frac{${p}}{${n9}} = ${W.tex()}$`])] };
+} });
+regGen({ id: 'mg_dec2', cat: 'mre', niveau: 2, titel: 'Eerst een vast deel, dan een groep die zich herhaalt', maxGetal: 1e9, maak(r) {
+    let m, p, a, h; do { m = r.pick([1, 1, 2]); p = r.int(1, 10 ** m - 2); a = r.int(1, 9); h = r.pick([0, 0, 0, 1, 2]); } while ((m === 2 && p % 11 === 0) || (m === 1 && (p === a || p === 4)) || (m === 2 && p % 10 === a));
+    const d = decT(p, m), q = F(1, 10 ** m), n9 = 10 ** m - 1, V0 = F(10 * h + a, 10), u = F(p, 10 ** (m + 1)), S1 = somInf(u, q), W = V0.plus(S1), t = `${h}{,}${a}${d.repeat(m === 1 ? 4 : 3)}${RLD}`, vT = `${h}{,}${a}`, uT = `0{,}0${d}`;
+    return { opgave: `Schrijf $${t}$ als een breuk. Gebruik een meetkundige reeks.`, verb: vMR(u, q), delen: [gt('Geef de breuk.', W, { label: '', punten: 2, ph: 'bv. 5/11', soort: 'decimaal', tip: `Neem $${vT}$ apart. De rest is een meetkundige reeks.`, fouten: [ft(S1, `Tel $${vT}$ er nog bij.`, 'decimaal'), ft(V0.plus(F(p, n9)), `De herhaling begint pas bij het tweede cijfer na de komma: $u_1 = ${uT}$.`, 'decimaal'), ft(V0.plus(u), 'Je telde enkel de eerste term van de reeks mee.', 'decimaal')] })],
+        hints: [`Welk deel herhaalt zich niet? Zet $${vT}$ apart.`, `De meetkundige reeks begint met $${uT}$.`], stappen: [`$${t} = ${vT} + ${uT} + 0{,}0${'0'.repeat(m)}${d} + ${RLD}$`, `Na $${vT}$: M.R. $u_1 = ${uT}$, $q = ${q.tex()}$`, `$S = \\frac{${uT}}{1 - ${kommaV(q.v)}} = \\frac{${uT}}{${kommaV(1 - q.v)}} = ${S1.tex()}$`, `!$${t} = ${V0.tex()} + ${S1.tex()} = ${W.tex()}$`] };
+} });
+// ---------- totale afstand ----------
+// [zin(h, percentage), soort figuur, eenheid, wat, hoogtes, verlies?]
+const AFST = [
+    [(h, p) => `Een tennisbal valt van ${h} m hoogte op een harde vloer. Na elke bots springt hij terug tot ${p} % van de vorige hoogte.`, 'bal', 'm', 'de bal', [2, 3, 4, 5]],
+    [(h, p) => `Een tafeltennisbal valt van ${h} cm hoogte op de tafel. Bij elke bots verliest hij ${100 - p} % van zijn hoogte.`, 'bal', 'cm', 'de bal', [24, 30, 40, 60]],
+    [(h, p) => `Een golfbal valt van ${h} m hoogte op tegels. Na elke bots komt hij ${100 - p} % minder hoog dan de vorige keer.`, 'bal', 'm', 'de bal', [2, 4, 6, 8]],
+    [(h, p) => `Een basketbal valt van ${h} cm hoogte. Na elke bots springt hij terug tot ${p} % van de vorige hoogte.`, 'bal', 'cm', 'de bal', [150, 180, 240, 300]],
+    [(h, p) => `Een boei drijft in een meer. Iemand duwt ze ${h} cm onder haar evenwichtsstand en laat los. Ze beweegt op en neer, maar elke uitwijking (boven of onder de evenwichtsstand) is ${100 - p} % kleiner dan de vorige.`, 'tril', 'cm', 'de boei', [30, 40, 50, 60]],
+    [(h, p) => `Het midden van een gitaarsnaar wordt ${h} mm opzij getrokken en losgelaten. De snaar trilt heen en weer, maar elke uitwijking is ${p} % van de vorige.`, 'tril', 'mm', 'het midden van de snaar', [3, 4, 5, 6]],
+];
+const afKies = r => { let c, h, p; do { c = r.pick(AFST); h = r.pick(c[4]); p = r.pick([40, 50, 60, 70, 75, 80, 90]); } while ((h === 2 && p === 60) || (p === 90 && c[1] === 'bal' && r.bool()) || F(h).plus(somInf(F(h * p, 100), F(p, 100)).maal(2)).d !== 1); return { c, h, p, q: F(p, 100), u: F(h * p, 100) }; };
+const afF = (h, q) => { const S = somInf(F(h).maal(q), q); return [ft(somInf(h, q), 'Na de eerste val legt het voorwerp elke afstand twee keer af: heen en terug.', 'dubbel'), ft(somInf(h, q).maal(2), `De eerste ${h} komt maar één keer voor. Verdubbel enkel wat daarna komt.`, 'dubbel'), ft(S.maal(2), `Tel de eerste ${h} er nog bij.`, 'dubbel'), ft(S.plus(h).plus(0), 'Elke volgende afstand komt twee keer voor: heen en terug.', 'dubbel'), ft(F(h).plus(somInf(h, q).maal(2)), 'De eerste term van de reeks is de afstand na één afname, niet de beginafstand.', 'u1reeks')]; };
+const afV = c => `Welke totale afstand legt ${c[3]} af tot alles stilligt?`;
+regGen({ id: 'mg_afst', cat: 'mre', niveau: 2, titel: 'Totale afstand', maak(r) {
+    const { c, h, p, q, u } = afKies(r), T = F(h).plus(somInf(u, q).maal(2));
+    return { opgave: `${c[0](h, p)} ${afV(c)}`, verb: vMR(h, q), delen: [gt(`Bereken de totale afstand (in ${c[2]}).`, T, { label: '', punten: 2, ph: 'typ een getal', soort: 'dubbel', tip: 'Teken pijlen voor elke beweging. Welke afstand komt maar één keer voor?', fouten: afF(h, q) })],
+        hints: ['Maak een schets met een pijl voor elke beweging en zet de afstand erbij.', 'Enkel de eerste afstand komt één keer voor. Alle andere komen twee keer voor.', `$\\text{begin} + 2 \\cdot \\frac{u_1}{1 - q}$ met $u_1$ de afstand na één afname.`], stappen: afstSt(h, q, c[2], c[1]) };
+} });
+const RCTX = [
+    [(u, p) => `Een machine slaat een paal in de grond. De eerste slag drijft de paal ${u} cm diep. Elke volgende slag drijft hem nog ${p} % van de vorige slag dieper. Hoe diep komt de paal hoogstens?`, [30, 40, 60], 'cm', 'diepte'],
+    [(u, p) => `Een kind laat de schommel uitzwaaien. De eerste zwaai is ${u} m lang, elke volgende zwaai is ${100 - p} % korter dan de vorige. Hoeveel meter legt de schommel in totaal af?`, [2, 3, 4], 'm', 'afstand'],
+    [(u, p) => `Een fietser stopt met trappen. In de eerste seconde rijdt de fiets nog ${u} m, in elke volgende seconde ${p} % van de afstand in de seconde ervoor. Welke afstand legt de fiets nog af?`, [4, 5, 6, 8], 'm', 'afstand'],
+    [(u, p) => `Een ventilator wordt uitgezet. In de eerste minuut maakt hij nog ${u} toeren, in elke volgende minuut ${100 - p} % minder dan in de minuut ervoor. Hoeveel toeren maakt hij in totaal nog?`, [120, 180, 240, 300], 'toeren', 'aantal toeren'],
+    [(u, p) => `Een gasbron levert dit jaar ${u} miljoen kubieke meter gas. Elk volgend jaar levert ze ${100 - p} % minder dan het jaar ervoor. Hoeveel miljoen kubieke meter levert de bron in totaal nog, als dat altijd zo doorgaat?`, [60, 90, 120], 'miljoen kubieke meter', 'hoeveelheid'],
+    [(u, p) => `Een stad deelt voor ${u} miljoen euro aankoopbonnen uit. Van elk bedrag dat de handelaars krijgen, geven ze ${p} % opnieuw uit in de stad. Hoeveel miljoen euro wordt er zo in totaal uitgegeven?`, [2, 3, 6], 'miljoen euro', 'bedrag'],
+    [(u, p) => `Een klimplant groeit de eerste maand ${u} cm, elke volgende maand ${p} % van de groei in de maand ervoor. Hoeveel cm groeit de plant in totaal hoogstens?`, [20, 24, 30, 36], 'cm', 'groei'],
+];
+regGen({ id: 'mg_ctx', cat: 'mre', niveau: 2, titel: 'Vraagstuk met een meetkundige reeks', maak(r) {
+    let c, u, p, S; do { c = r.pick(RCTX); u = r.pick(c[1]); p = r.pick([40, 50, 60, 70, 75, 80, 85, 90]); S = somInf(u, F(p, 100)); } while (S.d !== 1 || teBek(u, F(p, 100)));
+    const q = F(p, 100), m = F(100 - p, 100);
+    return { opgave: c[0](u, p), verb: vMR(u, q), delen: [gt(`Bereken het antwoord (in ${c[2]}).`, S, { label: '', punten: 2, ph: 'typ een getal', soort: 'factorp', tip: `$q = ${p === 50 ? '0{,}5' : kommaV(q.v)}$ en $u_1 = ${u}$`, fouten: [ft(somInf(F(u).maal(q), q), 'De eerste hoeveelheid telt ook mee: $u_1$ is het eerste getal.', 'u1reeks'), ft(somInf(u, m), `Kijk na of $q$ het deel is dat overblijft of het deel dat verdwijnt.`, 'factorp'), ft(somInf(u, q).maal(2).min(u), 'Hier komt elke hoeveelheid maar één keer voor. Niet verdubbelen.', 'dubbel')] })],
+        hints: ['Schrijf de eerste drie hoeveelheden op.', 'Met welke factor vermenigvuldig je telkens?', `$${SINF}$`], stappen: [`$${u} + ${kommaV(u * q.v)} + ${kommaV(u * q.v ** 2)} + ${RLD}$`, `M.R. $u_1 = ${u}$, $q = ${kommaV(q.v)}$`, `$S = \\frac{u_1}{1 - q} = \\frac{${u}}{1 - ${kommaV(q.v)}} = \\frac{${u}}{${kommaV(m.v)}}$`, `!$S = ${S.tex()}$ ${c[2]}`] };
+} });
+regGen({ id: 'mg_inv', cat: 'mre', niveau: 3, titel: 'Van de totale afstand naar het percentage', maak(r) {
+    let c, h, p; do { c = r.pick(AFST); h = r.pick(c[4]); p = r.pick([50, 60, 75, 80, 90, 20, 40]); } while ((h * (100 + p)) % (100 - p) || (p === 90 && h > 60));
+    const q = F(p, 100), T = h * (100 + p) / (100 - p), begin = c[1] === 'bal' ? `Een bal valt van ${h} ${c[2]} hoogte. Na elke bots springt hij terug tot een vast percentage van de vorige hoogte. In totaal legt hij ${T} ${c[2]} af.` : `Een snaar wordt ${h} mm opzij getrokken en losgelaten. Elke uitwijking is een vast percentage van de vorige. In totaal legt het midden van de snaar ${T} mm af.`;
+    return { opgave: begin, verb: vMR(h, q), delen: [gt('Hoeveel procent is dat?', p, { label: '', punten: 2, ph: 'getal in %', soort: 'dubbel', tip: `Stel de vergelijking op: $${h} + 2 \\cdot \\frac{${h}q}{1 - q} = ${T}$.`, fouten: [ft(q, 'Dat is $q$. Gevraagd is het percentage.', 'factorp'), ft(100 - p, 'Dat is het percentage dat verloren gaat.', 'factorp'), ft(F(100 * (T - h), T), 'Vergeet niet dat elke volgende afstand twee keer voorkomt.', 'dubbel')] })],
+        hints: ['Noem de factor $q$ en schrijf de totale afstand met $q$.', `De eerste ${h} komt één keer voor, de andere afstanden twee keer.`, 'Vermenigvuldig beide leden met $1 - q$.'], stappen: [`$${h} + 2 \\cdot \\left(${h}q + ${h}q^2 + ${RLD}\\right) = ${T}$`, `$${h} + 2 \\cdot \\frac{${h}q}{1 - q} = ${T}$`, `$${EQV} \\frac{${2 * h}q}{1 - q} = ${T - h} ${EQV} ${2 * h}q = ${T - h} - ${T - h}q ${EQV} ${T + h}q = ${T - h} ${EQV} q = ${kommaV(q.v)}$`, `!${p} %`] };
+} });
+regGen({ id: 'mg_par', cat: 'mre', niveau: 3, titel: 'Een onbekende zoeken uit de som', maak(r) {
+    if (r.bool()) {   // S en u1 + u2 gegeven: twee oplossingen
+        let q, S, m; do { q = r.pick([F(1, 2), F(1, 3), F(2, 3), F(1, 4), F(1, 5), F(3, 4)]); S = F(r.int(1, 6) * q.d * q.d); m = S.maal(F(1).min(q.maal(q))); } while (m.d !== 1 || S.n > 90);
+        const s = [S.maal(F(1).min(q)), S.maal(F(1).plus(q))];
+        return { opgave: `Van een meetkundige reeks is de som ${S.tex()}. De som van de eerste twee termen is ${m.tex()}. Bepaal alle mogelijke waarden van $q$.`, verb: vTxt(`mr: S = ${S.txt()} | ${m.txt()}`), delen: [zeef(D.getallen('Geef alle mogelijke waarden van $q$.', [q.txt(), q.neg().txt()], { label: 'q =', gewoon: true, punten: 2, ph: 'bv. 3/20 ; -7/20', soort: 'qneg', tip: 'Schrijf $u_1$ met $q$: $u_1 = S \\cdot (1 - q)$.', fouten: [] }))],
+            hints: ['Schrijf beide gegevens met $u_1$ en $q$.', `$\\frac{u_1}{1 - q} = ${S.tex()}$ en $u_1 + u_1 q = ${m.tex()}$`, 'Vervang $u_1$ in de tweede vergelijking.'], stappen: [`$\\frac{u_1}{1 - q} = ${S.tex()} ${EQV} u_1 = ${S.tex()} \\cdot (1 - q)$`, `$u_1 + u_1 q = ${m.tex()} ${EQV} u_1 \\cdot (1 + q) = ${m.tex()}$`, `$${IMP} ${S.tex()} \\cdot (1 - q) \\cdot (1 + q) = ${m.tex()}$`, `$${EQV} 1 - q^2 = ${m.deel(S).tex()} ${EQV} q^2 = ${q.maal(q).tex()}$`, `!$q = ${q.tex()}$ of $q = ${q.neg().tex()}$`, `Beide kunnen: $|q| < 1$. Dan is $u_1 = ${s[0].tex()}$ of $u_1 = ${s[1].tex()}$.`] };
+    }
+    let u, q, S; do { q = r.pick(QS1); u = F(r.int(2, 14)); S = somInf(u, q); } while (S.d !== 1 || teBek(u, q));
+    const w = F(1).min(q);
+    return { opgave: `Van een meetkundige reeks is de eerste term ${u.tex()} en de som ${S.tex()}. Bepaal $q$ en de tweede term.`, verb: vMR(u, q), delen: [gt('Bepaal $q$.', q, { label: 'q =', soort: 'somformule', tip: `$\\frac{${u.tex()}}{1 - q} = ${S.tex()}$`, fouten: [ft(w, 'Dat is $1 - q$. Los nog op naar $q$.', 'somformule'), ft(F(S.n, u.n), 'Keer eerst beide leden om: $1 - q = \\frac{u_1}{S}$.', 'omgekeerd'), ft(q.neg(), 'Kijk het teken na: $q = 1 - \\frac{u_1}{S}$.', 'teken')] }), gt('Bereken $u_2$.', u.maal(q), { label: 'u_2 =', soort: 'qmacht', tip: '$u_2 = u_1 \\cdot q$', fouten: [ft(u.plus(q), 'Bij een M.R. vermenigvuldig je met $q$.', 'soortrij')] })],
+        hints: ['Vul de gegevens in de somformule in.', 'Breng $1 - q$ naar het andere lid.'], stappen: [`$S = \\frac{u_1}{1 - q} ${EQV} ${S.tex()} = \\frac{${u.tex()}}{1 - q}$`, `$${EQV} 1 - q = \\frac{${u.tex()}}{${S.tex()}} ${EQV} q = ${q.tex()}$`, `!$u_2 = u_1 \\cdot q = ${u.maal(q).tex()}$`] };
+} });
+
+// ########## inhoud_crit.js ##########
+// ===================== CONVERGENTIECRITERIA =====================
+const EN = Array.from({ length: 6 }, (_, i) => ({ n: i + 1 }));
+const RIJN = t => t.replace(/k/g, 'n');
+// ---------- nodige voorwaarde ----------
+// [term in k, limiet (invoer), limiet LaTeX, uitleg, f(k)]
+const NOOD = [
+    [r => { let a, b, c, d; do { a = r.int(1, 7); c = r.int(1, 7); b = r.int(1, 9); d = r.int(1, 9); } while (a * d === b * c); return [`\\frac{${linT(a, b, 'k')}}{${linT(c, d, 'k')}}`, F(a, c), 'H.G.', k => (a * k + b) / (c * k + d)]; }],
+    [r => { const a = r.int(1, 5), b = r.int(1, 9), c = r.int(1, 5), d = r.int(1, 9); return [`\\frac{${veelT([a, 0, b], 'k')}}{${veelT([c, d, 0], 'k')}}`, F(a, c), 'H.G.', k => (a * k * k + b) / (c * k * k + d * k)]; }],
+    [r => { const a = r.int(1, 9), b = r.int(1, 9), c = r.int(2, 6); return [`\\frac{${a}}{${linT(c, b, 'k')}}`, F(0), 'de noemer wordt onbeperkt groot', k => a / (c * k + b)]; }],
+    [r => { const a = r.int(1, 6), b = r.int(1, 9), d = r.int(1, 9); return [`\\frac{${linT(a, b, 'k')}}{k^2 + ${d}}`, F(0), 'H.G.', k => (a * k + b) / (k * k + d)]; }],
+    [r => { const a = r.int(2, 9); return [`\\frac{${a}}{\\sqrt{k}}`, F(0), 'de noemer wordt onbeperkt groot', k => a / Math.sqrt(k)]; }],
+    [r => { const a = r.int(2, 6), b = r.int(1, 7); return [`\\cos\\left(\\frac{${a}}{k + ${b}}\\right)`, F(1), '$\\cos 0 = 1$', k => Math.cos(a / (k + b))]; }],
+    [r => { const p = r.int(2, 6), b = r.int(1, 5), c = r.int(1, 4); return [`\\frac{${maalT(c, `${p}^k`)}}{${p}^k + ${b}}`, F(c), `deel teller en noemer door $${p}^n$`, k => c * p ** k / (p ** k + b)]; }],
+    [r => { let a, b; do { a = r.int(1, 9); b = r.int(1, 9); } while (a === b); return [`\\ln\\left(\\frac{k + ${a}}{k + ${b}}\\right)`, F(0), '$\\ln 1 = 0$', k => Math.log((k + a) / (k + b))]; }],
+];
+const noodO = r => { const [t, L_, waarom, f] = r.pick(NOOD)[0](r), n = RIJN(t), j = L_.nul ? 2 : 1;
+    const lim = opt => lD(`Bereken $\\displaystyle ${LIMN} u_n$.`, L_, { label: `${LIMN} u_n =`, toetsVraag: undefined, fouten: L_.nul ? [ft('inf', 'Bereken een term met een groot volgnummer.', 'graad'), ft('1', 'Bereken een term met een groot volgnummer.', 'graad')] : [ft('0', 'De termen gaan niet naar 0. Bereken een term met een groot volgnummer.', 'graad'), ft('inf', 'De termen blijven begrensd.', 'graad')], ...opt });
+    const st = [`$u_n = ${n}$`, `$${LIMN} u_n = ${L_.tex()}$ (${waarom})`, j === 1 ? `$${L_.tex()} \\ne 0$` : 'De termen gaan naar 0. Dat is nodig, maar niet voldoende: de reeks zou kunnen convergeren.', j === 1 ? '!Reeks divergent' : '!Geen besluit met de nodige voorwaarde'];
+    return { t, n, L_, j, f, lim, st, waarom }; };
+regGen({ id: 'cr_nood', cat: 'cri', niveau: 1, titel: 'Gaan de termen naar 0?', maak(r) {
+    const o = noodO(r);
+    return { opgave: `Gegeven is de reeks ${DS(SOMK(o.t))}. Onderzoek de nodige voorwaarde voor convergentie.`, verb: vTermen(o.f), delen: [o.lim(), besD(o.j, 'nood', { vraag: 'Wat besluit je hieruit?', toetsVraag: 'Wat besluit je hieruit?' })],
+        hints: ['Bereken de limiet van de algemene term $u_n$.', L`$\lim\limits_{n \to +\infty} u_n \ne 0$: divergent. Is de limiet 0, dan weet je nog niets.`], stappen: o.st };
+} });
+const BESLIJST = [
+    [L`de algemene term voldoet aan $\lim\limits_{n \to +\infty} u_n = 0$`, 2, 'nood'], [L`de algemene term voldoet aan $\lim\limits_{n \to +\infty} u_n = \frac{1}{3}$`, 1, 'nood'], [L`de algemene term voldoet aan $\lim\limits_{n \to +\infty} u_n = +\infty$`, 1, 'nood'], [L`de algemene term voldoet aan $\lim\limits_{n \to +\infty} u_n = 1$`, 1, 'nood'],
+    [`met d'Alembert vind je $L = 0$`, 0, 'dal'], [`met d'Alembert vind je $L = 1$`, 2, 'dal'], [`met d'Alembert vind je $L = +\\infty$`, 1, 'dal'], [`met d'Alembert vind je $L = \\frac{e}{2}$`, 1, 'dal'], [`met d'Alembert vind je $L = \\frac{e}{3}$`, 0, 'dal'],
+    ['met Cauchy vind je $L = \\frac{7}{8}$', 0, 'dal'], ['met Cauchy vind je $L = \\frac{9}{8}$', 1, 'dal'], ['met Cauchy vind je $L = 1$', 2, 'dal'], ['met Cauchy vind je $L = 0$', 0, 'dal'],
+];
+const BESUIT = { nood: ['', 'De termen gaan niet naar 0, dus de som kan niet eindig zijn.', 'De termen gaan naar 0. Dat is nodig, maar niet voldoende voor convergentie.'], dal: ['$L < 1$', '$L > 1$', 'Bij $L = 1$ geeft het criterium geen besluit. Probeer een andere methode.'] };
+regGen({ id: 'cr_bes', cat: 'cri', niveau: 1, titel: 'Welk besluit hoort erbij?', maak(r) {
+    const i = r.int(0, BESLIJST.length - 1), [t, j, s] = BESLIJST[i];
+    return { opgave: `Je onderzoekt een reeks: ${t}.`, verb: vTxt('besluit ' + i), delen: [besD(j, s)], hints: ["Gaat het over de limiet van de termen zelf, of over de $L$ van d'Alembert of Cauchy?"], stappen: [BESUIT[s][j], `!${BESZ[j]}`] };
+} });
+// ---------- vereenvoudigen met faculteiten en machten ----------
+// [LaTeX, invoer, uitleg met tussenstap, fouten]
+const FACK = [
+    r => { const a = r.int(1, 3); return [`\\frac{(n + ${a + 1})!}{(n${a > 1 ? ` + ${a - 1}` : ''})!}`.replace('(n)!', 'n!'), a === 1 ? '(n + 2)*(n + 1)' : `(n + ${a + 1})*(n + ${a})`, `$(n + ${a + 1})! = (n + ${a + 1}) \\cdot (n + ${a}) \\cdot ${a === 1 ? 'n' : `(n + ${a - 1})`}!$`, `(n + ${a + 1})(n + ${a})`, [[`n + ${a + 1}`, 'Er blijven twee factoren over.']]]; },
+    r => { const a = r.int(2, 9); return [`\\frac{${a}^{n + 1}}{(n + 1)!} \\cdot \\frac{n!}{${a}^n}`, `${a}/(n + 1)`, `$\\frac{${a}^{n + 1}}{${a}^n} = ${a}$ en $\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$`, `\\frac{${a}}{n + 1}`, [[`${a}/n`, '$(n + 1)! = (n + 1) \\cdot n!$, dus er blijft $n + 1$ over.'], [`${a}*(n + 1)`, 'Welke faculteit is de grootste, die in de teller of die in de noemer?']]]; },
+    r => { const a = r.pick([2, 5, 6, 7, 8, 9]); return [`\\frac{(n + 1)!}{${a}^{n + 1}} \\cdot \\frac{${a}^n}{n!}`, `(n + 1)/${a}`, `$\\frac{(n + 1)!}{n!} = n + 1$ en $\\frac{${a}^n}{${a}^{n + 1}} = \\frac{1}{${a}}$`, `\\frac{n + 1}{${a}}`, [[`n/${a}`, '$(n + 1)! = (n + 1) \\cdot n!$, dus er blijft $n + 1$ over.'], [`${a}*(n + 1)`, `$${a}^{n + 1} = ${a} \\cdot ${a}^n$ staat in de noemer.`]]]; },
+    r => { const s = r.bool(); return s ? [L`\frac{(2n)!}{(2n + 2)!}`, '1/((2n + 2)*(2n + 1))', L`$(2n + 2)! = (2n + 2) \cdot (2n + 1) \cdot (2n)!$`, L`\frac{1}{(2n + 2)(2n + 1)}`, [['1/(2n + 2)', 'Tussen $2n$ en $2n + 2$ ligt ook $2n + 1$: er blijven twee factoren over.']]] : [L`\frac{(2n + 1)!}{(2n + 3)!}`, '1/((2n + 3)*(2n + 2))', L`$(2n + 3)! = (2n + 3) \cdot (2n + 2) \cdot (2n + 1)!$`, L`\frac{1}{(2n + 3)(2n + 2)}`, [['1/(2n + 3)', 'Tussen $2n + 1$ en $2n + 3$ ligt ook $2n + 2$: er blijven twee factoren over.']]]; },
+    r => { const a = r.int(2, 9); return [`\\frac{(2n + 2)!}{${a}^{n + 1}} \\cdot \\frac{${a}^n}{(2n)!}`, `(2n + 2)*(2n + 1)/${a}`, `$(2n + 2)! = (2n + 2) \\cdot (2n + 1) \\cdot (2n)!$ en $\\frac{${a}^n}{${a}^{n + 1}} = \\frac{1}{${a}}$`, `\\frac{(2n + 2)(2n + 1)}{${a}}`, [[`(2n + 2)/${a}`, 'Tussen $2n$ en $2n + 2$ ligt ook $2n + 1$: er blijven twee factoren over.']]]; },
+    r => { const a = r.int(2, 9); return [`\\frac{n + 1}{${a}^{n + 1}} \\cdot \\frac{${a}^n}{n}`, `(n + 1)/(${a}*n)`, `$\\frac{${a}^n}{${a}^{n + 1}} = \\frac{1}{${a}}$`, `\\frac{n + 1}{${a}n}`, [[`${a}*(n + 1)/n`, `$${a}^{n + 1} = ${a} \\cdot ${a}^n$ staat in de noemer.`], [`1/${a}`, '$n + 1$ en $n$ mag je hier nog niet schrappen: dat kan pas in de limiet.']]]; },
+];
+regGen({ id: 'cr_fac', cat: 'cri', niveau: 1, titel: 'Faculteiten en machten vereenvoudigen', maak(r) {
+    const [t, j, u, jt, f] = r.pick(FACK)(r);
+    return { opgave: `Vereenvoudig ${DS(t)}.`, verb: vTxt('fac ' + t), delen: [zeef(D.uitdr('Schrijf zonder faculteiten en zonder $n$ in de exponent.', '=', j, { vars: ['n'], envs: EN, vorm: vormKort(['n']), ph: 'typ een uitdrukking in n', juistTex: `= ${jt}`, soort: 'faculteit', tip: '$(n + 1)! = (n + 1) \\cdot n!$', fouten: f.map(([w, msg]) => ({ w, msg, soort: 'faculteit' })) }))],
+        hints: ['$(n + 1)! = (n + 1) \\cdot n!$', '$a^{n + 1} = a \\cdot a^n$', 'Zet gelijksoortige delen samen: faculteit bij faculteit, macht bij macht.'], stappen: [u, `!$= ${jt}$`] };
+} });
+// ---------- d'Alembert ----------
+const nP = e => (e === 1 ? '(n + 1)' : `(n + 1)^${e}`), nB = e => (e === 1 ? 'n' : `n^${e}`), kB = e => (e === 1 ? 'k' : `k^${e}`);
+// elke soort: { t: term in k, u: term in n, v: term in n+1 (telkens [teller, noemer]), R: verhouding (invoer), RT, L, zij: zijkader, f(k), fouten }
+const DALS = [
+    r => { const a = r.int(3, 9); return { t: [`${a}^k`, 'k!'], u: [`${a}^n`, 'n!'], v: [`${a}^{n + 1}`, '(n + 1)!'], R: `${a}/(n + 1)`, RT: `\\frac{${a}}{n + 1}`, L: F(0), zij: `$\\frac{${a}^{n + 1}}{${a}^n} = ${a}$ en $\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$`, f: k => a ** k / fct(k), fo: [[`${a}/n`, '$(n + 1)! = (n + 1) \\cdot n!$, dus er blijft $n + 1$ over.']], teken: true }; },
+    r => { let a, p; do { a = r.int(2, 9); p = r.pick([1, 1, 2, 3]); } while ((p === 3 && a === 3) || (p === 2 && [2, 3, 7].includes(a))); return { t: [kB(p), `${a}^k`], u: [nB(p), `${a}^n`], v: [nP(p), `${a}^{n + 1}`], R: `(n + 1)^${p}/(${a}*n^${p})`, RT: `\\frac{${p === 1 ? 'n + 1' : nP(p)}}{${a}${nB(p)}}`, L: F(1, a), zij: `$\\frac{${a}^n}{${a}^{n + 1}} = \\frac{1}{${a}}$`, f: k => k ** p / a ** k, fo: [[`${a}*(n + 1)^${p}/n^${p}`, `$${a}^{n + 1}$ staat in de noemer: er blijft $\\frac{1}{${a}}$ over.`]], teken: true }; },
+    r => { const a = r.pick([2, 5, 6, 7, 8, 9]), b = r.pick([0, 0, 1]); return { t: [b ? '(k + 1)!' : 'k!', `${a}^k`], u: [b ? '(n + 1)!' : 'n!', `${a}^n`], v: [b ? '(n + 2)!' : '(n + 1)!', `${a}^{n + 1}`], R: `(n + ${b + 1})/${a}`, RT: `\\frac{n + ${b + 1}}{${a}}`, L: 'inf', zij: b ? `$\\frac{(n + 2)!}{(n + 1)!} = n + 2$ en $\\frac{${a}^n}{${a}^{n + 1}} = \\frac{1}{${a}}$` : `$\\frac{(n + 1)!}{n!} = n + 1$ en $\\frac{${a}^n}{${a}^{n + 1}} = \\frac{1}{${a}}$`, f: k => fct(k + b) / a ** k, fo: [[`(n + ${b})/${a}`, `$(n + ${b + 1})! = (n + ${b + 1}) \\cdot ${b ? '(n + 1)' : 'n'}!$`]] }; },
+    r => { let a, p; do { a = r.int(2, 6); p = r.pick([1, 2, 3]); } while (a === 3 && p === 1); return { t: [`${a}^k`, kB(p)], u: [`${a}^n`, nB(p)], v: [`${a}^{n + 1}`, nP(p)], R: `${a}*n^${p}/(n + 1)^${p}`, RT: `\\frac{${a}${nB(p)}}{${p === 1 ? 'n + 1' : nP(p)}}`, L: F(a), zij: `$\\frac{${a}^{n + 1}}{${a}^n} = ${a}$`, f: k => a ** k / k ** p, fo: [[`${a}*(n + 1)^${p}/n^${p}`, 'Keer de breuk waardoor je deelt om: $n$ komt in de teller.']] }; },
+    r => { let a, b; do { b = r.int(3, 7); a = r.int(2, 8); } while (a === b || ggd(a, b) > 1); return { t: [`k \\cdot ${a}^k`, `${b}^k`], u: [`n \\cdot ${a}^n`, `${b}^n`], v: [`(n + 1) \\cdot ${a}^{n + 1}`, `${b}^{n + 1}`], R: `${a}*(n + 1)/(${b}*n)`, RT: `\\frac{${a}(n + 1)}{${b}n}`, L: F(a, b), zij: `$\\frac{${a}^{n + 1}}{${a}^n} = ${a}$ en $\\frac{${b}^n}{${b}^{n + 1}} = \\frac{1}{${b}}$`, f: k => k * (a / b) ** k, fo: [[`${b}*(n + 1)/(${a}*n)`, `Kijk na welke macht in de teller staat: $${a}^{n + 1}$ of $${b}^{n + 1}$.`]], teken: true }; },
+    r => { const a = r.int(2, 9); return { t: [`${a}^k`, '(2k)!'], u: [`${a}^n`, '(2n)!'], v: [`${a}^{n + 1}`, '(2n + 2)!'], R: `${a}/((2n + 2)*(2n + 1))`, RT: `\\frac{${a}}{(2n + 2)(2n + 1)}`, L: F(0), zij: `$2(n + 1) = 2n + 2$ en $\\frac{(2n)!}{(2n + 2)!} = \\frac{1}{(2n + 2)(2n + 1)}$`, f: k => a ** k / fct(2 * k), fo: [[`${a}/(2n + 1)`, 'Vervang $n$ door $n + 1$: $2(n + 1) = 2n + 2$, niet $2n + 1$.'], [`${a}/(2n + 2)`, 'Tussen $2n$ en $2n + 2$ ligt ook $2n + 1$.']], teken: true }; },
+    r => { const p = r.pick([2, 3]); return { t: [`k^${p}`, 'k!'], u: [`n^${p}`, 'n!'], v: [`(n + 1)^${p}`, '(n + 1)!'], R: `(n + 1)^${p - 1}/n^${p}`, RT: `\\frac{${p === 2 ? 'n + 1' : '(n + 1)^2'}}{n^${p}}`, L: F(0), zij: `$\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$ en $\\frac{(n + 1)^${p}}{n + 1} = ${p === 2 ? 'n + 1' : '(n + 1)^2'}$`, f: k => k ** p / fct(k), fo: [[`(n + 1)^${p}/n^${p}`, 'Je vergat de faculteiten: $\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$.']], teken: true }; },
+];
+const brk = ([a, b]) => (b === '1' ? a : `\\frac{${a}}{${b}}`), tek = (s, [a, b], e) => (s ? `\\frac{(-1)^{${e}} \\cdot ${a}}{${b}}` : brk([a, b]));
+const dalO = r => {
+    const o = r.pick(DALS)(r), s = !!(o.teken && r.bool(.35)), t = tek(s, o.t, 'k'), un = tek(s, o.u, 'n'), vn = tek(s, o.v, 'n + 1'), j = lBes(o.L);
+    const kaal = `\\left|${brk(o.v)} \\cdot ${brk([o.u[1], o.u[0]])}\\right|`, dub = `\\left|\\dfrac{${vn}}{${un}}\\right|`;
+    const st = [`$u_n = ${un}$`, `$L = ${LIMN} \\left|\\frac{u_{n + 1}}{u_n}\\right| = ${LIMN} ${dub}$`, ...(s ? ['De absolute waarde laat $(-1)^n$ wegvallen.'] : []), `$= ${LIMN} ${kaal}$`, `Hulpberekening: ${o.zij}`, `$= ${LIMN} ${o.RT} = ${lUit(o.L)}$`, `!${BESZ[j]}`];
+    const rd = opt => zeef(D.uitdr(L`Vereenvoudig $\left|\frac{u_{n + 1}}{u_n}\right|$.`, L`\left|\frac{u_{n + 1}}{u_n}\right| =`, o.R, { vars: ['n'], envs: EN, vorm: vormKort(['n']), ph: 'typ een uitdrukking in n', juistTex: L`\left|\frac{u_{n + 1}}{u_n}\right| = ` + o.RT, soort: 'faculteit', tip: 'Deel door een breuk: vermenigvuldig met het omgekeerde. Zet machten bij machten en faculteiten bij faculteiten.', fouten: [...o.fo.map(([w, msg]) => ({ w, msg, soort: 'faculteit' })), { w: `1/(${o.R})`, msg: 'Je deelde $u_n$ door $u_{n + 1}$. Het moet omgekeerd.', soort: 'omgekeerd' }], ...opt }));
+    const ld = opt => lD('Bereken $L$, de limiet daarvan.', o.L, { fouten: [ft('1', 'Kijk na wat er overblijft als $n$ groot wordt.', 'graad'), ...(o.L === 'inf' ? [ft('0', 'De teller groeit, de noemer niet.', 'graad')] : [ft('inf', 'Kijk na of de teller of de noemer het snelst groeit.', 'graad'), ...(o.L.nul ? [] : [ft('0', 'Enkel de hoogste graad telt: wat blijft er over?', 'graad'), ft(F(1).deel(o.L), 'Je keerde de breuk om.', 'omgekeerd')])])], ...opt });
+    return { ...o, s, t, un, vn, j, st, rd, ld, kaal };
+};
+regGen({ id: 'cr_dal', cat: 'cri', niveau: 2, titel: "Convergentie met d'Alembert", maak(r) {
+    const o = dalO(r);
+    return { opgave: `Onderzoek de convergentie van de reeks ${DS(SOMK(o.t))} met d'Alembert.`, verb: vTermen(k => o.f(k) * (o.s ? (-1) ** k : 1)), delen: [o.rd(), o.ld({ punten: .5 }), besD(o.j, 'dal', { punten: .5 })],
+        hints: ['Noteer $u_n$ en $u_{n + 1}$ apart.', L`$\left|\frac{u_{n + 1}}{u_n}\right|$: vermenigvuldig met het omgekeerde van $u_n$.`, '$(n + 1)! = (n + 1) \\cdot n!$ en $a^{n + 1} = a \\cdot a^n$', '$L < 1$: convergent. $L > 1$: divergent. $L = 1$: geen besluit.'], stappen: o.st };
+} });
+// ---------- Cauchy ----------
+// { t: term in k, w: n-de wortel van |uₙ| (LaTeX), R: idem invoer (kan ontbreken), L, st: tussenstappen, f }
+const rat1 = r => { let a, b, c, d; do { a = r.nz(-7, 7); c = r.int(2, 8); b = r.nz(-5, 6); d = r.int(1, 7); } while (Math.abs(a) === c || Math.abs(a * d) === Math.abs(b * c) || a + b === 0 || 2 * a + b === 0 || 3 * a + b === 0 || (a === 3 && c === 5) || (a === 2 && c === 5) || ggd(ggd(a, b), ggd(c, d)) > 1); return [a, b, c, d]; };
+const CAU = [
+    r => { const [a, b, c, d] = rat1(r), T = v => `\\frac{${linT(a, b, v)}}{${linT(c, d, v)}}`; return { t: `\\left(${T('k')}\\right)^k`, w: absT(T('n')), R: `|(${linI(a, b)})/(${linI(c, d)})|`, L: F(Math.abs(a), c), hg: `\\left|\\frac{${cfT(a, 'n')}}{${cfT(c, 'n')}}\\right|`, f: k => ((a * k + b) / (c * k + d)) ** k, fo: [ft(F(Math.abs(b), d), 'Bij $n \\to +\\infty$ tellen de termen van de hoogste graad.', 'graad')] }; },
+    r => { let a, b, c, d; do { a = r.nz(-6, 6); c = r.int(1, 6); b = r.int(1, 7); d = r.int(1, 7); } while (Math.abs(a) === c || (a === 2 && c === 1) || (a === -5 && c === 1) || a + b === 0 || 4 * a + b === 0); const T = v => `\\frac{${veelT([a, 0, b], v)}}{${veelT([c, d, 0], v)}}`; return { t: `\\left(${T('k')}\\right)^k`, w: absT(T('n')), R: `|(${a}*n^2 + ${b})/(${c}*n^2 + ${d}*n)|`, L: F(Math.abs(a), c), hg: `\\left|\\frac{${cfT(a, 'n^2')}}{${cfT(c, 'n^2')}}\\right|`, f: k => ((a * k * k + b) / (c * k * k + d * k)) ** k, fo: [] }; },
+    r => { const a = r.int(2, 9), s = r.bool(), w = r.bool(.4) ? L`\sqrt{k}` : 'k', W = w.replace('k', 'n'); return { t: `\\left(${s ? '-' : ''}\\frac{${a}}{${w}}\\right)^k`, w: s ? absT(`-\\frac{${a}}{${W}}`) + ` = \\frac{${a}}{${W}}` : `\\frac{${a}}{${W}}`, R: w === 'k' ? `${a}/n` : `${a}/sqrt(n)`, L: F(0), f: k => ((s ? -1 : 1) * a / (w === 'k' ? k : Math.sqrt(k))) ** k, fo: [] }; },
+    r => { const a = r.int(2, 9), s = r.bool(.4); return { t: `\\left(\\frac{${s ? 'k^2' : 'k'}}{${a}}\\right)^k`, w: `\\frac{${s ? 'n^2' : 'n'}}{${a}}`, R: `n^${s ? 2 : 1}/${a}`, L: 'inf', f: k => (k ** (s ? 2 : 1) / a) ** k, fo: [] }; },
+    r => { let p, q, pos; do { q = r.pick([[1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [3, 2], [4, 3], [5, 4], [1, 4], [1, 5], [6, 5]]); p = r.int(1, 3); pos = r.bool(); } while (p === 2 && q[0] === 1 && q[1] === 2); const Q = F(q[0] * (pos ? 1 : -1), q[1]), K = v => `${p === 1 ? v : `${v}^${p}`} \\cdot \\left(${Q.tex()}\\right)^${v}`, wt = p === 1 ? L`\sqrt[n]{n}` : `\\left(\\sqrt[n]{n}\\right)^${p}`; return { t: K('k'), w: `${wt} \\cdot ${absT(Q.tex())}`, L: Q.abs(), opm: true, f: k => k ** p * Q.v ** k, fo: [ft('inf', L`$\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$, niet $+\infty$.`, 'wortelmacht')] }; },
+    r => { let q, pos; do { q = r.pick([[1, 2], [2, 3], [3, 4], [2, 5], [3, 2], [4, 3], [5, 4], [1, 5], [7, 5], [1, 3]]); pos = r.bool(); } while (false); const p = r.int(1, 2), Q = F(q[0] * (pos ? 1 : -1), q[1]), np = v => (p === 1 ? v : `${v}^2`); return { t: `\\frac{1}{${np('k')}} \\cdot \\left(${Q.tex()}\\right)^k`, w: `\\frac{1}{${p === 1 ? L`\sqrt[n]{n}` : L`\left(\sqrt[n]{n}\right)^2`}} \\cdot ${absT(Q.tex())}`, L: Q.abs(), opm: true, f: k => Q.v ** k / k ** p, fo: [ft('0', L`$\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$, dus de eerste factor gaat naar 1.`, 'wortelmacht')] }; },
+];
+const cauO = (r, vast) => {
+    const o = (vast === undefined ? r.pick(CAU) : CAU[vast])(r), j = lBes(o.L), un = o.t.replace(/k/g, 'n');
+    const st = [`$u_n = ${un}$`, L`$L = ${LIMN} \sqrt[n]{|u_n|} = ${LIMN} ${o.w}$`, ...(o.opm ? [L`$\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$`] : o.hg ? [`$\\overset{\\text{H.G.}}{=} ${LIMN} ${o.hg}$`] : []), `$= ${lUit(o.L)}$`, `!${BESZ[j]}`];
+    const ld = opt => lD('Bereken $L$.', o.L, { fouten: [...o.fo, ...(o.L !== 'inf' && !o.L.nul ? [ft(o.L.neg(), L`Vergeet de absolute waarde niet: $L = \lim \sqrt[n]{|u_n|}$ is nooit negatief.`.replace('\\lim ', LIMN + ' '), 'absw'), ft(F(1).deel(o.L), 'Je keerde de breuk om.', 'omgekeerd')] : [ft('1', 'Kijk na wat er overblijft als $n$ groot wordt.', 'graad')])], ...opt });
+    return { ...o, j, st, ld, un };
+};
+regGen({ id: 'cr_cau', cat: 'cri', niveau: 2, titel: 'Convergentie met Cauchy', maak(r) {
+    const o = cauO(r);
+    return { opgave: `Onderzoek de convergentie van de reeks ${DS(SOMK(o.t))} met Cauchy.`, verb: vTermen(o.f), delen: [o.ld(), besD(o.j)],
+        hints: [L`$L = \lim\limits_{n \to +\infty} \sqrt[n]{|u_n|}$ en $\sqrt[n]{|x^n|} = |x|$`, ...(o.opm ? [L`$\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$`] : ['De $n$-de wortel en de macht $n$ heffen elkaar op.']), '$L < 1$: convergent. $L > 1$: divergent. $L = 1$: geen besluit.'], stappen: o.st };
+} });
+// ---------- kiezen ----------
+const KIESC = ['Cauchy', "d'Alembert", 'de nodige voorwaarde volstaat'];
+const kiesO = r => { const i = r.int(0, 2);
+    if (i === 0) { const o = cauO(r, r.pick([0, 1, 2])); return { t: o.t, f: o.f, i, uit: 'De hele term staat tot de macht $k$: de $n$-de wortel laat die macht wegvallen.', na: o.st }; }
+    if (i === 1) { let o; do o = dalO(r); while (!/!/.test(o.t)); return { t: o.t, f: k => o.f(k) * (o.s ? (-1) ** k : 1), i, uit: 'Er staat een faculteit in: bij $\\frac{u_{n + 1}}{u_n}$ valt die weg.', na: o.st }; }
+    let o; do o = noodO(r); while (o.j !== 1); return { t: o.t, f: o.f, i, uit: `De termen gaan naar $${o.L_.tex()}$ en niet naar 0. Dan is de reeks meteen divergent.`, na: o.st }; };
+regGen({ id: 'cr_kies', cat: 'cri', niveau: 1, titel: 'Welk criterium past hier?', maak(r) {
+    const o = kiesO(r);
+    return { opgave: `Je onderzoekt de convergentie van de reeks ${DS(SOMK(o.t))}.`, verb: vTermen(o.f), delen: [D.keuze('Welke aanpak werkt hier het vlotst?', KIESC.map((t, k) => ({ t, soort: 'criterium', uitleg: ['Cauchy is handig als de hele term tot de macht $k$ staat.', "d'Alembert is handig bij een faculteit of een product.", 'Dit volstaat enkel als de termen niet naar 0 gaan.'][k] })), o.i, { janee: true })],
+        hints: ['Gaan de termen naar 0?', 'Staat er een faculteit in? Of staat de hele term tot de macht $k$?'], stappen: [o.uit, ...o.na] };
+} });
+regGen({ id: 'cr_geen', cat: 'cri', niveau: 2, titel: 'Als L gelijk is aan 1', maak(r) {
+    const s = r.int(0, 3), a = r.int(2, 9), b = r.int(1, 9), p = r.int(3, 6);
+    const [t, u, v, f] = [[`\\frac{${a}}{k + ${b}}`, [`${a}`, `n + ${b}`], [`${a}`, `n + ${b + 1}`], k => a / (k + b)], [`\\frac{${a}}{k^${p}}`, [`${a}`, `n^${p}`], [`${a}`, `(n + 1)^${p}`], k => a / k ** p], [`\\frac{k}{k + ${b}}`, ['n', `n + ${b}`], ['n + 1', `n + ${b + 1}`], k => k / (k + b)], [`\\frac{1}{k(k + ${b})}`, ['1', `n(n + ${b})`], ['1', `(n + 1)(n + ${b + 1})`], k => 1 / (k * (k + b))]][s];
+    return { opgave: `Gebruik d'Alembert om de convergentie van de reeks ${DS(SOMK(t))} te onderzoeken.`, verb: vTermen(f), delen: [lD(L`Bereken $L = \lim\limits_{n \to +\infty} \left|\frac{u_{n + 1}}{u_n}\right|$.`, F(1), { toetsVraag: undefined, fouten: [ft('0', L`Dat is de limiet van de term zelf. Bereken de limiet van $\frac{u_{n + 1}}{u_n}$.`, 'nodig'), ft('inf', 'Teller en noemer hebben dezelfde graad.', 'graad')] }), besD(2, 'dal', { vraag: 'Wat besluit je uit dit criterium?', toetsVraag: 'Wat besluit je uit dit criterium?' })],
+        hints: ['Werk de dubbele breuk uit en gebruik de hoogste graad.', 'Bij $L = 1$ zegt het criterium niets.'], stappen: [`$L = ${LIMN} \\left|${brk(v)} \\cdot ${brk([u[1], u[0]])}\\right|$`, `$\\overset{\\text{H.G.}}{=} 1$`, '!Geen besluit!', ...(s === 2 ? [`Hier helpt de nodige voorwaarde: $${LIMN} \\frac{n}{n + ${b}} = 1 \\ne 0$, dus de reeks is divergent.`] : [])] };
+} });
+const machtE = (a, inv) => (inv ? (a === 1 ? 'e' : `e/${a}`) : (a === 1 ? '1/e' : `${a}/e`)), machtET = (a, inv) => (inv ? (a === 1 ? 'e' : `\\frac{e}{${a}}`) : `\\frac{${a}}{e}`);
+regGen({ id: 'cr_e', cat: 'cri', niveau: 3, titel: 'Een limiet met e', maxGetal: 60, maak(r) {
+    const s = r.int(0, 3), a = r.int(2, 6), inv = s === 1 || s === 3, w = machtE(a, inv), W = machtET(a, inv), v = inv ? Math.E / a : a / Math.E, j = v < 1 ? 0 : 1, vgl = `${W} ${v < 1 ? '<' : '>'} 1`, alem = s < 2;
+    const [t, un, f, st] = [
+        [`\\frac{${a}^k \\cdot k!}{k^k}`, `\\frac{${a}^n \\cdot n!}{n^n}`, k => a ** k * fct(k) / k ** k, [`$L = ${LIMN} \\left|\\frac{${a}^{n + 1} \\cdot (n + 1)!}{(n + 1)^{n + 1}} \\cdot \\frac{n^n}{${a}^n \\cdot n!}\\right|$`, 'Hulpberekening: $(n + 1)^{n + 1} = (n + 1) \\cdot (n + 1)^n$ en $(n + 1)! = (n + 1) \\cdot n!$', `$= ${LIMN} ${a} \\cdot \\left(\\frac{n}{n + 1}\\right)^n = ${LIMN} \\frac{${a}}{\\left(1 + \\frac{1}{n}\\right)^n}$`]],
+        [`\\frac{k^k}{${a}^k \\cdot k!}`, `\\frac{n^n}{${a}^n \\cdot n!}`, k => k ** k / (a ** k * fct(k)), [`$L = ${LIMN} \\left|\\frac{(n + 1)^{n + 1}}{${a}^{n + 1} \\cdot (n + 1)!} \\cdot \\frac{${a}^n \\cdot n!}{n^n}\\right|$`, 'Hulpberekening: $(n + 1)^{n + 1} = (n + 1) \\cdot (n + 1)^n$ en $(n + 1)! = (n + 1) \\cdot n!$', `$= ${LIMN} \\frac{1}{${a}} \\cdot \\left(\\frac{n + 1}{n}\\right)^n = ${LIMN} \\frac{1}{${a}} \\cdot \\left(1 + \\frac{1}{n}\\right)^n$`]],
+        [`${a}^k \\cdot \\left(\\frac{k}{k + 1}\\right)^{k^2}`, `${a}^n \\cdot \\left(\\frac{n}{n + 1}\\right)^{n^2}`, k => a ** k * (k / (k + 1)) ** (k * k), [`$L = ${LIMN} \\sqrt[n]{|u_n|} = ${LIMN} ${a} \\cdot \\left(\\frac{n}{n + 1}\\right)^n = ${LIMN} \\frac{${a}}{\\left(1 + \\frac{1}{n}\\right)^n}$`]],
+        [`\\frac{1}{${a}^k} \\cdot \\left(\\frac{k + 1}{k}\\right)^{k^2}`, `\\frac{1}{${a}^n} \\cdot \\left(\\frac{n + 1}{n}\\right)^{n^2}`, k => ((k + 1) / k) ** (k * k) / a ** k, [`$L = ${LIMN} \\sqrt[n]{|u_n|} = ${LIMN} \\frac{1}{${a}} \\cdot \\left(\\frac{n + 1}{n}\\right)^n = ${LIMN} \\frac{1}{${a}} \\cdot \\left(1 + \\frac{1}{n}\\right)^n$`]],
+    ][s];
+    return { opgave: `Onderzoek de convergentie van de reeks ${DS(SOMK(t))} met ${alem ? "d'Alembert" : 'Cauchy'}.`, verb: vTermen(f), delen: [zeef(D.getal('Bereken $L$ (exact).', w, { label: 'L =', punten: 2, ph: 'exacte waarde', soort: 'emacht', juistTex: W, toetsVraag: 'Bereken de limiet $L$ van het gepaste criterium (exact).', tip: L`$\lim\limits_{n \to +\infty} \left(1 + \frac{1}{n}\right)^n = e$`, fouten: [ft(inv ? F(1, a) : a, L`$\left(1 + \frac{1}{n}\right)^n$ gaat naar $e$, niet naar 1.`, 'emacht'), ft(`${a}*e`, L`Kijk na of $\left(1 + \frac{1}{n}\right)^n$ en ${a} in de teller of in de noemer staan.`, 'omgekeerd'), ft(machtE(a, !inv), 'Je keerde de breuk om.', 'omgekeerd'), ft('0', L`$\left(1 + \frac{1}{n}\right)^n$ gaat naar $e$, niet naar oneindig.`, 'emacht')] })), besD(j)],
+        hints: [alem ? '$(n + 1)^{n + 1} = (n + 1) \\cdot (n + 1)^n$' : L`$\sqrt[n]{x^{n^2}} = x^n$`, L`$\lim\limits_{n \to +\infty} \left(1 + \frac{1}{n}\right)^n = e \approx 2{,}718$`], stappen: [`$u_n = ${un}$`, ...st, `$= ${vgl}$`, `!${BESZ[j]}`] };
+} });
+regGen({ id: 'cr_par', cat: 'cri', niveau: 3, titel: 'Voor welke waarden van a?', maak(r) {
+    const s = r.int(0, 2), c = r.int(2, 9), b = r.int(1, 7), d = r.int(1, 7), m = r.nz(-4, 5); let t, un, st, a = 0, f, crit = 'Cauchy';
+    const min = m > 0 ? `a - ${m}` : `a + ${-m}`;
+    if (s === 0) { t = `\\left(\\frac{ak + ${b}}{${c}k + ${d}}\\right)^k`; un = `\\left(\\frac{an + ${b}}{${c}n + ${d}}\\right)^n`; st = [`$L = ${LIMN} \\left|\\frac{an + ${b}}{${c}n + ${d}}\\right| \\overset{\\text{H.G.}}{=} \\left|\\frac{a}{${c}}\\right|$`, `$\\left|\\frac{a}{${c}}\\right| < 1 ${EQV} -1 < \\frac{a}{${c}} < 1 ${EQV} -${c} < a < ${c}$`]; f = `cau ${b} ${c} ${d}`; }
+    else if (s === 1) { a = m; t = `k \\cdot \\left(\\frac{${min}}{${c}}\\right)^k`; un = `n \\cdot \\left(\\frac{${min}}{${c}}\\right)^n`; st = [`$L = ${LIMN} \\sqrt[n]{n} \\cdot \\left|\\frac{${min}}{${c}}\\right| = \\left|\\frac{${min}}{${c}}\\right|$`, `$\\left|\\frac{${min}}{${c}}\\right| < 1 ${EQV} -${c} < ${min} < ${c} ${EQV} ${m - c} < a < ${m + c}$`]; f = `k ${m} ${c}`; }
+    else { crit = "d'Alembert"; const p = r.int(1, 3); t = `\\frac{${kB(p)} \\cdot a^k}{${c}^k}`; un = `\\frac{${nB(p)} \\cdot a^n}{${c}^n}`; st = [`$L = ${LIMN} \\left|\\frac{${nP(p)} \\cdot a^{n + 1}}{${c}^{n + 1}} \\cdot \\frac{${c}^n}{${nB(p)} \\cdot a^n}\\right| = ${LIMN} \\frac{${p === 1 ? 'n + 1' : nP(p)}}{${nB(p)}} \\cdot \\left|\\frac{a}{${c}}\\right| = \\left|\\frac{a}{${c}}\\right|$`, `$\\left|\\frac{a}{${c}}\\right| < 1 ${EQV} -${c} < a < ${c}$`]; f = `dal ${p} ${c}`; }
+    return { opgave: `Gegeven is de reeks ${DS(SOMK(t))} met $a \\in \\text{IR}$. Voor welke waarden van $a$ is de reeks convergent? Gebruik ${crit}. Het geval $L = 1$ hoef je niet te onderzoeken.`, verb: vTxt('par ' + f),
+        delen: [intD(a, c, { vraag: 'Geef het antwoord als een interval.', punten: 2, soort: 'parreeks', tip: 'Bereken eerst $L$ met de letter $a$. Los dan $L < 1$ op.', ph: 'bv. ]-20 ; 31[' })], hints: ['Bereken $L$ en laat $a$ staan.', 'De reeks is convergent als $L < 1$.', '$|\\ldots| < 1 \\Leftrightarrow -1 < \\ldots < 1$'], stappen: [`$u_n = ${un}$`, ...st, `!$a \\in ${ivT(a - c, a + c)}$`] };
+} });
+// ---------- zoek de fout ----------
+const FOUTR = [
+    r => { const a = r.int(3, 9), n = r.bool(); return { t: `\\frac{${a}^k}{k!}`, f: k => a ** k / fct(k), j: 0, k: 2, reg: [`u_n = \\frac{${a}^n}{n!}`, `L = ${LIMN} \\left|\\frac{${a}^{n + 1}}{(n + 1)!} \\cdot \\frac{n!}{${a}^n}\\right|`, n ? `= ${LIMN} \\frac{${a}}{n!}` : `= ${LIMN} ${a} \\cdot (n + 1)`, n ? '= 0 < 1' : `= ${PINF} > 1`], uit: `$\\frac{n!}{(n + 1)!} = \\frac{1}{n + 1}$, dus er moet $\\frac{${a}}{n + 1}$ staan.`, s: 'faculteit', goed: [`$L = ${LIMN} \\frac{${a}}{n + 1} = 0 < 1$`] }; },
+    r => { let a; do a = r.int(4, 9); while (a === 7); return { t: `\\frac{k}{${a}^k}`, f: k => k / a ** k, j: 0, k: 1, reg: [`u_n = \\frac{n}{${a}^n}`, `L = ${LIMN} \\left|\\frac{n + 1}{${a}^{n + 1}} \\cdot \\frac{n}{${a}^n}\\right|`, `= ${LIMN} \\frac{n(n + 1)}{${a}^{2n + 1}}`, '= 0 < 1'], uit: 'Delen door $u_n$ is vermenigvuldigen met het omgekeerde van $u_n$. De tweede breuk is niet omgekeerd.', s: 'omgekeerd', goed: [`$L = ${LIMN} \\left|\\frac{n + 1}{${a}^{n + 1}} \\cdot \\frac{${a}^n}{n}\\right| = ${LIMN} \\frac{n + 1}{${a}n} = \\frac{1}{${a}} < 1$`] }; },
+    r => { const a = r.int(2, 9); return { t: `\\frac{${a}}{\\sqrt{k}}`, f: k => a / Math.sqrt(k), j: 2, k: 2, reg: [`u_n = \\frac{${a}}{\\sqrt{n}}`, `${LIMN} u_n = 0`, L`\text{Reeks convergent, want de termen gaan naar 0}`], vr: 'Wat mag je besluiten uit de limiet van de termen?', uit: 'Dat de termen naar 0 gaan, is nodig maar niet voldoende. Je mag hieruit niets besluiten.', s: 'nodig', goed: ['Uit $\\lim u_n = 0$ volgt geen besluit.'.replace('\\lim', LIMN)] }; },
+    r => { const a = r.int(2, 9), b = r.int(1, 6); return { t: `\\frac{${a}}{k + ${b}}`, f: k => a / (k + b), j: 2, k: 3, reg: [`u_n = \\frac{${a}}{n + ${b}}`, `L = ${LIMN} \\left|\\frac{${a}}{n + ${b + 1}} \\cdot \\frac{n + ${b}}{${a}}\\right|`, `= ${LIMN} \\frac{n + ${b}}{n + ${b + 1}} = 1`, r.bool() ? L`\text{Reeks convergent, want } L \le 1` : L`\text{Reeks divergent, want } L \ge 1`], vr: 'Wat mag je besluiten uit $L$?', uit: 'Bij $L = 1$ geeft d\'Alembert geen besluit.', s: 'crit1', goed: ['$L = 1$: geen besluit!'] }; },
+    r => { const u = r.int(2, 9), q = r.pick([F(3, 2), F(4, 3), F(5, 4), F(2)]), Q = q.d === 1 ? `${q.n}` : `\\left(${q.tex()}\\right)`; return { t: `${u} \\cdot ${Q}^{k - 1}`, f: k => u * q.v ** (k - 1), j: 1, k: 1, reg: [`u_1 = ${u} \\text{ en } q = ${q.tex()}`, `S = \\frac{u_1}{1 - q}`, `= \\frac{${u}}{1 - ${q.tex()}}`, `= ${somInf(u, q).tex()}`], vr: 'Wat is het juiste besluit?', uit: `De formule geldt enkel als $|q| < 1$. Hier is $q = ${q.tex()} > 1$.`, s: 'qreeks', goed: [`Divergent want $|q| = ${q.tex()} > 1$.`] }; },
+    r => { const a = r.int(2, 7), b = r.int(1, 4); return { t: `\\left(-\\frac{${a + b}k}{${a}k + 1}\\right)^k`, f: k => (-(a + b) * k / (a * k + 1)) ** k, j: 1, k: 1, reg: [`u_n = \\left(-\\frac{${a + b}n}{${a}n + 1}\\right)^n`, `L = ${LIMN} \\sqrt[n]{|u_n|} = ${LIMN} \\left(-\\frac{${a + b}n}{${a}n + 1}\\right)`, `= -${F(a + b, a).tex()}`, `-${F(a + b, a).tex()} < 1 \\text{, dus de reeks is convergent}`], vr: 'Wat is het juiste besluit?', uit: L`$\sqrt[n]{|x^n|} = |x|$: de absolute waarde moet blijven staan.`, s: 'absw', goed: [`$L = ${LIMN} \\left|-\\frac{${a + b}n}{${a}n + 1}\\right| = ${F(a + b, a).tex()} > 1$`] }; },
+];
+regGen({ id: 'cr_fout', cat: 'cri', niveau: 3, titel: 'Zoek de fout bij een convergentieonderzoek', maak(r) {
+    const o = r.pick(FOUTR)(r);
+    return { opgave: `Een leerling onderzoekt de reeks ${DS(SOMK(o.t))}. In de uitwerking staat één fout.`, verb: vTermen(o.f), delen: [D.foutregel('Klik op de eerste regel die fout is.', o.reg, o.k, o.uit, { soort: o.s }), besD(o.j, o.s === 'nodig' ? 'nood' : 'dal', { vraag: o.vr || 'Wat is het juiste besluit?', toetsVraag: o.vr || 'Wat is het juiste besluit?' })],
+        hints: ['Lees regel per regel. Volgt elke regel uit de vorige?', 'Kijk ook na of de gebruikte regel hier wel mag.'], stappen: [`Regel ${o.k + 1} is fout.`, o.uit, ...o.goed, `!${BESZ[o.j]}`] };
+} });
+
+// ########## inhoud_macht.js ##########
+// ===================== MACHTREEKSEN =====================
+const xMin = a => (a === 0 ? 'x' : a > 0 ? `x - ${a}` : `x + ${-a}`), xHaak = a => (a === 0 ? 'x' : `(${xMin(a)})`);
+// |c(x − a)| < 1 oplossen: eerst min en plus, dan het interval
+const oplSt = (bin, a, R) => [`$\\left|${bin}\\right| < 1$`, `$${EQV} |${xMin(a)}| < ${fr(R).tex()}$`, `$${EQV} -${fr(R).tex()} < ${xMin(a)} < ${fr(R).tex()}$`, ...(a === 0 ? [] : [`$${EQV} ${F(a).min(R).tex()} < x < ${F(a).plus(R).tex()}$`])];
+regGen({ id: 'po_vw', cat: 'pow', niveau: 1, titel: 'De voorwaarde voor convergentie oplossen', maak(r) {
+    let a, R, bin, stap = null; const s = r.int(0, 2);
+    if (s === 0) { a = r.nz(-6, 7); R = F(r.int(2, 8)); bin = `\\frac{${xMin(a)}}{${R.n}}`; }
+    else if (s === 1) { a = 0; R = r.pick([F(1, 2), F(1, 3), F(2), F(3), F(4), F(2, 3), F(3, 2), F(1, 5), F(5)]); bin = R.n === 1 ? `${R.d}x` : R.d === 1 ? `\\frac{x}{${R.n}}` : `\\frac{${R.d}x}{${R.n}}`; }
+    else { const c = r.int(2, 4); a = r.nz(-4, 5); R = F(1, c); bin = r.bool() ? `${c}(${xMin(a)})` : `${c}x ${a > 0 ? '-' : '+'} ${Math.abs(c * a)}`; if (!/\(/.test(bin)) stap = `$${bin} = ${c}(${xMin(a)})$`; }
+    return { opgave: `Bij een machtreeks vind je als voorwaarde voor convergentie ${DS(`\\left|${bin}\\right| < 1`)}.`, verb: vTxt(`vw ${a} ${R.txt()}`), delen: [intD(a, R), strD(R)],
+        hints: ['$|\\ldots| < 1 \\Leftrightarrow -1 < \\ldots < 1$', 'Bewerk de drie leden samen tot enkel $x$ in het midden staat.', 'De straal is de halve lengte van het interval.'], stappen: [...(stap ? [stap] : []), ...oplSt(bin, a, R), `Convergentie-interval: $${ivT(F(a).min(R), F(a).plus(R))}$`, `!$r = ${R.tex()}$`] };
+} });
+// elke soort: { t: term in k, w: L in x (LaTeX), a, R (Fr of 'inf'), crit, c(k), st }
+const xP = (a, e) => (a === 0 ? `x^${e}` : `(${xMin(a)})^${e}`), xA = a => `|${xMin(a)}|`;
+const POW = [
+    (r, a) => { const R = r.int(2, 9), s = r.bool(.4); return { t: `\\frac{${s ? '(-1)^k \\cdot ' : ''}${xP(a, 'k')}}{${R}^k}`, R: F(R), bin: `\\frac{${xMin(a)}}{${R}}`, crit: 'Cauchy', c: k => (s ? (-1) ** k : 1) / R ** k, st: [`$L = ${LIMN} \\sqrt[n]{|u_n|} = \\left|\\frac{${xMin(a)}}{${R}}\\right|$`] }; },
+    (r, a) => { const R = r.int(2, 9); return { t: `\\frac{k \\cdot ${xP(a, 'k')}}{${R}^k}`, R: F(R), bin: `\\frac{${xMin(a)}}{${R}}`, crit: 'Cauchy', c: k => k / R ** k, st: [`$L = ${LIMN} \\sqrt[n]{|u_n|} = ${LIMN} \\sqrt[n]{n} \\cdot \\left|\\frac{${xMin(a)}}{${R}}\\right| = \\left|\\frac{${xMin(a)}}{${R}}\\right|$`] }; },
+    (r, a) => { const R = r.int(2, 9), k0 = 1; return { t: `\\frac{${xP(a, 'k')}}{k \\cdot ${R}^k}`, k0, R: F(R), bin: `\\frac{${xMin(a)}}{${R}}`, crit: 'Cauchy', c: k => (k ? 1 / (k * R ** k) : 0), st: [`$L = ${LIMN} \\sqrt[n]{|u_n|} = ${LIMN} \\frac{1}{\\sqrt[n]{n}} \\cdot \\left|\\frac{${xMin(a)}}{${R}}\\right| = \\left|\\frac{${xMin(a)}}{${R}}\\right|$`] }; },
+    (r, a) => { const c = r.int(2, 6), s = r.bool(.4); return { t: s ? `(-${c})^k \\cdot ${xP(a, 'k')}` : `${c}^k \\cdot ${xP(a, 'k')}`, R: F(1, c), bin: `${s ? '-' : ''}${c}${xHaak(a)}`, crit: 'Cauchy', c: k => (s ? -c : c) ** k, st: [`$L = ${LIMN} \\sqrt[n]{|u_n|} = |${s ? '-' : ''}${c}${xHaak(a)}|${s ? ` = |${c}${xHaak(a)}|` : ''}$`] }; },
+    (r, a) => { const c = r.int(2, 6); return { t: `\\frac{${c}^k \\cdot ${xP(a, 'k')}}{k!}`, R: 'inf', crit: "d'Alembert", c: k => c ** k / fct(k), st: [`$L = ${LIMN} \\left|\\frac{${c}^{n + 1} \\cdot ${xP(a, '{n + 1}')}}{(n + 1)!} \\cdot \\frac{n!}{${c}^n \\cdot ${xP(a, 'n')}}\\right|$`, `$= ${LIMN} \\frac{${c} \\cdot ${xA(a)}}{n + 1}$`] }; },
+    (r, a) => { const R = r.int(2, 7), p = 2; return { t: `\\frac{k^${p} \\cdot ${xP(a, 'k')}}{${R}^k}`, R: F(R), bin: `\\frac{${xMin(a)}}{${R}}`, crit: "d'Alembert", c: k => k ** p / R ** k, st: [`$L = ${LIMN} \\left|\\frac{(n + 1)^2 \\cdot ${xP(a, '{n + 1}')}}{${R}^{n + 1}} \\cdot \\frac{${R}^n}{n^2 \\cdot ${xP(a, 'n')}}\\right|$`, `$= ${LIMN} \\frac{(n + 1)^2}{n^2} \\cdot \\left|\\frac{${xMin(a)}}{${R}}\\right| = \\left|\\frac{${xMin(a)}}{${R}}\\right|$`] }; },
+];
+const powO = (r, enkel) => { let a, o; do { a = r.int(-5, 6); o = r.pick(enkel ? POW.slice(0, 4) : POW)(r, a); } while (o.R !== 'inf' && ((o.R.gelijk(3) && a === 3) || (o.R.gelijk(F(1, 4)) && a === 0)));
+    const un = o.t.replace(/\\cdot/g, '§').replace(/k/g, 'n').replace(/§/g, '\\cdot'), inf = o.R === 'inf';
+    const st = [`Centrum: ${a}`.replace('-', '−'), `$u_n = ${un}$`, `Criterium van ${o.crit}:`, ...o.st, ...(inf ? [`$= 0 < 1$ voor elke $x$`, 'Convergentie-interval: $\\text{IR}$', `!$r = ${PINF}$`] : ['Voorwaarde voor convergentie:', ...oplSt(o.bin, a, o.R), `Convergentie-interval: $${ivT(F(a).min(o.R), F(a).plus(o.R))}$`, `!$r = ${o.R.tex()}$`])];
+    return { ...o, a, un, st, som: SOMK(o.t, o.k0 || 0), verb: vMacht(a, o.c) }; };
+const cenD = (a, opt = {}) => gt('Wat is het centrum van de machtreeks?', a, { label: 'a =', ph: 'geheel getal', soort: 'centrum', tip: 'De reeks is geschreven met machten van $x - a$.', fouten: [ft(-a, 'Kijk naar het teken: $x + 2 = x - (-2)$.', 'centrum')], ...opt });
+regGen({ id: 'po_int', cat: 'pow', niveau: 2, titel: 'Convergentie-interval van een machtreeks', maak(r) {
+    const o = powO(r);
+    return { opgave: `Bepaal met een criterium naar keuze voor welke waarden van $x$ de machtreeks ${DS(o.som)} convergent is. Je hoeft de randpunten niet te onderzoeken.`, verb: o.verb, delen: [cenD(o.a, { punten: .5 }), intD(o.a, o.R, { punten: 2 }), strD(o.R, { punten: .5 })],
+        hints: ['Bereken $L$ met Cauchy of d\'Alembert. De $x$ blijft staan.', 'Voorwaarde voor convergentie: $L < 1$.', '$|\\ldots| < 1 \\Leftrightarrow -1 < \\ldots < 1$'], stappen: o.st };
+} });
+const NIET46 = (m, p, s, macht, xf) => (macht === 2 && p === 1 && [1, -1, -9].includes(s)) || (macht === 1 && xf && p === 1 && s === -1) || (macht === 1 && !xf && p === 1 && s === 4);   // cursus- en voorbereidingsoefeningen
+regGen({ id: 'po_som', cat: 'pow', niveau: 2, titel: 'Welke functie is dit?', maak(r) {
+    let a, R, s; do { a = r.int(-4, 5); R = r.int(2, 7); s = r.bool(.45) ? -1 : 1; } while (a === 3 && R === 3);
+    const T = s < 0 ? `\\left(-\\frac{${xMin(a)}}{${R}}\\right)^k` : `\\left(\\frac{${xMin(a)}}{${R}}\\right)^k`, q = `${s < 0 ? '-' : ''}\\frac{${xMin(a)}}{${R}}`, b = s < 0 ? R - a : R + a, noem = s < 0 ? (b === 0 ? 'x' : b > 0 ? `x + ${b}` : `x - ${-b}`) : (b === 0 ? '-x' : `${b} - x`), noemI = s < 0 ? `(x + ${b})` : `(${b} - x)`;
+    const fx = b === 0 && s > 0 ? `-\\frac{${R}}{x}` : `\\frac{${R}}{${noem}}`;
+    return { opgave: `Gegeven is de machtreeks ${DS(SOMK(T, 0))}.`, verb: vMacht(a, k => (s / R) ** k), delen: [intD(a, R, { vraag: 'Voor welke waarden van $x$ is de reeks convergent?' }), zeef(D.uitdr('Welke functie stelt de reeks daar voor?', 'f(x) =', `${R}/${noemI}`, { dom: [a - R * .92, a + R * .92], ph: 'bv. 20/(31 + x)', juistTex: `f(x) = ${fx}`, soort: 'mrx', tip: `Het is een meetkundige reeks met $u_1 = 1$ en $q = ${q}$.`, fouten: [{ w: `1/${noemI}`, msg: `Je vergat ${R} in de teller. Vermenigvuldig teller en noemer met ${R}.`, soort: 'mrx' }, { w: `${R}/(${R} ${s < 0 ? '-' : '+'} (x - (${a})))`, msg: 'De noemer is $1 - q$. Zet haakjes rond $q$.', soort: 'teken' }] }))],
+        hints: ['Dit is een meetkundige reeks. Bepaal $u_1$ en $q$.', 'Convergent als $|q| < 1$.', '$\\frac{u_1}{1 - q}$: maak de noemer gelijknamig.'], stappen: [`M.R. $u_1 = 1$, $q = ${q}$`, `Convergent als ${oplSt(q, a, R)[0]}`, ...oplSt(q, a, R).slice(1), `$x \\in ${ivT(a - R, a + R)}$`, `$\\frac{u_1}{1 - q} = \\frac{1}{1 ${s < 0 ? '+' : '-'} \\frac{${xMin(a)}}{${R}}} = \\frac{${R}}{${R} ${s < 0 ? `+ ${xHaak(a)}`.replace(/\((x[^)]*)\)/, '$1') : `- ${a === 0 ? 'x' : `(${xMin(a)})`}`}}$`, `!$f(x) = ${fx}$ als $x \\in ${ivT(a - R, a + R)}$`] };
+} });
+// ---------- f herschrijven als m · 1/(1 − q) ----------
+// f = m·x^j/(p − s·x^e): q = (s/p)·x^e
+const herO = (r, soort) => {
+    let m = 1, p = 1, s, e = 1, j = 0;
+    do {
+        if (soort === 1) { m = r.pick([1, 1, 1, 2, 3, 5]); p = 1; e = 1; j = 0; s = r.pick([F(2), F(3), F(5), F(-2), F(-3), F(-4), F(-5), F(1, 2), F(-1, 2), F(1, 3), F(-1, 3), F(-1), F(1)]); }
+        else { const k = r.int(0, 2); j = 0; e = 1; p = 1; m = 1;
+            if (k === 0) { p = r.pick([2, 3, 4, 5]); m = r.pick([1, 2, 3, p]); s = F(r.pick([1, -1, 1, -1, 2, -2, 3, -3])); if (ggd(p, s.n) > 1) s = F(1); }
+            if (k === 1) { e = 2; s = r.pick([F(4), F(-4), F(16), F(-16), F(25), F(9), F(1, 4), F(-1, 4), F(1, 9), F(-1, 9)]); m = r.pick([1, 1, 2, 3]); }
+            if (k === 2) { j = r.int(1, 2); s = r.pick([F(2), F(-2), F(3), F(-3), F(1), F(1, 2), F(-1, 2), F(-4)]); m = r.pick([1, 1, 2]); } }
+    } while (NIET46(m, p, s.v, e, j));
+    const c = s.deel(p), M = F(m, p), xs = e === 2 ? 'x^2' : 'x', Q = c.d === 1 ? cfT(c, xs) : `${c.n < 0 ? '-' : ''}\\frac{${Math.abs(c.n) === 1 ? '' : Math.abs(c.n)}${xs}}{${c.d}}`, sx = (() => { const a = s.abs(); return a.d === 1 ? cfT(a, xs) : a.n === 1 ? `\\frac{${xs}}{${a.d}}` : `\\frac{${a.n}${xs}}{${a.d}}`; })();
+    const f = `\\frac{${j ? `${m === 1 ? '' : m}${j === 1 ? 'x' : 'x^2'}` : m}}{${p} ${s.n < 0 ? '+' : '-'} ${sx}}`, fI = `${m}*x^${j}/(${p} - (${s.txt()})*x^${e})`;
+    const t = [0, 1, 2, 3].map(k => [M.maal(mt(c, k)), e * k + j]), R2 = F(1).deel(c.abs()), R = e === 1 ? R2 : F(Math.round(Math.sqrt(R2.n)), Math.round(Math.sqrt(R2.d)));
+    const pre = `${M.gelijk(1) ? '' : M.tex()}${j ? (j === 1 ? 'x' : 'x^2') : ''}`, als1 = `\\frac{1}{1 ${c.n < 0 ? `- \\left(${Q}\\right)` : `- ${Q}`}}`;
+    const qq = k => (k === 0 ? '1' : k === 1 ? (c.n < 0 ? haakT(Q) : Q) : `${haakT(Q)}^${k}`), rij = `1 + ${qq(1)} + ${qq(2)} + ${qq(3)} + ${RLD}`;
+    const vw = e === 1 ? oplSt(Q, 0, R).slice(0) : [`$\\left|${Q}\\right| < 1$`, `$${EQV} x^2 < ${R2.tex()}$`, `$${EQV} -${R.tex()} < x < ${R.tex()}$`];
+    const st = [f === als1 ? `$f(x) = ${f}$` : `$f(x) = ${f} = ${pre ? pre + ' \\cdot ' : ''}${als1}$`, `M.R. met $q = ${Q}$`, `$${pre ? pre + ' \\cdot ' + haakT(rij) : rij}$`, `$= ${mxT(t)} + ${RLD}$`, 'Voorwaarde: $|q| < 1$', ...vw, `!$f(x) = ${mxT(t)} + ${RLD}$ als $x \\in ${ivT(R.neg(), R)}$`];
+    const coef = k => { const q = (k - j) / e; return q >= 0 && Number.isInteger(q) ? M.v * c.v ** q : 0; };
+    const I = x => x.map(([a, b]) => [a, b]), fo = [
+        { w: mxI(t.map(([a, b], k) => [k % 2 ? a.neg() : a, b])), msg: 'Kijk het teken na: schrijf de noemer als $1 - q$. Bij $1 + 3x$ is $q = -3x$.', soort: 'teken' },
+        ...(M.gelijk(1) ? [] : [{ w: mxI(t.map(([a, b]) => [a.deel(M), b])), msg: `Vermenigvuldig elke term nog met $${M.tex()}$.`, soort: 'factor' }]),
+        ...(c.abs().gelijk(1) ? [] : [{ w: mxI([t[0], t[1], [M.maal(c).maal(c.n < 0 ? -1 : 1), t[2][1]], [M.maal(c), t[3][1]]]), msg: `Verhef het hele quotiënt tot de macht: $\\left(${Q}\\right)^2$, ook het getal.`, soort: 'mrx' }]),
+        ...(j ? [{ w: mxI(t.map(([a, b]) => [a, b - j])), msg: `Vermenigvuldig elke term nog met $${j === 1 ? 'x' : 'x^2'}$.`, soort: 'mrx' }] : []),
+    ];
+    return { f, fI, q: c, Q, qI: `(${c.txt()})*x^${e}`, t, R, M, j, e, pre, als1, st, fo, vw, verb: [{ soort: 'sinf', f: fI }, { soort: 'stel', m: [Array.from({ length: 8 }, (_, k) => getT(coef(k)))] }] };
+};
+const herQ = (o, opt = {}) => zeef(D.uitdr('Schrijf $f(x)$ met een factor $\\frac{1}{1 - q}$. Wat is $q$?', 'q =', o.qI, { dom: [-1.9, 1.7], ph: 'bv. 20x', juistTex: `q = ${o.Q}`, soort: 'mrx', tip: 'De noemer moet beginnen met 1, en daarna komt een minteken.', fouten: [{ w: `-(${o.qI})`, msg: 'De noemer is $1 - q$, dus $1 + 3x = 1 - (-3x)$.', soort: 'teken' }], ...opt }));
+regGen({ id: 'po_q', cat: 'pow', niveau: 1, titel: 'Een functie schrijven met 1/(1 − q)', maak(r) {
+    const o = herO(r, r.bool(.6) ? 1 : 2);
+    return { opgave: `Gegeven is $f(x) = ${o.f}$.`, verb: o.verb, delen: [herQ(o)], hints: ['Maak dat de noemer met 1 begint: zet zo nodig een getal voorop.', '$1 + 3x = 1 - (-3x)$'], stappen: [`$f(x) = ${o.f} = ${o.pre ? o.pre + ' \\cdot ' : ''}${o.als1}$`, `!$q = ${o.Q}$`] };
+} });
+const herG = (id, niveau, soort, titel) => regGen({ id, cat: 'pow', niveau, titel, maxGetal: 700, maak(r) {
+    const o = herO(r, soort);
+    return { opgave: `Schrijf $f(x) = ${o.f}$ als een machtreeks rond 0. Gebruik een meetkundige reeks.`, verb: o.verb, delen: [mxD(o.t, { nul: false, fouten: o.fo, soort: 'mrx', tip: 'Schrijf $f(x)$ met $\\frac{1}{1 - q}$ en vul $q$ in $1 + q + q^2 + q^3 + \\ldots$ in.' }), intD(0, o.R, { vraag: 'Voor welke waarden van $x$ geldt dit?' })],
+        hints: ['Schrijf de noemer als $1 - q$.', '$\\frac{1}{1 - q} = 1 + q + q^2 + q^3 + \\ldots$ als $-1 < q < 1$', 'Vul $q$ in met haakjes.'], stappen: o.st };
+} });
+herG('po_f1', 2, 1, 'Machtreeks met 1/(1 − q)');
+herG('po_f2', 3, 2, 'Machtreeks met 1/(1 − q), eerst herschrijven');
+// ===================== MACLAURINREEKSEN =====================
+const ax = a => { a = fr(a); return a.d === 1 ? cfT(a, 'x') : `${a.n < 0 ? '-' : ''}\\frac{${Math.abs(a.n) === 1 ? '' : Math.abs(a.n)}x}{${a.d}}`; };
+const pwT = (a, e) => `${hk(a)}^{${e}}`;
+// functie met haar afgeleiden: { f, fI, af: LaTeX van f', f'', f''', f⁗, w: waarden in 0 (Fr), c(k): coëfficiënt (Fr), k0, u/uI: algemene term, R, verh: |uₙ₊₁/uₙ| , wat: soort }
+const MACS = {
+    exp: a => { a = fr(a); const E = `e^{${ax(a)}}`, eI = `e^((${a.txt()})*x)`; return { wat: 'exp', f: E, fI: eI, af: [1, 2, 3, 4].map(i => cfT2(mt(a, i), E)), w: i => mt(a, i), c: k => mt(a, k).deel(fct(k)), k0: 0, u: a.gelijk(-1) ? '\\frac{(-1)^k x^k}{k!}' : a.gelijk(1) ? '\\frac{x^k}{k!}' : a.d === 1 ? `\\frac{${pwT(a, 'k')} x^k}{k!}` : `\\frac{1}{k!} \\cdot \\left(${ax(a)}\\right)^k`, uI: `(${a.txt()})^k*x^k/k!`, R: 'inf', V: [`\\frac{${a.abs().gelijk(1) ? '|x|' : a.abs().d === 1 ? `${a.abs().n}|x|` : `${a.abs().n === 1 ? '' : a.abs().n}|x|`}}{${a.d === 1 ? '' : a.d}${a.d === 1 ? 'n + 1' : '(n + 1)'}}`, `(${a.abs().txt()})*|x|/(n + 1)`] }; },
+    cos: a => { a = fr(a); const c = `\\cos ${axH(a)}`, s = `\\sin ${axH(a)}`, d = (k, g) => cfT2(k, g); return { wat: 'cos', f: c, fI: `cos((${a.txt()})*x)`, af: [d(a.neg(), s), d(mt(a, 2).neg(), c), d(mt(a, 3), s), d(mt(a, 4), c)], w: i => (i % 2 ? F(0) : mt(a, i).maal((-1) ** (i / 2))), c: k => (k % 2 ? F(0) : mt(a, k).maal((-1) ** (k / 2)).deel(fct(k))), k0: 0, stap: 2, u: a.gelijk(1) ? '\\frac{(-1)^k x^{2k}}{(2k)!}' : `\\frac{(-1)^k}{(2k)!} \\cdot \\left(${ax(a)}\\right)^{2k}`, uI: `(-1)^k*((${a.txt()})*x)^(2k)/(2k)!`, R: 'inf', V: [`\\frac{${kwT(a)}}{${kwN(a)}(2n + 2)(2n + 1)}`, `((${a.txt()})*x)^2/((2n + 2)*(2n + 1))`] }; },
+    sin: a => { a = fr(a); const c = `\\cos ${axH(a)}`, s = `\\sin ${axH(a)}`, d = (k, g) => cfT2(k, g); return { wat: 'sin', f: s, fI: `sin((${a.txt()})*x)`, af: [d(a, c), d(mt(a, 2).neg(), s), d(mt(a, 3).neg(), c), d(mt(a, 4), s)], w: i => (i % 2 ? mt(a, i).maal((-1) ** ((i - 1) / 2)) : F(0)), c: k => (k % 2 ? mt(a, k).maal((-1) ** ((k - 1) / 2)).deel(fct(k)) : F(0)), k0: 0, stap: 2, u: `\\frac{(-1)^k}{(2k + 1)!} \\cdot \\left(${ax(a)}\\right)^{2k + 1}`, uI: `(-1)^k*((${a.txt()})*x)^(2k + 1)/(2k + 1)!`, R: 'inf', V: [`\\frac{${kwT(a)}}{${kwN(a)}(2n + 3)(2n + 2)}`, `((${a.txt()})*x)^2/((2n + 3)*(2n + 2))`] }; },
+    ln: a => { a = fr(a); const g = a.n < 0 ? `1 - ${ax(a.abs())}` : `1 + ${ax(a)}`, A = a.abs(), Mk = (k, e) => { const v = mt(a, e).maal(k); return `${v.n < 0 ? '-' : ''}\\frac{${v.abs().tex()}}{${e === 1 ? g : `(${g})^${e}`}}`; }; return { wat: 'ln', f: a.d === 1 ? `\\ln(${g})` : `\\ln\\left(${g}\\right)`, fI: `ln(1 + (${a.txt()})*x)`, af: [Mk(1, 1), Mk(-1, 2), Mk(2, 3), Mk(-6, 4)], w: i => (i ? mt(a, i).maal((-1) ** (i + 1) * fct(i - 1)) : F(0)), c: k => (k ? mt(a, k).maal((-1) ** (k + 1)).deel(k) : F(0)), k0: 1, u: a.n < 0 ? `-\\frac{${A.gelijk(1) ? 'x^k' : A.d === 1 ? `${A.n}^k x^k` : `x^k`}}{${A.d === 1 ? 'k' : `k \\cdot ${A.d}^k`}}` : `\\frac{(-1)^{k + 1} ${A.d === 1 ? `${A.n}^k ` : ''}x^k}{${A.d === 1 ? 'k' : `k \\cdot ${A.d}^k`}}`, uI: `(-1)^(k + 1)*((${a.txt()})*x)^k/k`, R: F(1).deel(A), V: [`\\frac{${A.gelijk(1) || A.n === 1 ? '' : A.n}n|x|}{${A.d === 1 ? 'n + 1' : `${A.d}(n + 1)`}}`, `(${A.txt()})*|x|*n/(n + 1)`] }; },
+    xexp: a => { a = fr(a); const E = `e^{${ax(a)}}`, L_ = i => { const p = mt(a, i), q = mt(a, i - 1).maal(i); return `(${plusT(cfT(p, 'x'), q)})${E}`; }; return { wat: 'xexp', f: `x${E}`, fI: `x*e^((${a.txt()})*x)`, af: [1, 2, 3, 4].map(L_), w: i => (i ? mt(a, i - 1).maal(i) : F(0)), c: k => (k ? mt(a, k - 1).deel(fct(k - 1)) : F(0)), k0: 1, u: `\\frac{${a.gelijk(1) ? '' : `${pwT(a, 'k - 1')} `}x^k}{(k - 1)!}`, uI: `(${a.txt()})^(k - 1)*x^k/(k - 1)!`, R: 'inf', V: [`\\frac{${a.abs().gelijk(1) ? '' : a.abs().n}|x|}{n}`, `(${a.abs().txt()})*|x|/n`] }; },
+    inv: a => { a = fr(a); const g = a.n < 0 ? `1 + ${ax(a.abs())}` : `1 - ${ax(a)}`; return { wat: 'inv', f: `\\frac{1}{${g}}`, fI: `1/(1 - (${a.txt()})*x)`, af: [1, 2, 3, 4].map(i => { const v = mt(a, i).maal(fct(i)); return `${v.n < 0 ? '-' : ''}\\frac{${v.abs().tex()}}{(${g})^${i + 1}}`; }), w: i => mt(a, i).maal(fct(i)), c: k => mt(a, k), k0: 0, u: a.gelijk(-1) ? '(-1)^k x^k' : `${pwT(a, 'k')} x^k`, uI: `(${a.txt()})^k*x^k`, R: F(1).deel(a.abs()), V: [a.abs().gelijk(1) ? '|x|' : `${a.abs().n}|x|`, `(${a.abs().txt()})*|x|`] }; },
+};
+const cfT2 = (k, rest) => { k = fr(k); return k.gelijk(1) ? rest : k.gelijk(-1) ? '-' + rest : `${k.tex()} ${rest}`; };
+const axH = a => (fr(a).d === 1 ? (fr(a).gelijk(1) ? 'x' : `(${ax(a)})`) : `\\left(${ax(a)}\\right)`);
+const kwT = a => { const k = mt(fr(a), 2); return k.n === 1 ? 'x^2' : `${k.n}x^2`; }, kwN = a => { const k = mt(fr(a), 2); return k.d === 1 ? '' : k.d; };
+const MACK = [['exp', 2], ['exp', -1], ['exp', 3], ['exp', 4], ['exp', -4], ['exp', F(1, 2)], ['exp', F(-1, 2)], ['cos', 1], ['cos', 3], ['cos', F(1, 2)], ['sin', 2], ['sin', 3], ['sin', F(1, 2)], ['ln', -1], ['ln', 2], ['ln', 3], ['ln', -3], ['ln', F(1, 2)], ['ln', F(-1, 2)], ['xexp', 1], ['xexp', -1], ['xexp', 2], ['inv', -1], ['inv', 2], ['inv', 3], ['inv', -2]];
+const NAAMF = { 1: "f'(x)", 2: "f''(x)", 3: "f'''(x)", 4: 'f^{(4)}(x)' }, NAAM0 = { 0: 'f(0)', 1: "f'(0)", 2: "f''(0)", 3: "f'''(0)", 4: 'f^{(4)}(0)' };
+const macO = (r, lijst = MACK) => { const [s, a] = r.pick(lijst); return mac(s, a); };
+const mac = (s, a) => {
+    const o = MACS[s](a), t = []; for (let k = 0; t.length < 4; k++) if (!o.c(k).nul) t.push([o.c(k), k]);
+    const met = t.map(([, e]) => e), tot = Math.max(4, met[3]), tab = [`$f(x) = ${o.f}$, dus $f(0) = ${o.w(0).tex()}$`, ...[1, 2, 3, 4].map(i => `$${NAAMF[i]} = ${o.af[i - 1]}$, dus $${NAAM0[i]} = ${o.w(i).tex()}$`)];
+    // reeks met de waarden van de afgeleiden nog zichtbaar, daarna uitgerekend
+    const ruw = t.map(([, e], i) => { const v = o.w(e), A = v.abs(), m = mxP(e), n = e < 2 ? (m ? cfT(A, m) : A.tex()) : (A.d === 1 ? `\\frac{${A.gelijk(1) ? m : `${A.n}${m}`}}{${e}!}` : `${A.tex()} \\cdot \\frac{${m}}{${e}!}`); return i ? `${v.n < 0 ? '-' : '+'} ${n}` : (v.n < 0 ? '-' : '') + n; }).join(' ');
+    const rest = t[3][0].n < 0 && t[2][0].n > 0 ? '+' : t[3][0].n < 0 ? '-' : t[2][0].n < 0 ? '-' : '+', reeks = `${mxT(t)} ${rest} ${RLD}`;
+    const patroon = tot > 4 ? 'De volgende afgeleiden herhalen hetzelfde patroon.' : null;
+    const stR = [`$f(x) = \\sum\\limits_{k = 0}^{+\\infty} \\frac{f^{(k)}(0)}{k!} x^k$`, ...tab, ...(patroon ? [patroon] : []), `$f(x) = ${ruw} ${rest} ${RLD}$`, ...(ruw === mxT(t) ? [] : [`$f(x) = ${reeks}$`])];
+    const k0 = o.k0, som = SOMK(o.u, k0), un = o.u.replace(/\\cdot/g, '§').replace(/k/g, 'n').replace(/§/g, '\\cdot'), stS = [`$u_n = ${un}$`, ...(o.R === 'inf' ? [`$L = ${LIMN} \\left|\\frac{u_{n + 1}}{u_n}\\right| = ${LIMN} ${o.V[0]} = 0 < 1$ voor elke $x$`, `!$r = ${PINF}$`] : [`$L = ${LIMN} \\left|\\frac{u_{n + 1}}{u_n}\\right| = ${o.wat === 'inv' ? o.V[0] : `${LIMN} ${o.V[0]} = ${absRT(o.R)}`}$`, `Voorwaarde voor convergentie: $${absRT(o.R)} < 1 ${EQV} |x| < ${o.R.tex()}$`, `!$r = ${o.R.tex()}$`])];
+    const verb = [{ soort: 'sinf', f: o.fI }, { soort: 'stel', m: [Array.from({ length: 8 }, (_, k) => getT(o.c(k).v))] }];
+    const fo = [{ w: mxI(t.map(([, e]) => [o.w(e), e])), msg: 'Deel elke $f^{(k)}(0)$ nog door $k!$.', soort: 'kfac' }, { w: mxI(t.map(([c, e], i) => [i % 2 ? c.neg() : c, e])), msg: 'Kijk de tekens van de afgeleiden in 0 na.', soort: 'teken' }, { w: mxI(t.slice(0, 3)), msg: 'Dat zijn drie termen verschillend van 0. Er worden er vier gevraagd.', soort: 'nulterm' }, ...(t[0][1] !== 0 || o.stap ? [{ w: mxI(t.slice(0, 2)), msg: 'Termen die 0 zijn, tellen niet mee. Ga verder tot je vier termen verschillend van 0 hebt.', soort: 'nulterm' }] : []), { w: mxI(t.map(([, e]) => [o.w(e).deel(e || 1), e])), msg: 'Deel door $k!$, niet door $k$.', soort: 'kfac' }];
+    return { ...o, s, a: fr(a), t, tab, ruw, reeks, stR, stS, som, un, verb, fo, rest };
+};
+const absRT = R => { const c = F(1).deel(R); return c.gelijk(1) ? '|x|' : c.d === 1 ? `${c.n}|x|` : `\\left|\\frac{${c.n === 1 ? '' : c.n}x}{${c.d}}\\right|`; };
+regGen({ id: 'ma_coef', cat: 'mac', niveau: 1, titel: 'Van afgeleide naar coëfficiënt', maxGetal: 800, maak(r) {
+    const k = r.int(2, 5), om = r.bool(.4), nf = i => (i < 4 ? `f${"'".repeat(i)}(0)` : `f^{(${i})}(0)`); let c; do c = F(r.nz(-6, 6), r.pick([1, 1, 2, 3, 4, 6])); while (c.maal(fct(k)).d !== 1 || c.abs().gelijk(1)); const w = c.maal(fct(k));
+    return om ? { opgave: `In de Maclaurinreeks van $f$ is de coëfficiënt van $x^${k}$ gelijk aan $${c.tex()}$.`, verb: vTxt(`coef ${k} ${c.txt()}`), delen: [gt(`Bereken $${nf(k)}$.`, w, { label: `${nf(k)} =`, soort: 'kfac', tip: `De coëfficiënt is $\\frac{${nf(k)}}{${k}!}$.`, fouten: [ft(c, `De coëfficiënt is al gedeeld door $${k}!$.`, 'kfac'), ft(c.maal(k), `Vermenigvuldig met $${k}! = ${fct(k)}$, niet met ${k}.`, 'kfac'), ft(c.deel(fct(k)), `Je moet vermenigvuldigen met $${k}!$, niet delen.`, 'kfac')] })], hints: [`Coëfficiënt van $x^${k}$: $\\frac{${nf(k)}}{${k}!}$`, `$${k}! = ${fct(k)}$`], stappen: [`$\\frac{${nf(k)}}{${k}!} = ${c.tex()}$`, `!$${nf(k)} = ${c.tex()} \\cdot ${fct(k)} = ${w.tex()}$`] }
+        : { opgave: `Van een functie $f$ is $${nf(k)} = ${w.tex()}$.`, verb: vTxt(`coef ${k} ${c.txt()}`), delen: [gt(`Bereken de coëfficiënt van $x^${k}$ in de Maclaurinreeks van $f$.`, c, { label: '', soort: 'kfac', tip: `De coëfficiënt is $\\frac{${nf(k)}}{${k}!}$.`, fouten: [ft(w, `Deel nog door $${k}!$.`, 'kfac'), ft(w.deel(k), `Deel door $${k}! = ${fct(k)}$, niet door ${k}.`, 'kfac'), ft(w.maal(fct(k)), `Deel door $${k}!$, niet vermenigvuldigen.`, 'kfac')] })], hints: [`Coëfficiënt van $x^${k}$: $\\frac{${nf(k)}}{${k}!}$`, `$${k}! = ${fct(k)}$`], stappen: [`$\\frac{${nf(k)}}{${k}!} = \\frac{${w.tex()}}{${fct(k)}}$`, `!$= ${c.tex()}$`] };
+} });
+const tabV = (o, n, opt = {}) => D.vakken('Bereken de waarden in 0.', Array.from({ length: n + 1 }, (_, i) => ({ k: 'w' + i, label: `${NAAM0[i]} =`, juist: o.w(i).txt(), wat: `$${NAAM0[i]}$`, naam: NAAM0[i], msg: i ? `Bereken eerst $${NAAMF[i]}$, vul dan pas $x = 0$ in.` : 'Vul $x = 0$ in $f(x)$ in.', soort: 'afg0', fouten: o.w(i).nul ? [] : [{ w: o.w(i).neg().txt(), msg: `Kijk het teken van $${NAAM0[i]}$ na.`, soort: 'teken' }] })), { punten: 2, klas: 'stel-rij', ...opt });
+const MACT = MACK.filter(([s, a]) => !(s === 'inv' && Math.abs(fr(a).v) > 2) && !(s === 'exp' && Math.abs(fr(a).v) === 4));
+regGen({ id: 'ma_tab', cat: 'mac', niveau: 2, titel: 'De afgeleiden in 0', maxGetal: 500, maak(r) {
+    const o = macO(r, MACT);
+    return { opgave: `Je zoekt de Maclaurinreeks van $f(x) = ${o.f}$.`, verb: o.verb, delen: [tabV(o, 4)], hints: ['Leid telkens de vorige afgeleide af. Vul pas daarna $x = 0$ in.', o.wat === 'cos' || o.wat === 'sin' ? '$\\sin 0 = 0$ en $\\cos 0 = 1$' : o.wat === 'ln' || o.wat === 'inv' ? 'Schrijf een breuk als een macht met een negatieve exponent om af te leiden.' : '$e^0 = 1$'], stappen: o.tab.map((s, i) => (i === 4 ? '!' + s : s)) };
+} });
+const vierT = (o, opt = {}) => mxD(o.t, { fouten: o.fo, soort: 'afg0', tip: 'Coëfficiënt van $x^k$: $\\frac{f^{(k)}(0)}{k!}$', ph: 'bv. 20 + 7x - 3x^2 + x^3/11', juistTex: o.reeks.replace(/ [+-] \\ldots$/, ''), ...opt });
+regGen({ id: 'ma_vier', cat: 'mac', niveau: 2, titel: 'De eerste vier termen', maxGetal: 6000, maak(r) {
+    const o = macO(r);
+    return { opgave: `Bepaal de Maclaurinreeks van $f(x) = ${o.f}$.`, verb: o.verb, delen: [vierT(o)], hints: [`$f(x) = \\sum\\limits_{k = 0}^{+\\infty} \\frac{f^{(k)}(0)}{k!} x^k$`, 'Maak een tabel met twee kolommen: de afgeleiden en hun waarde in 0.', 'Een waarde 0 geeft geen term. Ga dan verder.'], stappen: [...o.stR.slice(0, -1), '!' + o.stR[o.stR.length - 1]] };
+} });
+const AENV = (k0, neg) => [0, 1, 2, 3].flatMap(i => [.7, -1.3].map(x => ({ k: k0 + i, x: neg === false ? Math.abs(x) : x })));
+const algD = (o, opt = {}) => zeef(D.uitdr(`Schrijf de reeks als $\\sum\\limits_{k = ${o.k0}}^{+\\infty} u_k$. Geef de algemene term $u_k$.`, 'u_k =', o.uI, { vars: ['k', 'x'], envs: AENV(o.k0), ph: 'bv. (20x)^k/(3k)!', juistTex: `u_k = ${o.u}`, soort: 'algterm', tip: `Vul $k = ${o.k0}$, $k = ${o.k0 + 1}$ en $k = ${o.k0 + 2}$ in: krijg je de eerste drie termen?`,
+    fouten: [{ w: `(-1)*(${o.uI})`, msg: 'Kijk het teken van de eerste term na.', soort: 'teken' }, { w: `(-1)^k*(${o.uI})`, msg: `Vul $k = ${o.k0}$ en $k = ${o.k0 + 1}$ in: kloppen de tekens?`, soort: 'teken' }, ...(o.k0 === 1 ? [{ w: `(-1)^(k + 1)*(${o.uI})`, msg: 'Vul $k = 1$ en $k = 2$ in: kloppen de tekens?', soort: 'teken' }] : []), ...(o.stap ? [{ w: o.uI.replace(/\/\(2k( \+ 1)?\)!/, '/k!'), msg: 'In de noemer staat de faculteit van de exponent van $x$.', soort: 'faculteit' }, { w: o.uI.replace(/\/\(2k( \+ 1)?\)!/, (m, a) => `/(2*k!${a || ''})`), msg: 'Zet haakjes: $(2k)!$ is niet hetzelfde als $2k!$.', soort: 'faculteit' }] : [])].filter(f => f.w !== o.uI), ...opt }));
+regGen({ id: 'ma_alg', cat: 'mac', niveau: 3, titel: 'De algemene term', maxGetal: 6000, maak(r) {
+    const o = macO(r);
+    return { opgave: `De Maclaurinreeks van $f(x) = ${o.f}$ begint met $${o.ruw} ${o.rest} ${RLD}$`, verb: o.verb, delen: [algD(o)], hints: ['Zet onder elke term de waarde van $k$ en zoek apart het teken, de coëfficiënt, de exponent en de noemer.', 'Wisselt het teken? Dan komt er $(-1)^k$ of $(-1)^{k + 1}$ in.', ...(o.stap ? ['Even getallen: $2k$. Oneven getallen: $2k + 1$.'] : [])], stappen: [`$${o.ruw} ${o.rest} ${RLD}$`, `!$f(x) = ${o.som}$`, `Controle: $k = ${o.k0}$ geeft $${mxT([o.t[0]])}$ en $k = ${o.k0 + 1}$ geeft $${mxT([o.t[1]])}$.`] };
+} });
+const macStr = (o, opt = {}) => strD(o.R, { vraag: 'Geef de convergentiestraal.', toetsVraag: 'Geef de convergentiestraal.', tip: 'Los $L < 1$ op naar $|x|$.', ...opt });
+const VENV = [1, 2, 3, 4].flatMap(n => [.8, -1.4].map(x => ({ n, x })));
+const verhD = (o, opt = {}) => zeef(D.uitdr(L`Vereenvoudig $\left|\frac{u_{n + 1}}{u_n}\right|$.`, L`\left|\frac{u_{n + 1}}{u_n}\right| =`, o.V[1], { vars: ['n', 'x'], envs: VENV, vorm: vormKort(['n']), ph: 'bv. 20|x|/(3n + 7)', juistTex: L`\left|\frac{u_{n + 1}}{u_n}\right| = ` + o.V[0], soort: 'faculteit', tip: 'Zet machten van $x$ samen en faculteiten samen.', fouten: [...(o.stap ? [] : [{ w: o.V[1].replace('|x|', 'x'), msg: 'De absolute waarde blijft staan: $x$ kan negatief zijn.', soort: 'absw' }]), { w: `1/(${o.V[1]})`, msg: 'Je deelde $u_n$ door $u_{n + 1}$. Het moet omgekeerd.', soort: 'omgekeerd' }, ...(o.stap ? [{ w: o.V[1].replace(/\*\(2n \+ [12]\)\)$/, ')'), msg: 'Er vallen twee factoren van de faculteit niet weg.', soort: 'faculteit' }] : [])], ...opt }));
+regGen({ id: 'ma_str', cat: 'mac', niveau: 2, titel: 'De convergentiestraal', maak(r) {
+    const o = macO(r);
+    return { opgave: `Gegeven is de Maclaurinreeks $f(x) = ${o.som}$. Bepaal met d'Alembert de convergentiestraal.`.replace('$f(x) =', '$\\displaystyle f(x) ='), verb: o.verb, delen: [verhD(o), macStr(o)], hints: ['Noteer $u_n$ en $u_{n + 1}$.', 'Bereken de limiet voor $n \\to +\\infty$. De $x$ blijft staan.', 'Is $L = 0$ voor elke $x$, dan is $r = +\\infty$. Los anders $L < 1$ op.'], stappen: o.stS };
+} });
+regGen({ id: 'ma_vol', cat: 'mac', niveau: 3, titel: 'Maclaurinreeks volledig', maxGetal: 6000, maak(r) {
+    const o = macO(r);
+    return { opgave: `Schrijf de eerste vier termen (verschillend van 0) en de algemene term van de Maclaurinreeks van $f(x) = ${o.f}$. Bepaal ook de convergentiestraal.`, verb: o.verb, delen: [vierT(o, { vraag: 'Geef de eerste vier termen die niet 0 zijn.' }), algD(o), macStr(o)],
+        hints: ['Maak een tabel met twee kolommen: de afgeleiden en hun waarde in 0.', 'Zoek in de algemene term apart het teken, de exponent en de noemer.', "Straal: d'Alembert of Cauchy met de algemene term."], stappen: [...o.stR, `$f(x) = ${o.som}$`, ...o.stS] };
+} });
+// ---------- benaderen ----------
+const STD = {
+    exp: ['e^x', L`1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \ldots`, k => 1 / fct(k), x => Math.exp(x), 1, 0], cos: [L`\cos x`, L`1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \ldots`, null, x => Math.cos(x), 2, 0], sin: [L`\sin x`, L`x - \frac{x^3}{3!} + \frac{x^5}{5!} - \ldots`, null, x => Math.sin(x), 2, 1],
+};
+const STDC = [['exp', F(1, 2), 4, L`\sqrt{e}`], ['exp', F(-1, 2), 4, L`\frac{1}{\sqrt{e}}`], ['exp', F(-1), 5, L`\frac{1}{e}`], ['exp', F(1, 3), 3, L`\sqrt[3]{e}`], ['exp', F(-1, 3), 3, L`e^{-\frac{1}{3}}`], ['exp', F(2), 5, 'e^2'], ['cos', F(1, 2), 3, L`\cos \frac{1}{2}`], ['cos', F(1), 3, L`\cos 1`], ['cos', F(1, 3), 2, L`\cos \frac{1}{3}`], ['sin', F(1, 2), 2, L`\sin \frac{1}{2}`], ['sin', F(1), 3, L`\sin 1`], ['sin', F(1, 3), 2, L`\sin \frac{1}{3}`]];
+const benPct = (s, x, n) => { const [, , , echt, st, b] = STD[s]; let S_ = 0; for (let i = 0; i < n; i++) S_ += (st === 2 && i % 2 ? -1 : 1) * x.v ** (b + st * i) / fct(b + st * i); return Math.abs(S_ - echt(x.v)) / Math.abs(echt(x.v)) * 100; };
+regGen({ id: 'ma_ben', cat: 'mac', niveau: 2, titel: 'Een waarde benaderen met de reeks', maxGetal: 9000, maak(r) {
+    let [s, x, n, w] = r.pick(STDC); while (benPct(s, x, n).toFixed(2).endsWith('0')) [s, x, n, w] = r.pick(STDC); const [f, reeks, , echt, st, b] = STD[s], term = i => { const e = b + st * i, sg = st === 2 && i % 2 ? -1 : 1; return mt(x, e).deel(fct(e)).maal(sg); }, som = m => { let S_ = F(0); for (let i = 0; i < m; i++) S_ = S_.plus(term(i)); return S_; }, A = som(n), telw = ['', 'eerste', 'twee', 'drie', 'vier', 'vijf'][n], val = echt(x.v);
+    const inv = Array.from({ length: n }, (_, i) => term(i)).map((t, i) => (i ? `${t.n < 0 ? '-' : '+'} ${t.abs().tex()}` : t.tex())).join(' ');
+    return { opgave: `Voor elke $x$ is $${f} = ${reeks}$`, verb: vTxt(`benader ${s} ${x.txt()}`), delen: [gt(`Benader $${w}$ met de eerste ${telw} termen van deze reeks. Geef het exacte resultaat.`, A, { label: `${w} \\approx`, soort: 'rekenfout', gg: 'rekenwerk', ph: 'geheel getal of breuk', tip: `Vul $x = ${x.tex()}$ in.`, fouten: [ft(som(n - 1), `Neem ${telw} termen.`, 'nulterm'), ft(som(n + 1), `Neem maar ${telw} termen.`, 'nulterm')] }), D.rond('Hoe groot is de procentuele fout? Rond af op 2 decimalen.', Math.abs(A.v - val) / Math.abs(val) * 100, { dec: 2, label: '', ph: 'getal in %', eenheid: '%', bereken: `\\frac{\\left|${A.tex()} - ${w}\\right|}{${w}}`, soort: 'procfout', tip: 'Verschil (positief) gedeeld door de echte waarde, maal 100.', fouten: [{ w: Math.abs(A.v - val) / Math.abs(val), msg: 'Vermenigvuldig nog met 100.', soort: 'procfout' }] })],
+        hints: [`Welke waarde van $x$ geeft $${w}$?`, 'Vul die waarde in elke term in.'], stappen: [`Neem $x = ${x.tex()}$:`, `$${w} \\approx ${inv} = ${A.tex()}$`, `!Procentuele fout: $\\frac{\\left|${A.tex()} - ${w}\\right|}{${w}} \\approx ${komma(Math.abs(A.v - val) / Math.abs(val) * 100, 2)}\\,\\%$`] };
+} });
+// ---------- zoek de fout ----------
+regGen({ id: 'ma_fout', cat: 'mac', niveau: 2, titel: 'Zoek de fout in een Maclaurinreeks', maxGetal: 6000, maak(r) {
+    const s = r.int(0, 2), o = macO(r, s === 0 ? [['exp', 2], ['exp', -1], ['exp', 3], ['inv', 2], ['inv', -1], ['xexp', 1], ['ln', -1], ['ln', 2]] : s === 1 ? [['cos', 3], ['cos', 1], ['sin', 2], ['sin', 3], ['cos', F(1, 2)]] : [['exp', -1], ['ln', 2], ['ln', 3], ['inv', -2], ['inv', -1], ['xexp', -1]]);
+    const T = (l, d = true) => l.map(([w, e], i) => { const A = w.abs(), m = mxP(e), n = e < 2 || !d ? (m ? cfT(A, m) : A.tex()) : (A.d === 1 ? `\\frac{${A.gelijk(1) ? m : A.n + m}}{${e}!}` : `${A.tex()} \\cdot \\frac{${m}}{${e}!}`); return i ? `${w.n < 0 ? '-' : '+'} ${n}` : (w.n < 0 ? '-' : '') + n; }).join(' ') + ` ${o.rest} ${RLD}`;
+    const waarden = [0, 1, 2, 3, 4].map(i => `${NAAM0[i]} = ${o.w(i).tex()}`).join(',\\; '), l0 = o.t.map(([, e]) => [o.w(e), e]); let reg, k, uit, soort;
+    const kop = `f(x) = ${o.f}`, form = `f(x) = \\sum\\limits_{k = 0}^{+\\infty} \\frac{f^{(k)}(0)}{k!} x^k`;
+    if (s === 0) { reg = [kop, waarden, `f(x) = ${T(l0, false)}`]; k = 2; uit = 'De coëfficiënt van $x^k$ is $\\frac{f^{(k)}(0)}{k!}$. Er is niet gedeeld door $k!$.'; soort = 'kfac'; }
+    else if (s === 1) { const fw = [0, 1, 2, 3, 4].map(i => `${NAAM0[i]} = ${o.w(i).abs().tex()}`).join(',\\; '); reg = [kop, form, fw, `f(x) = ${T(l0.map(([w, e]) => [w.abs(), e])).replace(/ - \\ldots$/, ' + \\ldots')}`]; k = 2; uit = `Bij het afleiden van ${o.wat === 'cos' ? 'de cosinus' : 'de sinus en daarna de cosinus'} komt er een minteken: $${waarden}$`; soort = 'teken'; }
+    else { const l1 = l0.map(([w, e]) => [w.abs(), e]); reg = [kop, waarden, form, `f(x) = ${T(l1).replace(/ - \\ldots$/, ' + \\ldots')}`]; k = 3; uit = 'De mintekens van de afgeleiden zijn verdwenen in de reeks.'; soort = 'teken'; }
+    return { opgave: `Een leerling zoekt de Maclaurinreeks van $f(x) = ${o.f}$. In de uitwerking staat één fout.`, verb: o.verb, delen: [D.foutregel('Klik op de eerste regel die fout is.', reg, k, uit, { soort })], hints: ['Controleer eerst de waarden van de afgeleiden in 0.', 'Coëfficiënt van $x^k$: $\\frac{f^{(k)}(0)}{k!}$'], stappen: [`Regel ${k + 1} is fout.`, uit, `!$f(x) = ${o.ruw} ${o.rest} ${RLD}$`] };
+} });
+// ---------- Euler (uitbreiding, nooit in de toets) ----------
+const EULW = [[L`\frac{\pi}{2}`, 'i'], [L`-\frac{\pi}{2}`, '-i'], ['2\\pi', '1'], [L`\frac{\pi}{3}`, L`\frac{1}{2} + \frac{\sqrt{3}}{2} i`], [L`\frac{\pi}{4}`, L`\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2} i`], [L`\frac{3\pi}{2}`, '-i'], [L`-\pi`, '-1'], [L`\frac{2\pi}{3}`, L`-\frac{1}{2} + \frac{\sqrt{3}}{2} i`], [L`\frac{\pi}{6}`, L`\frac{\sqrt{3}}{2} + \frac{1}{2} i`]];
+const EULR = [L`Vervang $x$ door $-i\theta$ in de reeks van $e^x$.`, L`$e^{-i\theta} = 1 + (-i\theta) + \frac{(-i\theta)^2}{2!} + \frac{(-i\theta)^3}{3!} + \frac{(-i\theta)^4}{4!} + \ldots$`, L`$= 1 - i\theta - \frac{\theta^2}{2!} + \frac{i\theta^3}{3!} + \frac{\theta^4}{4!} - \ldots$`, L`$= \left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \ldots\right) - i \left(\theta - \frac{\theta^3}{3!} + \ldots\right)$`, L`$= \cos \theta - i \sin \theta$`];
+regGen({ id: 'ma_eul', cat: 'mac', niveau: 3, titel: 'Uitbreiding: de formule van Euler', nietToets: true, maak(r) {
+    const [t, w] = r.pick(EULW), ander = r.shuffle([...new Set(EULW.map(q => q[1]))].filter(q => q !== w)).slice(0, 3);
+    return { opgave: L`Voor elke $\theta \in \text{IR}$ is $e^{i\theta} = \cos \theta + i \sin \theta$.`, verb: vTxt('euler ' + t), delen: [D.keuzeR(r, `Bereken $e^{${/^-/.test(t) ? `-i ${t.slice(1)}` : `i ${t}`}}$.`, { t: `$${w}$` }, ander.map(q => ({ t: `$${q}$`, soort: 'euler', uitleg: L`Vul $\theta$ in de formule in: het reële deel is $\cos \theta$, het imaginaire deel is $\sin \theta$.` })), { janee: true }), D.volgorde(r, L`Waarom is $e^{-i\theta} = \cos \theta - i \sin \theta$? Zet de regels in de juiste volgorde.`, EULR, { punten: 2 })],
+        hints: [L`Vul $\theta$ in en gebruik de goniometrische cirkel.`, '$i^2 = -1$, $i^3 = -i$ en $i^4 = 1$', 'Zet eerst de machten van $i$ om, groepeer dan de termen met en zonder $i$.'], stappen: [`$e^{${/^-/.test(t) ? `-i ${t.slice(1)}` : `i ${t}`}} = \\cos ${haakT(t)} + i \\sin ${haakT(t)} = ${w}$`, ...EULR.slice(0, 4), '!' + EULR[4]] };
 } });
 
 // ########## theorie.js ##########
@@ -3353,6 +3920,41 @@ const THEORIE = {
     ],
 };
 
+// ########## theorie_reeks.js ##########
+// ===================== THEORIE REEKSEN =====================
+const T_CRIT = TAB + kopT('criterium', 'bereken', 'handig bij') + rijT("d'Alembert", L`$L = \lim\limits_{n \to +\infty} \left|\dfrac{u_{n + 1}}{u_n}\right|$`, 'een faculteit of een product') + rijT('Cauchy', L`$L = \lim\limits_{n \to +\infty} \sqrt[n]{|u_n|}$`, 'een hele term tot de macht $k$') + '</table>' + TAB + kopT('gevonden', 'besluit') + rijT('$L < 1$', 'Reeks convergent') + rijT(L`$L > 1$ of $L = +\infty$`, 'Reeks divergent') + rijT('$L = 1$', 'Geen besluit!') + '</table>';
+const T_NOOD = TAB + kopT(L`$\lim\limits_{n \to +\infty} u_n$`, 'besluit') + rijT('niet 0', 'Reeks divergent') + rijT('0', 'De reeks zou kunnen convergeren: geen besluit!') + '</table>';
+const T_KADERS = KADER(`$${SINF}$ als $|q| < 1$`), T_EENQ = KADER(L`$\frac{1}{1 - q} = 1 + q + q^2 + q^3 + \ldots$ als $-1 < q < 1$`), T_MAC = KADER(L`$f(x) = \sum\limits_{k = 0}^{+\infty} \frac{f^{(k)}(0)}{k!} x^k$`);
+const T_AFST = '<p>De eerste afstand komt één keer voor. Elke volgende afstand komt <b>twee keer</b> voor: heen en terug.</p>' + `<div class="figuur">${pijlFig(2, .6, 'm')}</div>` + vbT('<b>Voorbeeld.</b> Een bal valt van 2 m en verliest bij elke bots 40 % van zijn hoogte.', L`$2 + 2 \cdot (1{,}2 + 0{,}72 + 0{,}432 + \ldots)$`, 'Tussen de haakjes: M.R. $u_1 = 1{,}2$, $q = 0{,}6$', L`$2 + 2 \cdot \frac{1{,}2}{1 - 0{,}6} = 2 + 2 \cdot 3 = 8$`, 'Totale afstand: 8 m');
+const T_INT = vbT(L`<b>Voorbeeld.</b> $\sum\limits_{k = 0}^{+\infty} \left(\frac{x}{2}\right)^k$ met centrum 0`, L`$L = \lim\limits_{n \to +\infty} \sqrt[n]{\left|\left(\frac{x}{2}\right)^n\right|} = \left|\frac{x}{2}\right|$`, L`Voorwaarde voor convergentie: $\left|\frac{x}{2}\right| < 1 \Leftrightarrow -1 < \frac{x}{2} < 1 \Leftrightarrow -2 < x < 2$`, L`Convergentie-interval: $\left]-2, 2\right[$, straal $r = 2$`);
+const T_VBCOS = TAB + kopT('$f^{(k)}(x)$', '$f^{(k)}(0)$') + rijT(L`$f(x) = \cos x$`, '1') + rijT(L`$f'(x) = -\sin x$`, '0') + rijT(L`$f''(x) = -\cos x$`, '$-1$') + rijT(L`$f'''(x) = \sin x$`, '0') + rijT(L`$f^{(4)}(x) = \cos x$`, '1') + '</table>' + vbT('Daarna herhaalt alles zich.', L`$\cos x = 1 + 0 \cdot x - \frac{x^2}{2!} + 0 \cdot x^3 + \frac{x^4}{4!} + \ldots = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!} + \ldots$`);
+Object.assign(THEORIE, {
+    mre: [
+        { titel: 'De som van een meetkundige reeks', gens: ['mg_som', 'mg_conv', 'mg_par'], html: T_KADERS + L`<p>Is $|q| \ge 1$, dan is de reeks divergent (als $u_1 \ne 0$).</p><p>Schrijf altijd eerst de eerste termen op. Zo zie je $u_1$ en $q$, ook als de som bij $k = 0$ begint of als er $q^k$ in plaats van $q^{k - 1}$ staat.</p>` + vbT(L`<b>Voorbeeld.</b> $\sum\limits_{k = 1}^{+\infty} 5 \cdot \left(\frac{1}{3}\right)^{k - 1} = 5 + \frac{5}{3} + \frac{5}{9} + \ldots$`, L`M.R. $u_1 = 5$, $q = \frac{1}{3}$`, L`$S = \frac{u_1}{1 - q} = \frac{5}{1 - \frac{1}{3}} = \frac{5}{\frac{2}{3}} = \frac{15}{2}$`) },
+        { titel: 'Twee meetkundige reeksen samen', gens: ['mg_twee'], html: '<p>Splits de reeks in twee meetkundige reeksen, bereken elke som apart en tel op.</p>' + vbT(L`<b>Voorbeeld.</b> $\sum\limits_{k = 1}^{+\infty} \frac{3^k + 1}{4^k} = \sum\limits_{k = 1}^{+\infty} \left(\frac{3}{4}\right)^k + \sum\limits_{k = 1}^{+\infty} \left(\frac{1}{4}\right)^k$`, L`$S_1 = \frac{\frac{3}{4}}{1 - \frac{3}{4}} = 3$ en $S_2 = \frac{\frac{1}{4}}{1 - \frac{1}{4}} = \frac{1}{3}$`, L`$S = 3 + \frac{1}{3} = \frac{10}{3}$`) },
+        { titel: 'Een repeterend kommagetal als breuk', gens: ['mg_dec1', 'mg_dec2'], html: L`<p>Herhalen er zich $m$ cijfers, dan is $q = \frac{1}{10^m}$.</p>` + vbT(L`<b>Voorbeeld.</b> $0{,}454545\ldots = 0{,}45 + 0{,}0045 + 0{,}000045 + \ldots$`, L`M.R. $u_1 = 0{,}45$, $q = \frac{1}{100}$`, L`$S = \frac{0{,}45}{1 - 0{,}01} = \frac{0{,}45}{0{,}99} = \frac{45}{99} = \frac{5}{11}$`) + L`<p>Begint de herhaling later, zoals bij $0{,}2777\ldots$? Zet dan het vaste deel apart: $0{,}2 + (0{,}07 + 0{,}007 + \ldots)$.</p>` },
+        { titel: 'Totale afstand en andere vraagstukken', gens: ['mg_afst', 'mg_ctx', 'mg_inv'], html: T_AFST + '<p>Bij andere vraagstukken komt elke hoeveelheid maar één keer voor. Dan is het gewoon $\\frac{u_1}{1 - q}$. Schrijf dus altijd eerst de eerste drie hoeveelheden op.</p>' },
+    ],
+    cri: [
+        { titel: 'De nodige voorwaarde', gens: ['cr_nood'], html: T_NOOD + L`<p>Een som kan enkel eindig zijn als de termen naar 0 gaan. Omgekeerd geldt dat niet: bij $\sum\limits_{k = 1}^{+\infty} \frac{1}{\sqrt{k}}$ gaan de termen naar 0, en toch is de reeks divergent.</p>` },
+        { titel: 'Welk criterium?', gens: ['cr_bes', 'cr_kies', 'cr_geen', 'cr_fout'], html: T_CRIT + '<p>Kijk eerst of de termen wel naar 0 gaan. Is dat niet zo, dan ben je meteen klaar: divergent.</p>' },
+        { titel: "Het criterium van d'Alembert", gens: ['cr_fac', 'cr_dal', 'cr_e'], html: KADER(L`$(n + 1)! = (n + 1) \cdot n!$ \qquad $a^{n + 1} = a \cdot a^n$`) + vbT(L`<b>Voorbeeld.</b> $\sum\limits_{k = 1}^{+\infty} \frac{3^k}{k!}$ met $u_n = \frac{3^n}{n!}$`, L`$L = \lim\limits_{n \to +\infty} \left|\frac{u_{n + 1}}{u_n}\right| = \lim\limits_{n \to +\infty} \left|\frac{3^{n + 1}}{(n + 1)!} \cdot \frac{n!}{3^n}\right|$`, L`$= \lim\limits_{n \to +\infty} \frac{3}{n + 1} = 0 < 1$`, 'Reeks convergent') + L`<p><b>Met een $e$.</b> $\lim\limits_{n \to +\infty} \left(1 + \frac{1}{n}\right)^n = e$. Bij $\sum\limits_{k = 1}^{+\infty} \frac{k!}{k^k}$ vind je $L = \lim\limits_{n \to +\infty} \left(\frac{n}{n + 1}\right)^n = \lim\limits_{n \to +\infty} \frac{1}{\left(1 + \frac{1}{n}\right)^n} = \frac{1}{e} < 1$: convergent.</p>` },
+        { titel: 'Het criterium van Cauchy', gens: ['cr_cau', 'cr_par'], html: KADER(L`$\sqrt[n]{|x^n|} = |x|$ \qquad $\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$`) + vbT(L`<b>Voorbeeld.</b> $\sum\limits_{k = 1}^{+\infty} \left(\frac{k}{2k + 1}\right)^k$ met $u_n = \left(\frac{n}{2n + 1}\right)^n$`, L`$L = \lim\limits_{n \to +\infty} \sqrt[n]{|u_n|} = \lim\limits_{n \to +\infty} \left|\frac{n}{2n + 1}\right| \overset{\text{H.G.}}{=} \lim\limits_{n \to +\infty} \left|\frac{n}{2n}\right| = \frac{1}{2} < 1$`, 'Reeks convergent') + L`<p>Staat er een letter $a$ in de reeks? Laat ze staan, bereken $L$ en los $L < 1$ op naar $a$.</p>` },
+    ],
+    pow: [
+        { titel: 'Convergentie-interval en straal', gens: ['po_vw', 'po_int'], html: L`<p>Een machtreeks met centrum $a$ heeft termen met $(x - a)^k$. Bereken $L$ met een criterium. De $x$ blijft staan. De reeks is convergent als $L < 1$.</p>` + T_INT + KADER(L`centrum $a$ en straal $r$: $\left]a - r, a + r\right[$`) + L`<p>Is $L = 0$ voor elke $x$, dan is het interval $\text{IR}$ en $r = +\infty$.</p>` },
+        { titel: 'Welke functie is de som?', gens: ['po_som'], html: L`<p>Een reeks $\sum\limits_{k = 0}^{+\infty} (\ldots)^k$ is een meetkundige reeks met $u_1 = 1$ en $q = \ldots$</p>` + vbT(L`<b>Voorbeeld.</b> $\sum\limits_{k = 0}^{+\infty} \left(\frac{x}{2}\right)^k = \frac{1}{1 - \frac{x}{2}} = \frac{2}{2 - x}$ als $x \in \left]-2, 2\right[$`) },
+        { titel: 'Een functie schrijven als machtreeks', gens: ['po_q', 'po_f1', 'po_f2'], html: T_EENQ + '<p>Schrijf de noemer als $1 - q$ en vul $q$ in, met haakjes.</p>' + vbT(L`<b>Voorbeeld.</b> $\frac{1}{1 - 2x}$: M.R. met $q = 2x$`, L`$= 1 + 2x + (2x)^2 + (2x)^3 + \ldots = 1 + 2x + 4x^2 + 8x^3 + \ldots$`, L`als $-1 < 2x < 1 \Leftrightarrow -\frac{1}{2} < x < \frac{1}{2}$`) + L`<p>Bij een plus: $\frac{1}{1 + 5x} = \frac{1}{1 - (-5x)}$. Begint de noemer niet met 1, zet dan een getal voorop: $\frac{1}{6 - x} = \frac{1}{6} \cdot \frac{1}{1 - \frac{x}{6}}$.</p>` },
+    ],
+    mac: [
+        { titel: 'De Maclaurinreeks opstellen', gens: ['ma_coef', 'ma_tab', 'ma_vier', 'ma_fout'], html: T_MAC + '<p>Maak een tabel met twee kolommen: links de afgeleiden, rechts hun waarde in 0.</p>' + L`<p><b>Voorbeeld.</b> $f(x) = \cos x$</p>` + T_VBCOS + '<p>Worden er vier termen verschillend van 0 gevraagd, dan tellen de nullen niet mee.</p>' },
+        { titel: 'De algemene term', gens: ['ma_alg'], html: TAB + kopT('je ziet', 'je schrijft') + rijT('teken $+, -, +, \\ldots$ vanaf $k = 0$', '$(-1)^k$') + rijT('teken $+, -, +, \\ldots$ vanaf $k = 1$', '$(-1)^{k + 1}$') + rijT('exponenten $0, 2, 4, \\ldots$', '$x^{2k}$') + rijT('exponenten $1, 3, 5, \\ldots$', '$x^{2k + 1}$') + '</table>' + vbT(L`<b>Voorbeeld.</b> $\cos x = \sum\limits_{k = 0}^{+\infty} \frac{(-1)^k x^{2k}}{(2k)!}$`, L`<b>Voorbeeld.</b> $x e^x = x + \frac{2x^2}{2!} + \frac{3x^3}{3!} + \ldots = x + x^2 + \frac{x^3}{2!} + \ldots = \sum\limits_{k = 1}^{+\infty} \frac{x^k}{(k - 1)!}$`) + '<p>Controleer met de eerste twee waarden van $k$.</p>' },
+        { titel: 'Convergentiestraal', gens: ['ma_str', 'ma_vol'], html: vbT(L`<b>Voorbeeld.</b> $\cos x = \sum\limits_{k = 0}^{+\infty} \frac{(-1)^k x^{2k}}{(2k)!}$. Convergentie? d'Alembert:`, L`$L = \lim\limits_{n \to +\infty} \left|\frac{x^{2n + 2}}{(2n + 2)!} \cdot \frac{(2n)!}{x^{2n}}\right| = \lim\limits_{n \to +\infty} \frac{x^2}{(2n + 2)(2n + 1)} = 0 < 1$ voor elke $x$`, L`$r = +\infty$, dus de reeks is gelijk aan $\cos x$ voor elke $x \in \text{IR}$.`) + L`<p>Vind je een voorwaarde zoals $4|x| < 1$, dan is $|x| < \frac{1}{4}$ en $r = \frac{1}{4}$.</p>` },
+        { titel: 'Een waarde benaderen', gens: ['ma_ben'], html: L`<p>Vul $x$ in de eerste termen in.</p>` + vbT(L`<b>Voorbeeld.</b> $\sqrt[4]{e} = e^{\frac{1}{4}} \approx 1 + \frac{1}{4} + \frac{1}{2!} \cdot \left(\frac{1}{4}\right)^2 = \frac{41}{32}$`) + '<p>Hoe dichter $x$ bij 0 ligt, hoe minder termen je nodig hebt.</p>' },
+        { titel: 'Uitbreiding: de formule van Euler', gens: ['ma_eul'], html: KADER(L`$e^{i\theta} = \cos \theta + i \sin \theta$`) + vbT(L`Vervang in de reeks van $e^x$ de $x$ door $i\theta$. Gebruik $i^2 = -1$, $i^3 = -i$ en $i^4 = 1$:`, L`$e^{i\theta} = 1 + i\theta + \frac{(i\theta)^2}{2!} + \frac{(i\theta)^3}{3!} + \frac{(i\theta)^4}{4!} + \frac{(i\theta)^5}{5!} + \ldots$`, L`$= 1 + i\theta - \frac{\theta^2}{2!} - \frac{i\theta^3}{3!} + \frac{\theta^4}{4!} + \frac{i\theta^5}{5!} - \ldots$`, L`$= \left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \ldots\right) + i \left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \ldots\right)$`, L`$= \cos \theta + i \sin \theta$`) },
+    ],
+});
+
 // ########## leerpad.js ##########
 // ===================== LEERPAD (13 stappen) =====================
 const uitGen = (id, r) => GEN.find(g => g.id === id).maak(r), hd = d => ({ punten: .5, ...d }), nw = d => ({ ...d, stap: true });
@@ -3380,7 +3982,7 @@ lp2('lp_aantal', 'mr', 2, 'Het aantal termen van een M.R.', r => {
 lp2('lp_drie', 'mr', 2, 'Drie opeenvolgende termen met een onbekende', r => {
     const rr = r.bool(), o = uitGen(rr ? 'rr_par' : 'mr_par', r), { T, k, l } = o.lp, J = [L`$b = \frac{a + c}{2}$`, L`$b^2 = a \cdot c$`];
     return { opgave: o.opgave, verb: o.verb,
-        B: [kz(r, `Noem de termen $a$, $b$ en $c$. Welke voorwaarde geldt in een ${rr ? 'rekenkundige' : 'meetkundige'} rij?`, J[rr ? 0 : 1], [[J[rr ? 1 : 0], rr ? 'Dat is de voorwaarde bij een M.R. (gelijke quotiënten).' : 'Dat is de voorwaarde bij een R.R. (gelijke verschillen).', 'soortrij'], [L`$c = a + b$`, 'Vergelijk telkens twee opeenvolgende termen: verschil of quotiënt.', 'middelste']], { janee: true }), { ...o.delen[0], punten: 1 }, nw(zeef(D.getallen('Controleer: vul $x$ in. Welke drie termen krijg je?', T, { en: true, gewoon: true, punten: .5, ph: 'bv. 1 ; 4 ; 7', soort: 'rekenfout', tip: 'Vul $x$ in de drie uitdrukkingen in.' })))],
+        B: [kz(r, `Noem de termen $a$, $b$ en $c$. Welke voorwaarde geldt in een ${rr ? 'rekenkundige' : 'meetkundige'} rij?`, J[rr ? 0 : 1], [[J[rr ? 1 : 0], rr ? 'Dat is de voorwaarde bij een M.R. (gelijke quotiënten).' : 'Dat is de voorwaarde bij een R.R. (gelijke verschillen).', 'soortrij'], [L`$c = a + b$`, 'Vergelijk telkens twee opeenvolgende termen: verschil of quotiënt.', 'middelste']], { janee: true }), { ...o.delen[0], punten: 1 }, nw(zeef(D.getallen('Controleer: vul $x$ in. Welke drie termen krijg je?', T, { en: true, gewoon: true, punten: .5, ph: 'bv. 20 ; 31 ; 42', soort: 'rekenfout', tip: 'Vul $x$ in de drie uitdrukkingen in.' })))],
         Z: o.delen, hints: o.hints, hintsB: [[rr ? 'In een R.R. is $b - a = c - b$.' : L`In een M.R. is $\frac{b}{a} = \frac{c}{b}$.`], o.hints.slice(1), [`Vul in: $${l[0]}$, $${l[1]}$ en $${l[2]}$.`]], uitlegB: [[rr ? L`$b - a = c - b ${EQV} b = \frac{a + c}{2}$`.replace('${EQV}', EQV) : L`$\frac{b}{a} = \frac{c}{b} \Leftrightarrow b^2 = a \cdot c$`], o.stappen.slice(1, -1).map(s => s.replace(/^!/, '')), [`De termen zijn $${T.map(t => leesFr(t).tex()).join('$, $')}$, dus $${rr ? 'v' : 'q'} = ${leesFr(k).tex()}$.`]], stappen: o.stappen };
 });
 const LPSR = [[4, 3, 20], [15, -2, 12], [8, 5, 10], [1, 9, 14], [-6, 4, 16], [12, 7, 10], [30, -4, 9]], LPSM = [[5, 2, 6], [4, 3, 5], [3, -2, 7], [2, 6, 4], [48, F(1, 2), 6], [27, F(1, 3), 5], [1, 4, 5]];
@@ -3415,7 +4017,7 @@ lp2('lp_macht', 'lim', 2, 'Limiet met exponenten', r => {
 });
 lp2('lp_insluit', 'lim', 3, 'De insluitstelling', r => {
     const o = uitGen('li_insluit', r), { a, gT } = o.lp, t = maalT(a, gT);
-    return { opgave: o.opgave, verb: o.verb, B: [zeef(D.getallen(`Tussen welke twee getallen ligt $${t}$ altijd? Geef het kleinste en het grootste.`, [String(-a), String(a)], { gewoon: true, punten: .5, ph: 'bv. -2 ; 2', en: true, soort: 'insluit', tip: `$-1 \\le ${gT} \\le 1$`, fouten: a === 1 ? [] : [{ w: ['-1', '1'], msg: `Dat geldt voor $${gT}$. Vermenigvuldig nog met ${a}.`, soort: 'insluit' }] })), nw({ ...o.delen[0], punten: 1 }), nw({ ...o.delen[1], punten: .5 })], Z: o.delen, hints: o.hints,
+    return { opgave: o.opgave, verb: o.verb, B: [zeef(D.getallen(`Tussen welke twee getallen ligt $${t}$ altijd? Geef het kleinste en het grootste.`, [String(-a), String(a)], { gewoon: true, punten: .5, ph: 'bv. -20 ; 31', en: true, soort: 'insluit', tip: `$-1 \\le ${gT} \\le 1$`, fouten: a === 1 ? [] : [{ w: ['-1', '1'], msg: `Dat geldt voor $${gT}$. Vermenigvuldig nog met ${a}.`, soort: 'insluit' }] })), nw({ ...o.delen[0], punten: 1 }), nw({ ...o.delen[1], punten: .5 })], Z: o.delen, hints: o.hints,
         hintsB: [[`$-1 \\le ${gT} \\le 1$`], ['Deel de drie leden door dezelfde noemer als in $u_n$. Die is positief.', 'Staat er in $u_n$ nog een getal vooraan? Tel dat dan ook overal bij.'], ['Bereken de limiet van de twee buitenste rijen.']], uitlegB: [[o.stappen[0], `$-${a} \\le ${t} \\le ${a}$`], o.stappen.slice(1, -2), o.stappen.slice(-2).map(s => s.replace(/^!/, ''))], stappen: o.stappen };
 });
 lp2('lp_eps', 'eps', 2, 'Vanaf welk volgnummer?', r => {
@@ -3521,6 +4123,114 @@ const LP = [
 ];
 // theorie en kernidee: breuken op volle grootte
 Object.values(THEORIE).flat().forEach(t => { t.html = groteBreuk(t.html); });
+LP.forEach(x => { if (x.kern) x.kern = groteBreuk(x.kern); });
+
+// ########## leerpad_reeks.js ##########
+// ===================== LEERPAD REEKSEN (9 stappen) =====================
+const strip = l => l.map(s => s.replace(/^!/, ''));
+// ---------- etappe 5: meetkundige reeksen ----------
+const LPQ = [F(1, 2), F(1, 3), F(2, 3), F(1, 4), F(3, 4), F(1, 5), F(-1, 2), F(-1, 3), F(-1, 4), F(4, 5)];
+lp2('lp_rsom', 'mre', 1, 'Som van een meetkundige reeks', r => {
+    let c, q, V; do { c = F(r.int(1, 10)); q = r.pick(LPQ); V = mrVorm(r, c, q); } while (teBek(V.u, q) || somInf(V.u, q).d > 5); const u = V.u, S = sinfSt(u, q);
+    return { opgave: `Gegeven is de reeks ${DS(V.t)}.`, verb: vMR(u, q),
+        B: [gt('Bepaal de eerste term $u_1$.', u, { label: 'u_1 =', punten: .5, soort: 'u1reeks', tip: V.soort === 'nul' ? 'De som begint bij $k = 0$.' : 'Schrijf de eerste term van de som op.', fouten: V.soort === 'k' ? [ft(V.c, 'Vul $k = 1$ in: de eerste term bevat al een factor $q$.', 'u1reeks')] : [ft(V.c.maal(q), 'Dat is de tweede term.', 'u1reeks')] }), gt('Bepaal het quotiënt $q$.', q, { label: 'q =', punten: .5, soort: 'qomgekeerd', tip: L`$q = \frac{u_2}{u_1}$`, fouten: [ft(F(1).deel(q), 'Deel een term door de vorige, niet omgekeerd.', 'qomgekeerd'), ft(q.neg(), 'Kijk het teken van $q$ na.', 'teken')] }), nw(D.keuze('Is de reeks convergent?', ['Ja, want $|q| < 1$.', L`Neen, want $|q| \ge 1$.`, 'Neen, want er zijn oneindig veel termen.'].map((t, i) => ({ t, soort: 'qreeks', uitleg: i === 2 ? 'Oneindig veel termen kunnen toch een eindige som hebben, als ze snel genoeg klein worden.' : 'Vergelijk $|q|$ met 1.' })), 0, { janee: true, punten: .5 })), nw(somD(u, q, { punten: 1, vraag: 'Bereken de som (exact).' }))],
+        Z: [somD(u, q, { punten: 2, vraag: 'Bereken de som (exact).', extra: mrExtra(V, q) })], hints: ['Schrijf de eerste drie termen op.', 'Bepaal $u_1$ en $q$.', `$${SINF}$`],
+        hintsB: [[`Vul de eerste waarde van $k$ in.`].map(t => (V.soort === 'termen' ? 'De eerste term staat er al.' : t)), ['Deel de tweede term door de eerste.'], [`$|q| = ${q.abs().tex()}$`], [`$${SINF}$`, 'Zet haakjes rond $q$ als $q$ negatief is.']],
+        uitlegB: [[`De reeks is $${mrTermen(u, q)}$, dus $u_1 = ${u.tex()}$.`], [`$q = ${q.tex()}$`], [`$|q| = ${q.abs().tex()} < 1$, dus de reeks is convergent.`], strip(S.slice(2))], stappen: [...mrUit(V, q), ...S] };
+});
+lp2('lp_afst', 'mre', 2, 'Totale afstand', r => {
+    const { c, h, p, q, u } = afKies(r), S = somInf(u, q), T = F(h).plus(S.maal(2)), st = afstSt(h, q, c[2], c[1]), kom = kommaV(u.v), bal = c[1] === 'bal';
+    return { opgave: c[0](h, p), opgaveZ: `${c[0](h, p)} ${afV(c)}`, verb: vMR(h, q),
+        B: [gt(bal ? 'Hoe hoog komt de bal na de eerste bots?' : 'Hoe groot is de eerste volgende uitwijking?', u, { label: 'u_1 =', juistTex: kom, punten: .5, ph: 'typ een getal', soort: 'factorp', tip: `$q = ${kommaV(q.v)}$`, fouten: [ft(F(h).min(u), 'Dat is wat er verloren gaat. Hoeveel blijft er over?', 'factorp')] }), D.keuzeR(r, 'Hoe vaak wordt die afstand afgelegd?', { t: 'twee keer' }, [{ t: 'één keer', soort: 'dubbel', uitleg: bal ? 'De bal gaat omhoog en komt ook weer naar beneden.' : 'Eerst weg van de evenwichtsstand, dan weer terug.' }, { t: 'oneindig vaak', soort: 'dubbel', uitleg: 'De volgende keer is de afstand al kleiner.' }], { janee: true, punten: .5 }), nw(gt(`Bereken de som van de reeks $${kom} + ${kommaV(u.v * q.v)} + ${kommaV(u.v * q.v ** 2)} + ${RLD}$`, S, { label: 'S =', punten: .5, ph: 'typ een getal', soort: 'somformule', tip: `$${SINF}$`, fouten: [ft(somInf(h, q), `De eerste term is hier ${u.v}, niet ${h}.`.replace('.', ',').replace(/,$/, '.'), 'u1reeks')] })), nw(gt(`Bereken nu de totale afstand (in ${c[2]}).`, T, { label: '', punten: .5, ph: 'typ een getal', soort: 'dubbel', tip: 'Begin + 2 maal de som.', fouten: afF(h, q) }))],
+        Z: [gt(`Bereken de totale afstand (in ${c[2]}).`, T, { label: '', punten: 2, ph: 'typ een getal', soort: 'dubbel', tip: 'Teken pijlen. Welke afstand komt maar één keer voor?', fouten: afF(h, q) })],
+        hints: ['Teken een pijl voor elke beweging.', 'De eerste afstand komt één keer voor, alle andere twee keer.', L`$\text{begin} + 2 \cdot \frac{u_1}{1 - q}$`], hintsB: [[`Er blijft telkens ${p} % over.`], ['Teken de beweging met pijlen.'], [`M.R. $u_1 = ${kom}$, $q = ${kommaV(q.v)}$`], [`De eerste ${h} ${c[2]} komt één keer voor.`, 'De som komt twee keer voor.']],
+        uitlegB: [[`$${h} \\cdot ${kommaV(q.v)} = ${kom}$`], ['Heen en terug, dus twee keer.', st[0]], [`$S = \\frac{${kom}}{1 - ${kommaV(q.v)}} = ${kT(S)}$`], strip(st.slice(1))], stappen: st };
+});
+// ---------- etappe 6: convergentie ----------
+lp2('lp_nood', 'cri', 1, 'De nodige voorwaarde', r => {
+    const o = noodO(r), b = opt => besD(o.j, 'nood', { vraag: 'Wat besluit je hieruit?', ...opt });
+    return { opgave: `Gegeven is de reeks ${DS(SOMK(o.t))}.`, opgaveZ: `Gegeven is de reeks ${DS(SOMK(o.t))}. Onderzoek de nodige voorwaarde voor convergentie.`, verb: vTermen(o.f), B: [o.lim({ punten: 1 }), nw(b({ punten: .5 }))], Z: [o.lim(), b()], hints: ['Bereken de limiet van $u_n$.', 'Is ze niet 0, dan is de reeks divergent. Is ze 0, dan weet je nog niets.'], hintsB: [[`$u_n = ${o.n}$`, 'Bereken eventueel een term met een groot volgnummer.'], ['Kan een som eindig blijven als je telkens ongeveer hetzelfde getal bijtelt?', 'En als de termen naar 0 gaan: weet je het dan zeker?']], uitlegB: [o.st.slice(0, 2), strip(o.st.slice(2))], stappen: o.st };
+});
+lp2('lp_dal', 'cri', 2, "Het criterium van d'Alembert", r => {
+    let o; do o = dalO(r); while (/2k/.test(o.t)); const v = brk(o.v);
+    return { opgave: `Onderzoek de convergentie van de reeks ${DS(SOMK(o.t))} met d'Alembert.`, verb: vTermen(k => o.f(k) * (o.s ? (-1) ** k : 1)),
+        B: [D.keuzeR(r, `${o.s ? 'De absolute waarde laat $(-1)^n$ wegvallen: $|u_n| = ' + brk(o.u) + '$. ' : `$u_n = ${o.un}$. `}Wat is ${o.s ? '$|u_{n + 1}|$' : '$u_{n + 1}$'}?`, { t: DS(v) }, [[brk([o.v[0], o.u[1]]), 'Vervang ook in de noemer elke $n$ door $n + 1$.'], [brk([o.u[0], o.v[1]]), 'Vervang ook in de teller elke $n$ door $n + 1$.'], [`${brk(o.u)} + 1`, 'Je neemt de volgende term: vervang $n$ door $n + 1$. Niet 1 bij de term optellen.']].map(([t, uitleg]) => ({ t: DS(t), uitleg, soort: 'faculteit' })), { punten: .5 }), nw(o.rd({ punten: 1 })), nw(o.ld({ punten: .5 })), nw(besD(o.j, 'dal', { punten: .5 }))],
+        Z: [o.rd(), o.ld({ punten: .5 }), besD(o.j, 'dal', { punten: .5 })], hints: ['Noteer $u_n$ en $u_{n + 1}$.', 'Vermenigvuldig met het omgekeerde van $u_n$.', 'Zet machten bij machten en faculteiten bij faculteiten.'],
+        hintsB: [['Vervang elke $n$ door $n + 1$.'], [`$${o.kaal}$`, '$(n + 1)! = (n + 1) \\cdot n!$ en $a^{n + 1} = a \\cdot a^n$'], ['Wat gebeurt er als $n$ steeds groter wordt?'], ['Vergelijk $L$ met 1.']], uitlegB: [[`$|u_{n + 1}| = ${v}$`], [`$${o.kaal}$`, o.zij, `$= ${o.RT}$`], [`$L = ${LIMN} ${o.RT} = ${o.L === 'inf' ? PINF : o.L.tex()}$`], [`$L = ${lUit(o.L)}$`, BESZ[o.j]]], stappen: o.st };
+});
+lp2('lp_cau', 'cri', 2, 'Cauchy, en het gepaste criterium kiezen', r => {
+    const i = r.int(0, 2) ? 0 : 1, wis2 = i ? 0 : r.int(0, 3); let o; if (i) { do o = dalO(r); while (!/!/.test(o.t)); } else o = cauO(r, [0, 0, 1, 2][wis2]);
+    const f = i && o.s ? k => o.f(k) * (-1) ** k : o.f, waarom = i ? 'Er staat een faculteit in: die valt weg in $\\frac{u_{n + 1}}{u_n}$.' : 'De hele term staat tot de macht $k$: de $n$-de wortel laat die macht wegvallen.';
+    return { opgave: `Onderzoek de convergentie van de reeks ${DS(SOMK(o.t))} met het gepaste criterium.`, verb: vTermen(f),
+        B: [D.keuze('Welk criterium werkt hier het vlotst?', ['Cauchy', "d'Alembert"].map((t, k) => ({ t, soort: 'criterium', uitleg: k ? "d'Alembert is handig als er een faculteit in staat." : 'Cauchy is handig als de hele term tot de macht $k$ staat.' })), i, { janee: true, punten: .5 }), nw(o.ld({ vraag: 'Bereken $L$.', punten: 1 })), nw(besD(o.j, 'dal', { punten: .5 }))], Z: [o.ld({ vraag: 'Bereken $L$.', punten: 1 }), besD(o.j, 'dal', { punten: 1 })],
+        hints: ['Staat er een faculteit in, of staat de hele term tot de macht $k$?', L`Cauchy: $\sqrt[n]{|x^n|} = |x|$. d'Alembert: $\left|\frac{u_{n + 1}}{u_n}\right|$.`, 'Vergelijk $L$ met 1.'], hintsB: [['Staat er een faculteit in? Of staat de hele term tot de macht $k$?'], [i ? L`$L = \lim\limits_{n \to +\infty} \left|\frac{u_{n + 1}}{u_n}\right|$` : L`$L = \lim\limits_{n \to +\infty} \sqrt[n]{|u_n|}$: de macht $n$ valt weg.`], ['$L < 1$: convergent. $L > 1$: divergent.']], uitlegB: [[waarom], o.st.slice(0, -1), [`$L = ${lUit(o.L)}$`, BESZ[o.j]]], stappen: [waarom, ...o.st] };
+});
+// ---------- etappe 7: machtreeksen en Maclaurin ----------
+lp2('lp_int', 'pow', 2, 'Voor welke x is de reeks convergent?', r => {
+    const o = powO(r, true), a = F(o.a), w = `|x - (${o.a})|/(${o.R.txt()})`, i = o.st.findIndex(s => /^Voorwaarde/.test(s)), LT = `\\left|${o.bin.replace(/^-(?!\\)/, '')}\\right|`;
+    return { opgave: `Gegeven is de machtreeks ${DS(o.som)}.`, opgaveZ: `Voor welke waarden van $x$ is de machtreeks ${DS(o.som)} convergent? Je hoeft de randpunten niet te onderzoeken.`, verb: o.verb,
+        B: [cenD(o.a, { punten: .5 }), zeef(D.uitdr('Bereken $L$ met Cauchy. De $x$ blijft staan.', 'L =', w, { dom: [-1.9, 1.7], punten: 1, ph: 'bv. |(x - 20)/31|', juistTex: `L = ${LT}`, soort: 'absw', tip: L`$\sqrt[n]{|x^n|} = |x|$ en $\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$`, fouten: [{ w: `(x - (${o.a}))/(${o.R.txt()})`, msg: L`$\sqrt[n]{|x^n|} = |x|$: de absolute waarde blijft staan.`, soort: 'absw' }, { w: `|x - (${o.a})|`, msg: 'Neem ook de $n$-de wortel van de andere factor.', soort: 'wortelmacht' }] })), nw(intD(a, o.R, { vraag: 'Los $L < 1$ op. Geef het convergentie-interval.', punten: 1 })), nw(strD(o.R, { punten: .5 }))],
+        Z: [intD(a, o.R, { punten: 2 }), strD(o.R, { punten: .5 })], hints: ['Bereken $L$ met Cauchy.', 'Los $L < 1$ op.', 'De straal is de afstand van het centrum tot de rand.'], hintsB: [['Kijk naar $(x - a)^k$. Staat er enkel $x^k$, dan is $a = 0$.'], ['Neem de $n$-de wortel van elke factor.'], [`$${LT} < 1$`, 'Werk met de drie leden: $-1 < \\ldots < 1$.'], ['Hoe ver is het van het centrum tot de rand?']],
+        uitlegB: [[`Centrum: $${o.a}$`], [`$u_n = ${o.un}$`, ...o.st.slice(3, i)], strip(o.st.slice(i + 1, -1)), [`$r = ${o.R.tex()}$`]], stappen: o.st };
+});
+lp2('lp_een', 'pow', 2, 'Een functie als machtreeks', r => {
+    const o = herO(r, 1), m = opt => mxD(o.t, { nul: false, fouten: o.fo, soort: 'mrx', tip: 'Vul $q$ in $1 + q + q^2 + q^3 + \\ldots$ in, met haakjes.', ...opt });
+    return { opgave: `Schrijf $f(x) = ${o.f}$ als een machtreeks rond 0.`, verb: o.verb, B: [herQ(o, { punten: .5 }), nw(m({ punten: 1 })), nw(intD(0, o.R, { vraag: 'Voor welke waarden van $x$ geldt dit?', punten: 1 }))], Z: [m(), intD(0, o.R, { vraag: 'Voor welke waarden van $x$ geldt dit?' })],
+        hints: ['Schrijf de noemer als $1 - q$.', '$\\frac{1}{1 - q} = 1 + q + q^2 + q^3 + \\ldots$ als $-1 < q < 1$'], hintsB: [['Staat er een plus in de noemer? $1 + 3x = 1 - (-3x)$'], ['$1 + q + q^2 + q^3 + \\ldots$', `$q = ${o.Q}$. Het hele quotiënt krijgt de exponent.`, ...(o.M.gelijk(1) ? [] : [`Vergeet de factor $${o.M.tex()}$ niet.`])], ['De formule geldt enkel als $-1 < q < 1$.']], uitlegB: [[`$f(x) = ${o.pre ? o.pre + ' \\cdot ' : ''}${o.als1}$, dus $q = ${o.Q}$`], o.st.slice(2, 4), [...o.vw, `$x \\in ${ivT(o.R.neg(), o.R)}$`]], stappen: o.st };
+});
+const LPMAC = [['exp', 2], ['exp', -1], ['exp', 3], ['cos', 1], ['cos', 3], ['sin', 2], ['ln', -1], ['ln', 2], ['xexp', 1], ['xexp', -1], ['inv', 2], ['inv', -1]];
+const kStr = e => (e < 4 ? `f${"'".repeat(e)}(0)` : 'f^{(4)}(0)');
+lp2('lp_mac', 'mac', 2, 'Een Maclaurinreeks opstellen', r => {
+    const o = macO(r, LPMAC), e = o.t.map(q => q[1]).filter(q => q >= 2 && q <= 4).pop(), c = o.c(e);
+    return { opgave: `Bepaal de Maclaurinreeks van $f(x) = ${o.f}$.`, verb: o.verb,
+        B: [tabV(o, 4, { punten: 1 }), nw(gt(`Bereken de coëfficiënt van $x^${e}$.`, c, { label: '', punten: .5, soort: 'kfac', tip: `$\\frac{${kStr(e)}}{${e}!}$`, fouten: [ft(o.w(e), `Deel nog door $${e}! = ${fct(e)}$.`, 'kfac'), ft(o.w(e).deel(e), `Deel door $${e}! = ${fct(e)}$, niet door ${e}.`, 'kfac')] })), nw(vierT(o, { punten: 1 }))], Z: [vierT(o)],
+        hints: ['Maak een tabel: de afgeleiden en hun waarde in 0.', 'Coëfficiënt van $x^k$: $\\frac{f^{(k)}(0)}{k!}$', 'Een waarde 0 geeft geen term.'], hintsB: [['Leid telkens de vorige afgeleide af. Vul pas dan 0 in.'], [`$${kStr(e)} = ${o.w(e).tex()}$`], ['Bereken elke coëfficiënt op dezelfde manier.', 'Nullen tellen niet mee.']], uitlegB: [o.tab, [`$\\frac{${kStr(e)}}{${e}!} = \\frac{${o.w(e).tex()}}{${fct(e)}} = ${c.tex()}$`], o.stR.slice(6)], stappen: [...o.stR.slice(0, -1), '!' + o.stR[o.stR.length - 1]] };
+});
+lp2('lp_str', 'mac', 3, 'Algemene term en convergentiestraal', r => {
+    const o = macO(r, LPMAC.filter(q => q[0] !== 'inv')), st = [`$f(x) = ${o.som}$`, ...o.stS];
+    return { opgave: `De Maclaurinreeks van $f(x) = ${o.f}$ begint met $${o.ruw} ${o.rest} ${RLD}$`, verb: o.verb, B: [algD(o, { punten: 1 }), nw(verhD(o, { punten: 1 })), nw(macStr(o, { punten: .5 }))], Z: [algD(o), macStr(o)],
+        hints: ['Zoek apart het teken, de exponent en de noemer.', 'Controleer je algemene term met de eerste twee waarden van $k$.', "Gebruik d'Alembert en los $L < 1$ op."], hintsB: [[`De som begint bij $k = ${o.k0}$.`, 'Wisselt het teken? $(-1)^k$ of $(-1)^{k + 1}$.', ...(o.stap ? ['Enkel even exponenten: $2k$. Enkel oneven: $2k + 1$.'] : [])], ['Vervang $k$ door $n$ en door $n + 1$. Vermenigvuldig met het omgekeerde van $u_n$.'], ['Bereken de limiet voor $n \\to +\\infty$. De $x$ blijft staan.', 'Is $L = 0$ voor elke $x$? Dan is $r = +\\infty$.']], uitlegB: [[`$u_k = ${o.u}$`], [`$\\left|\\frac{u_{n + 1}}{u_n}\\right| = ${o.V[0]}$`], strip(o.stS.slice(1))], stappen: st };
+});
+// ---------- werkvormen: enkel waar het beeld iets toont dat een oefening niet toont ----------
+const psomF = t => { const S_ = [0]; return n => { while (S_.length <= n) S_.push(S_[S_.length - 1] + t(S_.length)); return S_[n]; }; };
+const horiz = (y, N, kleur) => ({ van: [0, y], naar: [N, y], streep: true, kleur }), PQ = [-1.5, -1, -.5, .25, .5, .75, 1, 1.5];
+Object.assign(ONTDEK, {
+    psom: { opdracht: L`Dit zijn de sommen $S_n = 2 + 2q + 2q^2 + \ldots$ met steeds meer termen. Voorspel eerst, verschuif dan $q$.`, schuiven: [{ id: 'q', label: '$q$', min: 0, max: 7, stap: 1, waarde: 5, toon: i => kd(PQ[i]) }],
+        voorspel: { vraag: 'Er komen steeds meer termen bij. Gaat de som naar één getal?', opties: ['ja', 'neen'], juist: w => (Math.abs(PQ[w.q]) < 1 ? 0 : 1), waarom: w => { const q = PQ[w.q]; return Math.abs(q) < 1 ? 'Wat er bijkomt, wordt snel verwaarloosbaar klein.' : q === 1 ? 'Er komt telkens 2 bij.' : q === -1 ? 'De som springt tussen 2 en 0.' : 'Wat er bijkomt, wordt telkens groter.'; } },
+        teken: (w, gok) => { const q = PQ[w.q], S_ = psomF(n => 2 * q ** (n - 1)), t = Math.abs(q) < 1 && gok !== null; return puntenFig(S_, gok === null ? 3 : 14, { N: 14, asY: 'Sₙ', y: [-8, 12], breed: 430, hoog: 240, titel: 'de som van de eerste n termen', lijnen: t ? [horiz(2 / (1 - q), 14, KLEUR.extra)] : [] }); },
+        uit: w => { const q = PQ[w.q]; return `$S_n = 2 \\cdot \\frac{1 - q^n}{1 - q}$. ` + (Math.abs(q) < 1 ? `Hier gaat $q^n$ naar 0, dus $S = \\frac{2}{1 - q} = ${komma(+(2 / (1 - q)).toFixed(3))}${q === -.5 ? L`\ldots` : ''}$ (de groene lijn).` : q === 1 ? 'Bij $q = 1$ geldt de formule niet: dan is $S_n = 2n$.' : 'Hier gaat $q^n$ niet naar 0, dus er is geen eindige som.'); } },
+    pijl: { opdracht: 'Een bal valt van 100 cm. Na elke bots springt hij terug tot een vast deel $q$ van de vorige hoogte. Elke pijl is een afgelegde afstand.', schuiven: [{ id: 'q', label: '$q$', min: .3, max: .8, stap: .1, waarde: .6, ...kn() }],
+        voorspel: { vraag: 'Welke afstand komt maar één keer voor?', opties: ['de eerste val', 'de eerste sprong', 'geen enkele'], juist: () => 0, waarom: () => 'Elke sprong gaat omhoog en weer naar beneden. Enkel de eerste val heeft geen beweging omhoog.', behoud: true },
+        teken: (w, gok) => pijlFig(100, w.q, 'cm', 'bal', { kaal: gok === null }), uit: w => { const q = +w.q.toFixed(1), u = Math.round(100 * q), S = 100 * q / (1 - q), g = v => komma(+v.toFixed(2)), is = v => (Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? '=' : '\\approx'); return `$100 + 2 \\cdot \\left(${u} + ${g(u * q)} + ${g(u * q * q)} + ${RLD}\\right) = 100 + 2 \\cdot \\frac{${u}}{1 - ${komma(q)}} ${is(100 + 2 * S)} ${g(100 + 2 * S)}$ cm<br>Oneindig veel botsen, en toch een eindige afstand. Maak $q$ groter: de totale afstand stijgt snel.`; } },
+    nodig: { opdracht: L`Links zie je de sommen van $\sum \frac{1}{\sqrt{k}}$, rechts die van $\sum \frac{1}{k^2}$. Bij beide gaan de termen naar 0.`, schuiven: [{ id: 'n', label: 'termen', min: 10, max: 60, stap: 10, waarde: 10 }],
+        voorspel: { vraag: 'Je neemt steeds meer termen. Welke som blijft onder een vaste grens?', opties: ['beide', 'enkel de linkse', 'enkel de rechtse', 'geen van beide'], juist: () => 2, waarom: () => 'De termen gaan links te traag naar 0: de som blijft groeien.', behoud: true },
+        teken: (w, gok) => { const n = gok === null ? 5 : w.n, o = { N: 60, asY: 'Sₙ', y: [-2, 15], breed: 300, hoog: 220, stapX: 20 }; return `<div class="duo">${onder(kt(L`\frac{1}{\sqrt{k}}`), KLEUR.onder, puntenFig(psomF(k => 1 / Math.sqrt(k)), n, { ...o, kleur: () => KLEUR.onder, titel: 'sommen van 1 gedeeld door wortel k' }))}${onder(kt(L`\frac{1}{k^2}`), KLEUR.boven, puntenFig(psomF(k => 1 / k ** 2), n, { ...o, kleur: () => KLEUR.boven, titel: 'sommen van 1 gedeeld door k kwadraat' }))}</div>`; },
+        uit: w => `Na ${w.n} termen: links $S_{${w.n}} \\approx ${komma(+psomF(k => 1 / Math.sqrt(k))(w.n).toFixed(2))}$, rechts $S_{${w.n}} \\approx ${komma(+psomF(k => 1 / k ** 2)(w.n).toFixed(2))}$.<br>Dat de termen naar 0 gaan, is dus <b>nodig</b>, maar <b>niet voldoende</b>.` },
+    fac: { opdracht: L`Dit zijn de termen $u_n = \frac{a^n}{n!}$. Kies zelf $a$.`, schuiven: [{ id: 'a', label: '$a$', min: 2, max: 5, stap: 1, waarde: 5 }],
+        voorspel: { vraag: 'De eerste termen worden steeds groter. Is de reeks convergent of divergent?', opties: ['convergent', 'divergent'], juist: () => 0, waarom: () => 'Enkel wat er voor grote $n$ gebeurt, telt. Vanaf een bepaalde term wordt elke volgende term een steeds kleiner deel van de vorige.', behoud: true },
+        teken: (w, gok) => puntenFig(n => w.a ** n / fct(n), gok === null ? 3 : 16, { N: 16, y: w.a === 5 ? [-3.5, 28] : w.a === 4 ? [-1.5, 12] : [-.8, 6], breed: 430, hoog: 230, titel: 'de termen a tot de n gedeeld door n faculteit', kleur: (y, n) => (n >= w.a ? KLEUR.extra : KLEUR.onder) }),
+        uit: w => `$\\frac{u_{n + 1}}{u_n} = \\frac{${w.a}}{n + 1}$<br>${tabelH([['$n$', '1', '2', '5', '10', '100'].map(t => wis(t)), ['$\\frac{u_{n + 1}}{u_n}$', ...[1, 2, 5, 10, 100].map(n => `$${F(w.a, n + 1).tex()}$`)].map(t => wis(t))])}De verhouding gaat naar 0. Dat is de $L$ van d'Alembert: $L = 0 < 1$.` },
+    macht: { opdracht: L`De stippellijn is $f(x) = \frac{2}{2 - x}$. De volle lijn is $1 + \frac{x}{2} + \left(\frac{x}{2}\right)^2 + \ldots$, afgebroken na een aantal termen.`, schuiven: [{ id: 'n', label: 'termen', min: 2, max: 20, stap: 1, waarde: 2 }],
+        voorspel: { vraag: 'Je neemt steeds meer termen. Waar komen de twee krommen samen te liggen?', opties: ['overal', 'enkel voor $x$ tussen $-2$ en 2', 'enkel in de buurt van $x = 0$'], juist: () => 1, waarom: () => L`Het is een meetkundige reeks met $q = \frac{x}{2}$. Die is enkel convergent als $|q| < 1$.`, behoud: true },
+        teken: (w, gok) => { const P = x => { let s = 0; for (let i = 0; i < w.n; i++) s += (x / 2) ** i; return s; }, ev = w.n % 2, kn_ = [-3.2, 3.2].map((x, i) => { let a = x; while (Math.abs(P(a)) > 6 && Math.abs(a) > .1) a -= Math.sign(x) * .01; return a; }); return grafiek({ x: [-3.5, 3.5], y: [-4, 6], breed: 430, hoog: 280, krommen: [{ f: x => 2 / (2 - x), a: -3.4, b: 1.66, kleur: KLEUR.onder, streep: true, naam: '' }, { f: x => 2 / (2 - x), a: 2.5, b: 3.4, kleur: KLEUR.onder, streep: true, naam: '' }, { f: P, a: Math.max(-3.2, (() => { let a = -.1; while (a > -3.2 && P(a) < 6 && P(a) > -4) a -= .01; return a; })()), b: kn_[1], kleur: KLEUR.kromme, naam: '' }], lijnen: gok === null ? [] : [-2, 2].map(x => ({ van: [x, -4], naar: [x, 6], streep: true, kleur: KLEUR.extra })), titel: 'een machtreeks en de functie die ze voorstelt' }); },
+        uit: w => { const v = x => { let s = 0; for (let i = 0; i < w.n; i++) s += (x / 2) ** i; return komma(+s.toFixed(2)); }; return `Met ${w.n} termen:${tabelH([['$x$', '1', '3'].map(t => wis(t)), ['reeks', v(1), v(3)].map((t, i) => (i ? wis(`$${t}$`) : t)), ['$f(x)$', '2', '$-2$'].map(t => wis(t))])}Tussen de groene lijnen komt de reeks steeds dichter bij $f(x)$. Erbuiten niet. Het <b>convergentie-interval</b> is $\\left]-2, 2\\right[$, de <b>straal</b> is 2.`; } },
+    maclaurin: { opdracht: L`De stippellijn is $f(x) = \cos x$. De volle lijn is de Maclaurinreeks, afgebroken na een aantal termen.`, schuiven: [{ id: 'n', label: 'termen', min: 1, max: 7, stap: 1, waarde: 1 }],
+        voorspel: { vraag: 'Je neemt steeds meer termen. Wat gebeurt er?', opties: ['De kromme volgt $\\cos x$ over een steeds breder stuk.', 'De kromme wordt enkel in $x = 0$ juister.', 'De kromme wijkt steeds meer af.'], juist: () => 0, waarom: () => 'In 0 kloppen de functiewaarde en steeds meer afgeleiden. Daardoor volgt de kromme de cosinus steeds langer.', behoud: true },
+        teken: w => { const P = x => { let s = 0; for (let i = 0; i < w.n; i++) s += (-1) ** i * x ** (2 * i) / fct(2 * i); return s; }; let g = 0; while (g < 7.4 && Math.abs(P(g + .02)) < 2.4) g += .02; return grafiek({ x: [-7.5, 7.5], y: [-2.5, 2.5], breed: 450, hoog: 230, krommen: [{ f: 'cos(x)', a: -7.4, b: 7.4, kleur: KLEUR.onder, streep: true, naam: '' }, { f: P, a: -g, b: g, kleur: KLEUR.kromme, naam: '' }], titel: 'de cosinus en zijn Maclaurinreeks' }); },
+        uit: w => { const t = Array.from({ length: w.n }, (_, i) => (i === 0 ? '1' : `${i % 2 ? '-' : '+'} \\frac{x^{${2 * i}}}{${2 * i}!}`)).join(' '), v = Array.from({ length: w.n }, (_, i) => (-1) ** i / fct(2 * i)).reduce((a, b) => a + b, 0); return `$\\cos x \\approx ${t}$<br>In $x = 1$: de reeks geeft $${komma(+v.toFixed(5))}$, de echte waarde is $\\cos 1 \\approx ${komma(+Math.cos(1).toFixed(5))}$.`; } },
+});
+LP_ETAPPES.push({ id: 'e5', naam: 'Etappe 5 · Meetkundige reeksen' }, { id: 'e6', naam: 'Etappe 6 · Convergentie onderzoeken' }, { id: 'e7', naam: 'Etappe 7 · Machtreeksen en Maclaurin' });
+LP.push(
+    { id: 'rsom', etappe: 'e5', titel: 'Oneindig veel termen, toch een som', kort: 'som van een meetkundige reeks', ontdek: ONTDEK.psom, B: 'lp_rsom_b', Z: ['lp_rsom_z', 'mg_som', 'mg_dec1'], kern: groteBreuk(T_KADERS) + '<p>Schrijf eerst de eerste drie termen op en lees daaruit $u_1$ en $q$ af. Is $|q| \\ge 1$, dan is er geen som: divergent.</p>' },
+    { id: 'afst', etappe: 'e5', titel: 'Totale afstand', kort: 'botsende bal en trilling', ontdek: ONTDEK.pijl, B: 'lp_afst_b', Z: ['lp_afst_z', 'mg_afst', 'mg_ctx'], kern: T_AFST },
+    { id: 'nood', etappe: 'e6', titel: 'Gaan de termen naar 0?', kort: 'de nodige voorwaarde', ontdek: ONTDEK.nodig, B: 'lp_nood_b', Z: ['lp_nood_z', 'cr_nood'], kern: T_NOOD },
+    { id: 'dal', etappe: 'e6', titel: "Het criterium van d'Alembert", kort: 'vergelijk elke term met de vorige', ontdek: ONTDEK.fac, B: 'lp_dal_b', Z: ['lp_dal_z', 'cr_fac', 'cr_dal'], kern: THEORIE.cri[2].html.split('<p><b>Met een')[0] + TAB + kopT('gevonden', 'besluit') + rijT('$L < 1$', 'Reeks convergent') + rijT(L`$L > 1$ of $L = +\infty$`, 'Reeks divergent') + rijT('$L = 1$', 'Geen besluit!') + '</table>' },
+    { id: 'cau', etappe: 'e6', titel: 'Cauchy of d\'Alembert?', kort: 'het gepaste criterium kiezen', B: 'lp_cau_b', Z: ['lp_cau_z', 'cr_cau', 'cr_dal'], kern: T_CRIT + THEORIE.cri[3].html.split('<p>Staat er')[0] },
+    { id: 'int', etappe: 'e7', titel: 'Voor welke x convergent?', kort: 'convergentie-interval en straal', ontdek: ONTDEK.macht, B: 'lp_int_b', Z: ['lp_int_z', 'po_vw', 'po_int'], kern: T_INT + KADER(L`centrum $a$ en straal $r$: $\left]a - r, a + r\right[$`) },
+    { id: 'een', etappe: 'e7', titel: 'Een functie als machtreeks', kort: 'met 1/(1 − q)', B: 'lp_een_b', Z: ['lp_een_z', 'po_f1'], kern: THEORIE.pow[2].html },
+    { id: 'mac', etappe: 'e7', titel: 'De Maclaurinreeks', kort: 'van de afgeleiden in 0 naar de reeks', ontdek: ONTDEK.maclaurin, B: 'lp_mac_b', Z: ['lp_mac_z', 'ma_vier'], kern: THEORIE.mac[0].html },
+    { id: 'str', etappe: 'e7', titel: 'Algemene term en straal', kort: 'de reeks kort schrijven en onderzoeken', B: 'lp_str_b', Z: ['lp_str_z', 'ma_alg', 'ma_str'], kern: THEORIE.mac[1].html + THEORIE.mac[2].html },
+);
 LP.forEach(x => { if (x.kern) x.kern = groteBreuk(x.kern); });
 
 // ########## schermen.js ##########
@@ -3745,7 +4455,7 @@ function leesDeel(el) {
     el.querySelectorAll('input[data-k]').forEach(inp => { if (inp.type === 'radio') { if (inp.checked) w[inp.dataset.k] = inp.value; } else w[inp.dataset.k] = inp.value; });
     return w;
 }
-const isLeeg = w => !w || Object.values(w).every(v => v === undefined || v === null || String(v).trim() === '');
+const isLeeg = w => !w || Object.entries(w).every(([k, v]) => k[0] === '_' || v === undefined || v === null || String(v).trim() === '');
 // Voorbeeld = opgave + uitwerking, nooit eerst het antwoord (Tom, 19/12/2026).
 // De deelvragen staan er enkel bij als de opgave zelf niet zegt wat je moet doen; bij 'zoek de fout' staan de regels erbij.
 function voorbeeldVragen(o) {
