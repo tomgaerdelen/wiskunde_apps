@@ -5072,20 +5072,28 @@ function gewogenKeuze(r, lijst, gewicht) {
     for (let i = 0; i < lijst.length; i++) { x -= w[i]; if (x <= 0) return lijst[i]; }
     return lijst[lijst.length - 1];
 }
+// Punten die een oefensoort al had: een soort die na drie keer nog altijd te veel punten telt, wordt niet telkens opnieuw gemaakt (23/12/2026: starten duurde tot 9 s)
+const PUNTEN_GEZIEN = {};
+const kanNog = (g, rest) => { const p = PUNTEN_GEZIEN[g.id]; return !p || p.length < 3 || Math.min(...p) <= rest + 1e-9; };
+const opgaveSleutel = o => o.opgave + (o.figuur || '') + JSON.stringify(o.delen.map(d => [d.vraag, d.juistTex, d.juist]));
 function kiesToets1(cats, totaal, niveau, seed) {
     const r = new Rnd(seed);
-    const vragen = [], gebruikt = new Set(), perCat = {};
+    const vragen = [], gebruikt = new Set(), perCat = {}, gezien = new Set();
     let rest = totaal;
     const GEWICHT = { 1: 0.35, 2: 0.45, 3: 0.2 };
+    const alle = GEN.filter(g => cats.includes(g.cat) && inLeerstof(g));
     for (let poging = 0; rest > 1e-9 && poging < 3000; poging++) {
-        let pool = GEN.filter(g => cats.includes(g.cat) && inLeerstof(g) && !gebruikt.has(g.id));
+        if (!alle.some(g => kanNog(g, rest))) break;   // niets past nog in de resterende punten
+        let pool = alle.filter(g => !gebruikt.has(g.id) && kanNog(g, rest));
         if (niveau) { const p = pool.filter(g => g.niveau === niveau); if (p.length) pool = p; }
         if (!pool.length) { if (!gebruikt.size) break; gebruikt.clear(); vragen.forEach(v => gebruikt.add(v.gen.id)); if (gebruikt.size >= GEN.filter(g => cats.includes(g.cat)).length) gebruikt.clear(); continue; }
         if (cats.length > 1) { const min = Math.min(...cats.map(c => perCat[c] || 0)); const p = pool.filter(g => (perCat[g.cat] || 0) === min); if (p.length) pool = p; }
         const g = gewogenKeuze(r, pool, x => niveau ? 1 : GEWICHT[x.niveau] / pool.filter(y => y.niveau === x.niveau).length);
         let o;
         try { o = maakOefening(g, r.int(1, 2147483646)); } catch (e) { gebruikt.add(g.id); continue; }
+        (PUNTEN_GEZIEN[g.id] = PUNTEN_GEZIEN[g.id] || []).push(o.punten);
         if (o.punten > rest + 1e-9) { gebruikt.add(g.id); continue; }
+        const sl = opgaveSleutel(o); if (gezien.has(sl)) { gebruikt.add(g.id); continue; } gezien.add(sl);   // nooit twee keer dezelfde opgave
         vragen.push(o); rest -= o.punten; gebruikt.add(g.id);
         perCat[g.cat] = (perCat[g.cat] || 0) + 1;
     }
