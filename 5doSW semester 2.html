@@ -463,6 +463,7 @@ const INST = {
         { id: 'gvgl', so: 'SO 5', naam: 'Goniometrische vergelijkingen', kort: 'twee reeksen oplossingen, delen door b, oplossingen in een interval', ico: '<span style="font-size:.8em">+k2π</span>', kleur: '#0f766e' },
         { id: 'mat', so: 'SO 6', naam: 'Bewerkingen met matrices', kort: 'som, product, transponeren, machten, parameters', ico: '<span style="font-size:.8em">[A]</span>', kleur: '#6d28d9' },
         { id: 'mtoe', so: 'SO 7', naam: 'Toepassingen op matrices', kort: 'betekenis van een product, Leslie, overgangen, wegen', ico: '<span style="font-size:.8em">A→B</span>', kleur: '#0e7490' },
+        { id: 'stel', so: 'SO 8', naam: 'Stelsels', kort: 'echelonvorm, aantal oplossingen, vraagstukken', ico: '<span style="font-size:.8em">~</span>', kleur: '#be123c' },
         { id: 'aanpak', so: '', naam: 'Welke aanpak?', kort: 'enkel kiezen, niet uitrekenen', ico: '🔎', kleur: '#475569', geenToets: true, nietGemengd: true },
     ],
     extraModi: [{ cat: 'aanpak', naam: '🔎 Welke aanpak?', tekst: 'Kies de juiste werkwijze bij een vergelijking of een grafiek, zonder uit te rekenen.' }],
@@ -472,15 +473,16 @@ const INST = {
         so4: { naam: 'SO 4', cats: ['gget'], kort: 'goniometrische getallen, verwante hoeken, radialen', kleur: '#4338ca' },
         so5: { naam: 'SO 5', cats: ['sin', 'gvgl'], kort: 'sinusfuncties, goniometrische vergelijkingen', kleur: '#c2410c', zonder: ['gv_tan'] },
         so6: { naam: 'SO 6', cats: ['mat'], kort: 'bewerkingen met matrices, zonder hulpmiddel', kleur: '#6d28d9' },
-        so7: { naam: 'SO 7', cats: ['mtoe'], kort: 'toepassingen op matrices, met GeoGebra', kleur: '#0e7490' } },
+        so7: { naam: 'SO 7', cats: ['mtoe'], kort: 'toepassingen op matrices, met GeoGebra', kleur: '#0e7490' },
+        so8: { naam: 'SO 8', cats: ['stel'], kort: 'stelsels oplossen met matrices', kleur: '#be123c' } },
     // één kaart per onderwerp op het portaal (Tom, 22/12/2026): zie delen.js. opslag = eigen voortgang, nooit meer wijzigen
     kaarten: {
         explog: { titel: 'Exponentiële functies en logaritmen', so: ['so1', 'so2'], aanpak: ['ap_vgl', 'ap_graf'], toernooi: true },
         rijen: { titel: 'Rijen', so: ['so3'], opslag: 'do52r', aanpak: ['ap_rij'], aanpakTekst: 'Kies de juiste formule bij een situatie, zonder uit te rekenen.', typhulp: [
             ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['voorschrift van een R.R.', ['7 + (n-1)*4'], '7 + (n - 1) \\cdot 4'], ['voorschrift van een M.R.', ['5*2^(n-1)'], '5 \\cdot 2^{n - 1}'],
             ['q is een breuk of negatief: haakjes!', ['6*(1/2)^(n-1)', '3*(-2)^(n-1)'], '6 \\cdot \\left(\\frac12\\right)^{n - 1},\\; 3 \\cdot (-2)^{n - 1}'], ['de vorige term', ['u_(n-1)', '3*u_(n-1)'], 'u_{n - 1},\\; 3 \\cdot u_{n - 1}'], ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'], ['decimaal getal', ['0,001652', '2964,82'], '0{,}001652,\\; 2964{,}82']] },
-        matrices: { titel: 'Matrices en stelsels', so: ['so6', 'so7'], opslag: 'do52m', mix: { 10: [{ mat: 5, mtoe: 5 }, { mat: 4, mtoe: 6 }], 25: [{ mat: 12, mtoe: 13 }] }, typhulp: [
-            ['matrix', ['1 2 3', '4 5 6'], '\\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}'], ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['decimaal getal', ['0,25'], '0{,}25']] },
+        matrices: { titel: 'Matrices en stelsels', so: ['so6', 'so7', 'so8'], opslag: 'do52m', mix: { 10: [{ mat: 3, mtoe: 3, stel: 4 }, { mat: 3, mtoe: 4, stel: 3 }], 25: [{ mat: 8, mtoe: 8, stel: 9 }] }, typhulp: [
+            ['matrix', ['1 2 3', '4 5 6'], '\\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}'], ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['decimaal getal', ['0,25'], '0{,}25'], ['rijoperatie', ['R12', 'R2 - 3R1', 'R3/(-2)'], 'R_{12},\\; R_2 - 3R_1,\\; R_3/(-2)'], ['oplossing met t', ['3 - 2t'], '3 - 2t']] },
         gonio: { titel: 'Goniometrische functies', so: ['so4', 'so5'], opslag: 'do52g', mix: { 10: [{ gget: 4, sin: 3, gvgl: 3 }, { gget: 3, sin: 5, gvgl: 2 }], 25: [{ gget: 9, sin: 10, gvgl: 6 }] },
             werkbalk: { uitdr: [['sin', 'sin('], ['π', 'pi'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']], interval: [[']', ']'], ['[', '['], [';', ' ; '], ['∞', 'inf'], ['π', 'pi'], ['/', '/']], lijst: [[';', ' ; '], ['π', 'pi'], ['/', '/'], ['−', '-']], rechte: [['y =', 'y = '], ['x =', 'x = '], ['π', 'pi'], ['/', '/']], pt: [['π', 'pi'], ['/', '/'], ['−', '-']], vakken: [['π', 'pi'], ['/', '/'], ['−', '-']] }, typhulp: [
             ['sinusfunctie', ['3*sin(2(x - pi/7)) + 1'], '3 \\sin\\left[2\\left(x - \\frac{\\pi}{7}\\right)\\right] + 1'], ['oplossingen van een vergelijking', ['x = pi/7 + k2pi ∨ x = 6pi/7 + k2pi', '±pi/7 + k2pi'], 'x = \\pm\\frac{\\pi}{7} + k \\cdot 2\\pi'],
@@ -495,11 +497,12 @@ const INST = {
         so5: { 10: [{ sin: 6, gvgl: 4 }, { sin: 7, gvgl: 3 }], 25: [{ sin: 17, gvgl: 8 }] },
         so6: { 10: [{ mat: 10 }], 25: [{ mat: 25 }] },
         so7: { 10: [{ mtoe: 10 }], 25: [{ mtoe: 25 }] },
+        so8: { 10: [{ stel: 10 }], 25: [{ stel: 25 }] },
         mix: { 10: [{ groei: 2, log: 1, rekr: 2, logf: 3, expv: 2 }, { groei: 2, expf: 2, log: 1, rekr: 3, expv: 2 }, { groei: 3, log: 2, rekr: 3, expv: 2 }, { expf: 2, log: 2, rekr: 3, logf: 3 }], 25: [{ groei: 6, expf: 3, log: 4, rekr: 5, logf: 4, expv: 3 }] },
     },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
-    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij'], ['ma_sym', 'ma_waar', 'ma_comm'], ['mt_lees', 'mt_wann']] },
-    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
+    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij'], ['ma_sym', 'ma_waar', 'ma_comm'], ['mt_lees', 'mt_wann'], ['st_param', 'st_mk', 'st_voorst']] },
+    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit', 'st_ech'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2], st_geo: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
     groepen: {
         groei: [
             { id: 'omvorm', deel: 0.35, gens: ['gr_lang', 'gr_kort', 'gr_zin'] },
@@ -566,6 +569,12 @@ const INST = {
             { id: 'leslie', deel: 0.25, gens: ['mt_les', 'mt_lesn', 'mt_wann', 'mt_lees'] },
             { id: 'overgang', deel: 0.15, gens: ['mt_over', 'mt_lang'] },
             { id: 'wegen', deel: 0.25, gens: ['mt_weg', 'mt_weg2'] },
+        ],
+        stel: [
+            { id: 'opstellen', deel: 0.2, gens: ['st_matrix', 'st_rij', 'st_welke'] },
+            { id: 'echelon', deel: 0.25, gens: ['st_terug', 'st_ech'] },
+            { id: 'rref', deel: 0.3, gens: ['st_rref', 'st_geo', 'st_mk', 'st_voorst', 'st_param'] },
+            { id: 'vraagstuk', deel: 0.25, gens: ['st_vraag', 'st_uniek'] },
         ],
         aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij'] }],
     },
@@ -676,6 +685,15 @@ const INST = {
         transponeer: { label: 'Transponeren', tip: 'De rijen worden kolommen, en $(A \\cdot B)^T = B^T \\cdot A^T$.' },
         symmetrisch: { label: 'Symmetrische matrix', tip: '$A^T = A$: spiegel om de hoofddiagonaal.' },
         index:       { label: 'Rij en kolom verwisseld', tip: 'In $c_{23}$ is 2 het nummer van de rij en 3 het nummer van de kolom.' },
+        uitgebreid:  { label: 'Uitgebreide matrix', tip: 'Onbekenden links in dezelfde volgorde, getallen rechts. Ontbreekt een onbekende, dan is de coëfficiënt $0$.' },
+        rijop:       { label: 'Rijoperatie', tip: 'De rij die verandert, staat vooraan. Reken elk element van die rij om, ook het rechterlid.' },
+        echelon:     { label: 'Echelonvorm', tip: 'Kolom per kolom: eerst een $1$, dan nullen eronder.' },
+        terug:       { label: 'Onbekenden berekenen', tip: 'Werk van onder naar boven: eerst $z$, dan $y$, dan $x$.' },
+        rref:        { label: 'RREF-matrix', tip: 'Neem in GeoGebra de RREF van de volledige uitgebreide matrix.' },
+        aantal:      { label: 'Aantal oplossingen', tip: 'Lees de laatste rij als een vergelijking: $0 = 1$ geeft geen oplossingen, $0 = 0$ oneindig veel.' },
+        vrij:        { label: 'Oplossingen met t', tip: 'Stel $z = t$ en breng de term met $z$ naar de andere kant.' },
+        stelopl:     { label: 'Oplossing van het stelsel', tip: 'Vul je oplossing in elke vergelijking in.' },
+        mogelijk:    { label: 'Mogelijke oplossingen', tip: 'Aantallen zijn gehele getallen. Kijk na of elk aantal groot genoeg is.' },
         labels:      { label: 'Labels van rijen en kolommen', tip: 'Schrijf bij elke matrix wat in de rijen en wat in de kolommen staat. De binnenste labels moeten gelijk zijn.' },
         vannaar:     { label: 'Van en naar verwisseld', tip: 'De kolom zegt waar je vertrekt (van), de rij waar je aankomt (naar).' },
         leslie:      { label: 'Lesliematrix', tip: 'Rij 1: aantal jongen per dier. Net onder de diagonaal: overlevingskansen. $P_n = L^n \\cdot P_0$.' },
@@ -2894,6 +2912,7 @@ D.reeks = (vraag, reeksen, opt = {}) => {
 // D.matrix(vraag, [[1, 2], [3, '1/2']], opties)     juist = null: de matrix bestaat niet (opt.reden = waarom niet)
 //   label: LaTeX links van de matrix ('A \\cdot B ='), vars: ['a'] (letters in de vakjes), geen: true (knop 'bestaat niet' tonen; vanzelf bij juist = null)
 //   vast: true (de afmetingen staan al klaar), streep: k (verticale lijn na kolom k), boven / rechts: labels per kolom / rij (LaTeX), kopB / kopR: 'van' / 'naar'
+//   start: [2, 3] (deze afmetingen staan klaar, enkel het aantal rijen kan wijzigen), vrij: true (volgorde van de rijen telt niet)
 //   maat: uitleg bij foute afmetingen, soortMaat, tol (afgeronde getallen), fouten: [{ w: matrix, msg, soort, score }], cel: (i, j) => uitleg bij het eerste foute vakje (vanaf 0), soort, tip, max: [rijen, kolommen]
 // Invullen: eerst de afmetingen aanklikken in het rooster, of meteen typen: spatie = volgend getal, Enter = volgende rij, pijltjes = verplaatsen, plakken mag.
 //   Op een aanraakscherm komt er een eigen klein toetsenbord met cijfers, minteken, breukstreep, volgend vakje en volgende rij.
@@ -2959,11 +2978,11 @@ const MX = {
                 <div class="mx-type"><div class="mx-wat">of typ meteen</div><input class="invoer mx-cel mx-snel" data-k="${MX.k(0, 0)}" data-kind="mx" value="" aria-label="eerste getal van de matrix" autocomplete="off" spellcheck="false"><div class="mx-hulp"><kbd>spatie</kbd> volgend getal<br><kbd>Enter</kbd> volgende rij</div></div></div>${geen}`;
         }
         const [r, k] = m, M = Array.from({ length: r }, () => Array(k).fill(0)), stap = (wat, n, max) => `<span class="mx-stap">${wat} <button type="button" tabindex="-1" data-mx="${wat}" data-d="-1" ${n <= 1 ? 'disabled' : ''} aria-label="${wat} min 1">−</button><button type="button" tabindex="-1" data-mx="${wat}" data-d="1" ${n >= max ? 'disabled' : ''} aria-label="${wat} plus 1">+</button></span>`;
-        return `<div class="mx-bord">${lab}<div class="mx-schuif">${MX.bord(M, vak, c)}</div></div><input type="hidden" data-k="_g" value="${v('_g')}">${slot ? '' : c.vast ? `<input type="hidden" data-k="_n" value="${MX.toonMaat(r, k)}">` : `<div class="mx-maat">${nVak(MX.toonMaat(r, k))}${stap('rijen', r, 6)}${stap('kolommen', k, 6)}</div>`}${geen}
+        return `<div class="mx-bord">${lab}<div class="mx-schuif">${MX.bord(M, vak, c)}</div></div><input type="hidden" data-k="_g" value="${v('_g')}">${slot ? '' : c.vast ? `<input type="hidden" data-k="_n" value="${MX.toonMaat(r, k)}">` : `<div class="mx-maat">${nVak(MX.toonMaat(r, k))}${stap('rijen', r, 6)}${c.start ? '' : stap('kolommen', k, 6)}</div>`}${geen}
             ${slot ? '' : `<div class="mx-toetsen" hidden>${[['7', '7'], ['8', '8'], ['9', '9'], ['⌫', 'wis', 'kl'], ['4', '4'], ['5', '5'], ['6', '6'], ['−', '-', 'kl'], ['1', '1'], ['2', '2'], ['3', '3'], [c.vars.length ? '+' : '/', c.vars.length ? '+' : '/', 'kl'], [',', ',', 'kl'], ['0', '0'], ['→', 'volgend', 'gr'], ['rij ↓', 'rij', 'gr'], ...(c.vars.length ? [...c.vars.map(x => [x, x, 'kl']), ['/', '/', 'kl'], ['(', '(', 'kl'], [')', ')', 'kl']] : [])].map(([t, a, kl]) => `<button type="button" tabindex="-1" class="${kl || ''}" data-mxt="${a}">${t}</button>`).join('')}</div>`}`;
     },
-    html: (d, w, slot) => `<div class="mx" data-cfg="${esc(JSON.stringify(MX.cfg(d)))}">${MX.binnen(MX.cfg(d), d.vast && !MX.maat(w && w._n) ? { ...w, _n: MX.toonMaat(d.juist.length, d.juist[0].length) } : w, slot)}</div>`,
-    cfg: d => ({ label: d.label || '', vars: d.vars || [], geen: !!d.geen, vast: !!d.vast, streep: d.streep || 0, boven: d.boven, rechts: d.rechts, kopB: d.kopB, kopR: d.kopR, max: d.max || [4, 5] }),
+    html: (d, w, slot) => `<div class="mx" data-cfg="${esc(JSON.stringify(MX.cfg(d)))}">${MX.binnen(MX.cfg(d), d.vast && !MX.maat(w && w._n) ? { ...w, _n: MX.toonMaat(d.juist.length, d.juist[0].length) } : d.start && !slot && !MX.maat(w && w._n) ? { ...w, _n: MX.toonMaat(...d.start), _g: '1' } : w, slot)}</div>`,
+    cfg: d => ({ label: d.label || '', vars: d.vars || [], geen: !!d.geen, vast: !!d.vast, start: d.start ? 1 : 0, streep: d.streep || 0, boven: d.boven, rechts: d.rechts, kopB: d.kopB, kopR: d.kopR, max: d.max || [4, 5] }),
     plak(t) {   // {{1,2},{3,4}} of [1 2; 3 4] of een stuk uit een rekenblad
         const a = /\{\s*\{/.test(t) ? [...t.matchAll(/\{([^{}]*)\}/g)].map(m => m[1].split(',')) : t.replace(/^\s*\[|\]\s*$/g, '').trim().split(/\r?\n|;|\\\\/).map(r => (/\t/.test(r) ? r.split('\t') : /&/.test(r) ? r.split('&') : r.trim().split(/\s+/)));
         return a.map(r => r.map(x => x.trim().replace(/[−–]/g, '-'))).filter(r => r.some(Boolean));
@@ -2974,10 +2993,13 @@ TYPES.matrix = {
     blok: true,
     velden: d => [{ soort: 'keuze', key: '_n', html: (w, slot) => MX.html(d, w, slot), cellen: d.juist ? [...(d.vast ? [] : [{ k: '_n' }]), ...d.juist.flatMap((r, i) => r.map((_, j) => ({ k: MX.k(i, j), wat: `rij ${i + 1}, kolom ${j + 1}` })))] : [{ k: 'geen' }] }],
     controleer(d, w) {
-        const J = d.juist, afm = d.soortMaat || 'afmeting';
+        let J = d.juist; const afm = d.soortMaat || 'afmeting';
         if (w.geen) return J ? NOK(d.wel || 'Deze matrix bestaat wel. Kijk de afmetingen na.', { soort: afm, vak: ['_n'] }) : OK('Juist! ' + (d.reden || ''));
         const { S, W } = MX.lees(d, w);
         if (!J) return NOK(d.reden || 'Deze matrix bestaat niet.', { soort: afm, vak: ['geen'] });
+        if (d.vrij) {   // elke juiste rij op de plaats waar de leerling ze zette, de rest erachter
+            const rest = [...J], uit = W.map(r => { const k = rest.findIndex(q => q.length === r.length && q.every((x, j) => MX.zelfde(r[j], MX.waarde(MX.txt(x), d.vars), d.tol))); return k < 0 ? null : rest.splice(k, 1)[0]; }); J = uit.map(r => r || rest.shift()).filter(Boolean).concat(rest);
+        }
         const is = (M, tol) => M.length === W.length && M[0].length === W[0].length && M.every((r, i) => r.every((x, j) => MX.zelfde(W[i][j], MX.waarde(MX.txt(x), d.vars), tol)));
         if (is(J, d.tol)) return OK();
         const past = J.length === W.length && J[0].length === W[0].length, mis = past ? J.flatMap((r, i) => r.map((x, j) => (MX.zelfde(W[i][j], MX.waarde(MX.txt(x), d.vars), d.tol) ? null : [i, j])).filter(Boolean)) : [], vak = past ? mis.map(q => MX.k(...q)) : ['_n'], n = J.length * J[0].length;
@@ -3013,7 +3035,7 @@ D.matrix = (vraag, juist, opt = {}) => {
     // volgend vakje; groeit de matrix al typend, dan komt er een kolom (eerste rij) of een rij bij
     const volgend = (mx, c) => {
         const [i, j] = plek(c), [r, k] = maat(mx), w = W(mx); if (j < k - 1) return naar(mx, i, j + 1); if (i < r - 1) return naar(mx, i + 1, 0);
-        if (!w._g || !c.value.trim()) return false; if (r === 1 && k < 6) { teken(mx, { ...w, _n: MX.toonMaat(1, k + 1) }, [0, k]); return true; } if (r > 1 && r < 6) { teken(mx, { ...w, _n: MX.toonMaat(r + 1, k) }, [r, 0]); return true; } return false;
+        if (!w._g || !c.value.trim()) return false; if (r === 1 && k < 6 && !cfg(mx).start) { teken(mx, { ...w, _n: MX.toonMaat(1, k + 1) }, [0, k]); return true; } if ((r > 1 || cfg(mx).start) && r < 6) { teken(mx, { ...w, _n: MX.toonMaat(r + 1, k) }, [r, 0]); return true; } return false;
     };
     // volgende rij; 'klaar' = de leerling is op het einde (dan controleert Enter)
     const rij = (mx, c) => {
@@ -3034,7 +3056,7 @@ D.matrix = (vraag, juist, opt = {}) => {
         // tekst die in één keer binnenkomt (schermtoetsenbord, dicteren): "1 2 3" over de vakjes verdelen
         if (/[\s;]/.test(c.value)) {
             const eind = /[\s;]$/.test(c.value), T = c.value.split(/[\s;]+/).filter(Boolean); let k = c; c.value = T[0] || '';
-            if (T.length) { c.dispatchEvent(new Event('input', { bubbles: true })); T.slice(1).forEach(t => { k = document.activeElement; if (volgend(mx, k)) { k = document.activeElement; k.value = t; k.setSelectionRange(t.length, t.length); k.dispatchEvent(new Event('input', { bubbles: true })); } }); if (eind) volgend(mx, document.activeElement); }
+            if (T.length) { c.dispatchEvent(new Event('input', { bubbles: true })); T.slice(1).forEach(t => { k = document.activeElement; if (k.matches(".mx-cel") && volgend(mx, k)) { k = document.activeElement; k.value = t; k.setSelectionRange(t.length, t.length); k.dispatchEvent(new Event('input', { bubbles: true })); } }); if (eind && document.activeElement.matches(".mx-cel")) volgend(mx, document.activeElement); }
             return;
         }
         if (/[−–]/.test(c.value)) { const p = c.selectionStart; c.value = c.value.replace(/[−–]/g, '-'); c.setSelectionRange(p, p); }
@@ -3111,6 +3133,185 @@ function graafKring(namen, M, { aan, tekst = v => kommaTex(v), tel = false } = {
         P.push({ van: j, naar: i, label: tekst(v), bocht: .12, plek: n === 3 ? .34 : .5, ...graafStijl(aan, i, j) });
     }));
     return graaf({ W, H, knopen: namen.map((t, i) => ({ x: pos[i][0], y: pos[i][1], lus: pos[i][2], naam: t, b: /text/.test(t) ? Math.max(38, 22 + 8.2 * (t.length - 7)) : 38 })), pijlen: P });
+}
+
+// ########## ../../../../../portaal-tools/app-motor/stelselvak.js ##########
+// ===================== STELSELS MET MATRICES: rijoperaties, echelonvorm, oplossingsverzameling =====================
+// Los bestand (23/12/2026, voor 5doSW semester 2): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, ná matrixvak.js en vóór de inhoud.
+// Matrices zijn uitgebreide matrices (laatste kolom = rechterlid), getallen of Fr.
+// RO.lees('R2 - 3R1', n) → bewerking; RO.doe(M, bew); RO.los(M) → stappen naar de echelonvorm; RO.rref(M); RO.opl(M) → null (geen) of { p, d } (d = null: één oplossing, anders p + t·d)
+// D.gauss(vraag, M, opt)    de leerling kiest zelf elke rijoperatie, de app rekent. Elke weg naar een echelonvorm is juist. Bij Controleer: wat nog niet in orde is.
+// D.rijop(vraag, M, { juist: 'R2-3R1', test: (N, bew) => true | 'uitleg' })   één rijoperatie typen
+// D.oplt(vraag, M, { namen, fouten: [{ w: ['1', '2-t', 't'], msg, soort }], reden })   x = …, y = …, z = … (t mag) of de knop 'geen oplossingen'; elke gelijkwaardige voorstelling is juist
+{
+    const s = document.createElement('style');
+    s.textContent = `.gv-rij { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 7px; margin: 6px 0; } .gv-op { min-width: 92px; text-align: right; color: #1d4ed8; } .gv-nu { background: #eff6ff; border-radius: 10px; padding: 4px 0; }
+    .gv-invoer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .gv-invoer input.invoer { width: 190px; max-width: 100%; } .gv-knop, .gv-chip { border: 1.5px solid #cbd5e1; border-radius: 9px; background: #fff; padding: 8px 12px; font: inherit; color: #1e293b; cursor: pointer; } .gv-knop.doe { background: #1e293b; border-color: #1e293b; color: #fff; font-weight: 700; } .gv-knop:disabled { opacity: .4; cursor: default; }
+    .gv-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; } .gv-chip { padding: 5px 10px; background: #f8fafc; } .gv-fout { color: #b45309; margin-top: 6px; min-height: 1.3em; font-size: .93rem; }
+    .ov-rij { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 4px 0; } .ov-vak { display: inline-flex; align-items: center; gap: 7px; } .ov-vak input.invoer { width: 118px; } .ov-geen { border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 8px 13px; font: inherit; color: #334155; cursor: pointer; } .ov-geen.aan { border-color: #1d4ed8; background: #eff6ff; font-weight: 700; } .ov-geen:disabled { cursor: default; } .ov-hulp { color: #64748b; font-size: .87rem; margin: 6px 0 2px; } .ov-prev { min-height: 1.6em; }`;
+    document.head.appendChild(s);
+}
+const RO = {
+    fr: M => M.map(r => r.map(x => { if (typeof x !== 'string') return Fr.of(x); const [a, b] = x.split('/'); return new Fr(+a, b ? +b : 1); })), txt: M => RO.fr(M).map(r => r.map(x => x.txt())), streep: M => M[0].length - 1,
+    tex: (M, o = {}) => mxT(M, { streep: M[0].length - 1, ...o }),
+    is: (A, B) => A.length === B.length && A.every((r, i) => r.every((x, j) => Fr.of(x).gelijk(Fr.of(B[i][j])))),
+    lees(s, n) {
+        const t = String(s || '').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[·*×]/g, '').replace(/,/g, '.').replace(/r/g, 'R').replace(/:/g, '/'), fout = m => { throw new LeesFout(m); };
+        if (!t) fout('Typ een rijoperatie.');
+        const rij = k => { k = +k; if (k < 1 || k > n) fout(`Er is geen rij ${k}.`); return k - 1; }, get = c => { const k = c.replace(/[()]/g, '').replace(/^\./, '0.'), [a, b] = k.split('/'), d = q => { const m = q.match(/^(-?\d+)\.(\d+)$/); return m ? new Fr(+(m[1] + m[2]), Math.pow(10, m[2].length)) : Fr.of(+q); }; if (b !== undefined && +b === 0) fout('Delen door 0 kan niet.'); return b === undefined ? d(a) : d(a).deel(d(b)); };
+        let m = t.match(/^R(\d)(\d)$/) || t.match(/^R(\d)(?:⇄|↔|<->|<=>)R(\d)$/);
+        if (m) { const i = rij(m[1]), j = rij(m[2]); if (i === j) fout('Wissel twee verschillende rijen.'); return { wissel: true, i: Math.min(i, j), j: Math.max(i, j) }; }
+        const G = '\\(?-?\\d+(?:\\.\\d+|/\\d+)?\\)?';
+        m = t.match(new RegExp(`^R(\\d)/(${G})$`)); if (m) { const k = get(m[2]); if (k.nul) fout('Delen door 0 kan niet.'); return { i: rij(m[1]), a: Fr.of(1).deel(k), deler: k }; }
+        m = t.match(new RegExp(`^R(\\d)(${G})$`)); if (m && /\(/.test(m[2])) { const k = get(m[2]); if (k.nul) fout('Vermenigvuldigen met 0 mag niet: je verliest een vergelijking.'); return { i: rij(m[1]), a: k }; }
+        m = t.match(new RegExp(`^([+-]?)(${G})?R(\\d)(?:([+-])(${G})?R(\\d))?$`));
+        if (!m) fout('Dit is geen rijoperatie. Schrijf bijvoorbeeld R12, R3 + 7R2 of R2/5.');
+        const a = (m[2] ? get(m[2]) : Fr.of(1)).maal(Fr.of(m[1] === '-' ? -1 : 1)); if (a.nul) fout('Vermenigvuldigen met 0 mag niet: je verliest een vergelijking.');
+        if (!m[6]) { if (a.gelijk(Fr.of(1))) fout('Hier verandert niets. Wat wil je met deze rij doen?'); return { i: rij(m[3]), a }; }
+        const i = rij(m[3]), j = rij(m[6]); if (i === j) fout('Gebruik een andere rij om op te tellen of af te trekken.');
+        const b = (m[5] ? get(m[5]) : Fr.of(1)).maal(Fr.of(m[4] === '-' ? -1 : 1)); if (b.nul) fout('Hier verandert niets: je telt 0 keer een rij op.'); return { i, a, j, b };
+    },
+    // meer bewerkingen na elkaar: 'R2 - 3R1, R3 - 2R1' (een kommagetal schrijf je hier met een breuk)
+    lijst: (s, n) => String(s || '').split(/[;,](?=\s*[-\d(]*\s*[rR])|\n/).filter(t => t.trim()).map(t => RO.lees(t, n)),
+    opT(o) {
+        const c = (k, eerst) => { const neg = k.v < 0, a = k.abs(); return `${neg ? '-' : eerst ? '' : '+'}${a.gelijk(Fr.of(1)) ? '' : a.tex()}`; }, R = i => `R_${i + 1}`;
+        if (o.wissel) return `R_{${o.i + 1}${o.j + 1}}`; if (o.deler) return `${R(o.i)}/${o.deler.v < 0 ? `(${o.deler.tex()})` : o.deler.tex()}`; return c(o.a, true) + R(o.i) + (o.j === undefined ? '' : c(o.b) + R(o.j));
+    },
+    doe(M, o) { const N = RO.fr(M); if (o.wissel) { [N[o.i], N[o.j]] = [N[o.j], N[o.i]]; return N; } N[o.i] = N[o.i].map((x, k) => { const y = x.maal(o.a); return o.j === undefined ? y : y.plus(N[o.j][k].maal(o.b)); }); return N; },
+    alles: (M, L) => L.reduce((N, o) => RO.doe(N, o), RO.fr(M)),
+    // eerste punt dat nog niet in orde is voor een echelonvorm, of null
+    advies(M) {
+        const N = RO.fr(M), m = N.length, n = N[0].length - 1; let r = 0;
+        for (let c = 0; c < n && r < m; c++) {
+            const onder = []; for (let i = r; i < m; i++) if (!N[i][c].nul) onder.push(i); if (!onder.length) continue;
+            if (!N[r][c].gelijk(Fr.of(1))) { const een = onder.find(i => i > r && N[i][c].gelijk(Fr.of(1))); return { r, c, soort: 'een', msg: `Zorg eerst dat er een $1$ staat in rij ${r + 1}, kolom ${c + 1}. ${een !== undefined ? 'Kijk of een andere rij daar al een $1$ heeft.' : N[r][c].nul ? 'Wissel met een rij eronder.' : `Deel rij ${r + 1} door een gepast getal.`}` }; }
+            const w = onder.find(i => i > r); if (w !== undefined) return { r: w, c, soort: 'nul', bij: r, msg: `Er moet nog een $0$ komen in rij ${w + 1}, kolom ${c + 1}. Gebruik daarvoor $R_${r + 1}$.` };
+            r++;
+        }
+        return null;
+    },
+    // vaste weg (Toms volgorde): 1 linksboven, nullen eronder, 1 in de volgende rij, ... → [{ ops: ['R12'], M }]
+    los(M) {
+        let N = RO.fr(M); const uit = [], een = Fr.of(1), kt1 = k => (k.d === 1 ? String(Math.abs(k.n)) : `(${k.abs().txt()})`);
+        for (let z = 0; z < 20; z++) {
+            const a = RO.advies(N); if (!a) break; let ops = [];
+            if (a.soort === 'een') { const j = N.findIndex((q, i) => i > a.r && q[a.c].gelijk(een)); if (j > 0) ops = [`R${a.r + 1}${j + 1}`]; else if (N[a.r][a.c].nul) ops = [`R${a.r + 1}${N.findIndex((q, i) => i > a.r && !q[a.c].nul) + 1}`]; else { const k = N[a.r][a.c]; ops = [`R${a.r + 1}/${k.v < 0 ? `(${k.txt()})` : k.txt()}`]; } }
+            else for (let i = a.bij + 1; i < N.length; i++) { const k = N[i][a.c]; if (!k.nul) ops.push(`R${i + 1}${k.v > 0 ? '-' : '+'}${k.abs().gelijk(een) ? '' : kt1(k)}R${a.bij + 1}`); }
+            N = RO.alles(N, ops.map(o => RO.lees(o, N.length))); uit.push({ ops, M: N });
+        }
+        return uit;
+    },
+    opsT: ops => { const l = ops.map(o => (typeof o === 'string' ? RO.opT(RO.lees(o, 9)) : RO.opT(o))); return l.length > 1 ? `\\begin{array}{r} ${l.join(' \\\\ ')} \\end{array}` : l[0]; },
+    stappen: M => [`$${RO.tex(M)}$`, ...RO.los(M).map(s => `$${RO.opsT(s.ops)} \\;\\sim\\; ${RO.tex(s.M)}$`)],
+    rref(M) {
+        const N = RO.fr(M), m = N.length, n = N[0].length; let r = 0;
+        for (let c = 0; c < n && r < m; c++) { const i = N.findIndex((q, k) => k >= r && !q[c].nul); if (i < 0) continue; [N[r], N[i]] = [N[i], N[r]]; const p = N[r][c]; N[r] = N[r].map(x => x.deel(p)); N.forEach((q, k) => { if (k !== r && !q[c].nul) { const f = q[c]; N[k] = q.map((x, j) => x.min(f.maal(N[r][j]))); } }); r++; }
+        return N;
+    },
+    opl(M) {
+        const N = RO.rref(M), n = N[0].length - 1, O = Fr.of(0), piv = N.map(r => r.findIndex(x => !x.nul)); if (piv.includes(n)) return null;
+        const vrij = Array.from({ length: n }, (_, j) => j).filter(j => !piv.includes(j)), p = Array(n).fill(O), d = Array(n).fill(O); if (vrij.length > 1) throw new Error('RO.opl: meer dan één vrije onbekende');
+        piv.forEach((c, i) => { if (c < 0) return; p[c] = N[i][n]; if (vrij.length) d[c] = N[i][vrij[0]].neg(); }); if (vrij.length) d[vrij[0]] = Fr.of(1); return { p, d: vrij.length ? d : null, vrij: vrij[0] };
+    },
+    lin(p, d, tex = true) { p = Fr.of(p); d = Fr.of(d || 0); if (d.nul) return tex ? p.tex() : p.txt(); const a = d.abs(), t = (a.gelijk(Fr.of(1)) ? '' : tex ? a.tex() : a.d === 1 ? a.txt() : `(${a.txt()})`) + 't'; return p.nul ? (d.v < 0 ? '-' : '') + t : `${tex ? p.tex() : p.txt()}${d.v < 0 ? '-' : '+'}${t}`; },
+    V: o => (o ? `V = \\{(${o.p.map((p, i) => RO.lin(p, o.d && o.d[i])).join(',\\, ')})${o.d ? '\\mid t \\in \\text{IR}' : ''}\\}` : 'V = \\varnothing'),
+    // een vergelijking uit een rij: 2x - y + z = 4; opt.nul: alle termen tonen (0x + 0y + 0z = 1)
+    verg(r, namen = ['x', 'y', 'z'], nul) { let s = ''; r.slice(0, -1).forEach((c, i) => { const k = Fr.of(c); if (k.nul && !nul) return; const a = k.abs(); s += `${k.v < 0 ? (s ? ' - ' : '-') : s ? ' + ' : ''}${a.gelijk(Fr.of(1)) ? '' : a.tex()}${namen[i]}`; }); return `${s || '0'} = ${Fr.of(r[r.length - 1]).tex()}`; },
+    stelsel: (M, namen) => `\\begin{cases} ${M.map(r => RO.verg(r, namen)).join(' \\\\ ')} \\end{cases}`,
+};
+// ---------- één rijoperatie ----------
+TYPES.rijop = {
+    velden: () => [{ soort: 'tekst', kind: 'rijop', key: 'r', label: '', ph: 'bv. R3 + 7R2' }],
+    controleer(d, w) { const o = RO.lees(w.r, d.M.length), u = d.test(RO.doe(d.M, o), o); return u === true ? OK() : NOK(u || 'Deze rijoperatie geeft iets anders. Reken ze eens uit.', { soort: d.soort || 'rijop' }); },
+    toon: (d, w) => RO.opT(RO.lees(w.r, d.M.length)), invoer: d => ({ r: d.juist }),
+    varianten: d => ({ goed: [{ r: d.juist.replace(/R/g, 'r').replace(/([+-])/g, ' $1 ') }], fout: [{ r: d.juist === 'R2/7' ? 'R2/3' : 'R2/7' }] }),
+};
+D.rijop = (vraag, M, opt) => ({ type: 'rijop', vraag, M, punten: 1, juistTex: RO.opT(RO.lees(opt.juist, M.length)), ...opt });
+// ---------- echelonvorm met zelfgekozen rijoperaties ----------
+const GV = {
+    ops: w => String((w && w.ops) || '').split('|').filter(Boolean),
+    keten(M, ops) { let N = RO.fr(M); return ops.map(s => { const l = RO.lijst(s, M.length); N = RO.alles(N, l); return { l, M: N }; }); },
+    binnen(M, w, slot, fout) {
+        const ops = GV.ops(w), K = GV.keten(M, ops), n = M.length, d = slot ? 'disabled' : '', rij = (l, N, nu) => `<div class="gv-rij"><div class="gv-op">${l ? kt(`${RO.opsT(l)} \\;\\sim`) : ''}</div><div class="${nu && !slot ? 'gv-nu' : ''}">${kt(RO.tex(N))}</div></div>`;
+        const chips = [...Array.from({ length: n }, (_, i) => `R${i + 1}`), ...(n === 3 ? ['R12', 'R13', 'R23'] : ['R12']), '+', '−', '/', '(', ')'];
+        return `${rij(null, M, !K.length)}${K.map((k, i) => rij(k.l, k.M, i === K.length - 1)).join('')}<input type="hidden" data-k="ops" value="${esc(ops.join('|'))}">
+            ${slot ? '' : `<div class="gv-invoer"><input class="invoer gv-in" data-k="_in" value="${esc((w && w._in) || '')}" placeholder="bv. R3 + 7R2" aria-label="rijoperatie" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="gv-knop doe" data-gv="doe">Voer uit</button><button type="button" class="gv-knop" data-gv="terug" ${K.length ? '' : 'disabled'}>↶ Stap terug</button></div>
+            <div class="gv-chips">${chips.map(c => `<button type="button" class="gv-chip" tabindex="-1" data-gvt="${c === '−' ? '-' : c}">${/^R/.test(c) ? kt(c.length > 2 ? `R_{${c.slice(1)}}` : `R_${c[1]}`) : c}</button>`).join('')}</div><div class="gv-fout" aria-live="polite">${fout ? wis(fout) : ''}</div>`}`;
+    },
+};
+TYPES.gauss = {
+    blok: true,
+    velden: d => [{ soort: 'keuze', key: 'ops', html: (w, slot) => `<div class="gv" data-m="${esc(JSON.stringify(RO.txt(d.M)))}">${GV.binnen(d.M, w, slot)}</div>`, cellen: [{ k: 'ops' }] }],
+    controleer(d, w) {
+        if (String(w._in || '').trim()) throw new LeesFout('Klik eerst op «Voer uit» om je rijoperatie uit te voeren.');
+        const ops = GV.ops(w); if (!ops.length) throw new LeesFout('Voer eerst een rijoperatie uit.');
+        const N = GV.keten(d.M, ops).pop().M, a = RO.advies(N); return a ? NOK(`Dit is nog geen echelonvorm. ${a.msg}`, { soort: d.soort || 'echelon' }) : OK();
+    },
+    toon(d, w) { const ops = GV.ops(w); if (!ops.length) return RO.tex(d.M); const k = GV.keten(d.M, ops).pop(); return `${RO.opsT(k.l)} \\;\\sim\\; ${RO.tex(k.M)}`; },
+    invoer: d => ({ ops: RO.los(d.M).map(s => s.ops.join(', ')).join('|') }),
+    varianten(d) { const l = RO.los(d.M).map(s => s.ops.join(', ')); return { goed: [{ ops: ['R12', 'R12', ...l.flatMap(s => s.split(', '))].join('|') }], fout: [{ ops: l.length > 1 ? l.slice(0, -1).join('|') : 'R1/7' }] }; },
+};
+D.gauss = (vraag, M, opt = {}) => { const l = RO.los(M); return { type: 'gauss', vraag, M, punten: 2, juistTex: RO.tex(l.length ? l[l.length - 1].M : M), ...opt }; };
+// ---------- oplossingsverzameling ----------
+const OV = {
+    namen: d => d.namen || ['x', 'y', 'z', 'u'].slice(0, d.M[0].length - 1),
+    lees(s) { const b = Ex.ontleed(naGelijk(String(s)), { vars: ['t'] }), f = t => Ex.waarde(b, { t }), p = f(0), d = f(1) - p; if (![p, d].every(Number.isFinite)) throw new LeesFout('Dit kan ik niet berekenen.'); if (Math.abs(f(2.5) - p - 2.5 * d) > 1e-8) throw new LeesFout('Gebruik enkel getallen en veelvouden van $t$.'); return { p, d: Math.abs(d) < 1e-12 ? 0 : d, tex: Ex.tex(b) }; },
+    prev(w, namen) { if (w.geen) return 'V = \\varnothing'; if (namen.every(k => !String(w[k] || '').trim())) return ''; const t = namen.map(k => { if (!String(w[k] || '').trim()) return '\\ldots'; const v = Ex.leesVoorbeeld(naGelijk(w[k]), { vars: ['t'] }); if (v.fout) throw new LeesFout(v.fout); return Ex.tex(v.boom) + (v.bezig ? '\\ldots' : ''); }); return `V = \\{(${t.join(',\\, ')})${namen.some(k => /t/.test(w[k])) ? '\\mid t \\in \\text{IR}' : ''}\\}`; },
+    binnen(namen, w, slot) {
+        const g = !!(w && w.geen), dis = slot ? 'disabled' : '', p = (() => { try { return kt(OV.prev(w || {}, namen)); } catch (e) { return ''; } })();
+        return `<input type="hidden" data-k="geen" value="${g ? '1' : ''}"><div class="ov-rij">${g ? '' : namen.map(k => `<label class="ov-vak">${kt(`${k} =`)}<input class="invoer ov-in" data-k="${k}" data-kind="oplt" value="${esc((w && w[k]) || '')}" ${dis} autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join('')}<button type="button" class="ov-geen ${g ? 'aan' : ''}" data-ov="geen" ${dis}>geen oplossingen</button></div>
+            ${slot ? '' : '<div class="ov-hulp">Oneindig veel oplossingen? Schrijf ze met de letter t.</div>'}<div class="ov-prev">${p}</div>`;
+    },
+};
+TYPES.oplt = {
+    velden: d => [{ soort: 'keuze', key: OV.namen(d)[0], html: (w, slot) => `<div class="ov" data-n="${OV.namen(d).join(',')}">${OV.binnen(OV.namen(d), w, slot)}</div>`, cellen: d.opl ? OV.namen(d).map(k => ({ k, wat: `$${k}$` })) : [{ k: 'geen' }] }],
+    controleer(d, w) {
+        const J = d.opl, N = OV.namen(d);
+        if (w.geen) return J ? NOK(J.d ? 'Er zijn wel oplossingen: $0 = 0$ is altijd waar.' : 'Dit stelsel heeft wel een oplossing.', { soort: 'aantal', vak: N }) : OK();
+        const leeg = N.filter(k => !String(w[k] || '').trim()); if (leeg.length) throw new LeesFout(leeg.length === 1 ? 'Er is nog één vak leeg.' : `Er zijn nog ${leeg.length} vakken leeg.`, false, leeg);
+        const L = N.map(k => { try { return OV.lees(w[k]); } catch (e) { if (e.leesfout) throw new LeesFout(e.message, false, [k]); throw e; } });
+        if (!J) return NOK(d.reden || 'Kijk naar de laatste rij: staat daar $0 = 1$? Dan is het stelsel strijdig.', { soort: 'aantal', vak: N });
+        const M = d.M.map(r => r.map(x => Fr.of(x).v)), n = N.length, ok = [0, 1, 2.5].every(t => M.every(r => Math.abs(L.reduce((s, q, i) => s + r[i] * (q.p + q.d * t), 0) - r[n]) < 1e-7)), vrij = L.some(q => q.d);
+        if (ok && !!J.d === vrij) return OK();
+        if (ok) return NOK(`Dit is maar één van de oneindig veel oplossingen. Stel $${N[J.vrij]} = t$ en schrijf de andere onbekenden met $t$.`, { soort: 'vrij', score: d.punten / 2, vak: N });
+        const juist = i => Math.abs(L[i].p - J.p[i].v) < 1e-9 && Math.abs(L[i].d - (J.d ? J.d[i].v : 0)) < 1e-9, mis = N.filter((_, i) => !juist(i));
+        const f = (d.fouten || []).find(q => L.every((l, i) => { const v = OV.lees(q.w[i]); return Math.abs(v.p - l.p) < 1e-9 && Math.abs(v.d - l.d) < 1e-9; })); if (f) return NOK(f.msg, { soort: f.soort || d.soort || 'stelopl', score: f.score || 0, vak: mis.length ? mis : N });
+        if (!J.d) return vrij ? NOK('Er is precies één oplossing. Hier heb je geen $t$ nodig.', { soort: 'vrij', vak: N.filter((_, i) => L[i].d) }) : NOK(`${mis.length === 1 ? `$${mis[0]}$ klopt niet.` : 'Niet alle waarden kloppen.'} Vul ze in de vergelijkingen in.`, { soort: d.soort || 'stelopl', vak: mis });
+        if (!vrij) return NOK(`Er zijn oneindig veel oplossingen. Stel $${N[J.vrij]} = t$ en schrijf de andere onbekenden met $t$.`, { soort: 'vrij', vak: N });
+        const zelfde = juist(J.vrij); if (!zelfde) return NOK('Vul je uitdrukkingen in de vergelijkingen in: $t$ moet telkens wegvallen.', { soort: 'vrij', vak: N });
+        const i = N.indexOf(mis[0]), teken = Math.abs(L[i].p - J.p[i].v) < 1e-9 && Math.abs(L[i].d + J.d[i].v) < 1e-9;
+        return NOK(teken ? `Kijk na bij $${N[i]}$: als je $${N[J.vrij]}$ naar de andere kant brengt, verandert het teken.` : `$${N[i]}$ klopt nog niet. Schrijf de rij als vergelijking en zonder $${N[i]}$ af.`, { soort: 'vrij', vak: mis, score: mis.length === 1 ? d.punten / 2 : 0 });
+    },
+    toon(d, w) { if (w.geen) return 'V = \\varnothing'; try { return OV.prev(w, OV.namen(d)); } catch (e) { return `V = \\{(${OV.namen(d).map(k => `\\text{${String(w[k] || '…').replace(/[\\{}$%#&_^~]/g, '')}}`).join(',\\, ')})\\}`; } },
+    invoer: d => (d.opl ? Object.fromEntries(OV.namen(d).map((k, i) => [k, RO.lin(d.opl.p[i], d.opl.d && d.opl.d[i], false)])) : { geen: '1' }),
+    varianten(d) {
+        const N = OV.namen(d), J = d.opl; if (!J) return { goed: [], fout: [Object.fromEntries(N.map(k => [k, '1'])), Object.fromEntries(N.map(k => [k, 't']))] };
+        const m = f => Object.fromEntries(N.map((k, i) => [k, f(J.p[i], J.d ? J.d[i] : Fr.of(0), i)])), S = (p, q) => RO.lin(p, q, false), goed = [m((p, q) => `(${S(p, q)})*1`)], fout = [{ geen: '1' }, m((p, q, i) => S(i ? p : p.plus(Fr.of(1)), q))];
+        if (J.d) { goed.push(m((p, q) => S(p.plus(q.maal(Fr.of(3))), q)), m((p, q) => S(p, q.maal(Fr.of(-2))))); fout.push(m(p => S(p, 0)), m((p, q, i) => S(p, i === J.vrij ? q : q.neg()))); } else fout.push(m((p, q, i) => S(p, i ? 0 : 1)));
+        return { goed, fout: [...fout, ...(d.fouten || []).map(f => ({ ...Object.fromEntries(N.map((k, i) => [k, f.w[i]])), _s: f.soort || d.soort }))] };
+    },
+};
+D.oplt = (vraag, M, opt = {}) => { const opl = RO.opl(M); return { type: 'oplt', vraag, M, opl, punten: 1, juistTex: RO.V(opl), ...opt }; };
+// ---------- bediening ----------
+{
+    const W = el => Object.fromEntries([...el.querySelectorAll('input[data-k]')].map(i => [i.dataset.k, i.value])), meld = i => i && i.dispatchEvent(new Event('input', { bubbles: true }));
+    const teken = (g, w, fout, focus = true) => { const M = JSON.parse(g.dataset.m); g.innerHTML = GV.binnen(M, w, false, fout); meld(g.querySelector('[data-k="ops"]')); if (focus) { const i = g.querySelector('.gv-in'); i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); i.scrollIntoView({ block: 'nearest' }); } };
+    const doe = g => { const w = W(g), M = JSON.parse(g.dataset.m); try { if (!String(w._in).trim()) throw new LeesFout('Typ eerst een rijoperatie.'); RO.lijst(w._in, M.length).length || RO.lees(w._in, M.length); GV.keten(M, [...GV.ops(w), w._in]); teken(g, { ops: [...GV.ops(w), w._in.replace(/\|/g, '').trim()].join('|'), _in: '' }); } catch (e) { if (!e.leesfout) throw e; teken(g, w, e.message); } };
+    document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('[data-gv], [data-gvt], [data-ov]'); if (!b || b.disabled) return;
+        if (b.dataset.ov) { const o = b.closest('.ov'), n = o.dataset.n.split(','), w = { ...(o._w || {}), ...W(o) }; w.geen = w.geen ? '' : '1'; o._w = w; o.innerHTML = OV.binnen(n, w); meld(o.querySelector('[data-k="geen"]')); return; }
+        const g = b.closest('.gv'); if (b.dataset.gv === 'doe') return doe(g); if (b.dataset.gv === 'terug') { const w = W(g), l = GV.ops(w), x = l.pop(); return teken(g, { ops: l.join('|'), _in: x || '' }); }
+        const i = g.querySelector('.gv-in'); i.focus({ preventScroll: true }); i.setRangeText(b.dataset.gvt, i.selectionStart, i.selectionEnd, 'end'); meld(i);
+    });
+    ['mousedown', 'pointerdown'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('[data-gvt]')) e.preventDefault(); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('.gv-in') && e.target.value.trim()) { e.preventDefault(); e.stopPropagation(); doe(e.target.closest('.gv')); } }, true);
+    const gewoon = werkPreviewBij;
+    werkPreviewBij = inp => {
+        if (inp.dataset.kind === 'oplt') { const o = inp.closest('.ov'), v = o.querySelector('.ov-prev'); try { v.innerHTML = kt(OV.prev(W(o), o.dataset.n.split(','))); } catch (e) { v.innerHTML = `<span class="lees-fout">${wis(e.leesfout ? e.message : 'Kan dit (nog) niet lezen.')}</span>`; } return; }
+        if (inp.dataset.kind !== 'rijop') return gewoon(inp);
+        const deel = inp.closest('.deel'), vak = deel && deel.querySelector(`[data-prev="${inp.dataset.k}"]`); if (!vak) return; try { vak.innerHTML = inp.value.trim() ? kt(RO.opT(RO.lees(inp.value, 9))) : ''; } catch (e) { vak.innerHTML = ''; }
+    };
+    document.addEventListener('DOMContentLoaded', () => { WERKBALK.rijop = [['R1', 'R1'], ['R2', 'R2'], ['R3', 'R3'], ['+', ' + '], ['−', ' - '], ['/', '/'], ['(', '('], [')', ')']]; });
 }
 
 // ########## aanpassingen.js ##########
@@ -5852,6 +6053,203 @@ THEORIE.mtoe = [
     { titel: 'Lesliematrix', gens: ['mt_les', 'mt_lesn', 'mt_wann', 'mt_lees'], html: `<div class="figuur">${NAAST(graafLeslie(OLF, OLS), mKleur(OLA, { boven: KLAS, rechts: KLAS, kopB: 'van', kopR: 'naar', label: 'L =' }))}</div>` + KADER(L`$P_n = L^n \cdot P_0$`) + '<ul><li>rij 1: gemiddeld aantal jongen per dier</li><li>net onder de diagonaal: overlevingskansen</li><li>$P_0$ is een kolommatrix</li></ul><p>Op lange termijn sterft de populatie uit, stabiliseert ze of groeit ze. Je ziet het door twee hoge machten te vergelijken.</p>' },
     { titel: 'Overgangsmatrix', gens: ['mt_over', 'mt_lang'], html: `<div class="figuur">${NAAST(graafKring(['P', 'Q'], OOM), mKleur(OOM, { boven: ['P', 'Q'], rechts: ['P', 'Q'], kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<p>Kolom = van, rij = naar. De som van elke kolom is 1. $P_n = M^n \\cdot P_0$.</p><p>Op lange termijn <b>stabiliseert</b> de verdeling: de aantallen veranderen niet meer.</p>' },
     { titel: 'Wegenmatrix', gens: ['mt_weg', 'mt_weg2'], html: `<div class="figuur">${NAAST(graafKring(OWN, OWM, { tel: true }), mKleur(OWM, { boven: OWN, rechts: OWN, kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<table class="th-tabel">' + rijT('precies 2 stappen (1 tussenstop)', '$M^2$') + rijT('hoogstens 2 stappen', '$M + M^2$') + rijT('hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table>' },
+];
+
+// ########## inhoud_stel.js ##########
+// ===================== STELSELS MET MATRICES (SO 8, stappenplannen M7 tot M10) =====================
+const vStel = M => [{ soort: 'stel', m: M }], XYZ = ['x', 'y', 'z'], STR = { streep: 3, boven: ['x', 'y', 'z', ''] }, isN = x => x.d === 1, som3 = l => l.reduce((s, x) => s + x, 0);
+const AANT = ['juist één oplossing', 'geen oplossingen', 'oneindig veel oplossingen'];
+const uitgeb = (M, o = {}) => D.matrix('Schrijf het stelsel als een uitgebreide matrix.', M, { vast: true, ...STR, soort: 'uitgebreid', cel: (i, j) => (j === 3 ? `Hoe luidt het rechterlid van vergelijking ${i + 1}?` : `Hier hoort de coëfficiënt van $${XYZ[j]}$ in vergelijking ${i + 1}. Staat ${XYZ[j]} er niet, dan is die 0.`), ...o });
+const oplF = (M, i) => { const o = RO.opl(M); if (!o || !o.d) return []; const t = o.p.map((p, k) => RO.lin(p, k === o.vrij ? o.d[k] : o.d[k].neg(), false)); return [{ w: t, msg: 'Breng je $z$ naar de andere kant, dan verandert het teken.', soort: 'vrij' }]; };
+// 3x3-stelsel met één oplossing: [uitgebreide matrix, oplossing]; juist één rij begint met 1, zodat je met R12 of R13 start
+const stelU = r => {
+    for (;;) {
+        const n = (a, b) => r.nz(a, b), z = [r.int(-4, 5), r.int(-4, 5), r.int(-4, 5)], [a, b, c] = [r.int(-3, 3), r.int(-3, 3), r.int(-3, 3)], U = [[1, a, b], [0, 1, c], [0, 0, 1]], p = r.pick([-3, -2, -1, 1, 2, 3]), q = r.pick([-3, -2, -1, 1, 2, 3]), m = n(-3, 4), k = n(-3, 4), l = r.int(-3, 3), C = (...w) => [0, 1, 2].map(j => w.reduce((s, x, i) => s + x * U[i][j], 0));
+        const R = [C(1, 0, 0), C(m, p, 0), C(k, l, q)].map(v => [...v, som3(v.map((x, i) => x * z[i]))]), v = R.flat();
+        if ([1, 2].some(i => Math.abs(R[i][0]) < 2) || R.some(w => w.slice(0, 3).filter(x => !x).length > 1) || v.some(x => Math.abs(x) > 19) || R.some(w => w.slice(0, 3).some(x => Math.abs(x) > 7)) || v.filter(x => !x).length > 2 || new Set(z).size < 2) continue;
+        const M = r.bool() ? [R[1], R[0], R[2]] : [R[1], R[2], R[0]]; if (RO.los(M).some(s => s.M.flat().some(x => !isN(x) || Math.abs(x.n) > 40))) continue; return [M, z];
+    }
+};
+// stelsel zonder oplossingen (geen = true) of met oneindig veel; de RREF heeft enkel gehele getallen
+const stelV = (r, geen) => {
+    for (;;) {
+        const a = r.nz(-4, 4), b = r.nz(-4, 4), p = r.int(-5, 6), q = r.int(-5, 6), A = [1, 0, a, p], B = [0, 1, b, q], c = (x, y) => A.map((v, i) => x * v + y * B[i]), R = [c(1, r.nz(-3, 3)), c(r.nz(-3, 3), r.nz(-3, 3)), c(r.nz(-3, 3), r.nz(-3, 3))], det = (u, v) => u[0] * v[1] - u[1] * v[0];
+        if (!det(R[0], R[1]) || !det(R[1], R[2]) || !det(R[0], R[2]) || (!p && !q)) continue; if (geen) R[2][3] += r.nz(-5, 5);
+        if (R.flat().some(x => Math.abs(x) > 15) || R.some(w => w.slice(0, 3).filter(x => !x).length > 1 || w.slice(0, 3).some(x => Math.abs(x) > 9))) continue; return R;
+    }
+};
+const oplStap = M => { const o = RO.opl(M), N = RO.rref(M), l = N.findIndex(q => q.slice(0, 3).every(x => x.nul)); if (!o) return ['De laatste rij betekent $0 = 1$. Dat kan niet.', '!Strijdig stelsel. Geen oplossingen: $V = \\varnothing$']; if (!o.d) return [`!$${RO.V(o)}$`]; return [`$${RO.verg(N[0])}$ en $${RO.verg(N[1])}$${l >= 0 ? ' (en $0 = 0$)' : ''}`, `Stel $z = t \\in \\text{IR}$: $x = ${RO.lin(o.p[0], o.d[0])}$ en $y = ${RO.lin(o.p[1], o.d[1])}$`, `!$${RO.V(o)}$`]; };
+const terugStap = E => { const o = RO.opl(E), e = RO.fr(E), z = o.p.map(x => x.n), t = (c, v) => (c.nul ? '' : `${c.v < 0 ? ' + ' : ' - '}${c.abs().gelijk(Fr.of(1)) ? '' : c.abs().tex() + ' \\cdot '}${hv(v)}`); const R = (n, v, d, u) => `Rij ${n}: $${v} = ${d}${d === String(u) ? '' : ` = ${u}`}$`; return [`Rij 3: $z = ${z[2]}$`, R(2, 'y', e[1][3].tex() + t(e[1][2], z[2]), z[1]), R(1, 'x', e[0][3].tex() + t(e[0][1], z[1]) + t(e[0][2], z[2]), z[0])]; };
+const VST = 'Bepaal eerst $z$, dan $y$, dan $x$: werk van onder naar boven.';
+regGen({ id: 'st_matrix', cat: 'stel', niveau: 1, titel: 'Van stelsel naar matrix', maak(r) {
+    const V = r.pick([XYZ, ['a', 'b', 'c']]), M = [0, 1, 2].map(() => [r.nz(-5, 6), r.nz(-5, 6), r.nz(-5, 6), r.int(-9, 12)]); M[r.int(0, 2)][r.int(0, 2)] = 0;
+    const T = (l) => { let s = ''; l.forEach(([c, v]) => { if (!c) return; s += `${c < 0 ? (s ? ' - ' : '-') : s ? ' + ' : ''}${Math.abs(c) === 1 && v ? '' : Math.abs(c)}${v}`; }); return s || '0'; };
+    const reg = M.map((q, i) => { const o = r.shuffle([0, 1, 2]).filter(j => q[j]), k = i === 0 ? 0 : 1, R = o.slice(o.length - k), Lk = o.slice(0, o.length - k); return `${T(Lk.map(j => [q[j], V[j]]))} = ${T(r.bool() ? [[q[3], ''], ...R.map(j => [-q[j], V[j]])] : [...R.map(j => [-q[j], V[j]]), [q[3], '']])}`; });
+    const F = M.map((q, i) => { const m = reg[i].split('=')[1]; return q.map((x, j) => (j < 3 && m.includes(V[j]) ? -x : x)); });
+    return { opgave: `Schrijf als een uitgebreide matrix, met de onbekenden in de volgorde $${V.join(', ')}$: $\\begin{cases} ${reg.join(' \\\\ ')} \\end{cases}$`, verb: vStel(M), delen: [D.matrix('Noteer de matrix.', M, { vast: true, streep: 3, boven: [...V, ''], soort: 'uitgebreid', punten: 1, cel: (i, j) => (j === 3 ? `Breng in vergelijking ${i + 1} het getal naar rechts.` : M[i][j] ? `Breng $${V[j]}$ in vergelijking ${i + 1} naar links en neem de coëfficiënt.` : `$${V[j]}$ staat niet in vergelijking ${i + 1}: de coëfficiënt is 0.`), fouten: [{ w: F, msg: 'Breng je een term naar de andere kant, dan verandert het teken.', soort: 'uitgebreid' }] })],
+        hints: ['Breng alle onbekenden naar links en alle getallen naar rechts.', `Zet de onbekenden in de volgorde $${V.join(', ')}$. Ontbreekt er één, dan is de coëfficiënt 0.`], stappen: [`$\\begin{cases} ${M.map(q => RO.verg(q, V)).join(' \\\\ ')} \\end{cases}$`, `!$${RO.tex(M)}$`] };
+} });
+regGen({ id: 'st_rij', cat: 'stel', niveau: 1, titel: 'Een rijoperatie uitvoeren', maak(r) {
+    const M = [0, 1, 2].map(() => [r.nz(-3, 4), r.int(-4, 5), r.int(-4, 5), r.int(-6, 9)]), i = r.int(1, 2), j = r.pick([0, 1, 2].filter(k => k !== i)), k = r.pick([-3, -2, 2, 3, 4]), op = `R${i + 1}${k > 0 ? '+' : '-'}${Math.abs(k)}R${j + 1}`, N = RO.doe(M, RO.lees(op, 3)), F = RO.doe(M, RO.lees(`R${i + 1}${k > 0 ? '-' : '+'}${Math.abs(k)}R${j + 1}`, 3)), w = M.map(q => [...q]); w[j] = N[i];
+    const T = RO.opT(RO.lees(op, 3));
+    return { opgave: `Voer de rijoperatie $${T}$ uit op $${RO.tex(M)}$.`, verb: [], delen: [D.matrix('Noteer de nieuwe matrix.', N, { vast: true, streep: 3, soort: 'rijop', punten: 1, cel: (a, b) => (a === i ? `$${M[i][b]} ${k > 0 ? '+' : '-'} ${Math.abs(k)} \\cdot ${hv(M[j][b])}$` : `Enkel rij ${i + 1} verandert. De andere rijen schrijf je over.`), fouten: [{ w: F, msg: 'Kijk na of je moet optellen of aftrekken.', soort: 'rijop' }, { w, msg: `Het resultaat komt in rij ${i + 1}: de rij die vooraan staat.`, soort: 'rijop' }, { w: N.map((q, a) => (a === i ? [...q.slice(0, 3), M[i][3]] : q)), msg: 'Voer de rijoperatie ook uit op het rechterlid.', soort: 'rijop' }] })],
+        hints: [`Enkel rij ${i + 1} verandert.`, `Tel bij elk element van rij ${i + 1} het $${hv(k)}$-voud van het element uit rij ${j + 1} op, ook bij het rechterlid.`], stappen: [`Rij ${i + 1}: ${[0, 1, 2, 3].map(b => `$${M[i][b]} ${k > 0 ? '+' : '-'} ${Math.abs(k)} \\cdot ${hv(M[j][b])} = ${N[i][b].tex()}$`).join(', ')}`, `!$${RO.tex(N)}$`] };
+} });
+regGen({ id: 'st_welke', cat: 'stel', niveau: 1, titel: 'Welke rijoperatie?', maak(r) {
+    const v = r.int(0, 2);
+    if (v === 0) {
+        const M = [[1, r.nz(-4, 4), r.int(-4, 4), r.int(-6, 9)], [r.pick([-5, -4, -3, -2, 2, 3, 4, 5]), r.int(-4, 5), r.int(-4, 5), r.int(-6, 9)], [r.pick([-5, -4, -3, -2, 2, 3, 4, 5]), r.int(-4, 5), r.int(-4, 5), r.int(-6, 9)]], i = r.int(1, 2), k = M[i][0], op = `R${i + 1}${k > 0 ? '-' : '+'}${Math.abs(k)}R1`;
+        return { opgave: `Je start met $${RO.tex(M)}$.`, verb: [], delen: [D.rijop(`Welke rijoperatie maakt een $0$ in rij ${i + 1}, kolom 1?`, M, { juist: op, soort: 'rijop', test: (N, o) => (o.wissel ? 'Met wisselen maak je geen nieuwe 0.' : o.i !== i ? `De rij die verandert, staat vooraan: dat moet $R_${i + 1}$ zijn.` : N[i][0].nul ? (o.j === 0 ? true : 'Gebruik $R_1$: daar staat een $1$ vooraan.') : `Dan staat er $${N[i][0].tex()}$ in plaats van $0$.`), punten: 1 })],
+            hints: [`Rij ${i + 1} verandert, dus $R_${i + 1}$ staat vooraan.`, `Hoeveel keer moet je de $1$ uit rij 1 aftrekken van $${k}$ om $0$ te krijgen?`], stappen: [`$${k} ${k > 0 ? '-' : '+'} ${Math.abs(k)} \\cdot 1 = 0$`, `!$${RO.opT(RO.lees(op, 3))}$`] };
+    }
+    const M = [[1, r.int(-4, 4), r.int(-4, 4), r.int(-6, 9)], [0, 0, 0, 0], [0, 0, 0, 0]]; let op, i, w;
+    if (v === 1) { const k = r.pick([-4, -3, -2, 2, 3, 4]); M[1] = [0, k, k * r.nz(-3, 3), k * r.int(-4, 4)]; M[2] = [0, r.nz(-5, 5), r.int(-4, 5), r.int(-6, 9)]; op = `R2/${k < 0 ? `(${k})` : k}`; i = 1; w = [1, 1, 1]; } else { const k = r.pick([-5, -4, -3, -2, 2, 3, 4, 5]); M[1] = [0, 1, r.nz(-4, 4), r.int(-6, 9)]; M[2] = [0, k, r.int(-4, 5), r.int(-6, 9)]; op = `R3${k > 0 ? '-' : '+'}${Math.abs(k)}R2`; i = 2; w = [2, 1, 0]; }
+    const N = RO.doe(M, RO.lees(op, 3));
+    return { opgave: `$${RO.tex(M)} \\;\\sim\\; ${RO.tex(N)}$`, verb: [], delen: [D.rijop('Welke rijoperatie werd uitgevoerd?', M, { juist: op, soort: 'rijop', test: Q => (RO.is(Q, N) ? true : 'Je rijoperatie geeft een andere matrix.'), punten: 1 })], hints: ['Welke rij is veranderd? Die staat vooraan.', v === 1 ? 'Werd er gedeeld, of werd er een andere rij bij opgeteld?' : 'Kijk naar kolom 2: hoe werd dat getal $0$?'], stappen: [`Rij ${i + 1} verandert: in kolom 2 wordt $${M[i][1]}$ gelijk aan $${N[i][1].tex()}$`, `!$${RO.opT(RO.lees(op, 3))}$`] };
+} });
+regGen({ id: 'st_terug', cat: 'stel', niveau: 1, titel: 'Vanuit de echelonvorm', maak(r) {
+    let z, E; do { z = [r.int(-5, 5), r.int(-5, 5), r.nz(-4, 4)]; const [a, b, c] = [r.nz(-4, 4), r.nz(-4, 4), r.nz(-4, 4)]; E = [[1, a, b, z[0] + a * z[1] + b * z[2]], [0, 1, c, z[1] + c * z[2]], [0, 0, 1, z[2]]]; } while (E.flat().some(x => Math.abs(x) > 20));
+    return { opgave: `Een stelsel met onbekenden $x$, $y$ en $z$ heeft de echelonvorm $${RO.tex(E)}$.`, verb: vStel(E), delen: [D.oplt('Bepaal de oplossing.', E, { punten: 1.5, soort: 'terug', fouten: [{ w: [String(E[0][3]), String(E[1][3]), String(z[2])], msg: 'Dat is het rechterlid. Vul $z$ in rij 2 in, en dan $y$ en $z$ in rij 1.', soort: 'terug' }] })],
+        hints: ['Rij 3 geeft meteen $z$.', VST, `Rij 2: $${RO.verg(E[1])}$. Vul $z$ in.`], stappen: [...terugStap(E), `!$${RO.V(RO.opl(E))}$`] };
+} });
+regGen({ id: 'st_ech', cat: 'stel', niveau: 2, titel: 'Volledig oplossen met matrices', maak(r) {
+    const [M] = stelU(r), l = RO.los(M), E = l[l.length - 1].M;
+    return { opgave: `Los op met matrices, zonder GeoGebra: $${RO.stelsel(M)}$`, verb: vStel(M), delen: [D.gauss('Breng de uitgebreide matrix in echelonvorm. Kies zelf de rijoperaties, de app rekent.', M, { soort: 'echelon' }), D.oplt('Bepaal de oplossingsverzameling.', M, { punten: 2, soort: 'terug' })],
+        hints: ['Zorg eerst voor een $1$ linksboven. Wissel twee rijen als dat kan.', 'Maak dan nullen onder die $1$ met $R_1$.', 'Zorg voor een $1$ in rij 2, kolom 2, en maak er een $0$ onder met $R_2$.', VST], stappen: [...RO.stappen(M), ...terugStap(E), `!$${RO.V(RO.opl(M))}$`] };
+} });
+const aantD = (r, k, o = {}) => D.keuze('Hoeveel oplossingen heeft het stelsel?', AANT.map((t, i) => ({ t, uitleg: i === k ? '' : ['Je vindt voor elke onbekende één waarde.', 'De laatste rij betekent $0 = 1$: dat kan niet.', 'De laatste rij betekent $0 = 0$: er blijven twee vergelijkingen voor drie onbekenden over.'][k], soort: 'aantal' })), k, o);
+const rrefVan = (r, k) => { const a = r.nz(-5, 5), b = r.nz(-5, 5); return k === 0 ? [[1, 0, 0, r.int(-6, 6)], [0, 1, 0, r.int(-6, 6)], [0, 0, 1, r.int(-6, 6)]] : k === 1 ? [[1, 0, a, 0], [0, 1, b, 0], [0, 0, 0, 1]] : [[1, 0, a, r.int(-6, 6)], [0, 1, b, r.nz(-6, 6)], [0, 0, 0, 0]]; };
+regGen({ id: 'st_rref', cat: 'stel', niveau: 2, titel: 'Een RREF-matrix aflezen', maak(r) {
+    const k = r.pick([0, 1, 1, 2, 2, 2]), N = rrefVan(r, k);
+    return { opgave: `GeoGebra geeft voor een stelsel met onbekenden $x$, $y$ en $z$ de RREF-matrix $${RO.tex(N)}$.`, verb: vStel(N), delen: [aantD(r, k, { punten: .5 }), D.oplt('Bepaal de oplossingsverzameling.', N, { punten: 1.5, fouten: oplF(N) })],
+        hints: ['Schrijf elke rij als een vergelijking.', 'Kijk eerst naar de laatste rij: $0 = 1$, $0 = 0$ of $z = $ een getal?', 'Bij $0 = 0$: stel $z = t$ en schrijf $x$ en $y$ met $t$.'], stappen: oplStap(N) };
+} });
+regGen({ id: 'st_geo', cat: 'stel', niveau: 2, titel: 'Een stelsel met GeoGebra', maak(r) {
+    const k = r.pick([1, 1, 2, 2, 2]), M = stelV(r, k === 1), N = RO.rref(M);
+    return { opgave: `Los op met GeoGebra: $${RO.stelsel(M)}$`, verb: vStel(M), delen: [uitgeb(M, { punten: .5 }), D.matrix('Noteer de RREF-matrix.', N, { vast: true, ...STR, soort: 'rref', punten: 1, ...GEOG, tip: 'Typ in GeoGebra: RREF({{…}, {…}, {…}}), met het rechterlid als laatste getal in elke rij.' }), D.oplt('Bepaal de oplossingsverzameling.', M, { punten: 1.5, fouten: oplF(M) })],
+        hints: ['Zet het stelsel eerst om in een uitgebreide matrix.', 'GeoGebra: RREF van de volledige uitgebreide matrix.', 'Wat zegt de laatste rij?'], stappen: [`$${RO.tex(M)} \\;\\overset{\\text{RREF}}{\\sim}\\; ${RO.tex(N)}$`, ...oplStap(M)] };
+} });
+const MKST = [
+    ['Een stelsel heeft in elke vergelijking rechterlid $0$. Wat weet je zeker?', 'Het heeft minstens één oplossing.', [['Het heeft geen oplossingen.', 'Vul $x = y = z = 0$ in: dat klopt altijd.'], ['Het heeft oneindig veel oplossingen.', 'Dat kan, maar het is niet zeker: soms is $(0, 0, 0)$ de enige.']], '$x = 0$, $y = 0$ en $z = 0$ is altijd een oplossing'],
+    ['Een stelsel heeft 2 vergelijkingen en 3 onbekenden. Wat kan nooit?', 'Er is juist één oplossing.', [['Er zijn geen oplossingen.', 'Dat kan: de twee vergelijkingen kunnen elkaar tegenspreken.'], ['Er zijn oneindig veel oplossingen.', 'Dat kan: er blijft minstens één onbekende vrij te kiezen.']], 'Met 2 vergelijkingen kan je geen 3 onbekenden vastleggen'],
+    ['Wat betekent een rij $\\begin{bmatrix} 0 & 0 & 0 & 5 \\end{bmatrix}$ in een uitgebreide matrix?', 'Het stelsel heeft geen oplossingen.', [['$z = 5$', 'De coëfficiënt van $z$ is ook $0$: er staat $0 = 5$.'], ['Het stelsel heeft oneindig veel oplossingen.', 'Er staat $0 = 5$. Dat is nooit waar.']], 'Er staat $0x + 0y + 0z = 5$, dus $0 = 5$'],
+    ['Wat betekent een rij $\\begin{bmatrix} 0 & 0 & 0 & 0 \\end{bmatrix}$ in een uitgebreide matrix met 3 rijen en 3 onbekenden?', 'Deze vergelijking is altijd waar en mag je weglaten.', [['Het stelsel heeft geen oplossingen.', 'Er staat $0 = 0$. Dat is altijd waar.'], ['$x$, $y$ en $z$ zijn $0$.', 'De coëfficiënten zijn $0$, niet de onbekenden.']], 'Er staat $0 = 0$'],
+    ['Wat betekent een rij $\\begin{bmatrix} 0 & 0 & 4 & 0 \\end{bmatrix}$ in een uitgebreide matrix?', '$z = 0$', [['Het stelsel heeft geen oplossingen.', 'Er staat $4z = 0$. Dat heeft een oplossing.'], ['$z = 4$', 'Er staat $4z = 0$.']], 'Er staat $4z = 0$, dus $z = 0$'],
+    ['Welke bewerking mag je op de rijen van een uitgebreide matrix niet uitvoeren?', 'een rij vermenigvuldigen met $0$', [['twee rijen wisselen', 'De volgorde van de vergelijkingen speelt geen rol.'], ['een rij delen door $-3$', 'Je deelt dan links en rechts door hetzelfde getal.'], ['bij een rij het dubbel van een andere rij optellen', 'Dat is net de bewerking waarmee je nullen maakt.']], 'Vermenigvuldigen met $0$ geeft $0 = 0$: je verliest een vergelijking'],
+    ['Je wisselt twee kolommen van de coëfficiënten in een uitgebreide matrix. Wat gebeurt er?', 'Je verwisselt twee onbekenden.', [['Er verandert niets aan de oplossing.', 'Dat geldt voor rijen. Een kolom hoort bij een onbekende.'], ['Het stelsel wordt strijdig.', 'Het blijft een gewoon stelsel, maar met andere onbekenden in de kolommen.']], 'Elke kolom hoort bij één onbekende'],
+    ['Een stelsel met 3 onbekenden heeft als oplossingen $(2, 0, 1)$ en $(5, 1, 2)$. Wat weet je?', 'Het heeft oneindig veel oplossingen.', [['Het heeft juist twee oplossingen.', 'Een stelsel van eerstegraadsvergelijkingen heeft 0, 1 of oneindig veel oplossingen.'], ['De echelonvorm heeft een rij $0 = 1$.', 'Dan waren er geen oplossingen.']], 'Er zijn 0, 1 of oneindig veel oplossingen. Er zijn er minstens twee, dus oneindig veel'],
+    ['Een stelsel met 3 vergelijkingen en 3 onbekenden heeft als RREF een laatste rij $\\begin{bmatrix} 0 & 0 & 1 & -2 \\end{bmatrix}$ en geen nulrij. Hoeveel oplossingen zijn er?', 'juist één', [['geen', 'Er staat $z = -2$. Dat kan gewoon.'], ['oneindig veel', 'Er is geen rij $0 = 0$: geen enkele onbekende is vrij.']], 'Elke onbekende krijgt één waarde, met $z = -2$'],
+];
+regGen({ id: 'st_mk', cat: 'stel', niveau: 1, titel: 'Inzicht in stelsels', maak(r) {
+    const [v, j, f, s] = r.pick(MKST); return { opgave: v, verb: [], delen: [D.keuzeR(r, 'Kies het juiste antwoord.', { t: j }, f.map(([t, uitleg]) => ({ t, uitleg, soort: 'aantal' })))], hints: ['Schrijf wat er staat als een gewone vergelijking.', 'Een stelsel heeft geen, juist één of oneindig veel oplossingen.'], stappen: [s, '!' + (/[.]$/.test(j) ? j : j[0].toUpperCase() + j.slice(1))] };
+} });
+regGen({ id: 'st_voorst', cat: 'stel', niveau: 2, titel: 'Voorstellingen van de oplossingen', maak(r) {
+    let N, o, T, n = 0; const S = l => `$\\{(${l.map(([p, d]) => RO.lin(p, d)).join(',\\, ')}) \\mid t \\in \\text{IR}\\}$`;
+    do { N = rrefVan(r, 2); o = RO.opl(N); const p = o.p.map(x => x.n), d = o.d.map(x => x.n), k = r.nz(-2, 2), u = r.pick([-1, 2]); T = [[S(p.map((x, i) => [x + k * d[i], d[i]])), 1], [S(p.map((x, i) => [x, u * d[i]])), 1], [S(p.map((x, i) => [x, i < 2 ? -d[i] : d[i]])), 0]]; } while (new Set(T.map(q => q[0])).size < 3);
+    return { opgave: `De RREF-matrix van een stelsel is $${RO.tex(N)}$.`, verb: vStel(N), delen: [D.keuzeR(r, 'Welke verzameling geeft niet alle oplossingen van dit stelsel?', { t: T[2][0] }, [T[0], T[1]].map(q => ({ t: q[0], uitleg: `Vul in $${RO.verg(N[0])}$ en $${RO.verg(N[1])}$ in: het klopt voor elke $t$.`, soort: 'vrij' })))],
+        hints: ['Vul elke verzameling in de vergelijkingen in. Valt $t$ weg?', 'Er zijn verschillende juiste schrijfwijzen, want je kiest zelf wat $t$ voorstelt.'], stappen: [`$${RO.verg(N[0])}$ en $${RO.verg(N[1])}$`, `Bij de foute verzameling valt $t$ niet weg als je invult`, `!${T[2][0]}`] };
+} });
+regGen({ id: 'st_param', cat: 'stel', niveau: 3, titel: 'Een stelsel met een parameter', maak(r) {
+    const a = r.pick([-3, -2, 2, 3]), b = r.nz(-5, 6), c = r.pick([-4, -3, -2, 2, 3, 4]), k = a * c, onein = r.bool(), d = onein ? b * c : b * c + r.nz(-5, 5), t = (n, v) => `${n < 0 ? '- ' : '+ '}${Math.abs(n) === 1 ? '' : Math.abs(n)}${v}`;
+    return { opgave: `Gegeven: $\\begin{cases} x ${t(a, 'y')} = ${b} \\\\ ${c}x + ky = ${d} \\end{cases}$`, verb: [], delen: [D.getal(`Voor welke waarde van $k$ heeft dit stelsel niet juist één oplossing?`, String(k), { label: 'k =', punten: 1, soort: 'aantal', tip: `Maak een $0$ onder de $1$ met $R_2 ${c > 0 ? '-' : '+'} ${Math.abs(c)}R_1$. Wanneer staat er $0y$?`, fouten: [{ w: String(-k), msg: 'Kijk het teken na.', soort: 'teken' }] }), D.keuze('Hoeveel oplossingen heeft het stelsel dan?', [{ t: 'geen oplossingen', uitleg: 'De tweede rij wordt $0 = 0$.', soort: 'aantal' }, { t: 'oneindig veel oplossingen', uitleg: `De tweede rij wordt $0 = ${d - b * c}$.`, soort: 'aantal' }], onein ? 1 : 0, { punten: 1 })],
+        hints: [`Breng in echelonvorm: $R_2 ${c > 0 ? '-' : '+'} ${Math.abs(c)}R_1$.`, 'Er is niet juist één oplossing als de coëfficiënt van $y$ in rij 2 nul is.'], stappen: [`$\\left[\\begin{array}{cc|c} 1 & ${a} & ${b} \\\\ ${c} & k & ${d} \\end{array}\\right] \\;\\sim\\; \\left[\\begin{array}{cc|c} 1 & ${a} & ${b} \\\\ 0 & k ${k > 0 ? '- ' + k : '+ ' + -k} & ${d - b * c} \\end{array}\\right]$ met $R_2 ${c > 0 ? '-' : '+'} ${Math.abs(c)}R_1$`, `!$k ${k > 0 ? '- ' + k : '+ ' + -k} = 0 \\iff k = ${k}$`, `!Rij 2 wordt $0 = ${d - b * c}$: ${onein ? 'oneindig veel oplossingen' : 'geen oplossingen'}`] };
+} });
+// ---------- vraagstukken: x + y + z = N en p1x + p2y + p3z = B; elk minstens 1 ----------
+const VRC = [
+    { p: [[3, 4, 6], [2, 3, 5], [2, 4, 8]], n: ['kamers voor % personen', 'kamers voor % personen', 'kamers voor % personen'], o: (p, N, B) => `Een escaperoom heeft kamers voor ${p[0]}, ${p[1]} en ${p[2]} personen. Een vereniging boekt ${N} kamers, allemaal volzet, voor samen ${B} personen. Van elke soort is er minstens één kamer geboekt.`, w: 'kamers' },
+    { p: [[2, 4, 8], [2, 4, 6]], n: ['boten voor % roeiers', 'boten voor % roeiers', 'boten voor % roeiers'], o: (p, N, B) => `Bij een roeiclub varen ${N} boten uit, allemaal volzet, met samen ${B} roeiers. Er zijn boten voor ${p[0]}, ${p[1]} en ${p[2]} roeiers, van elke soort minstens één.`, w: 'boten' },
+    { p: [[2, 3, 5], [3, 5, 9], [4, 6, 10]], n: ['blokken van % minuten', 'blokken van % minuten', 'blokken van % minuten'], o: (p, N, B) => `Een trainingsschema bestaat uit ${N} blokken van ${p[0]}, ${p[1]} of ${p[2]} minuten en duurt samen ${B} minuten. Elke soort komt minstens één keer voor.`, w: 'blokken' },
+    { p: [[6, 10, 14], [5, 8, 14], [8, 12, 20]], n: ['strips', 'romans', 'kookboeken'], o: (p, N, B) => `Op een boekenbeurs koopt iemand ${N} boeken voor samen ${B} euro. Een strip kost ${p[0]} euro, een roman ${p[1]} euro en een kookboek ${p[2]} euro. Van elke soort is er minstens één gekocht.`, w: 'boeken' },
+    { p: [[10, 15, 25], [12, 18, 30], [15, 20, 30]], n: ['staanplaatsen', 'zitplaatsen', 'vipplaatsen'], o: (p, N, B) => `Een sportvereniging koopt ${N} tickets voor een wedstrijd en betaalt samen ${B} euro. Een staanplaats kost ${p[0]} euro, een zitplaats ${p[1]} euro en een vipplaats ${p[2]} euro. Van elke soort is er minstens één.`, w: 'tickets' },
+];
+const vrData = r => { for (;;) { const c = r.pick(VRC), p = r.pick(c.p), s = [r.int(1, 8), r.int(1, 8), r.int(1, 6)], N = som3(s), B = som3(s.map((x, i) => x * p[i])), M = [[1, 1, 1, N], [...p, B]], o = RO.opl(M), L = []; if (o.p.concat(o.d).some(x => !isN(x))) continue; for (let t = 1; t <= N; t++) { const q = o.p.map((x, i) => x.n + t * o.d[i].n); if (q.every(x => x >= 1)) L.push(q); } if (L.length < 2 || L.length > 4) continue; return { c, p, N, B, M, o, L, n: c.n.map((t, i) => t.replace('%', p[i])) }; } };
+const vrMat = (d, o = {}) => D.matrix('Stel een stelsel op en noteer de uitgebreide matrix.', d.M, { vast: true, streep: 3, boven: ['x', 'y', 'z', ''], soort: 'uitgebreid', cel: i => (i ? `Rij 2: tel ${d.c.w === 'boeken' || d.c.w === 'tickets' ? 'de bedragen' : d.c.w === 'blokken' ? 'de minuten' : 'de personen'} op.` : `Rij 1: tel het aantal ${d.c.w} op.`), vrij: true, ...o });
+const vrAlle = (d, o = {}) => D.matrix('Geef alle mogelijkheden, één per rij.', d.L, { start: [2, 3], vrij: true, boven: ['x', 'y', 'z'], max: [6, 3], soort: 'mogelijk', maat: 'Het aantal mogelijkheden klopt niet. Kijk na voor welke gehele waarden van $t$ elk aantal minstens $1$ is.', tip: 'Vul elke rij in beide vergelijkingen in.', ...o });
+const vrGrens = d => { const o = d.o, g = (i, k) => `$${k} \\geq 1$: $${RO.lin(o.p[i], o.d[i])} \\geq 1$`; return `Elk aantal is een geheel getal en minstens $1$: ${g(0, 'x')}, ${g(1, 'y')} en $t \\geq 1$, dus $t = ${d.L.map(q => q[2]).join('$ of $t = ')}$`; };
+regGen({ id: 'st_vraag', cat: 'stel', niveau: 3, titel: 'Vraagstuk met meer oplossingen', maak(r) {
+    const d = vrData(r);
+    return { opgave: `${d.c.o(d.p, d.N, d.B)} Noem $x$ het aantal ${d.n[0]}, $y$ het aantal ${d.n[1]} en $z$ het aantal ${d.n[2]}.`, verb: vStel(d.M), delen: [vrMat(d, { punten: 1 }), D.oplt('Los het stelsel op.', d.M, { punten: 1.5, ...GEOG, fouten: oplF(d.M) }), vrAlle(d, { punten: 1.5 })],
+        hints: [`Eén vergelijking voor het aantal ${d.c.w}, één voor het totaal.`, 'GeoGebra: RREF. Er zijn meer onbekenden dan vergelijkingen, dus stel $z = t$.', 'Welke gehele waarden van $t$ geven telkens minstens $1$?'],
+        stappen: [`$${RO.stelsel(d.M)}$`, `$${RO.tex(d.M)} \\;\\overset{\\text{RREF}}{\\sim}\\; ${RO.tex(RO.rref(d.M))}$`, ...oplStap(d.M).slice(1), vrGrens(d), `!Opl: ${d.L.map(q => `$(${q.join(',\\, ')})$`).join(' of ')}`] };
+} });
+const UNC = [
+    { n: ['porties havermout', 'porties kwark', 'porties noten'], v: r => [[r.int(4, 6), r.int(10, 14), r.int(5, 7)], [r.int(20, 28), r.int(3, 6), r.int(3, 6)], [r.int(2, 4), r.int(1, 2), r.int(12, 16)]], o: (M, k) => `Een atleet combineert havermout, kwark en noten. Per portie bevat havermout ${M[0][0]} g eiwit, ${M[1][0]} g koolhydraten en ${M[2][0]} g vet, kwark ${M[0][1]} g eiwit, ${M[1][1]} g koolhydraten en ${M[2][1]} g vet, en noten ${M[0][2]} g eiwit, ${M[1][2]} g koolhydraten en ${M[2][2]} g vet. Samen wil de atleet ${k[0]} g eiwit, ${k[1]} g koolhydraten en ${k[2]} g vet.`, vr: 'Hoeveel porties van elk zijn er nodig?', lim: [1, 6], w: ['eiwit', 'koolhydraten', 'vet'] },
+    { n: ['een T‑shirt', 'een trui', 'een pet'], v: r => [0, 1, 2].map(() => [r.int(2, 9), r.int(1, 7), r.int(1, 8)]), o: (M, k) => `Drie ploegen bestellen bij dezelfde drukkerij. ${M.map((q, i) => `Ploeg ${i + 1} betaalt ${k[i]} euro voor ${q[0]} T‑shirts, ${q[1]} ${q[1] === 1 ? 'trui' : 'truien'} en ${q[2]} ${q[2] === 1 ? 'pet' : 'petten'}.`).join(' ')}`, vr: 'Hoeveel euro kost elk stuk?', prijs: true, lim: [6, 24], w: ['ploeg 1', 'ploeg 2', 'ploeg 3'] },
+];
+regGen({ id: 'st_uniek', cat: 'stel', niveau: 2, titel: 'Vraagstuk met één oplossing', maak(r) {
+    let c, M, s, k, A; do { c = r.pick(UNC); A = c.v(r); s = c.prijs ? [r.int(8, 14), r.int(18, 27), r.int(5, 10)] : [r.int(1, 5), r.int(1, 5), r.int(1, 4)]; k = A.map(q => som3(q.map((x, i) => x * s[i]))); M = A.map((q, i) => [...q, k[i]]); } while (!RO.opl(M) || RO.opl(M).d);
+    return { opgave: `${c.o(A, k)} Noem $x$ ${c.prijs ? 'de prijs van ' : 'het aantal '}${c.n[0]}, $y$ ${c.prijs ? 'die van ' : 'het aantal '}${c.n[1]} en $z$ ${c.prijs ? 'die van ' : 'het aantal '}${c.n[2]}.`, verb: vStel(M), delen: [D.matrix('Stel een stelsel op en noteer de uitgebreide matrix.', M, { vast: true, vrij: true, ...STR, soort: 'uitgebreid', punten: 1.5, cel: () => `Elke vergelijking hoort bij één totaal: ${opsom(c.w)}.`, fouten: [{ w: RO.is(mTr(A), A) ? null : mTr(A).map((q, i) => [...q, k[i]]), msg: 'Je wisselde rijen en kolommen: elke kolom hoort bij één onbekende.', soort: 'uitgebreid' }] }), D.oplt(c.vr, M, { punten: 1.5, ...GEOG, tip: 'RREF in GeoGebra.' })],
+        hints: [`Maak een vergelijking voor ${opsom(c.w)}.`, 'Elke kolom hoort bij één onbekende.', 'GeoGebra: RREF van de uitgebreide matrix.'], stappen: [`$${RO.stelsel(M)}$`, `$${RO.tex(M)} \\;\\overset{\\text{RREF}}{\\sim}\\; ${RO.tex(RO.rref(M))}$`, `!Opl: $x = ${s[0]}$, $y = ${s[1]}$ en $z = ${s[2]}$${c.prijs ? ' (in euro)' : ' porties'}`] };
+} });
+
+// ########## leerpad_so8.js ##########
+// ===================== LEERPAD EN THEORIE SO 8: echelonvorm, aantal oplossingen, vraagstuk met t (23/12/2026) =====================
+lpTwee('lp_ech', 'stel', 2, 'Naar de echelonvorm', r => {
+    let M; do [M] = stelU(r); while (M.flat().some(x => Math.abs(x) > 14)); const L0 = RO.los(M), S1 = L0[0].M, i = S1[1][0].nul ? 2 : 1, k = S1[i][0].n, op = `R${i + 1}${k > 0 ? '-' : '+'}${Math.abs(k)}R1`, m1 = S1.map(q => q.map(x => x.n)), E = L0[L0.length - 1].M, gv = o => D.gauss('Breng de matrix in echelonvorm. Kies zelf de rijoperaties, de app rekent.', M, { soort: 'echelon', ...o });
+    return { opgave: `Los op zonder GeoGebra: $${RO.stelsel(M)}$`, verb: vStel(M),
+        B: [uitgeb(M, { punten: .5 }), D.rijop('Welke rijoperatie zet meteen een $1$ linksboven?', M, { juist: L0[0].ops[0], soort: 'rijop', punten: .5, test: (N, o) => (N[0][0].gelijk(Fr.of(1)) ? true : o.i !== 0 ? 'Rij 1 moet veranderen.' : `Dan staat er $${N[0][0].tex()}$ linksboven.`) }),
+            D.rijop(`Na $${RO.opsT(L0[0].ops)}$ staat er $${RO.tex(S1)}$. Welke rijoperatie maakt een $0$ in rij ${i + 1}, kolom 1?`, m1, { juist: op, soort: 'rijop', punten: .5, test: (N, o) => (o.wissel ? 'Met wisselen maak je geen nieuwe 0.' : o.i !== i ? `De rij die verandert, staat vooraan: dat moet $R_${i + 1}$ zijn.` : N[i][0].nul ? (o.j === 0 ? true : 'Gebruik $R_1$: daar staat een $1$ vooraan.') : `Dan staat er $${N[i][0].tex()}$ in plaats van $0$.`) }),
+            gv({ punten: .5 }), D.oplt('Bepaal nu $z$, dan $y$, dan $x$.', M, { punten: .5, soort: 'terug' })],
+        Z: [gv({ punten: 1 }), D.oplt('Bepaal de oplossingsverzameling.', M, { punten: 1, soort: 'terug' })],
+        hints: ['Werk kolom per kolom: eerst een $1$, dan nullen eronder.', VST],
+        hintsB: [['Elke rij is één vergelijking. De laatste kolom is het rechterlid.'], ['Staat er in kolom 1 al ergens een $1$? Dan volstaat wisselen. Wissel je rij 1 en rij 3, dan schrijf je $R_{13}$.'], [`Rij ${i + 1} verandert, dus $R_${i + 1}$ staat vooraan. Trek er een veelvoud van $R_1$ van af (of tel het op).`], ['Volgorde: $1$ linksboven, nullen eronder, $1$ in rij 2 en kolom 2, een $0$ eronder, $1$ in rij 3.', 'Ging er iets mis? Klik op «Stap terug».'], [VST]],
+        uitlegB: [[`$${RO.tex(M)}$`], [`$${RO.opsT(L0[0].ops)}$: zo komt de rij met $1$ vooraan.`], [`$${k} ${k > 0 ? '-' : '+'} ${Math.abs(k)} \\cdot 1 = 0$, dus $${RO.opT(RO.lees(op, 3))}$`], RO.stappen(M).slice(1), [...terugStap(E)]],
+        stappen: [...RO.stappen(M), ...terugStap(E), `!$${RO.V(RO.opl(M))}$`] };
+});
+lpTwee('lp_aant', 'stel', 2, 'Hoeveel oplossingen?', r => {
+    const k = r.pick([1, 1, 2, 2, 2]), M = stelV(r, k === 1), N = RO.rref(M), o = RO.opl(M), rij = k === 1 ? '0 = 1' : '0 = 0';
+    return { opgave: `$${RO.stelsel(M)}$`, verb: vStel(M),
+        B: [D.matrix('Bepaal de RREF-matrix.', N, { vast: true, ...STR, soort: 'rref', punten: .5, ...GEOG, tip: 'Typ in GeoGebra: RREF({{…}, {…}, {…}}), met het rechterlid als laatste getal in elke rij.' }), D.keuzeR(r, 'Wat staat er in de laatste rij?', { t: `$${rij}$` }, [{ t: k === 1 ? '$0 = 0$' : '$0 = 1$', uitleg: 'Kijk naar het rechterlid.', soort: 'aantal' }, { t: '$z = 1$', uitleg: 'De coëfficiënt van $z$ is $0$.', soort: 'aantal' }], { punten: .5 }), aantD(r, k, { punten: .5 }), D.oplt('Bepaal de oplossingsverzameling.', M, { punten: .5, fouten: oplF(M) })],
+        Z: [D.oplt('Los op met GeoGebra. Bepaal de oplossingsverzameling.', M, { punten: 2, ...GEOG, fouten: oplF(M) })],
+        hints: ['Bepaal eerst de RREF van de uitgebreide matrix.', 'Lees de laatste rij als een vergelijking: $0 = 1$ of $0 = 0$?', 'Bij $0 = 0$: stel $z = t$ en schrijf $x$ en $y$ met $t$.'],
+        hintsB: [['Schrijf eerst de uitgebreide matrix op. Neem een coëfficiënt 0 als een onbekende ontbreekt.'], ['De eerste drie getallen horen bij $x$, $y$ en $z$, het laatste is het rechterlid.'], ['Is die laatste vergelijking nooit waar of altijd waar?'], [k === 1 ? 'Er is een vergelijking die nooit waar is.' : 'Stel $z = t$. Breng de term met $z$ naar de andere kant.']],
+        uitlegB: [[`$${RO.tex(M)} \\;\\overset{\\text{RREF}}{\\sim}\\; ${RO.tex(N)}$`], [`$0x + 0y + 0z = ${k === 1 ? 1 : 0}$, dus $${rij}$`], [k === 1 ? '$0 = 1$ is nooit waar: het stelsel is strijdig.' : '$0 = 0$ is altijd waar. Er blijven 2 vergelijkingen over voor 3 onbekenden.'], oplStap(M).map(s => s.replace(/^!/, ''))],
+        stappen: [`$${RO.tex(M)} \\;\\overset{\\text{RREF}}{\\sim}\\; ${RO.tex(N)}$`, ...oplStap(M)] };
+});
+lpTwee('lp_vst', 'stel', 3, 'Een vraagstuk met t', r => {
+    const d = vrData(r), n = d.L.length, ts = d.L.map(q => q[2]);
+    return { opgave: `${d.c.o(d.p, d.N, d.B)} Noem $x$ het aantal ${d.n[0]}, $y$ het aantal ${d.n[1]} en $z$ het aantal ${d.n[2]}.`, verb: vStel(d.M),
+        B: [vrMat(d, { punten: .5 }), D.oplt('Los het stelsel op.', d.M, { punten: .5, ...GEOG, fouten: oplF(d.M) }), D.getal('Wat is de kleinste waarde die $t$ kan hebben?', String(ts[0]), { gewoon: true, label: 't =', punten: .5, soort: 'mogelijk', tip: 'Elk aantal moet minstens $1$ zijn: kijk naar $x$, $y$ en $z$.' }), D.getal('Wat is de grootste waarde die $t$ kan hebben?', String(ts[n - 1]), { gewoon: true, label: 't =', punten: .5, soort: 'mogelijk', tip: 'Probeer één groter: is elk aantal dan nog minstens $1$?' }), vrAlle(d, { punten: .5 })],
+        Z: [D.oplt('Stel een stelsel op en los het op.', d.M, { punten: 1, ...GEOG, fouten: oplF(d.M) }), vrAlle(d, { punten: 1 })],
+        hints: [`Eén vergelijking voor het aantal ${d.c.w}, één voor het totaal.`, 'Stel $z = t$. Welke gehele waarden van $t$ geven telkens minstens $1$?'],
+        hintsB: [['Rij 1: alle aantallen samen. Rij 2: elk aantal maal zijn getal.'], ['RREF in GeoGebra. Stel dan $z = t$.'], ['Een aantal kan niet $0$ of negatief zijn.', `Probeer $t = 1$. Zijn $x$ en $y$ dan minstens $1$?`], ['Laat $t$ telkens met $1$ stijgen. Bij welke waarde wordt een aantal te klein?'], ['Vul elke mogelijke $t$ in bij $x$, $y$ en $z$.']],
+        uitlegB: [[`$${RO.tex(d.M)}$`], [`$${RO.V(d.o)}$`], [vrGrens(d)], [vrGrens(d)], [d.L.map(q => `$(${q.join(',\\, ')})$`).join(' of ')]],
+        stappen: [`$${RO.tex(d.M)} \\;\\overset{\\text{RREF}}{\\sim}\\; ${RO.tex(RO.rref(d.M))}$`, ...oplStap(d.M).slice(1), vrGrens(d), `!Opl: ${d.L.map(q => `$(${q.join(',\\, ')})$`).join(' of ')}`] };
+});
+// ---------- werkvormen ----------
+const OGM = [[3, 5, 1, 10], [1, 2, -1, 6], [2, 3, 3, 1]], OGL = RO.los(OGM), OGZ = RO.opl(OGM).p.map(x => x.n), OGA = [OGM, ...OGL.map(s => s.M)];
+const naastTex = (...t) => `<div class="figuur" style="display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;align-items:center">${t.map(x => `<div>${wis(x)}</div>`).join('')}</div>`;
+const OVV = [[3, 4, 6], 9, 37], OVM = [[1, 1, 1, OVV[1]], [...OVV[0], OVV[2]]], OVO = RO.opl(OVM);
+Object.assign(ONTDEK, {
+    ech: { opdracht: 'Ga stap voor stap van het stelsel naar de echelonvorm. Kijk telkens welk getal er nu bijkomt: een $1$ of een $0$.', schuiven: [{ id: 's', label: 'stap', min: 0, max: OGL.length, stap: 1, waarde: 0 }],
+        voorspel: { vraag: `$(${OGZ.join(',\\, ')})$ is de oplossing van dit stelsel. Verandert die oplossing door rijoperaties?`, opties: ['ja', 'nee'], juist: () => 1, waarom: () => 'De matrix wordt eenvoudiger, maar het stelsel blijft gelijkwaardig: dezelfde oplossing.', behoud: true },
+        teken: w => naastTex(`$${w.s ? RO.opsT(OGL[w.s - 1].ops) + ' \\;\\sim\\; ' : ''}${RO.tex(OGA[w.s])}$`, `$${RO.stelsel(OGA[w.s])}$`),
+        uit: w => `Vul $x = ${OGZ[0]}$, $y = ${OGZ[1]}$ en $z = ${OGZ[2]}$ in:<br>${RO.fr(OGA[w.s]).map(q => `$${q.slice(0, 3).map((c, i) => (c.nul ? '' : `${hvK(c)} \\cdot ${hv(OGZ[i])}`)).filter(Boolean).join(' + ')} = ${q[3].tex()}$`).join('<br>')}${w.s === OGL.length ? '<br>Dit is de <b>echelonvorm</b>: $z$ staat er meteen.' : ''}` },
+    aant: { opdracht: 'Kies de laatste rij van de matrix. Lees ze als een vergelijking.', schuiven: [{ id: 'a', label: 'getal bij z', min: 0, max: 2, stap: 1, waarde: 0 }, { id: 'b', label: 'rechterlid', min: 0, max: 4, stap: 2, waarde: 4 }],
+        voorspel: { vraag: 'De laatste rij is $\\begin{bmatrix} 0 & 0 & 0 & 4 \\end{bmatrix}$. Hoeveel oplossingen heeft het stelsel?', opties: AANT, juist: () => 1, waarom: () => 'Er staat $0x + 0y + 0z = 4$, dus $0 = 4$. Dat is nooit waar.', behoud: true },
+        teken: w => naastTex(`$${RO.tex([[1, 0, 2, 5], [0, 1, -1, 3], [0, 0, w.a, w.b]])}$`),
+        uit: w => { const M = [[1, 0, 2, 5], [0, 1, -1, 3], [0, 0, w.a, w.b]], o = RO.opl(M); return `Laatste rij: $0x + 0y + ${w.a}z = ${w.b}$, dus ${w.a ? `$z = ${w.b / w.a}$` : `$0 = ${w.b}$`}.<br><b>${!o ? 'Geen oplossingen' : o.d ? 'Oneindig veel oplossingen' : 'Juist één oplossing'}</b>: $${RO.V(o)}$`; } },
+    vst: { opdracht: `Een groep van ${OVV[2]} personen verdeelt zich over ${OVV[1]} volle kamers voor $3$, $4$ of $6$ personen. De RREF geeft $x = ${RO.lin(OVO.p[0], OVO.d[0])}$, $y = ${RO.lin(OVO.p[1], OVO.d[1])}$ en $z = t$. Van elke soort is er minstens één.`, schuiven: [{ id: 't', label: 't', min: -1, max: 5, stap: 1, waarde: 0 }],
+        voorspel: { vraag: 'Een stelsel met $t$ heeft oneindig veel oplossingen. Hoeveel daarvan zijn hier mogelijk?', opties: ['oneindig veel', 'maar enkele', 'geen enkele'], juist: () => 1, waarom: () => 'Een aantal kamers is een geheel getal en hier minstens 1. Zo blijven er maar enkele waarden van $t$ over.', behoud: true },
+        teken: w => { const q = OVO.p.map((x, i) => x.n + w.t * OVO.d[i].n); return naastTex(...['x', 'y', 'z'].map((n, i) => `<span style="font-size:1.15rem;padding:6px 12px;border-radius:10px;background:${q[i] >= 1 ? '#dcfce7' : '#fee2e2'}">$${n} = ${q[i]}$ ${q[i] >= 1 ? '✔' : '✖'}</span>`)); },
+        uit: w => { const q = OVO.p.map((x, i) => x.n + w.t * OVO.d[i].n), ok = q.every(x => x >= 1); return `Kamers: $${q.map(x => hv(x)).join(' + ')} = ${OVV[1]}$<br>Personen: $${q.map((x, i) => `${OVV[0][i]} \\cdot ${hv(x)}`).join(' + ')} = ${OVV[2]}$<br>${ok ? '<b>Mogelijk.</b>' : '<b>Niet mogelijk</b>: het stelsel klopt, maar niet elk aantal is minstens 1.'}`; } },
+});
+LP_ETAPPES.push({ id: 'so8', naam: 'Stelsels (SO 8)' });
+LP.push(
+    { id: 'ech', etappe: 'so8', titel: 'Naar de echelonvorm', kort: 'oplossen met rijoperaties', ontdek: ONTDEK.ech, B: 'lp_ech_b', Z: ['lp_ech_z', 'st_ech'],
+        kern: KADER(L`$\left[\begin{array}{ccc|c} 1 & \ast & \ast & \ast \\ 0 & 1 & \ast & \ast \\ 0 & 0 & 1 & \ast \end{array}\right]$`) + '<ol><li>Zorg voor een $1$ linksboven. Wissel twee rijen als dat kan: $R_{12}$.</li><li>Maak nullen onder die $1$ met $R_1$: bijvoorbeeld $R_2 - 3R_1$.</li><li>Zorg voor een $1$ in rij 2, kolom 2. Maak een $0$ eronder met $R_2$.</li><li>Zorg voor een $1$ in rij 3, kolom 3.</li><li>Bepaal $z$, dan $y$, dan $x$.</li></ol><p>De rij die verandert, staat vooraan. Doe elke bewerking ook met het rechterlid.</p>' },
+    { id: 'aant', etappe: 'so8', titel: 'Eén, geen of oneindig veel', kort: 'de laatste rij beslist', ontdek: ONTDEK.aant, B: 'lp_aant_b', Z: ['lp_aant_z', 'st_rref', 'st_geo'],
+        kern: '<table class="th-tabel"><tr><th>laatste rij van de RREF</th><th>oplossingen</th></tr>' + rijT('$0 \\;\\; 0 \\;\\; 1 \\;|\\; 4$: $z = 4$', 'juist één') + rijT('$0 \\;\\; 0 \\;\\; 0 \\;|\\; 1$: $0 = 1$', 'geen, het stelsel is strijdig: $V = \\varnothing$') + rijT('$0 \\;\\; 0 \\;\\; 0 \\;|\\; 0$: $0 = 0$', 'oneindig veel: stel $z = t \\in \\text{IR}$') + '</table><p>Bij oneindig veel oplossingen breng je de term met $z$ naar de andere kant. Uit $x + 2z = 3$ volgt $x = 3 - 2t$.</p>' },
+    { id: 'vst', etappe: 'so8', titel: 'Vraagstukken met t', kort: 'welke oplossingen zijn mogelijk?', ontdek: ONTDEK.vst, B: 'lp_vst_b', Z: ['lp_vst_z', 'st_vraag', 'st_uniek'],
+        kern: '<ol><li>Benoem de onbekenden: $x$ = # …, $y$ = # …, $z$ = # …</li><li>Stel het stelsel op en bepaal de RREF met GeoGebra.</li><li>Meer onbekenden dan vergelijkingen? Stel $z = t$ en schrijf $x$ en $y$ met $t$.</li><li>Aantallen zijn gehele getallen en minstens $0$ (of minstens $1$). Welke waarden van $t$ blijven over?</li><li>Schrijf alle mogelijkheden in een antwoordzin.</li></ol>' },
+);
+// ---------- theorie ----------
+THEORIE.stel = [
+    { titel: 'Uitgebreide matrix', gens: ['st_matrix'], html: L`<div class="figuur">$\begin{cases} 2x - y + z = 3 \\ x + 4z = 5 \\ -x + y = 0 \end{cases} \;\Rightarrow\; \left[\begin{array}{ccc|c} 2 & -1 & 1 & 3 \\ 1 & 0 & 4 & 5 \\ -1 & 1 & 0 & 0 \end{array}\right]$</div><p>Breng eerst alle onbekenden naar links, in dezelfde volgorde. Ontbreekt een onbekende, dan is de coëfficiënt $0$.</p>` },
+    { titel: 'Rijoperaties', gens: ['st_rij', 'st_welke'], html: '<table class="th-tabel">' + rijT('twee rijen wisselen', '$R_{12}$') + rijT('een rij delen door (of maal) een getal, niet $0$', '$R_2/(-3)$') + rijT('een veelvoud van een andere rij optellen of aftrekken', '$R_2 - 3R_1$') + '</table><p>De rij die vooraan staat, verandert. De oplossingen blijven dezelfde.</p>' },
+    { titel: 'Echelonvorm', gens: ['st_terug', 'st_ech'], html: L`<div class="figuur">$\left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 0 & 1 & 3 & 5 \\ 0 & 0 & 1 & 2 \end{array}\right]$</div><p>Werk van onder naar boven:</p><ul><li>$z = 2$</li><li>$y = 5 - 3 \cdot 2 = -1$</li><li>$x = 3 - 2 \cdot (-1) + 2 = 7$</li></ul><p>$V = \{(7, -1, 2)\}$</p>` },
+    { titel: 'Eén, geen of oneindig veel oplossingen', gens: ['st_rref', 'st_geo', 'st_mk', 'st_voorst', 'st_param'], html: '<table class="th-tabel"><tr><th>laatste rij</th><th>besluit</th></tr>' + rijT('$z = $ een getal', 'juist één oplossing') + rijT('$0 = 1$', 'strijdig stelsel, geen oplossingen: $V = \\varnothing$') + rijT('$0 = 0$', 'oneindig veel oplossingen: stel $z = t \\in \\text{IR}$') + L`</table><p>Voorbeeld: $x + 2z = 3$ en $y - z = 1$ geven $V = \{(3 - 2t, 1 + t, t) \mid t \in \text{IR}\}$.</p><p>GeoGebra: RREF van de volledige uitgebreide matrix.</p>` },
+    { titel: 'Vraagstukken', gens: ['st_uniek', 'st_vraag'], html: '<ol><li>onbekenden benoemen</li><li>stelsel opstellen</li><li>RREF met GeoGebra</li><li>oneindig veel oplossingen? stel $z = t$ en zoek de waarden van $t$ die passen bij het vraagstuk</li><li>antwoordzin met alle mogelijkheden</li></ol>' },
 ];
 
 // ########## delen.js ##########
