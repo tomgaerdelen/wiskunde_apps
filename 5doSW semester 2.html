@@ -481,13 +481,15 @@ const INST = {
         so10: { naam: 'SO 10', cats: ['cgon'], kort: 'goniometrische vorm van complexe getallen', kleur: '#1d4ed8' } },
     // één kaart per onderwerp op het portaal (Tom, 22/12/2026): zie delen.js. opslag = eigen voortgang, nooit meer wijzigen
     kaarten: {
+        // ik-kan-lijst, aanpak en oefenexamens over alles: zie examentraining.js
+        examen: { titel: 'Examentraining', so: ['so1', 'so2', 'so3', 'so4', 'so5', 'so6', 'so7', 'so8', 'so9', 'so10'], opslag: 'do52x', aanpak: ['ap_vgl', 'ap_graf', 'ap_rij', 'ap_stel', 'ap_cplx', 'ap_func', 'ap_eerst'] },
         explog: { titel: 'Exponentiële functies en logaritmen', so: ['so1', 'so2'], aanpak: ['ap_vgl', 'ap_graf'], toernooi: true },
         rijen: { titel: 'Rijen', so: ['so3'], opslag: 'do52r', aanpak: ['ap_rij'], aanpakTekst: 'Kies de juiste formule bij een situatie, zonder uit te rekenen.', typhulp: [
             ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['voorschrift van een R.R.', ['7 + (n-1)*4'], '7 + (n - 1) \\cdot 4'], ['voorschrift van een M.R.', ['5*2^(n-1)'], '5 \\cdot 2^{n - 1}'],
             ['q is een breuk of negatief: haakjes!', ['6*(1/2)^(n-1)', '3*(-2)^(n-1)'], '6 \\cdot \\left(\\frac12\\right)^{n - 1},\\; 3 \\cdot (-2)^{n - 1}'], ['de vorige term', ['u_(n-1)', '3*u_(n-1)'], 'u_{n - 1},\\; 3 \\cdot u_{n - 1}'], ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'], ['decimaal getal', ['0,001652', '2964,82'], '0{,}001652,\\; 2964{,}82']] },
-        matrices: { titel: 'Matrices en stelsels', so: ['so6', 'so7', 'so8'], opslag: 'do52m', mix: { 10: [{ mat: 3, mtoe: 3, stel: 4 }, { mat: 3, mtoe: 4, stel: 3 }], 25: [{ mat: 8, mtoe: 8, stel: 9 }] }, typhulp: [
+        matrices: { titel: 'Matrices en stelsels', so: ['so6', 'so7', 'so8'], opslag: 'do52m', aanpak: ['ap_stel'], aanpakTekst: 'Kijk naar de laatste rij: hoeveel oplossingen heeft het stelsel?', mix: { 10: [{ mat: 3, mtoe: 3, stel: 4 }, { mat: 3, mtoe: 4, stel: 3 }], 25: [{ mat: 8, mtoe: 8, stel: 9 }] }, typhulp: [
             ['matrix', ['1 2 3', '4 5 6'], '\\begin{bmatrix} 1 & 2 & 3 \\\\ 4 & 5 & 6 \\end{bmatrix}'], ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['decimaal getal', ['0,25'], '0{,}25'], ['rijoperatie', ['R12', 'R2 - 3R1', 'R3/(-2)'], 'R_{12},\\; R_2 - 3R_1,\\; R_3/(-2)'], ['oplossing met t', ['3 - 2t'], '3 - 2t']] },
-        complex: { titel: 'Complexe getallen', so: ['so9', 'so10'], opslag: 'do52c', mix: { 10: [{ cplx: 5, cgon: 5 }], 25: [{ cplx: 13, cgon: 12 }] }, typhulp: [
+        complex: { titel: 'Complexe getallen', so: ['so9', 'so10'], opslag: 'do52c', aanpak: ['ap_cplx'], aanpakTekst: 'Kies de beste werkwijze, zonder uit te rekenen.', mix: { 10: [{ cplx: 5, cgon: 5 }], 25: [{ cplx: 13, cgon: 12 }] }, typhulp: [
             ['complex getal', ['2 - 7i', '-i'], '2 - 7i,\\; -i'], ['met een breuk', ['3/2 + 1/2i', '(3+i)/2'], '\\frac32 + \\frac12i'], ['met een wortel', ['2 - 2√3 i', '2 - 2sqrt(3) i'], '2 - 2\\sqrt{3}\\,i'], ['modulus en argument', ['2√2 en -45'], 'r = 2\\sqrt{2},\\; \\theta = -45^\\circ']] },
         gonio: { titel: 'Goniometrische functies', so: ['so4', 'so5'], opslag: 'do52g', mix: { 10: [{ gget: 4, sin: 3, gvgl: 3 }, { gget: 3, sin: 5, gvgl: 2 }], 25: [{ gget: 9, sin: 10, gvgl: 6 }] },
             werkbalk: { uitdr: [['sin', 'sin('], ['π', 'pi'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']], interval: [[']', ']'], ['[', '['], [';', ' ; '], ['∞', 'inf'], ['π', 'pi'], ['/', '/']], lijst: [[';', ' ; '], ['π', 'pi'], ['/', '/'], ['−', '-']], rechte: [['y =', 'y = '], ['x =', 'x = '], ['π', 'pi'], ['/', '/']], pt: [['π', 'pi'], ['/', '/'], ['−', '-']], vakken: [['π', 'pi'], ['/', '/'], ['−', '-']] }, typhulp: [
@@ -510,7 +512,7 @@ const INST = {
     },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
     zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij'], ['ma_sym', 'ma_waar', 'ma_comm'], ['mt_lees', 'mt_wann'], ['st_param', 'st_mk', 'st_voorst']] },
-    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit', 'st_ech', 'cg_macht'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2], st_geo: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
+    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm', 'ma_min', 'ma_uit', 'st_ech', 'cg_macht'], delen: { ex_kenm: [1, 3], ma_eig: [0, 2], ma_macht: [1, 2], ma_param: [1, 2], st_geo: [1, 2] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'ap_stel', 'ap_cplx', 'ap_func', 'ap_eerst', 'gg_plaats', 'gg_ident'] },
     groepen: {
         groei: [
             { id: 'omvorm', deel: 0.35, gens: ['gr_lang', 'gr_kort', 'gr_zin'] },
@@ -595,7 +597,7 @@ const INST = {
             { id: 'product', deel: 0.25, gens: ['cg_prod', 'cg_prodab', 'cg_draai'] },
             { id: 'macht', deel: 0.45, gens: ['cg_macht', 'cg_comb'] },
         ],
-        aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij'] }],
+        aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij', 'ap_stel', 'ap_cplx', 'ap_func', 'ap_eerst'] }],
     },
     toetsPunten: { mix: [10, 25], een: [10, 15], naam: { 10: 'korte toets', 15: 'lange toets', 25: 'zoals op een SO' } },
     toetsUitleg: 'Bij een vraag met het label GeoGebra gebruik je GeoGebra om te rekenen of om de grafiek te tekenen. De andere vragen los je op zonder hulpmiddel.',
@@ -612,6 +614,7 @@ const INST = {
         ['meerdere oplossingen', ['-7 ; 9'], '-7 \\text{ of } 9'],
     ],
     fouten: {
+        aanpak:      { label: 'Andere aanpak nodig', tip: 'Kijk eerst wat er gevraagd is en welke vorm je daarvoor nodig hebt.' },
         factor:      { label: 'Er ontbreekt een (constante) factor', tip: 'Controleer $b$: vul $x = 0$ in je voorschrift in. Krijg je het snijpunt met de $y$-as?' },
         exact:       { label: 'Exacte waarde gevraagd', tip: 'Geef een breuk of een logaritme en geen afgerond kommagetal.' },
         afronding:   { label: 'Te vroeg of te ruw afgerond', tip: 'Reken in GeoGebra verder met het volledige getal en rond pas op het einde af.' },
@@ -6798,10 +6801,69 @@ THEORIE.cgon = [
     { titel: 'Macht', gens: ['cg_macht', 'cg_comb'], html: '<p>$z^n = r^n(\\cos n\\theta + i\\sin n\\theta)$</p><p>Voorbeeld: $(-1 - i)^4$</p><ul><li>$-1 - i = \\sqrt{2}(\\cos(-135^\\circ) + i\\sin(-135^\\circ))$</li><li>$r = (\\sqrt{2})^4 = 4$ en $\\theta = 4 \\cdot (-135^\\circ) = -540^\\circ$</li><li>$-540^\\circ + 2 \\cdot 360^\\circ = 180^\\circ$</li><li>$4(\\cos 180^\\circ + i\\sin 180^\\circ) = -4$</li></ul>' },
 ];
 
+// ########## inhoud_examen.js ##########
+// ===================== WELKE AANPAK? voor matrices, complexe getallen en het hele semester (23/12/2026) =====================
+// ap_stel: aantal oplossingen uit de laatste rij
+regGen({ id: 'ap_stel', cat: 'aanpak', niveau: 1, titel: 'Hoeveel oplossingen? Kijk naar de laatste rij', maak(r) {
+    const k = r.pick([0, 0, 1, 2]), a = r.nz(-5, 5), b = r.nz(-5, 5), c = r.pick([2, 3, 4, 5, -2, -3]), nul = k === 0 && r.bool(), d = r.nz(-6, 6), N = [[1, r.nz(-4, 4), a, r.int(-6, 6)], [0, 1, b, r.nz(-6, 6)], [0, 0, k === 0 ? c : 0, k === 1 || (k === 0 && !nul) ? d : 0]];
+    const zin = k === 0 ? `$${c === 1 ? '' : c}z = ${N[2][3]}$` : `$0 = ${N[2][3]}$`, waarom = [`De laatste rij betekent ${zin}: je vindt één waarde voor $z$, en daarna één voor $y$ en $x$.`, `De laatste rij betekent ${zin}: dat kan niet.`, `De laatste rij betekent ${zin}: dat klopt altijd. Er blijven twee vergelijkingen over voor drie onbekenden.`][k];
+    return { opgave: `Je herleidde een stelsel met onbekenden $x$, $y$ en $z$ tot $${RO.tex(N)}$. Los het niet op.`, verb: vStel(N), delen: [D.keuze('Hoeveel oplossingen heeft het stelsel?', AANT.map((t, i) => ({ t, uitleg: i === k ? '' : waarom, soort: 'aantal' })), k)],
+        hints: ['Schrijf de laatste rij als een vergelijking.', 'Staat links van de streep overal $0$? Kijk dan wat er rechts staat.'], stappen: [waarom, `!${AANT[k][0].toUpperCase() + AANT[k].slice(1)}`] };
+} });
+// ap_cplx: a + bi, toegevoegde of goniometrische vorm
+regGen({ id: 'ap_cplx', cat: 'aanpak', niveau: 1, titel: 'Complexe getallen: welke werkwijze?', maak(r) {
+    const s = r.int(0, 3), W = ['Werk de haakjes uit en vervang $i^2$ door $-1$', 'Vermenigvuldig teller en noemer met de toegevoegde van de noemer', 'Schrijf het grondtal eerst in goniometrische vorm', 'Vermenigvuldig de moduli en tel de argumenten op']; let ex, verb = [], v, uit;
+    if (s === 0) { let x, y; do { x = cZ(r, 6); y = cZ(r, 4); } while (!cRuim(x)); ex = `${cH(x)} \\cdot ${cH(y)}`; verb = [cVerb('*', [x, y])]; uit = { 1: 'Er is geen noemer.', 2: 'Dat werkt, maar deze getallen hebben geen bijzondere hoek. De haakjes uitwerken is veel korter.' }; }
+    else if (s === 1) { let x; const y = cNoem(r); do x = cZ(r, 7); while (!cRuim(x)); ex = `\\dfrac{${cT(x)}}{${cT(y)}}`; verb = [cVerb('/', [x, y])]; uit = { 0: 'Er staat een $i$ in de noemer. Die moet eerst weg.', 2: 'Deze getallen hebben geen bijzondere hoek.' }; }
+    else if (s === 2) { const g = r.pick([120, 135, 150, -120, -135, -150]), m = cMod(r, g, true), n = r.int(7, 14), x = CX.naar(m, g); ex = `${cH(x)}^{${n}}`; verb = [cGon([x], [n])]; uit = { 0: `Dan moet je ${n - 1} keer vermenigvuldigen. Dit getal heeft een bijzondere hoek.`, 1: 'Er is geen noemer.' }; }
+    else { const p = [CW.of(r.int(2, 9)), r.int(3, 15) * 10 + 5], q = [CW.of(r.int(2, 9)), r.int(2, 11) * 10]; ex = `${CX.pol(...p)} \\cdot ${CX.pol(...q)}`; verb = [polV('pol*', [p, q])]; uit = { 0: 'Deze hoeken zijn geen bijzondere hoeken: je kan de cosinus en de sinus niet exact schrijven.', 2: 'De getallen staan al in goniometrische vorm.' }; }
+    v = { t: W[s], uitleg: '' };
+    return { opgave: `Je moet dit berekenen: $${ex}$. Reken het niet uit.`, verb, delen: [D.keuzeR(r, 'Welke werkwijze past hier het best?', v, Object.keys(uit).map(k => ({ t: W[k], uitleg: uit[k], soort: 'aanpak' })))],
+        hints: ['Staat er een noemer met $i$, een grote exponent of al een goniometrische vorm?', 'Goniometrische vorm is handig bij machten van getallen met een bijzondere hoek.'],
+        stappen: [['Een product van twee getallen in de vorm $a + bi$', 'Een quotiënt met $i$ in de noemer', 'Een grote exponent en een grondtal met een bijzondere hoek', 'Een product van twee getallen in goniometrische vorm'][s], `!${W[s]}`] };
+} });
+// ap_func: soort functie uit het verloop van de grafiek
+regGen({ id: 'ap_func', cat: 'aanpak', niveau: 1, titel: 'Welke soort functie hoort bij de grafiek?', maak(r) {
+    const s = r.int(0, 2), V = [L`$f(x) = b \cdot a^x + c$. Lees eerst de horizontale asymptoot af.`, L`$f(x) = \log_a (x - b) + c$. Lees eerst de verticale asymptoot af.`, L`$f(x) = a \sin\left[b(x - c)\right] + d$. Lees eerst maximum en minimum af.`]; let fig, verb;
+    if (s === 0) { const q = r.pick(APE); fig = expFig(q[0], q[1], q[2], { sy: false }); verb = [{ soort: 'expf', b: q[0], a: q[1].txt(), c: q[2] }]; } else if (s === 1) { const q = r.pick(APL); fig = logFig(...q); verb = verbL(...q); } else { const f = sfRooster(r); fig = roosterFig(f); verb = [sfV(f)]; }
+    const zie = ['De grafiek nadert een horizontale rechte en herhaalt zich niet: een exponentiële functie.', 'De grafiek nadert een verticale rechte: een logaritmische functie.', 'De grafiek herhaalt zich telkens: een sinusfunctie.'][s];
+    return { opgave: 'Je moet het voorschrift bij deze grafiek zoeken.', figuur: fig, verb, delen: [D.keuzeR(r, 'Van welk voorschrift vertrek je?', { t: V[s], uitleg: '' }, [0, 1, 2].filter(k => k !== s).map(k => ({ t: V[k], uitleg: zie, soort: 'aanpak' })))],
+        hints: ['Herhaalt de grafiek zich?', 'Zo niet: nadert ze een horizontale of een verticale rechte?'], stappen: [zie, `!${V[s]}`] };
+} });
+// ap_eerst: de eerste stap, alle onderwerpen door elkaar. [opgave, juist, [fout, uitleg], [fout, uitleg]]
+const EERST = [
+    [L`Los op: $6 \cdot 2^{3x} = 42$`, L`Deel beide leden door 6: $2^{3x} = 7$`, [L`Schrijf $12^{3x} = 42$`, 'De exponent hoort enkel bij 2. Je mag 6 en 2 dus niet samennemen.'], ['Stel de exponenten gelijk', 'Dat mag pas als beide leden een macht van hetzelfde getal zijn.']],
+    [L`Los op: $4\sin(3x) - 1 = 1$`, L`Zonder de sinus af: $\sin(3x) = \frac12$`, [L`Deel door 3: $4\sin x - \frac13 = \frac13$`, 'De 3 staat binnen de sinus. Die kan je er niet uit delen.'], [L`Zoek een hoek met sinus gelijk aan 1`, L`Er staat nog $4\sin(3x) - 1$ in het linkerlid, niet enkel de sinus.`]],
+    ['Je leent 18 000 euro en betaalt elke maand hetzelfde bedrag af. Je kent de rentevoet per jaar.', L`Bereken de rentevoet per maand: $i = (1 + j)^{\frac{1}{12}} - 1$`, ['Deel de jaarlijkse rentevoet door 12', 'Rente op rente: werk met de groeifactor en een macht.'], ['Vermenigvuldig het maandbedrag met 12', 'Je betaalt per maand af. Zet dus de rentevoet om naar een maand, niet het bedrag naar een jaar.']],
+    ['Een stof daalt elk uur met 6 %. Na hoeveel uur is er nog een vierde over?', L`Stel op: $0{,}94^t = 0{,}25$`, [L`Stel op: $0{,}06^t = 0{,}25$`, 'De groeifactor is wat er overblijft: 94 %.'], [L`Stel op: $1 - 0{,}06t = 0{,}25$`, 'Een vast percentage geeft een exponentiële daling, geen lineaire.']],
+    [L`Los op met matrices: $\begin{cases} 2y + x = 5 \\ 3z - x = 1 \\ y + 4z = 7 \end{cases}$`, 'Zet $x$, $y$ en $z$ in elke vergelijking in dezelfde volgorde, met 0 als er een ontbreekt', ['Neem de coëfficiënten over in de volgorde waarin ze staan', 'Dan staan in één kolom coëfficiënten van verschillende onbekenden.'], ['Bereken eerst $y$ uit de eerste vergelijking', 'Gevraagd is een oplossing met matrices.']],
+    ['$A$ is een $2 \\times 5$-matrix en $B$ is een $4 \\times 5$-matrix. Je wil ze met elkaar vermenigvuldigen.', L`Transponeer $B$ en bereken $A \cdot B^T$`, [L`Bereken $A \cdot B$, want ze hebben evenveel kolommen`, 'Het aantal kolommen van de eerste matrix moet gelijk zijn aan het aantal rijen van de tweede.'], [L`Transponeer $A$ en bereken $A^T \cdot B$`, L`$A^T$ is $5 \times 2$ en $B$ is $4 \times 5$: 2 is niet 4.`]],
+    [L`Bereken de som $4 + 12 + 36 + \ldots + 8748$`, 'Zoek eerst hoeveel termen er zijn', ['Vul $n = 8748$ in de somformule in', '8748 is de laatste term, niet het aantal termen.'], [L`Bereken $\frac{4 + 8748}{2}$`, 'Dat hoort bij een rekenkundige rij. Hier vermenigvuldig je telkens met 3.']],
+    [L`Bepaal de periode en het faseverschil van $f(x) = 5\sin\left(2x - \frac{\pi}{5}\right)$`, L`Zet 2 buiten haakjes: $2\left(x - \frac{\pi}{10}\right)$`, [L`Lees het faseverschil af: $\frac{\pi}{5}$`, 'In de standaardvorm staat $b$ buiten de haakjes.'], ['Deel het voorschrift door 5', 'Dan verander je de functie. De 5 is de amplitude.']],
+    [L`Bereken zonder hulpmiddel: $\log_{27} \sqrt{3}$`, 'Schrijf 27 en $\\sqrt{3}$ als macht van 3', [L`Bereken $\sqrt{3} : 27$`, 'Een logaritme is een exponent, geen quotiënt.'], [L`Zoek $27^{\sqrt{3}}$`, L`Je zoekt de exponent $y$ waarvoor $27^y = \sqrt{3}$.`]],
+    [L`Toon aan: $\log_{a^4} b^{12} = 3 \log_a b$`, 'Ga in het linkerlid over op grondtal $a$', ['Breng alles naar het linkerlid', 'Bij "toon aan" vertrek je van één lid en werk je naar het andere lid.'], ['Vul getallen in voor $a$ en $b$', 'Een voorbeeld is geen bewijs.']],
+    ['Elk jaar verhuist 20 % van de stad naar het dorp en 5 % van het dorp naar de stad. Je stelt de overgangsmatrix op.', 'Maak één kolom per vertrekplaats: elke kolom heeft som 1', ['Zorg dat elke rij som 1 heeft', 'De kolommen zijn "van". Alles wat uit één plaats komt, is samen 100 %.'], ['Schrijf enkel 0,20 en 0,05 en vul aan met nullen', 'Ook wie blijft, telt mee: 0,80 en 0,95.']],
+    ['Los op in C: $z^2 + 29 = 4z$', 'Breng alles naar één lid: $z^2 - 4z + 29 = 0$', ['Neem van beide leden de vierkantswortel', 'De vierkantswortel van een som kan je niet splitsen, en rechts staat $z$.'], ['Deel beide leden door $z$', 'Dan staat $z$ in de noemer en raak je niet verder.']],
+    [L`Van een R.R. ken je $u_3 = 10$ en $u_7 = 30$. Je zoekt $u_1$.`, 'Zoek eerst $v$: vier stappen zijn samen 20', [L`Zoek eerst $q$: $q^4 = 3$`, 'Dat hoort bij een meetkundige rij.'], ['Zoek eerst $v$: zeven stappen zijn samen 30', 'Van $u_3$ naar $u_7$ zijn er vier stappen, en het verschil is 20.']],
+    [L`$\cos \alpha = -\frac{8}{17}$ en $\alpha$ ligt in kwadrant III. Zoek $\sin \alpha$ exact.`, L`Gebruik $\sin^2 \alpha = 1 - \cos^2 \alpha$ en kies het teken met kwadrant III`, [L`Bereken $\sin \alpha = 1 - \cos \alpha$`, 'De grondformule gaat over de kwadraten.'], [L`Zoek $\alpha$ in GeoGebra en neem de sinus`, 'Dat geeft een afgerond getal, en gevraagd is de exacte waarde.']],
+    [L`Bepaal $a$ en $b$: $\begin{bmatrix} 2 & a \\ b & -1 \end{bmatrix} \cdot \begin{bmatrix} 4 \\ 3 \end{bmatrix} = \begin{bmatrix} 2 \\ 9 \end{bmatrix}$`, 'Werk het product uit en stel de elementen op dezelfde plaats gelijk', ['Deel beide leden door de tweede matrix', 'Matrices kan je niet delen.'], ['Vermenigvuldig enkel de elementen op dezelfde plaats', 'Een matrixproduct is rij maal kolom.']],
+];
+regGen({ id: 'ap_eerst', cat: 'aanpak', niveau: 2, titel: 'Wat is je eerste stap?', maak(r) {
+    const [o, j, f, g] = r.pick(EERST);
+    return { opgave: o.replace(/ %/g, '\u00a0%') + (/[.?]$/.test(o) ? '' : '.'), verb: [], delen: [D.keuzeR(r, 'Wat doe je eerst?', { t: j, uitleg: '' }, [f, g].map(([t, u]) => ({ t, uitleg: u.replace(/ %/g, '\u00a0%'), soort: 'aanpak' })))],
+        hints: ['Wat is gevraagd? En in welke vorm heb je het gegeven daarvoor nodig?', 'Twijfel je tussen twee antwoorden? Zet de eerste stap van elk even op je kladblad.'], stappen: [`!${j}`, `Niet: "${f[0]}". ${f[1]}`, `Niet: "${g[0]}". ${g[1]}`].map(s => s.replace(/ %/g, '\u00a0%')) };
+} });
+THEORIE.aanpak.push(
+    { titel: 'Aantal oplossingen van een stelsel', gens: ['ap_stel'], html: '<table class="th-tabel"><tr><th>laatste rij</th><th>oplossingen</th></tr>' + rijT('$z = $ een getal', 'juist één') + rijT('$0 = $ een getal dat niet 0 is', 'geen') + rijT('$0 = 0$', 'oneindig veel') + '</table>' },
+    { titel: 'Complexe getallen', gens: ['ap_cplx'], html: '<table class="th-tabel"><tr><th>je ziet</th><th>je doet</th></tr>' + rijT('som of product in de vorm $a + bi$', 'haakjes uitwerken, $i^2 = -1$') + rijT('$i$ in de noemer', 'teller en noemer maal de toegevoegde') + rijT('grote exponent, bijzondere hoek', 'eerst naar goniometrische vorm') + rijT('al in goniometrische vorm', 'moduli maal of gedeeld door, argumenten plus of min') + '</table>' },
+    { titel: 'Soorten grafieken', gens: ['ap_func'], html: '<table class="th-tabel"><tr><th>de grafiek</th><th>voorschrift</th></tr>' + rijT('nadert een horizontale rechte', L`$b \cdot a^x + c$`) + rijT('nadert een verticale rechte', L`$\log_a (x - b) + c$`) + rijT('herhaalt zich', L`$a \sin\left[b(x - c)\right] + d$`) + '</table>' },
+    { titel: 'Je eerste stap', gens: ['ap_eerst'], html: '<p>Lees eerst wat er gevraagd is. Bepaal dan de vorm die je nodig hebt en breng het gegeven in die vorm.</p>' },
+);
+
 // ########## delen.js ##########
 // ===================== ELKE KAART OP HET PORTAAL TOONT ENKEL HAAR EIGEN ONDERWERP (Tom, 22/12/2026) =====================
 // Het portaal opent '5doSW semester 2.html?deel=rijen'. Zonder deel: exponentiële functies en logaritmen (de eerste kaart).
-// ?deel=alles toont alles samen: enkel om te testen (zelftest, verboden-lijst). Dit bestand staat als laatste in volgorde.txt.
+// ?deel=alles toont alles samen: enkel om te testen (zelftest, verboden-lijst). Dit bestand staat na alle inhoud; enkel examentraining.js komt erna.
 const DEEL = (() => { let q = null; try { q = new URLSearchParams(location.search).get('deel'); } catch (e) { /* oude browser */ } return q === 'alles' || INST.kaarten[q] ? q : 'explog'; })();
 if (DEEL !== 'alles') {
     const K = INST.kaarten[DEEL], hier = new Set(INST.onderdelen.filter(c => K.so.some(s => INST.so[s].cats.includes(c.id))).map(c => c.id)), ap = new Set(K.aanpak || []);
@@ -6820,6 +6882,131 @@ if (DEEL !== 'alles') {
     INST.typhulp = K.typhulp || INST.typhulp;
     if (K.werkbalk) document.addEventListener('DOMContentLoaded', () => Object.assign(WERKBALK, K.werkbalk));   // knoppen die bij het onderwerp passen
     document.title = K.titel + ' · 5doSW';
+}
+
+// ########## examentraining.js ##########
+// ===================== EXAMENTRAINING (kaart ?deel=examen; 23/12/2026) =====================
+// Ik-kan-lijst (elk doel twee keer na elkaar meteen juist), Welke aanpak? en oefenexamens. Staat na delen.js: enkel actief op die kaart.
+// Doelen: id nooit hernoemen (voortgang op het toestel van de leerling). deel = deel van het examen (1 zonder laptop, 2 met laptop).
+const DOELEN = [
+    { groep: 'Exponentiële functies en logaritmen', deel: '', d: [
+        ['e_groei', 2, 'een groeifactor omzetten en een groeimodel gebruiken', ['gr_lang', 'gr_kort', 'gr_model', 'gr_terug']],
+        ['e_graf', 1, 'het voorschrift van een exponentiële functie uit een grafiek halen', ['ex_bac', 'ex_ba', 'ex_twee']],
+        ['e_log', 1, 'een logaritme berekenen zonder hulpmiddel', ['lo_geheel', 'lo_macht', 'lo_wortel', 'lo_bestaat']],
+        ['e_regel', 1, 'de rekenregels voor logaritmen gebruiken', ['rk_functie', 'rk_een', 'rk_macht', 'rk_som']],
+        ['e_bewijs', 1, 'de rekenregels voor logaritmen bewijzen', ['rk_bewijs']],
+        ['e_toon', 1, 'een gelijkheid met logaritmen aantonen', ['rk_toon']],
+        ['e_lgraf', 1, 'het voorschrift van een logaritmische functie uit een grafiek halen', ['lf_voor', 'lf_drie']],
+        ['e_vgl', 1, 'een exponentiële vergelijking oplossen', ['ev_beide', 'ev_wortel', 'ev_log', 'ev_afz']],
+        ['e_vraag', 2, 'een vraagstuk oplossen met een logaritme', ['ev_tijd', 'ev_half']]] },
+    { groep: 'Rijen', deel: 'rijen', d: [
+        ['r_soort', 1, 'R.R. en M.R. herkennen en een voorschrift geven', ['rj_expl', 'rj_rec']],
+        ['r_zoek', 1, 'een term, verschil, quotiënt of volgnummer zoeken', ['rj_zoek', 'rj_n', 'rj_twee']],
+        ['r_som', 1, 'een som berekenen met de juiste formule', ['so_rr', 'so_mr', 'so_tel']],
+        ['r_vraag', 2, 'een vraagstuk over een som oplossen', ['so_sigma', 'so_vrr', 'so_vmr']],
+        ['r_fin', 2, 'een vraagstuk over sparen of lenen oplossen', ['fi_sparen', 'fi_doel', 'fi_lening', 'fi_max']]] },
+    { groep: 'Goniometrische functies', deel: 'gonio', d: [
+        ['g_get', 1, 'goniometrische getallen en verwante hoeken gebruiken', ['gg_verw', 'gg_tabel', 'gg_aflees']],
+        ['g_kenm', 1, 'de kenmerken van een sinusfunctie bepalen', ['si_lees', 'si_std', 'si_min']],
+        ['g_graf', 1, 'het voorschrift van een sinusfunctie uit een grafiek halen', ['si_voor', 'si_twee']],
+        ['g_vgl', 1, 'een goniometrische vergelijking oplossen', ['gv_basis', 'gv_b', 'gv_c', 'gv_vol']],
+        ['g_vraag', 2, 'een vraagstuk met een sinusfunctie oplossen', ['si_vraag']]] },
+    { groep: 'Matrices en stelsels', deel: 'matrices', d: [
+        ['m_reken', 1, 'met matrices rekenen', ['ma_min', 'ma_uit', 'ma_macht']],
+        ['m_param', 1, 'parameters zoeken in een matrixgelijkheid', ['ma_param']],
+        ['m_stel', 1, 'een stelsel met de hand oplossen met matrices', ['st_ech', 'st_terug']],
+        ['m_prod', 2, 'een matrixproduct gebruiken en de betekenis geven', ['mt_bet', 'mt_tot']],
+        ['m_model', 2, 'werken met een Lesliematrix of een overgangsmatrix', ['mt_les', 'mt_lesn', 'mt_over', 'mt_lang']],
+        ['m_weg', 2, 'wegen tellen met een wegenmatrix', ['mt_weg', 'mt_weg2']],
+        ['m_alle', 2, 'een vraagstuk met een stelsel oplossen en alle oplossingen geven', ['st_geo', 'st_vraag', 'st_uniek']]] },
+    { groep: 'Complexe getallen', deel: 'complex', d: [
+        ['c_reken', 1, 'rekenen met complexe getallen', ['cx_prod', 'cx_kwad', 'cx_macht', 'cx_comb']],
+        ['c_quot', 1, 'complexe getallen delen', ['cx_quot', 'cx_quot2']],
+        ['c_vgl', 1, 'een tweedegraadsvergelijking oplossen in C', ['cx_zuiver', 'cx_vgl']],
+        ['c_gon', 1, 'een complex getal in goniometrische vorm schrijven, en omgekeerd', ['cg_naar', 'cg_terug']],
+        ['c_macht', 1, 'producten, quotiënten en machten berekenen via de goniometrische vorm', ['cg_prodab', 'cg_macht', 'cg_comb']]] },
+];
+// Oefenexamens: één oefening per vak, in de volgorde van het examen
+const EXAMENS = {
+    ex1: { naam: 'Oefenexamen deel 1', vakken: [['rk_bewijs'], ['lo_geheel', 'lo_brig'], ['lo_macht', 'lo_wortel'], ['lo_bestaat'], ['rk_functie', 'rk_een'], ['rk_toon'], ['lf_voor', 'lf_drie'], ['ex_bac'], ['ev_beide', 'ev_wortel'], ['ev_afz'], ['rj_expl'], ['rj_rec'], ['so_rr', 'so_tel', 'so_mr'], ['gg_verw', 'gg_tabel'], ['si_lees'], ['si_voor', 'si_twee'], ['gv_vol', 'gv_b', 'gv_c'], ['ma_param'], ['st_ech'], ['cx_prod', 'cx_toeg', 'cx_kwad'], ['cx_macht'], ['cx_quot'], ['cx_vgl'], ['cg_comb']] },
+    ex1k: { naam: 'Oefenexamen deel 1, kort', vakken: [['lo_macht', 'lo_wortel'], ['rk_functie', 'rk_toon'], ['lf_voor', 'ex_bac'], ['ev_beide', 'ev_afz'], ['rj_expl', 'rj_rec'], ['so_rr', 'so_mr'], ['si_voor', 'si_twee'], ['gv_b', 'gv_c'], ['ma_param', 'ma_uit', 'st_ech'], ['cx_quot'], ['cx_vgl'], ['cg_macht']] },
+    ex2: { naam: 'Oefenexamen deel 2', vakken: [['ev_tijd', 'ev_half'], ['so_vrr', 'so_vmr'], ['fi_lening', 'fi_max', 'fi_doel'], ['si_vraag'], ['mt_bet'], ['mt_lesn', 'mt_over'], ['st_vraag', 'st_uniek']] },
+};
+if (DEEL === 'examen') {
+    const ALLE = DOELEN.flatMap(g => g.d.map(([id, deel, t, gens]) => ({ id, deel, t, gens, groep: g }))), DOEL = Object.fromEntries(ALLE.map(d => [d.id, d])), DAGEN = 7;
+    // voortgang: { id: { r: aantal keer na elkaar meteen juist, n: gemaakt, l: laatste keer juist?, d: tijdstip } }
+    const lees = () => opslag.lees('ikkan', {}), staat = (id, k = lees()) => { const x = k[id]; return !x || !x.n ? 'nieuw' : x.r >= 2 ? (Date.now() - x.d > DAGEN * 864e5 ? 'herhaal' : 'kan') : x.l ? 'half' : 'oefen'; };
+    const noteer = (id, juist) => { const k = lees(), x = k[id] || { r: 0, n: 0 }; k[id] = { r: juist ? x.r + 1 : 0, n: x.n + 1, l: juist, d: Date.now() }; opslag.schrijf('ikkan', k); };
+    // volgend doel: wat fout ging eerst (niet meteen opnieuw), dan nieuwe onderwerpen, dan halve, dan herhalen
+    const kort = [];
+    const kiesDoel = nu => {
+        const k = lees(), pool = s => ALLE.filter(d => staat(d.id, k) === s && d.id !== nu && !kort.slice(0, 2).includes(d.id)), uit = l => l[Math.floor(Math.random() * l.length)];
+        const fout = [...pool('oefen'), ...pool('half')], nieuw = pool('nieuw'), rest = [...pool('herhaal'), ...ALLE.filter(d => staat(d.id, k) === 'kan' && d.id !== nu).sort((a, b) => k[a.id].d - k[b.id].d).slice(0, 5)];
+        return ((fout.length && (!nieuw.length || Math.random() < .5)) ? uit(fout) : nieuw.length ? uit(nieuw) : uit(pool('herhaal').length ? pool('herhaal') : rest.length ? rest : ALLE)).id;
+    };
+    const startDoel = (id, auto) => { ST.oefen = { cat: 'mix', niveau: 0, uit: new Set(), inst: null, staat: [], recent: [], typesOpen: false, doel: id, auto }; ST.scherm = 'oefen'; nieuweOefening(); };
+    document.addEventListener('DOMContentLoaded', () => {
+        Object.entries(EXAMENS).forEach(([id, x]) => { CAT[id] = { id, naam: x.naam }; });
+        // typhulp en knoppen horen bij het onderwerp van de vraag op het scherm
+        const basisW = { ...WERKBALK }, basisT = INST.typhulp, kaartVan = c => Object.values(INST.kaarten).find(q => q.so.length < 10 && q.so.some(s => INST.so[s].cats.includes(c))) || {}, zet = c => {
+            Object.keys(WERKBALK).forEach(q => { if (!(q in basisW)) delete WERKBALK[q]; }); const q = kaartVan(c); Object.assign(WERKBALK, basisW, q.werkbalk || {}); INST.typhulp = q.typhulp || basisT;
+        };
+        const teken = render;
+        render = () => { const v = ST.scherm === 'oefen' ? ST.oefen && ST.oefen.inst : ST.scherm === 'toets' ? ST.toets.vragen[ST.toets.huidig] : null; if (v) zet(v.gen.cat); teken(); };
+        const kand = kandidaten; kandidaten = () => (ST.oefen.doel ? GEN.filter(g => DOEL[ST.oefen.doel].gens.includes(g.id)) : kand());
+        const nieuw = nieuweOefening;
+        nieuweOefening = () => { const o = ST.oefen; if (o.doel) { if (o.wissel) { o.doel = kiesDoel(o.doel); o.wissel = false; } if (kort[0] !== o.doel) kort.unshift(o.doel); } nieuw(); };
+        const log = logOefening;
+        logOefening = s => { const o = ST.oefen, al = o.gelogd; log(s); if (o.doel && !al) { noteer(o.doel, s === 'g'); o.wissel = s === 'g' && (o.auto || lees()[o.doel].r >= 2); } };
+        const oefen = renderOefen;
+        renderOefen = () => {
+            oefen(); const o = ST.oefen; if (!o.doel) return;
+            const d = DOEL[o.doel], x = lees()[o.doel] || { r: 0 }, n = Math.min(2, x.r), balk = APP.querySelector('.niveau-balk'), h = APP.querySelector('.balk h2');
+            h.textContent = d.groep.groep;
+            const stand = !o.klaar ? '' : x.r >= 2 ? ' ✔ Dit kan je. De volgende oefening gaat over iets anders.' : x.r === 1 ? (o.auto ? ' Dit onderwerp komt later nog één keer terug.' : ' Nog één keer meteen juist.') : ' Probeer meteen een gelijkaardige oefening zonder hulp.';
+            balk.innerHTML = `<span><b>Ik kan ${esc(d.t)}</b></span><span class="grijs">${n} van 2 keer na elkaar meteen juist.${stand}</span>`;
+        };
+        // na een oefenexamen: elke vraag telt mee voor de ik-kan-lijst
+        const na = nakijkenToets;
+        nakijkenToets = () => { na(); const t = ST.toets; t.vragen.forEach((v, i) => { const d = ALLE.find(q => q.gens.includes(v.gen.id)); if (d) noteer(d.id, t.res[i].every(q => q.ok)); }); };
+        const kies = kiesToets;
+        kiesToets = (cats, p, niv, seed) => {
+            const x = EXAMENS[cats[0]]; if (!x) return kies(cats, p, niv, seed);
+            const r = new Rnd(seed); return x.vakken.map(v => { const id = r.pick(v), g = GEN.find(q => q.id === id); for (let i = 0; i < 40; i++) { try { return toetsVorm(maakOefening(g, r.int(1, 2147483646))); } catch (e) { /* andere getallen */ } } return toetsVorm(maakOefening(g, 1)); });
+        };
+        const sam = lkSamenvattingHtml; lkSamenvattingHtml = o => sam(o).replace('Oefen nog eens in <i>Vrij oefenen</i>', 'Oefen verder met de <i>ik-kan-lijst</i>').replace('eerst rustig in Vrij oefenen', 'eerst rustig met de ik-kan-lijst').replace(/<p>Klaar voor meer\?.*?<\/p>/, '');
+        scoreZin = p => (p >= .85 ? 'Uitstekend! Je bent klaar voor dit deel van het examen.' : p >= .7 ? 'Goed gedaan! Bekijk de uitwerking van de vragen met fouten.' : p >= .5 ? 'Voldoende, maar er is nog werk. Wat fout ging, staat nu bovenaan in je ik-kan-lijst.' : 'Nog onvoldoende. Bekijk de uitwerkingen en oefen verder met de ik-kan-lijst.');
+        APP.addEventListener('click', e => {
+            const b = e.target.closest('[data-act]'); if (!b) return;
+            if (b.dataset.act === 'doel') startDoel(b.dataset.id, false);
+            if (b.dataset.act === 'doel-auto') startDoel(kiesDoel(null), true);
+            if (b.dataset.act === 'examen') { ST.toetsCat = b.dataset.id; ST.toetsNiveau = 0; startToets(); }
+        });
+    });
+    const ICO = { nieuw: '', half: '1', oefen: '!', kan: '✓', herhaal: '🔁' }, ZIN = { nieuw: '', half: 'één keer juist', oefen: 'nog oefenen', kan: 'dit kan je', herhaal: 'even herhalen' }, KL = { nieuw: '', half: 'bezig', oefen: 'wankel', kan: 'klaar', herhaal: 'wankel' };
+    const lijstHtml = () => {
+        const k = lees(), kan = ALLE.filter(d => ['kan', 'herhaal'].includes(staat(d.id, k))).length, bezig = Object.keys(k).length;
+        let s = `<div class="lp-intro"><p>Maak elke oefening eerst op papier. Twee keer na elkaar meteen juist? Dan kan je dat onderwerp. Wat fout gaat, komt vaker terug.</p>
+            <div class="lp-voortgang"><span style="width:${Math.round(100 * kan / ALLE.length)}%"></span></div><div class="klein grijs">${kan} van de ${ALLE.length} onderwerpen</div>
+            <div class="knop-rij" style="margin-top:12px"><button class="knop knop-groen knop-groot" data-act="doel-auto">▶ ${bezig ? 'Oefen verder' : 'Start'}: alles door elkaar</button></div></div>`;
+        DOELEN.forEach((g, gi) => {
+            const l = ALLE.filter(d => d.groep === g), n = l.filter(d => ['kan', 'herhaal'].includes(staat(d.id, k))).length;
+            s += `<details class="lp-etappe" data-e="ik${gi}" ${(ST.lpOpen || {})['ik' + gi] ? 'open' : ''} ontoggle="(ST.lpOpen = ST.lpOpen || {})[this.dataset.e] = this.open"><summary><h3>${esc(g.groep)}</h3><span class="lp-etappe-tel">${n}/${l.length}</span></summary>`;
+            l.forEach(d => { const q = staat(d.id, k); s += `<button class="lp-stap ${KL[q]}" data-act="doel" data-id="${d.id}"><span class="lp-nr">${ICO[q]}</span><span><b>Ik kan ${esc(d.t)}</b><small>examen deel ${d.deel}${d.deel === 2 ? ', met GeoGebra' : ''}</small></span><span class="lp-badge">${ZIN[q]}</span></button>`; });
+            s += `<p class="klein" style="margin:2px 0 10px">Lukt het nog niet? <a href="?deel=${g.deel || 'explog'}">Open het leerpad van ${esc(g.groep.toLowerCase())}</a></p></details>`;
+        });
+        return s + '<p class="klein grijs" style="margin-top:12px">Je voortgang wordt op dit toestel bewaard.</p>';
+    };
+    const examenHtml = () => `<div class="sectie-titel">Kies een oefenexamen</div><div class="keuze-rij">${[['ex1k', 'Deel 1, kort', '12 vragen zonder hulpmiddel, ±\u00a045\u00a0min'], ['ex1', 'Deel 1, volledig', '24 vragen zonder hulpmiddel, ±\u00a0100\u00a0min'], ['ex2', 'Deel 2', '7 vraagstukken met GeoGebra, ±\u00a050\u00a0min']].map(([id, n, z]) => `<button class="keuze" data-act="examen" data-id="${id}">${n}<small>${z}</small></button>`).join('')}</div>
+        <p class="klein grijs" style="margin-top:10px">Je krijgt telkens nieuwe vragen, zonder hints of feedback. Werk op papier en vul enkel je antwoord in. Na het inleveren zie je je score, de uitwerkingen en de feedback.</p>`;
+    renderMenu = () => {
+        const t = ST.modus === 'toets';
+        APP.innerHTML = `<div class="kaart"><div class="kop"><div class="portaal-terug-rij" data-html2canvas-ignore><a class="portaal-terug" href="index.html">← Alle apps</a></div><h1>${esc(INST.titel)}</h1><p>Alles van semester 2 door elkaar, zoals op het examen</p></div><div class="kaart-binnen">
+            <div class="modus-grid"><button class="modus leerpad ${t ? '' : 'aan'}" data-act="modus" data-m="leerpad"><b>✅ Ik-kan-lijst</b><span>Ontdek wat je al kan en wat je nog moet oefenen.</span></button>
+            <button class="modus extra" data-act="modus-cat" data-cat="aanpak"><b>🔎 Welke aanpak?</b><span>Kies de eerste stap, zonder uit te rekenen.</span></button>
+            <button class="modus toets ${t ? 'aan' : ''}" data-act="modus" data-m="toets"><b>📝 Oefenexamen</b><span>Deel 1 zonder hulpmiddel, deel 2 met GeoGebra.</span></button></div>
+            ${t ? examenHtml() : lijstHtml()}${ST.log.length ? `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je maakte in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'}. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>` : ''}</div></div>`;
+    };
 }
 
 // ########## schermen.js ##########
