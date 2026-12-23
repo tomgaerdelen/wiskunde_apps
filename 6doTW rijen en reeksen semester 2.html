@@ -346,6 +346,8 @@
     .verken-schuif { display: grid; grid-template-columns: minmax(96px, 150px) 1fr 48px; align-items: center; gap: 10px; margin: 8px 0; font-size: .95rem; font-weight: 600; color: #334155; }
     .verken-schuif input { width: 100%; min-width: 0; height: 28px; accent-color: #0f766e; }
     .verken-schuif output { text-align: right; font-variant-numeric: tabular-nums; }
+    .verken-schuif.op-slot { opacity: .45; } .verken-schuif.op-slot input { cursor: not-allowed; }
+    .verken-slot { margin: 4px 0 8px; font-size: .9rem; font-weight: 600; color: #92400e; } .verken-slot[hidden] { display: none; }
     .verken-uit { min-height: 5.2em; margin-top: 8px; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
     .duo > div { min-width: 0; } .duo svg { max-width: 100%; height: auto; }
     .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo-kop { font-weight: 700; margin-bottom: 2px; } .duo-uit { min-height: 3.4em; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
@@ -1103,7 +1105,7 @@ function leesPunten(str) {
     if (!g.length) throw new LeesFout('Schrijf elk punt tussen haakjes, bijvoorbeeld (1 ; 2), (3 ; -4).');
     return g.map(splitsCoord);
 }
-const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}\\,;\\; ${y}\\right)`;
+const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}${/\{,\}/.test(x + y) ? '\\,;\\;' : ','} ${y}\\right)`;          // (2, 5); enkel bij kommagetallen (2,5 ; 1)
 // ---------- rechten: y = mx + q, x = a, ax + by + c = 0 ----------
 const RTEST = [[0.37, -1.21], [2.3, 0.8], [-1.7, 2.9], [3.1, -2.2]];
 function leesRechte(str) {
@@ -1175,7 +1177,7 @@ function normaliseer(iv) {
     return out;
 }
 function verzTex(iv) {
-    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\mathbb{R}`;
+    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\text{IR}`;
     return iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex},\; ${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `);
 }
 function verzVergelijk(S1, S2) {
@@ -1436,7 +1438,8 @@ TYPES.keuze = {
     controleer(d, w) {
         if (w.k === undefined || w.k === '') throw new LeesFout('Kies een antwoord.');
         const k = +w.k;
-        if (k === d.juist) return OK(d.opties[k].uitleg ? 'Juist! ' + d.opties[k].uitleg : 'Juist!');
+        // na een juist antwoord: 'goed' (eigen tekst) of anders 'uitleg'. Is 'uitleg' een tip voor wie fout koos: goed: '' of INST.keuzeEnkelJuist (23/12/2026)
+        if (k === d.juist) { const g = (d.opties[k].goed ?? (INST.keuzeEnkelJuist ? '' : d.opties[k].uitleg || '').replace(/^Juist( gebruikt)?[.:]?\s*/, '').replace(/^[a-z]/, c => c.toUpperCase())); return OK(g ? 'Juist! ' + g : 'Juist!'); }
         const o = d.opties[k];
         return NOK(o && o.uitleg ? o.uitleg : (d.tip || 'Dit is niet de juiste keuze.'), { soort: (o && o.soort) || d.soort || 'inzicht' });
     },
@@ -2168,7 +2171,9 @@ function grafiek(o) {
     const naam = (o.eenheidX && o.eenheidX.tekst) || gTekst;
     const lijn = (a, b, c, d, k, w, extra = '') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${k}" stroke-width="${w}" ${extra}/>`;
     const reeks = (a, b, s) => { const r = []; for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9; k++) r.push(k * s); return r; };
-    let s = `<svg viewBox="0 0 ${B} ${H}" width="${B}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${H}" fill="#fff"/>`;
+    // ligt de x-as (bijna) onderaan, dan komt er plaats bij voor de getallen eronder: anders zijn ze half afgesneden (23/12/2026)
+    const HV = y0 <= 0 && y1 >= 0 && !o.zonderGetallen ? Math.max(H, Math.ceil(Y(0) + 20)) : H;
+    let s = `<svg viewBox="0 0 ${B} ${HV}" width="${B}" height="${HV}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${HV}" fill="#fff"/>`;
     // schema: algemene figuur zonder rooster en zonder getallen op de y-as
     if (!o.schema) reeks(x0, x1, sx).forEach(x => { s += lijn(X(x), Y(y0), X(x), Y(y1), '#e2e8f0', 1); });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { s += lijn(X(x0), Y(y), X(x1), Y(y), '#e2e8f0', 1); });
@@ -2348,7 +2353,8 @@ const GETALX = {
 };
 D.rond = (vraag, juist, opt = {}) => {
     const d = { type: 'rond', vraag, juist, dec: 2, punten: 1, gg: 'rekenwerk', gewoon: true, ...opt };
-    d.juistTex = (d.label ? d.label + ' ' : '') + (d.bereken ? d.bereken + (Math.abs(juist - +juist.toFixed(d.dec)) < 1e-9 ? ' = ' : L` \approx `) : '') + kommaTex(juist, d.dec) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
+    const heel = Math.abs(juist - Math.round(juist)) < 1e-9;          // 36 in plaats van 36,00
+    d.juistTex = (d.label ? (heel ? d.label.replace(/\\approx\s*$/, '=') : d.label) + ' ' : '') + (d.bereken ? d.bereken + (Math.abs(juist - +juist.toFixed(d.dec)) < 1e-9 ? ' = ' : L` \approx `) : '') + (heel ? kommaTex(Math.round(juist)) : kommaTex(juist, d.dec)) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
     // een fout die toevallig (bijna) hetzelfde getal geeft, telt niet mee
     d.fouten = (opt.fouten || []).map(f => ({ ...f, v: f.w })).filter(f => Number.isFinite(f.v) && Math.abs(f.v - juist) > 12 * Math.pow(10, -Math.max(1, d.dec)) && Math.abs(f.v + juist) > .2 * Math.min(1, Math.abs(juist)));
     return d;
@@ -2738,7 +2744,7 @@ const recD = (x, opt = {}) => {
     return D.recursief('Geef het recursieve voorschrift.', { u1: x.u.txt(), un: x.rx }, { fouten1: x.u.gelijk(x.k) ? [] : [{ w: x.k.txt(), msg: `Dat is $${x.kt}$. Gevraagd is de eerste term.`, soort: 'startterm' }], fouten: f.filter(q => !gl(q.w, x.rx)), ...opt });
 };
 const SOORTEN = ['R.R.', 'M.R.', 'geen van beide'];
-const soortD = (s, opt = {}) => D.keuze('Welke soort rij is dit?', SOORTEN.map(t => ({ t, soort: 'soortrij', uitleg: t === 'R.R.' ? 'Bij een R.R. is het verschil constant. Bereken $u_2 - u_1$ en $u_3 - u_2$.' : t === 'M.R.' ? L`Bij een M.R. is het quotiënt constant. Bereken $\frac{u_2}{u_1}$ en $\frac{u_3}{u_2}$.` : 'Bereken nog eens de verschillen en de quotiënten: één van de twee is constant.' })), SOORTEN.indexOf(s), { janee: true, ...opt });
+const soortD = (s, opt = {}) => D.keuze('Welke soort rij is dit?', SOORTEN.map(t => ({ t, ...(t === s && s !== 'R.R.' && s !== 'M.R.' ? { goed: '' } : {}), soort: 'soortrij', uitleg: t === 'R.R.' ? 'Bij een R.R. is het verschil constant. Bereken $u_2 - u_1$ en $u_3 - u_2$.' : t === 'M.R.' ? L`Bij een M.R. is het quotiënt constant. Bereken $\frac{u_2}{u_1}$ en $\frac{u_3}{u_2}$.` : 'Bereken nog eens de verschillen en de quotiënten: één van de twee is constant.' })), SOORTEN.indexOf(s), { janee: true, ...opt });
 // ---------- som ----------
 const SRR = L`S_n = \frac{n \cdot (u_1 + u_n)}{2}`, SMR = L`S_n = u_1 \cdot \frac{1 - q^n}{1 - q}`;
 const somRR = (x, n) => x.u.plus(x.t(n)).maal(n).deel(2), somMR = (x, n) => x.u.maal(F(1).min(mt(x.k, n))).deel(F(1).min(x.k));
@@ -3057,7 +3063,7 @@ const GEDR = [
     [L`6 + \cos(n\pi)`, '6 + cos(n*pi)', 3, 'De termen zijn 5, 7, 5, 7, …: ze blijven springen tussen twee waarden.'],
     [L`\frac{10}{n^2} - 1`, '10/n^2 - 1', 0, L`$\frac{10}{n^2}$ gaat naar 0. De rij is convergent naar $-1$.`],
 ];
-const gedrD = (i, reden, opt = {}) => D.keuze('Wat is het gedrag van deze rij?', BESL.map((t, k) => ({ t, soort: 'gedrag', uitleg: k === 3 ? 'Schrijf enkele termen op: gaan ze naar één kant, of blijven ze springen?' : k === 0 ? 'Convergent betekent: de termen komen willekeurig dicht bij één getal. Bereken enkele grote termen.' : 'Bereken enkele termen met een groot volgnummer. Worden ze onbeperkt groot (of klein), met altijd hetzelfde teken?' })), i, opt);
+const gedrD = (i, reden, opt = {}) => D.keuze('Wat is het gedrag van deze rij?', BESL.map((t, k) => ({ t, goed: '', soort: 'gedrag', uitleg: k === 3 ? 'Schrijf enkele termen op: gaan ze naar één kant, of blijven ze springen?' : k === 0 ? 'Convergent betekent: de termen komen willekeurig dicht bij één getal. Bereken enkele grote termen.' : 'Bereken enkele termen met een groot volgnummer. Worden ze onbeperkt groot (of klein), met altijd hetzelfde teken?' })), i, opt);
 regGen({ id: 'li_gedrag', cat: 'lim', niveau: 1, titel: 'Convergent of divergent?', maak(r) {
     const [tex, txt, i, reden] = r.pick(GEDR);
     return { opgave: `Gegeven is de rij met $u_n = ${tex}$ en $n \\in ${IN0}$.`, verb: [{ soort: 'rij', f: txt }], delen: [gedrD(i, reden)],
@@ -3098,7 +3104,7 @@ regGen({ id: 'li_ln', cat: 'lim', niveau: 2, titel: 'Verschil van twee logaritme
     return { opgave: `Bereken $\\displaystyle ${LIMN} ${f}$.`, verb: [{ soort: 'rij', f: `ln(${a}*${m} + ${b}) - ln(${c}*${m} + ${d})` }],
         delen: [limD(`ln(${k.txt()})`, f, { jt: uit, ph: 'exacte waarde', soort: 'lnsamen', tip: L`$+\infty - \infty$ is onbepaald: voeg eerst samen tot één logaritme.`, fouten: [ft('0', L`$+\infty - \infty$ is onbepaald, dat is niet altijd 0. Voeg eerst samen tot één ln.`, 'lnsamen'), ft('inf', L`$+\infty - \infty$ is onbepaald. Voeg eerst samen tot één ln.`, 'lnsamen'), ft(k, 'Vergeet de ln niet op het einde.', 'lnsamen'), ft(`ln(${F(c, a).txt()})`, 'Wat na het minteken staat, komt in de noemer.', 'omgekeerd')] })],
         hints: [L`$\ln a - \ln b = \ln \frac{a}{b}$`, 'Bereken eerst de limiet van de breuk.'],
-        stappen: [`$${LIMN} ${f}$`, `$= ${LIMN} \\ln \\frac{${T}}{${N}}$`, `$\\overset{\\text{H.G.}}{=} ${LIMX} \\ln \\frac{${cfT(a, m).replace('n', 'x')}}{${cfT(c, m).replace('n', 'x')}}$`, `!$= ${uit}$`] };
+        stappen: [`$${LIMN} ${f}$`, `$= ${LIMN} \\ln \\frac{${T}}{${N}}$`, `$= ${LIMX} \\ln \\frac{${T.replace('n', 'x')}}{${N.replace('n', 'x')}}$`, `$\\overset{\\text{H.G.}}{=} ${LIMX} \\ln \\frac{${cfT(a, m).replace('n', 'x')}}{${cfT(c, m).replace('n', 'x')}}$`, `!$= ${uit}$`] };
 } });
 // samengesteld: [tex, invoer, juist (invoer), juistTex, binnenkant tex, limiet binnenkant tex]
 const SAMEN = [
@@ -3112,7 +3118,7 @@ const SAMEN = [
     [L`\operatorname{Bgsin}\left(\frac{n}{2n + 7}\right)`, 'Bgsin(n/(2n + 7))', 'pi/6', L`\frac{\pi}{6}`, L`\frac{n}{2n + 7}`, L`\frac{1}{2}`, L`\operatorname{Bgsin}\frac{1}{2}`],
     [L`\cos\left(\frac{4}{n^2}\right)`, 'cos(4/n^2)', '1', '1', L`\frac{4}{n^2}`, '0', L`\cos 0`],
     [L`\sqrt[3]{\frac{8n + 1}{n + 6}}`, '((8n + 1)/(n + 6))^(1/3)', '2', '2', L`\frac{8n + 1}{n + 6}`, '8', L`\sqrt[3]{8}`],
-    [L`\ln\left(\frac{1}{n + 4}\right)`, 'ln(1/(n + 4))', '-inf', L`-\infty`, L`\frac{1}{n + 4}`, '0^+', L`\text{V.A. } x = 0`],
+    [L`\ln\left(\frac{1}{n + 4}\right)`, 'ln(1/(n + 4))', '-inf', L`-\infty`, L`\frac{1}{n + 4}`, L`0 \text{ en } \frac{1}{n + 4} > 0`, L`\text{V.A. } x = 0, \text{ dus } \lim\limits_{x \underset{>}{\to} 0} \ln x = -\infty`],
 ];
 regGen({ id: 'li_samen', cat: 'lim', niveau: 2, titel: 'Limiet van een samengestelde rij', maak(r) {
     const [tex, txt, j, jt, b, lb, w] = r.pick(SAMEN);
@@ -3206,7 +3212,7 @@ const recOpg = x => `Gegeven is de rij $${recT(1, x.u1.tex(), x.rt)}$.`;
 const limSt = (a, b, L_) => { a = fr(a); b = fr(b); const m = F(1).min(a); return [`Stel $L = ${LIMN} u_n = ${LIMN} u_{n - 1}$`, `$L = ${plusT(cfT(a, 'L'), b)} ${EQV} ${cfT(m, 'L')} = ${b.tex()}${m.gelijk(1) ? '' : ` ${EQV} L = ${L_.tex()}`}$`]; };
 const LREC = [[4, F(1, 2), 5], [1, F(1, 4), 9], [10, F(2, 3), 2], [-6, F(1, 3), 8], [20, F(3, 4), -1], [0, F(2, 5), 9], [5, F(-1, 2), 6], [3, F(-1, 3), 8], [7, F(4, 5), 3], [-2, F(-3, 4), 7], [12, F(1, 6), 10], [2, F(3, 5), -4]];
 const LREC1 = [[8, F(1, 2), 7], [1, F(1, 4), 6], [6, F(1, 3), 6], [-3, F(2, 5), 6], [30, F(2, 3), 2], [4, F(-1, 2), 9]];
-const recWeg = r => (r.bool(.7) ? Rec(...r.pick(LREC)) : Rec(...r.pick(LREC1), 1));
+const recWeg = r => { let x; do { x = r.bool(.7) ? Rec(...r.pick(LREC)) : Rec(...r.pick(LREC1), 1); } while (x.u1.gelijk(x.L)); return x; };          // nooit een constante rij
 regGen({ id: 're_term', cat: 'rec', niveau: 1, titel: 'Termen van een recursieve rij', maak(r) {
     const x = r.bool(.75) ? recWeg(r) : Rec(...r.pick([[3, 2, 1], [5, -2, 4], [1, 3, -5], [-2, 4, 7]]));
     return { opgave: recOpg(x), verb: x.verb, delen: [2, 3].map(n => gt(`Bereken $u_${n}$.`, x.t(n), { label: `u_${n} =`, soort: 'recursief', tip: `Vul $u_${n - 1}$ in op de plaats van $u_{n - 1}$.`, fouten: n === 3 ? [ft(x.vorm ? x.a.maal(x.u1.plus(x.c)) : x.a.maal(x.u1).plus(x.b), 'Dat is $u_2$. Vul nu $u_2$ in.', 'recursief')] : [ft(x.vorm ? x.a.maal(x.u1).plus(x.c) : x.a.maal(x.u1.plus(x.b)), x.vorm ? 'Tel eerst op binnen de haakjes en vermenigvuldig dan.' : 'Eerst vermenigvuldigen, dan optellen.', 'volgorde')] })),
@@ -3272,7 +3278,7 @@ const bewerk = (x, P, tk, Q) => { const a = x.a.tex(), uit = (p, q) => `${p} ${t
 const monoR = ({ x, s, tk, naam }) => { const b = bewerk(x, u_('k + 1'), tk, u_('k')); return [`T.B.: $\\forall n \\in ${IN0}: u_{n + 1} ${tk} u_n$`, `$n = 1$: $u_2 = ${x.t(2).tex()}$ en $u_1 = ${x.u1.tex()}$, dus $u_2 ${tk} u_1$`, `$n = k$: Stel voor een willekeurige $k \\in ${IN0}$ geldt $u_{k + 1} ${tk} u_k$`, ...b.map(t => `$${IMP} ${t}$`), `$${IMP} u_{k + 2} ${tk} u_{k + 1}$`, `Uit de 3 inductiestappen volgt dat $\\forall n \\in ${IN0}: u_{n + 1} ${tk} u_n$. De rij is ${naam}.`]; };
 const grensR = ({ x, s, grens }) => { const tk = s ? '<' : '>', b = bewerk(x, u_('k'), tk, x.L); return [`T.B.: $\\forall n \\in ${IN0}: u_n ${tk} ${x.L.tex()}$`, `$n = 1$: $u_1 = ${x.u1.tex()}$, dus $u_1 ${tk} ${x.L.tex()}$`, `$n = k$: Stel voor een willekeurige $k \\in ${IN0}$ geldt $u_k ${tk} ${x.L.tex()}$`, ...b.map(t => `$${IMP} ${t}$`), `$${IMP} u_{k + 1} ${tk} ${x.L.tex()}$`, `Uit de 3 inductiestappen volgt dat $\\forall n \\in ${IN0}: u_n ${tk} ${x.L.tex()}$. ${x.L.txt()} is een ${grens}.`]; };
 const LSTA = [[7, 2, -5, 0], [1, 3, -4, 0], [2, F(3, 2), 1, 0], [3, 2, -4, 0], [6, 4, -12, 0]];
-const monoKeuze = (s, reden, opt = {}) => D.keuze('Wat vermoed je over deze rij?', [{ t: 'De rij is stijgend.' }, { t: 'De rij is dalend.' }].map(o => ({ ...o, soort: 'monotoon', uitleg: 'Vergelijk $u_1$, $u_2$ en $u_3$: worden de termen groter of kleiner?' })), s ? 0 : 1, { janee: true, ...opt });
+const monoKeuze = (s, reden, opt = {}) => D.keuze('Wat vermoed je over deze rij?', [{ t: 'De rij is stijgend.' }, { t: 'De rij is dalend.' }].map(o => ({ ...o, goed: '', soort: 'monotoon', uitleg: 'Vergelijk $u_1$, $u_2$ en $u_3$: worden de termen groter of kleiner?' })), s ? 0 : 1, { janee: true, ...opt });
 regGen({ id: 'in_start', cat: 'ind', niveau: 1, titel: 'Stijgend of dalend vermoeden', maak(r) {
     const x = r.bool(.7) ? indK(r).x : Rec(...r.pick(LSTA)), s = x.t(2).v > x.u1.v;
     return { opgave: recOpg(x), verb: x.verb, delen: [...[2, 3].map(n => gt(`Bereken $u_${n}$.`, x.t(n), { label: `u_${n} =`, punten: .5, soort: 'recursief', tip: `Vul $u_${n - 1}$ in op de plaats van $u_{n - 1}$.` })), monoKeuze(s)],
@@ -3304,7 +3310,7 @@ regGen({ id: 'in_fout', cat: 'ind', niveau: 3, titel: 'Zoek de fout in een induc
 const convO = K => {
     const { x, s } = K, m = s ? 0 : 1, G = ['Ze is stijgend en naar boven begrensd.', 'Ze is dalend en naar onder begrensd.', 'Ze is stijgend en naar onder begrensd.', 'Ze is dalend en naar boven begrensd.'];
     return { opgave: `${recOpg(x)} Onderzoek of de rij convergent is.`, verb: x.verb,
-        delen: [D.keuze('Waarom is deze rij convergent?', G.map((t, i) => ({ t, soort: i === 1 - m ? 'monotoon' : 'begrensd', uitleg: i === 1 - m ? 'Bereken $u_2$ en vergelijk met $u_1$.' : i === 2 ? 'Een stijgende rij is altijd naar onder begrensd, door $u_1$. Dat zegt niets over convergentie.' : 'Een dalende rij is altijd naar boven begrensd, door $u_1$. Dat zegt niets over convergentie.' })), m), gt('Bereken de limiet.', x.L, { label: 'L =', soort: 'limrec', tip: 'De limiet bestaat, dus je mag $u_n$ en $u_{n - 1}$ door $L$ vervangen.', fouten: [ft(x.b, 'Breng eerst alle termen met $L$ naar één lid.', 'limrec')] })],
+        delen: [D.keuze('Waarom is deze rij convergent?', G.map((t, i) => ({ t, goed: '', soort: i === 1 - m ? 'monotoon' : 'begrensd', uitleg: i === 1 - m ? 'Bereken $u_2$ en vergelijk met $u_1$.' : i === 2 ? 'Een stijgende rij is altijd naar onder begrensd, door $u_1$. Dat zegt niets over convergentie.' : 'Een dalende rij is altijd naar boven begrensd, door $u_1$. Dat zegt niets over convergentie.' })), m), gt('Bereken de limiet.', x.L, { label: 'L =', soort: 'limrec', tip: 'De limiet bestaat, dus je mag $u_n$ en $u_{n - 1}$ door $L$ vervangen.', fouten: [ft(x.b, 'Breng eerst alle termen met $L$ naar één lid.', 'limrec')] })],
         hints: ['Bereken $u_2$: stijgt of daalt de rij?', 'Stijgend: er is een plafond nodig. Dalend: er is een bodem nodig.', 'De limiet bereken je met „Stel $L$ = …”.'],
         stappen: [`$u_2 = ${x.t(2).tex()} ${K.tk} u_1$. Met inductie bewijs je:`, `(1) $\\forall n \\in ${IN0}: u_{n + 1} ${K.tk} u_n$, de rij is ${K.naam}.`, `(2) $\\forall n \\in ${IN0}: u_n ${s ? '<' : '>'} ${x.L.tex()}$, de rij is naar ${s ? 'boven' : 'onder'} begrensd.`, 'Uit (1) en (2): de rij is convergent.', ...limSt(x.a, x.b, x.L), `!Convergent naar $${x.L.tex()}$`] };
 };
@@ -3406,7 +3412,7 @@ const mrTermen = (u, q, m = 3) => Array.from({ length: m }, (_, i) => fr(u).maal
 // soort 'bal': één keer naar beneden, dan telkens op en neer. soort 'tril': van onder de evenwichtsstand, telkens heen en terug.
 const pijlFig = (h, q, eenheid, soort = 'bal', opt = {}) => {
     const W = 380, H = soort === 'bal' ? 190 : 230, n = opt.n || 4, y0 = soort === 'bal' ? H - 26 : H / 2 + (opt.dy || 6), S_ = (soort === 'bal' ? H - 62 : H / 2 - 30) / h, stap = (W - 46) / (2 * n + 1), P = [];
-    const lijn = (x, a, b, k) => `<line x1="${x.toFixed(1)}" y1="${a.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(b + (b > a ? -7 : 7)).toFixed(1)}" stroke="${k}" stroke-width="2.6"/><path d="M${x.toFixed(1)} ${b.toFixed(1)}l-5 ${b > a ? -9 : 9}h10z" fill="${k}"/>`;
+    const lijn = (x, a, b, k) => { const p = Math.min(9, Math.abs(b - a)), t = b > a ? -1 : 1; return `<line x1="${x.toFixed(1)}" y1="${a.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(b + t * p * .78).toFixed(1)}" stroke="${k}" stroke-width="2.6"/><path d="M${x.toFixed(1)} ${b.toFixed(1)}l-${(p * .55).toFixed(1)} ${(t * p).toFixed(1)}h${(p * 1.1).toFixed(1)}z" fill="${k}"/>`; };
     const lab = (x, y, t, k) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${k}">${t}</text>`;
     const g = v => String(+v.toFixed(3)).replace('.', ',');
     let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="pijlen voor elke afgelegde afstand" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><line x1="8" y1="${y0}" x2="${W - 8}" y2="${y0}" stroke="#334155" stroke-width="${soort === 'bal' ? 2 : 1.4}" ${soort === 'bal' ? '' : 'stroke-dasharray="6 5"'}/>`;
@@ -3423,7 +3429,7 @@ const pijlFig = (h, q, eenheid, soort = 'bal', opt = {}) => {
     }
     return s + `<text x="${W - 14}" y="${y0 - 8}" font-size="17" font-weight="700" text-anchor="end" fill="#64748b">…</text><text x="${W - 10}" y="16" font-size="12" text-anchor="end" fill="#475569">afstanden in ${eenheid}</text></svg>`;
 };
-const afstSt = (h, q, e, soort) => { h = fr(h); q = fr(q); const u = h.maal(q), S = somInf(u, q), k = x => (x.d === 1 || !/^[125]+$/.test(String(x.d).replace(/0/g, '')) ? x.tex() : kommaV(x.v)), K = x => { const v = x.v; return Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-7 ? kommaV(v) : x.tex(); };
+const afstSt = (h, q, e, soort) => { h = fr(h); q = fr(q); const u = h.maal(q), S = somInf(u, q), k = x => (x.d === 1 || !/^[125]+$/.test(String(x.d).replace(/0/g, '')) ? x.tex() : kommaV(x.v)), K = x => { const v = x.v; return Math.abs(v * 1e6 - Math.round(v * 1e6)) < 1e-7 ? kommaV(v) : x.tex(); };
     return ['>' + pijlFig(h.v, q.v, e, soort), `$${K(h)} + 2 \\cdot \\left(${K(u)} + ${K(u.maal(q))} + ${K(u.maal(q).maal(q))} + ${RLD}\\right)$`, `Tussen de haakjes: M.R. $u_1 = ${K(u)}$, $q = ${K(q)}$`, `$${K(h)} + 2 \\cdot \\frac{u_1}{1 - q} = ${K(h)} + 2 \\cdot \\frac{${K(u)}}{1 - ${K(q)}} = ${K(h)} + 2 \\cdot ${K(S)}$`, `!Totale afstand: $${K(h.plus(S.maal(2)))}$ ${e}`]; };
 const kT = x => { const v = fr(x).v; return Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-7 ? kommaV(v) : fr(x).tex(); };          // kommagetal als het stopt, anders een breuk
 // intervallen: komma tussen de grenzen (; bij een kommagetal) en IR, zoals in de cursus
@@ -3631,7 +3637,7 @@ const CAU = [
 ];
 const cauO = (r, vast) => {
     const o = (vast === undefined ? r.pick(CAU) : CAU[vast])(r), j = lBes(o.L), un = o.t.replace(/k/g, 'n');
-    const st = [`$u_n = ${un}$`, L`$L = ${LIMN} \sqrt[n]{|u_n|} = ${LIMN} ${o.w}$`, ...(o.opm ? [L`$\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$`] : o.hg ? [`$\\overset{\\text{H.G.}}{=} ${LIMN} ${o.hg}$`] : []), `$= ${lUit(o.L)}$`, `!${BESZ[j]}`];
+    const st = [`$u_n = ${un}$`, L`$L = ${LIMN} \sqrt[n]{|u_n|} = ${LIMN} ${o.w.replace(' = ', ` = ${LIMN} `)}$`, ...(o.opm ? [L`$\lim\limits_{n \to +\infty} \sqrt[n]{n} = 1$`] : o.hg ? [`$\\overset{\\text{H.G.}}{=} ${LIMN} ${o.hg}$`] : []), `$= ${lUit(o.L)}$`, `!${BESZ[j]}`];
     const ld = opt => lD('Bereken $L$.', o.L, { fouten: [...o.fo, ...(o.L !== 'inf' && !o.L.nul ? [ft(o.L.neg(), L`Vergeet de absolute waarde niet: $L = \lim \sqrt[n]{|u_n|}$ is nooit negatief.`.replace('\\lim ', LIMN + ' '), 'absw'), ft(F(1).deel(o.L), 'Je keerde de breuk om.', 'omgekeerd')] : [ft('1', 'Kijk na wat er overblijft als $n$ groot wordt.', 'graad')])], ...opt });
     return { ...o, j, st, ld, un };
 };
@@ -3764,7 +3770,7 @@ const herO = (r, soort) => {
 const herQ = (o, opt = {}) => zeef(D.uitdr('Schrijf $f(x)$ met een factor $\\frac{1}{1 - q}$. Wat is $q$?', 'q =', o.qI, { dom: [-1.9, 1.7], ph: 'bv. 20x', juistTex: `q = ${o.Q}`, soort: 'mrx', tip: 'De noemer moet beginnen met 1, en daarna komt een minteken.', fouten: [{ w: `-(${o.qI})`, msg: 'De noemer is $1 - q$, dus $1 + 3x = 1 - (-3x)$.', soort: 'teken' }], ...opt }));
 regGen({ id: 'po_q', cat: 'pow', niveau: 1, titel: 'Een functie schrijven met 1/(1 − q)', maak(r) {
     const o = herO(r, r.bool(.6) ? 1 : 2);
-    return { opgave: `Gegeven is $f(x) = ${o.f}$.`, verb: o.verb, delen: [herQ(o)], hints: ['Maak dat de noemer met 1 begint: zet zo nodig een getal voorop.', '$1 + 3x = 1 - (-3x)$'], stappen: [`$f(x) = ${o.f} = ${o.pre ? o.pre + ' \\cdot ' : ''}${o.als1}$`, `!$q = ${o.Q}$`] };
+    return { opgave: `Gegeven is $f(x) = ${o.f}$.`, verb: o.verb, delen: [herQ(o)], hints: ['Maak dat de noemer met 1 begint: zet zo nodig een getal voorop.', '$1 + 3x = 1 - (-3x)$'], stappen: [o.f === o.als1 ? `$f(x) = ${o.f}$` : `$f(x) = ${o.f} = ${o.pre ? o.pre + ' \\cdot ' : ''}${o.als1}$`, `!$q = ${o.Q}$`] };
 } });
 const herG = (id, niveau, soort, titel) => regGen({ id, cat: 'pow', niveau, titel, maxGetal: 700, maak(r) {
     const o = herO(r, soort);
@@ -3878,7 +3884,7 @@ const rijT = (...c) => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`, kopT 
 const vbT = (...l) => `<div style="margin:8px 0">${l.map(x => `<div style="margin:5px 0">${x}</div>`).join('')}</div>`;
 const T_RRMR = TAB + kopT('', 'R.R. (rekenkundig)', 'M.R. (meetkundig)') + rijT('telkens', 'plus $v$', 'maal $q$') + rijT('zoeken', '$v = u_2 - u_1$', L`$q = \dfrac{u_2}{u_1}$`) + rijT('expliciet', L`$u_n = u_1 + (n - 1) \cdot v$`, L`$u_n = u_1 \cdot q^{n - 1}$`) + rijT('recursief', L`$\begin{cases}u_1 = \ldots\\ u_n = u_{n - 1} + v\end{cases}$`, L`$\begin{cases}u_1 = \ldots\\ u_n = q \cdot u_{n - 1}\end{cases}$`) + '</table>';
 const T_DRIE = TAB + kopT('drie opeenvolgende termen', 'R.R.', 'M.R.') + rijT('$a$, $b$, $c$', L`$b = \frac{a + c}{2}$`, L`$b^2 = a \cdot c$`) + rijT('zelf kiezen', '$b - v$, $b$, $b + v$', L`$\frac{b}{q}$, $b$, $bq$`) + '</table>';
-const T_GEDRAG = TAB + kopT('rij', 'gedrag') + rijT(L`$q^n$ met $-1 < q < 1$`, 'convergent naar 0') + rijT('$q^n$ met $q > 1$', L`divergent naar $+\infty$`) + rijT(L`$q^n$ met $q \le -1$`, 'divergent en de limiet bestaat niet') + '</table>';
+const T_GEDRAG = TAB + kopT('rij', 'gedrag') + rijT(L`$q^n$ met $-1 < q < 1$`, 'convergent naar 0') + rijT('$q^n$ met $q > 1$', L`divergent naar $+\infty$`) + rijT('$q^n$ met $q = 1$', 'constant, dus convergent naar 1') + rijT(L`$q^n$ met $q \le -1$`, 'divergent en de limiet bestaat niet') + '</table>';
 const T_NR = KADER(L`$t_0 \leftrightarrow y - f(x_0) = f'(x_0)(x - x_0)$ \qquad $t_0 \cap y = 0 \rightarrow x_1 = \ldots$`);
 const T_IND = L`<ol class="bew-lijst"><li><b>$n = 1$:</b> controleer dat het klopt voor de eerste term.</li><li><b>$n = k$:</b> stel voor een willekeurige $k \in \text{IN}_0$ dat het klopt.</li><li><b>$n = k + 1$:</b> toon aan dat het dan ook klopt voor de volgende. Doe op beide leden de bewerkingen van het voorschrift, in dezelfde volgorde.</li></ol>`;
 const THEORIE = {
@@ -4000,7 +4006,7 @@ const QG = ['Het gaat naar 0.', L`Het gaat naar $+\infty$.`, 'Het blijft van tek
 lp2('lp_gedrag', 'lim', 1, 'Convergent of divergent?', r => {
     const [c, b, q0] = r.pick(LPG), q = fr(q0), B = Math.abs(b), qn = `${hk(q)}^n`, tex = `${c ? `${c} ${b < 0 ? '-' : '+'} ` : b < 0 ? '-' : ''}${maalT(B, qn)}`, j = q.v > 1 ? 1 : q.v <= -1 ? 2 : 0, i = j === 2 ? 3 : j === 0 ? 0 : b > 0 ? 1 : 2, w = n => F(c).plus(mt(q, n).maal(b)).tex();
     const reden = j === 0 ? `$${qn}$ gaat naar 0, dus de rij is convergent naar ${c}.`.replace(/naar -(\d)/, 'naar $-$1$') : j === 1 ? `$${qn}$ gaat naar $+\\infty$${b < 0 ? ' en de factor ervoor is negatief' : ''}.` : `De termen zijn $${[1, 2, 3, 4].map(w).join(',\\; ')}$, …: ze blijven heen en weer springen.`;
-    const gq = D.keuze(`Wat gebeurt er met $${qn}$ als $n$ steeds groter wordt?`, QG.map(t => ({ t, soort: 'gedrag', uitleg: `Bereken $${hk(q)}^2$, $${hk(q)}^3$ en $${hk(q)}^4$.` })), j, { punten: .5 });
+    const gq = D.keuze(`Wat gebeurt er met $${qn}$ als $n$ steeds groter wordt?`, QG.map(t => ({ t, goed: '', soort: 'gedrag', uitleg: `Bereken $${hk(q)}^2$, $${hk(q)}^3$ en $${hk(q)}^4$.` })), j, { punten: .5 });
     return { opgave: `Gegeven is de rij met $u_n = ${tex}$ en $n \\in ${IN0}$.`, verb: [{ soort: 'rij', f: `${c} + ${hi(b)}*${hi(q)}^n` }], B: [gq, nw(gedrD(i, reden, { punten: .5 })), ...(j === 0 ? [nw(gt('Geef de limiet.', c, { label: 'L =', punten: .5, soort: 'gedrag', tip: `Vervang $${qn}$ door 0.`, fouten: [ft(c + b, `$${qn}$ gaat naar 0, niet naar 1.`, 'gedrag')] }))] : [])], Z: [gedrD(i, reden)],
         hints: [`Kijk eerst enkel naar $${qn}$.`, L`Tussen $-1$ en $1$: naar 0. Groter dan 1: naar $+\infty$. Kleiner dan of gelijk aan $-1$: geen limiet.`], hintsB: [['Bereken enkele machten.', 'Is het grondtal groter dan 1, tussen $-1$ en 1, of kleiner?'], ['Doe er nu de factor en de constante bij.'], ...(j === 0 ? [[`$${qn}$ gaat naar 0. Wat blijft er over?`]] : [])],
         uitlegB: [[`$${hk(q)}^2 = ${mt(q, 2).tex()}$, $${hk(q)}^3 = ${mt(q, 3).tex()}$, $${hk(q)}^4 = ${mt(q, 4).tex()}$, …`, QG[j]], [reden], ...(j === 0 ? [[`$L = ${maalT(b, '0')}${c ? ` ${c < 0 ? '-' : '+'} ${Math.abs(c)}` : ''} = ${c}$`]] : [])], stappen: [reden, `!${BESL[i][0].toUpperCase() + BESL[i].slice(1)}`] };
@@ -4874,33 +4880,46 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 //         teken(w, gok): gok = gekozen optie of null (dan kan de figuur pas na de keuze méér tonen),
 //         vraag?: { t, opties:[{t, j?, uitleg}] } }
 // Bij 'voorspel' verschijnt uit(w) pas nadat de leerling gekozen heeft. Nergens punten.
+// Een schuif die vóór de voorspelling niets aan de figuur kan veranderen, staat dan op slot ("Kies eerst een antwoord"); na de keuze blijft
+// alles zichtbaar terwijl je schuift, met een knop om een nieuwe stand te voorspellen (Tom, 23/12/2026: sliders die niets doen).
 function verkennen(el, cfg) {
     const w = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), p = cfg.voorspel;
-    let gok = null;
+    let gok = null, bewogen = false;
+    const standen = s => { const uit = []; for (let v = s.min; v <= s.max + 1e-9; v += s.stap) uit.push(+v.toFixed(6)); return uit; };
+    const slot = p ? stilleSchuiven(cfg, standen) : [], vrij = slot.length > 0 && !p.behoud;
     const toon = (s, v) => s.toon ? s.toon(v) : gTekst(v);
     el.innerHTML = `<div class="verken-opdracht">${wis(cfg.opdracht)}</div><div class="figuur" data-v="fig"></div>
         ${cfg.schuiven.map(s => `<label class="verken-schuif"><span>${wis(s.label)}</span><input type="range" data-v="${s.id}" min="${s.min}" max="${s.max}" step="${s.stap}" value="${s.waarde}"><output data-vu="${s.id}">${toon(s, s.waarde)}</output></label>`).join('')}
+        ${slot.length ? '<div class="verken-slot" data-v="slot">🔒 Kies eerst een antwoord hieronder. Daarna kan je schuiven.</div>' : ''}
         ${cfg.uit ? '<div class="verken-uit" data-v="uit" aria-live="polite"></div>' : ''}
         ${cfg.vraag ? `<div class="verken-vraag"><b>${wis(cfg.vraag.t)}</b><div class="opties">${cfg.vraag.opties.map((o, i) => `<button type="button" class="optie" data-vk="${i}"><span>${wis(o.t)}</span></button>`).join('')}</div><div data-v="antw"></div></div>` : ''}`;
     const fig = el.querySelector('[data-v="fig"]'), uit = el.querySelector('[data-v="uit"]');
     const teken = () => {
         fig.innerHTML = cfg.teken(w, gok);
+        if (slot.length) {
+            slot.forEach(id => { const i = el.querySelector(`input[data-v="${id}"]`); i.disabled = gok === null; i.closest('.verken-schuif').classList.toggle('op-slot', gok === null); });
+            el.querySelector('[data-v="slot"]').hidden = gok !== null;
+        }
         if (!cfg.uit) return;
         if (!p) { uit.innerHTML = wis(cfg.uit(w), true); return; }
         const j = p.juist(w);
         uit.innerHTML = gok === null
             ? `<b>${wis(p.vraag)}</b><div class="opties janee" style="margin-top:8px">${p.opties.map((t, i) => `<button type="button" class="optie" data-gok="${i}"><span>${wis(t)}</span></button>`).join('')}</div>`
-            : `<div class="feedback ${gok === j ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j ? '✔' : '🔍'}</span><div>${gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}`;
+            : `<div class="feedback ${gok === j && !bewogen ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j && !bewogen ? '✔' : '🔍'}</span><div>${bewogen ? `Nu is het <b>${wis(p.opties[j])}</b>.` : gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}${vrij ? '<div class="knop-rij" style="margin-top:8px"><button type="button" class="knop knop-licht knop-klein" data-opnieuw>Nieuwe voorspelling</button></div>' : ''}`;
     };
     el.oninput = e => {
         const s = cfg.schuiven.find(q => q.id === e.target.dataset.v); if (!s) return;
         w[s.id] = +e.target.value; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]);
-        if (!(p && p.behoud)) gok = null;
+        if (p && !p.behoud) { if (vrij && gok !== null) bewogen = true; else gok = null; }
         teken();
     };
     el.onclick = e => {
         const g = e.target.closest('[data-gok]'), k = e.target.closest('[data-vk]');
-        if (g) { gok = +g.dataset.gok; teken(); }
+        if (g) { gok = +g.dataset.gok; bewogen = false; teken(); }
+        if (e.target.closest('[data-opnieuw]')) {   // nieuwe stand kiezen en die eerst laten voorspellen
+            cfg.schuiven.filter(s => slot.includes(s.id)).forEach(s => { const m = standen(s).filter(v => v !== w[s.id]); w[s.id] = m[Math.floor(Math.random() * m.length)]; el.querySelector(`input[data-v="${s.id}"]`).value = w[s.id]; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]); });
+            gok = null; bewogen = false; teken();
+        }
         if (k) {
             const o = cfg.vraag.opties[+k.dataset.vk];
             el.querySelectorAll('[data-vk]').forEach(b => b.classList.toggle('gekozen', b === k));
@@ -4908,6 +4927,11 @@ function verkennen(el, cfg) {
         }
     };
     teken();
+}
+// schuiven die vóór de voorspelling niets aan de figuur veranderen
+function stilleSchuiven(cfg, standen) {
+    const b = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), f0 = cfg.teken(b, null);
+    return cfg.schuiven.filter(s => standen(s).every(v => cfg.teken({ ...b, [s.id]: v }, null) === f0)).map(s => s.id);
 }
 // zelftest: elke stand van elke schuif moet een geldige tekening en geldige LaTeX geven
 function verkenControle(x, fouten) {
@@ -4919,6 +4943,14 @@ function verkenControle(x, fouten) {
             if (/NaN|Infinity|undefined/.test(c.teken(w, null) + (c.voorspel ? c.teken(w, 0) : '') + (c.uit ? c.uit(w) : ''))) fouten.push(['leerpad', x.id, `werkvorm ${s.id} = ${v}`, 'NaN of undefined']);
             if (c.uit) wis(c.uit(w));
             if (c.voorspel) { const j = c.voorspel.juist(w); if (!c.voorspel.opties[j]) fouten.push(['leerpad', x.id, 'voorspelling', j]); wis(c.voorspel.waarom(w)); }
+        }
+        for (const s of c.schuiven) {   // een schuif moet zichtbaar iets doen: elke stap verandert de figuur of de tekst eronder
+            let vorig = null;
+            for (let v = s.min; v <= s.max + 1e-9; v += s.stap) {
+                const w = { ...basis, [s.id]: +v.toFixed(6) }, nu = c.teken(w, c.voorspel ? 0 : null) + (c.uit ? c.uit(w) : '');
+                if (nu === vorig) { fouten.push(['leerpad', x.id, `schuif ${s.id} = ${v}`, 'schuiven verandert niets']); break; }
+                vorig = nu;
+            }
         }
         if (c.vraag) { wis(c.vraag.t); c.vraag.opties.forEach(o => { wis(o.t); wis(o.uitleg); }); if (c.vraag.opties.filter(o => o.j).length !== 1) fouten.push(['leerpad', x.id, 'werkvorm', 'niet precies één juist antwoord']); }
     } catch (e) { fouten.push(['leerpad', x.id, 'werkvorm', e.message]); }
