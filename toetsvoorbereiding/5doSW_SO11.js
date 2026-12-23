@@ -1,6 +1,6 @@
 REM_REGISTREER({
   klas: '5doSW', id: 'SO11', titel: 'SO 6 Bewerkingen met matrices',
-  leerstof: 'Som, veelvoud, transponeren, matrixproduct, een eigenschap gebruiken en machten (zonder rekenmachine of GeoGebra).', sem: 2, minuten: 20,
+  leerstof: 'Som, veelvoud, transponeren, matrixproduct, een eigenschap gebruiken en machten (zonder GeoGebra).', sem: 2, minuten: 20,
   vragen: [
     { id: 'q1', onderwerp: 'Veelvoud en transponeren', pt: 3, opgave: 'Gegeven: $A=\\begin{bmatrix}1&-2\\\\0&3\\\\2&1\\end{bmatrix}$ en $B=\\begin{bmatrix}2&1&0\\\\-1&0&4\\end{bmatrix}$. Bereken $2A-B^T$.',
       velden: [ { type: 'matrix', label: '$2A-B^T=$', kol: 2, ok: ['0', '-3', '-1', '6', '4', '-2'] } ],
