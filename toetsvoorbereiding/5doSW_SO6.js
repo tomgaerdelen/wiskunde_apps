@@ -10,7 +10,7 @@ REM_REGISTREER({
         { type: 'getal', label: '• Een groei van 60 % per dag komt overeen met een groei per uur van (in %)', ok: '1.98', tol: 0.006, hulp: 'Percentage op 2 decimalen, zonder het teken %.', check: { waarde: '(1.6^(1/24)-1)*100' } }
       ],
       tip: 'Schrijf eerst de groeifactor. Een langere periode: verhef tot een macht. Een kortere periode: verhef tot een breuk, bv. $a^{\\frac{1}{12}}$.',
-      uitwerking: '• $a_{1w}=a_{7d}=0{,}96^7=0{,}7514$\n• $a_{1j}=a_{12m}=1{,}025^{12}=1{,}3449$, dus $+34{,}49\\,\\%$\n• $a_{1m}=a_{\\frac{1}{12}j}=0{,}75^{\\frac{1}{12}}=0{,}9763$, dus $-2{,}37\\,\\%$\n• $a_{1u}=a_{\\frac{1}{24}d}=1{,}60^{\\frac{1}{24}}=1{,}0198$, dus $+1{,}98\\,\\%$',
+      uitwerking: '• $a_{1w}=a_{7d}=0{,}96^7\\approx 0{,}7514$\n• $a_{1j}=a_{12m}=1{,}025^{12}\\approx 1{,}3449$, dus $+34{,}49\\,\\%$\n• $a_{1m}=a_{\\frac{1}{12}j}=0{,}75^{\\frac{1}{12}}\\approx 0{,}9763$, dus $-2{,}37\\,\\%$\n• $a_{1u}=a_{\\frac{1}{24}d}=1{,}60^{\\frac{1}{24}}\\approx 1{,}0198$, dus $+1{,}98\\,\\%$',
       les: 'Deel een percentage nooit door het aantal perioden: reken altijd met de groeifactor.' },
     { id: 'q2', onderwerp: 'Terugrekenen', pt: 2, gg: 'rekenwerk', opgave: 'Aan een mountainbiketocht doen dit jaar 1 715 mensen mee. De voorbije 3 jaar daalde het aantal deelnemers telkens met 5 %. Hoeveel deelnemers waren er 3 jaar geleden? Rond af op een geheel getal.',
       velden: [ { type: 'getal', label: 'Aantal deelnemers:', ok: '2000', tol: 0.5, hulp: 'Typ een geheel getal.' } ],
