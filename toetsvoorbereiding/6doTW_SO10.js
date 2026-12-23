@@ -31,11 +31,11 @@ REM_REGISTREER({
     { id: 'q4', onderwerp: 'Benaderen met een differentiaal', pt: 2,
       opgave: 'Benader $\\sqrt[4]{83}$ met een differentiaal.',
       velden: [
-        { type: 'getal', label: '$dx=$', ok: '2', hulp: 'Typ een getal.' },
-        { type: 'getal', label: '$df=f\'(a)\\cdot dx=$', ok: '1/54', check: { waarde: '2/108' }, hulp: 'Exact: een breuk met /.' },
+        { type: 'getal', label: '$\\mathrm{d}x=$', ok: '2', hulp: 'Typ een getal.' },
+        { type: 'getal', label: '$\\mathrm{d}f=f\'(a)\\cdot \\mathrm{d}x=$', ok: '1/54', check: { waarde: '2/108' }, hulp: 'Exact: een breuk met /.' },
         { type: 'getal', label: 'Benadering $\\sqrt[4]{83}\\approx$', ok: '163/54', check: { waarde: '3+1/54' }, hulp: 'Exact: een breuk met /.' }
       ],
-      tip: 'Kies $a$ als een vierde macht dicht bij 83. Dan is $f(x)=\\sqrt[4]{x}=x^{\\frac14}$ en $f(a+dx)\\approx f(a)+f\'(a)\\cdot dx$.',
-      uitwerking: '$f(x)=x^{\\frac14}$, $a=81$, $dx=2$\n$f\'(x)=\\dfrac14x^{-\\frac34}$, $f\'(81)=\\dfrac{1}{4\\cdot 27}=\\dfrac{1}{108}$\n$df=\\dfrac{2}{108}=\\dfrac{1}{54}$\n$\\sqrt[4]{83}\\approx 3+\\dfrac1{54}=\\dfrac{163}{54}$' }
+      tip: 'Kies $a$ als een vierde macht dicht bij 83. Dan is $f(x)=\\sqrt[4]{x}=x^{\\frac14}$ en $f(a+\\mathrm{d}x)\\approx f(a)+f\'(a)\\cdot \\mathrm{d}x$.',
+      uitwerking: '$f(x)=x^{\\frac14}$, $a=81$, $\\mathrm{d}x=2$\n$f\'(x)=\\dfrac14x^{-\\frac34}$, $f\'(81)=\\dfrac{1}{4\\cdot 27}=\\dfrac{1}{108}$\n$\\mathrm{d}f=\\dfrac{2}{108}=\\dfrac{1}{54}$\n$\\sqrt[4]{83}\\approx 3+\\dfrac1{54}=\\dfrac{163}{54}$' }
   ]
 });
