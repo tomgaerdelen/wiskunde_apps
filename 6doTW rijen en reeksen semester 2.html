@@ -5284,6 +5284,23 @@ function toetsVorm(o) {
 }
 const inToets = g => !g.lp && !g.nietToets && !((INST.toets || {}).niet || []).includes(g.id);
 const puntenVan = g => g.ptn || (g.ptn = maakOefening(g, 1).punten);
+// Vangnet (23/12/2026): met enkel vragen van het gekozen niveau is een puntentotaal soms niet te maken (bv. alleen vragen op 4 punten en een
+// toets op 10). Dan komen er zo weinig mogelijk vragen van een ander niveau bij; kan het totaal echt niet, dan het grootste totaal eronder.
+function toetsVangnet(r, alle, niveau, totaal) {
+    const eigen = niveau ? alle.filter(g => g.niveau === niveau) : alle;
+    let beste = { lijst: [], afstand: 0 }, laagst = Infinity;
+    for (let k = 0; k < 1500; k++) {
+        const lijst = []; let rest = totaal;
+        while (rest > 0) {
+            const past = q => q.filter(g => puntenVan(g) <= rest), vers = q => { const n = q.filter(g => !lijst.includes(g)); return n.length ? n : q; };
+            let pool = r.r() < .75 ? past(eigen) : []; if (!pool.length) pool = past(alle); if (!pool.length) break;
+            const g = r.pick(vers(pool)); lijst.push(g); rest -= puntenVan(g);
+        }
+        const straf = 100 * rest + lijst.length - new Set(lijst).size + (niveau ? .7 * lijst.filter(g => g.niveau !== niveau).length : 0);
+        if (lijst.length && straf < laagst) { laagst = straf; beste = { lijst, afstand: 0 }; }
+    }
+    return beste;
+}
 function kiesToets(cats, totaal, niveau, seed) {
     const r = new Rnd(seed), alle = GEN.filter(g => inToets(g) && cats.includes(g.cat));
     const past = niveau ? alle.filter(g => g.niveau === niveau) : alle, basis = past.length ? past : alle;
@@ -5305,15 +5322,25 @@ function kiesToets(cats, totaal, niveau, seed) {
     };
     let kand = [];
     for (const dubbel of [false, true]) { for (let i = 0; i < 400; i++) { const k = stel(dubbel); if (k) kand.push(k); } if (kand.length) break; }
+    if (!kand.length) kand = [toetsVangnet(r, alle, niveau, totaal)];
     // elke samenstelling telt één keer mee, ook als ze vaker gevonden is
     kand = [...new Map(kand.map(k => [k.lijst.map(g => g.id).sort().join(), k])).values()];
     const best = Math.min(...kand.map(k => k.afstand)), goed = kand.filter(k => k.afstand <= best + 0.3);
     // afwisseling: eerst één oefentype loten, dan een evenwichtige toets waar dat type in zit
     const types = [...new Set(goed.flatMap(k => k.lijst))], kop = r.pick(types);
     const gekozen = gewogenKeuze(r, goed.filter(k => k.lijst.includes(kop)), k => Math.exp(-6 * k.afstand));
+    // nooit twee keer dezelfde opgave in één toets: dan andere getallen (23/12/2026)
+    const gezien = new Set(), sleutel = o => o.opgave + (o.figuur || '') + JSON.stringify(o.delen.map(d => [d.vraag, d.juistTex, d.juistHtml, d.juist]));
     const vragen = gekozen.lijst.map(g => {
-        for (let i = 0; i < 40; i++) { try { const o = maakOefening(g, r.int(1, 2147483646)); if (o.punten === puntenVan(g)) return toetsVorm(o); } catch (e) { /* andere getallen */ } }
-        return toetsVorm(maakOefening(g, 1));
+        let reserve = null;
+        for (let i = 0; i < 60; i++) {
+            try {
+                const o = maakOefening(g, r.int(1, 2147483646)); if (o.punten !== puntenVan(g)) continue;
+                const v = toetsVorm(o), k = sleutel(v); if (!gezien.has(k)) { gezien.add(k); return v; }
+                reserve = reserve || v;
+            } catch (e) { /* andere getallen */ }
+        }
+        return reserve || toetsVorm(maakOefening(g, 1));
     });
     vragen.sort((a, b) => CATS.findIndex(c => c.id === a.gen.cat) - CATS.findIndex(c => c.id === b.gen.cat) || a.gen.niveau - b.gen.niveau);
     return vragen;
@@ -5657,7 +5684,37 @@ const APPTEST = (() => {
         }
         return { vergeleken: lijst.length, raak };
     }
-    return { zelftest, verboden };
+    // Start elke toets die in het menu te kiezen is (onderdeel × punten × niveau), n keer. Altijd draaien vóór je een app online zet:
+    //   APPTEST.toetsen(6).then(r => { window.R = r; })   en daarna window.R lezen; r.problemen moet leeg zijn.
+    async function toetsen(n = 6) {
+        const wacht = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+        const knop = act => [...APP.querySelectorAll(`[data-act="${act}"]`)], bewaard = { modus: ST.modus, toetsCat: ST.toetsCat, toetsPunten: ST.toetsPunten, toetsNiveau: ST.toetsNiveau };
+        const problemen = {}; let gestart = 0;
+        const menu = c => { ST.modus = 'toets'; ST.scherm = 'menu'; ST.toets = null; if (c) ST.toetsCat = c; render(); };
+        menu();
+        for (const c of knop('cat').map(b => b.dataset.cat)) {
+            menu(c);
+            const punten = knop('tpunten').map(b => +b.dataset.p), niveaus = knop('tniveau').map(b => +b.dataset.n);
+            for (const p of punten) for (const nv of niveaus) {
+                for (let k = 0; k < n; k++) {
+                    menu(c); ST.toetsPunten = p; ST.toetsNiveau = nv; gestart++;
+                    let m = '';
+                    try {
+                        startToets(); const v = ST.toets.vragen, t = v.reduce((s, q) => s + q.punten, 0);
+                        if (!v.length) m = 'lege toets';
+                        else if (Math.abs(t - p) > 1e-9) m = 'totaal ' + t;
+                        else if (v.some(q => !inToets(q.gen) && !q.gen.nietToets)) m = 'vraag die niet in een toets mag';
+                        else if (new Set(v.map(q => q.opgave + (q.figuur || '') + JSON.stringify(q.delen.map(d => [d.vraag, d.juistTex, d.juistHtml, d.juist])))).size < v.length) m = 'twee keer dezelfde opgave';
+                    } catch (e) { m = 'start niet: ' + e.message; }
+                    if (m) { const s = `${c} | ${p} punten | niveau ${nv} | ${m}`; problemen[s] = (problemen[s] || 0) + 1; }
+                }
+                await wacht();
+            }
+        }
+        Object.assign(ST, bewaard); ST.toets = null; ST.scherm = 'menu'; render();
+        return { gestart, problemen };
+    }
+    return { zelftest, verboden, toetsen };
 })();
 </script>
 <script src="tracker.js"></script>
