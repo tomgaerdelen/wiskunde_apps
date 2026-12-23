@@ -454,29 +454,40 @@ const INST = {
         { id: 'rij', so: 'SO 3', naam: 'Rekenkundige en meetkundige rijen', kort: 'soort herkennen, voorschriften, een term, v, q of n zoeken', ico: 'uₙ', kleur: '#0369a1' },
         { id: 'som', so: 'SO 3', naam: 'Sommen', kort: 'somformules, somteken, vraagstukken', ico: 'Σ', kleur: '#c2410c' },
         { id: 'fin', so: 'SO 3', naam: 'Sparen en lenen', kort: 'maandrente, vast bedrag per maand, kost van een lening', ico: '€', kleur: '#15803d' },
+        { id: 'gget', so: 'SO 4', naam: 'Goniometrische getallen en radialen', kort: 'radialen, bijzondere en verwante hoeken, aflezen op de cirkel, grondformules', ico: '∠', kleur: '#4338ca' },
+        { id: 'sin', so: 'SO 5', naam: 'Sinusfuncties', kort: 'kenmerken, amplitude, periode, standaardvorm, voorschrift uit een grafiek, vraagstukken', ico: '∿', kleur: '#c2410c' },
+        { id: 'gvgl', so: 'SO 5', naam: 'Goniometrische vergelijkingen', kort: 'twee reeksen oplossingen, delen door b, oplossingen in een interval', ico: '<span style="font-size:.8em">+k2π</span>', kleur: '#0f766e' },
         { id: 'aanpak', so: '', naam: 'Welke aanpak?', kort: 'enkel kiezen, niet uitrekenen', ico: '🔎', kleur: '#475569', geenToets: true, nietGemengd: true },
     ],
     extraModi: [{ cat: 'aanpak', naam: '🔎 Welke aanpak?', tekst: 'Kies de juiste werkwijze bij een vergelijking of een grafiek, zonder uit te rekenen.' }],
     // toets per SO: welke onderdelen (akkoord Tom, 22/12/2026); zonder = nooit in die toets
     so: { so1: { naam: 'SO 1', cats: ['groei', 'expf', 'log'], kort: 'groeifactoren, exponentiële functies, logaritmen', kleur: '#0f766e' }, so2: { naam: 'SO 2', cats: ['rekr', 'logf', 'expv'], kort: 'rekenregels, logaritmische functies, vergelijkingen', kleur: '#9d174d', zonder: ['ev_tijd', 'ev_half', 'ev_ongel'] },
-        so3: { naam: 'SO 3', cats: ['rij', 'som', 'fin'], kort: 'rijen, sommen, sparen en lenen', kleur: '#0369a1' } },
+        so3: { naam: 'SO 3', cats: ['rij', 'som', 'fin'], kort: 'rijen, sommen, sparen en lenen', kleur: '#0369a1' },
+        so4: { naam: 'SO 4', cats: ['gget'], kort: 'goniometrische getallen, verwante hoeken, radialen', kleur: '#4338ca' },
+        so5: { naam: 'SO 5', cats: ['sin', 'gvgl'], kort: 'sinusfuncties, goniometrische vergelijkingen', kleur: '#c2410c', zonder: ['gv_tan'] } },
     // één kaart per onderwerp op het portaal (Tom, 22/12/2026): zie delen.js. opslag = eigen voortgang, nooit meer wijzigen
     kaarten: {
         explog: { titel: 'Exponentiële functies en logaritmen', so: ['so1', 'so2'], aanpak: ['ap_vgl', 'ap_graf'], toernooi: true },
         rijen: { titel: 'Rijen', so: ['so3'], opslag: 'do52r', aanpak: ['ap_rij'], aanpakTekst: 'Kies de juiste formule bij een situatie, zonder uit te rekenen.', typhulp: [
             ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['voorschrift van een R.R.', ['7 + (n-1)*4'], '7 + (n - 1) \\cdot 4'], ['voorschrift van een M.R.', ['5*2^(n-1)'], '5 \\cdot 2^{n - 1}'],
             ['q is een breuk of negatief: haakjes!', ['6*(1/2)^(n-1)', '3*(-2)^(n-1)'], '6 \\cdot \\left(\\frac12\\right)^{n - 1},\\; 3 \\cdot (-2)^{n - 1}'], ['de vorige term', ['u_(n-1)', '3*u_(n-1)'], 'u_{n - 1},\\; 3 \\cdot u_{n - 1}'], ['meerdere oplossingen', ['3 ; -3'], '3 \\text{ of } -3'], ['decimaal getal', ['0,001652', '2964,82'], '0{,}001652,\\; 2964{,}82']] },
+        gonio: { titel: 'Goniometrische functies', so: ['so4', 'so5'], opslag: 'do52g', mix: { 10: [{ gget: 4, sin: 3, gvgl: 3 }, { gget: 3, sin: 5, gvgl: 2 }], 25: [{ gget: 9, sin: 10, gvgl: 6 }] },
+            werkbalk: { uitdr: [['sin', 'sin('], ['π', 'pi'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']], interval: [[']', ']'], ['[', '['], [';', ' ; '], ['∞', 'inf'], ['π', 'pi'], ['/', '/']], lijst: [[';', ' ; '], ['π', 'pi'], ['/', '/'], ['−', '-']], rechte: [['y =', 'y = '], ['x =', 'x = '], ['π', 'pi'], ['/', '/']], pt: [['π', 'pi'], ['/', '/'], ['−', '-']], vakken: [['π', 'pi'], ['/', '/'], ['−', '-']] }, typhulp: [
+            ['sinusfunctie', ['3*sin(2(x - pi/7)) + 1'], '3 \\sin\\left[2\\left(x - \\frac{\\pi}{7}\\right)\\right] + 1'], ['oplossingen van een vergelijking', ['x = pi/7 + k2pi ∨ x = 6pi/7 + k2pi', '±pi/7 + k2pi'], 'x = \\pm\\frac{\\pi}{7} + k \\cdot 2\\pi'],
+            ['hoek in radialen', ['5pi/6', '-pi/4'], '\\frac{5\\pi}{6},\\; -\\frac{\\pi}{4}'], ['wortel', ['sqrt(3)/2', '√3/2'], '\\frac{\\sqrt{3}}{2}'], ['breuk', ['3/4', '-1/2'], '\\frac34,\\; -\\frac12'], ['bestaat niet', ['bestaat niet'], '']] },
     },
     // punten per onderdeel, zoals op de SO's (akkoord Tom, 22/12/2026); mix op 10: één van de lijsten
     verdeling: {
         so1: { 10: [{ groei: 5, expf: 2, log: 3 }], 25: [{ groei: 12, expf: 6, log: 7 }] },
         so2: { 10: [{ rekr: 4, logf: 3, expv: 3 }], 25: [{ rekr: 11, logf: 8, expv: 6 }] },
         so3: { 10: [{ rij: 4, som: 4, fin: 2 }, { rij: 5, som: 5 }], 25: [{ rij: 10, som: 10, fin: 5 }] },
+        so4: { 10: [{ gget: 10 }], 25: [{ gget: 25 }] },
+        so5: { 10: [{ sin: 6, gvgl: 4 }, { sin: 7, gvgl: 3 }], 25: [{ sin: 17, gvgl: 8 }] },
         mix: { 10: [{ groei: 2, log: 1, rekr: 2, logf: 3, expv: 2 }, { groei: 2, expf: 2, log: 1, rekr: 3, expv: 2 }, { groei: 3, log: 2, rekr: 3, expv: 2 }, { expf: 2, log: 2, rekr: 3, logf: 3 }], 25: [{ groei: 6, expf: 3, log: 4, rekr: 5, logf: 4, expv: 3 }] },
     },
     // nooit op een SO gevraagd: enkel in een deel van de toetsen, met een klein aandeel (akkoord Tom, 22/12/2026)
-    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans']] },
-    toets: { laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm'], delen: { ex_kenm: [1, 3] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij'] },
+    zelden: { kans: 0.45, lijsten: [['ex_kenm', 'ex_koppel', 'ex_trans'], ['rk_waar', 'rk_gegeven'], ['lf_herken', 'lf_kenm', 'lf_trans'], ['gg_groot', 'gg_een', 'gg_tan'], ['si_koppel', 'si_tan', 'si_top'], ['gv_interval', 'gv_snij']] },
+    toets: { opgave: t => t.replace(' Schrijf eerst enkele termen uit.', ''), laatste: ['gr_lang', 'gr_kort', 'gr_zoek', 'so_rr', 'so_sigma', 'so_tel', 'so_telm'], delen: { ex_kenm: [1, 3] }, niet: ['lo_vgl', 'rk_bewijs', 'ap_vgl', 'ap_graf', 'rj_lim', 'ap_rij', 'gg_plaats', 'gg_ident'] },
     groepen: {
         groei: [
             { id: 'omvorm', deel: 0.35, gens: ['gr_lang', 'gr_kort', 'gr_zin'] },
@@ -517,6 +528,21 @@ const INST = {
             { id: 'vraagstuk', deel: 0.5, gens: ['so_vrr', 'so_vmr'] },
         ],
         fin: [{ id: 'rente', deel: 0.3, gens: ['fi_rente'] }, { id: 'bedrag', deel: 0.7, gens: ['fi_sparen', 'fi_doel', 'fi_lening', 'fi_max'] }],
+        gget: [
+            { id: 'formule', deel: 0.35, gens: ['gg_verw', 'gg_form', 'gg_ident'] },
+            { id: 'waarde', deel: 0.2, gens: ['gg_tabel', 'gg_groot', 'gg_een', 'gg_tan'] },
+            { id: 'hoek', deel: 0.2, gens: ['gg_rad', 'gg_plaats'] },
+            { id: 'cirkel', deel: 0.25, gens: ['gg_aflees', 'gg_lijn'] },
+        ],
+        sin: [
+            { id: 'kenmerk', deel: 0.3, gens: ['si_basis', 'si_tan', 'si_lees', 'si_top', 'si_recht'] },
+            { id: 'vorm', deel: 0.25, gens: ['si_std', 'si_min', 'si_cos'] },
+            { id: 'voorschrift', deel: 0.45, gens: ['si_voor', 'si_twee', 'si_koppel', 'si_verand', 'si_vraag'] },
+        ],
+        gvgl: [
+            { id: 'kort', deel: 0.4, gens: ['gv_basis', 'gv_tan', 'gv_rond'] },
+            { id: 'lang', deel: 0.6, gens: ['gv_b', 'gv_c', 'gv_vol', 'gv_interval', 'gv_snij'] },
+        ],
         aanpak: [{ id: 'aanpak', deel: 1, gens: ['ap_vgl', 'ap_graf', 'ap_rij'] }],
     },
     toetsPunten: { mix: [10, 25], een: [10, 15], naam: { 10: 'korte toets', 15: 'lange toets', 25: 'zoals op een SO' } },
@@ -592,12 +618,36 @@ const INST = {
         termijnen:   { label: 'Aantal termijnen', tip: '$n$ is het aantal keer dat je betaalt: het aantal maanden.' },
         inleg:       { label: 'Rente en eigen geld verward', tip: 'Zelf gestort: $n \\cdot a$. De rente is het verschil met het eindbedrag.' },
         a0an:        { label: '$A_0$ en $A_n$ verwisseld', tip: '$A_0$ is het bedrag nu, $A_n$ het bedrag op het einde: $A_n = A_0 \\cdot (1 + i)^n$.' },
+        radgraad:    { label: 'Omzetten tussen graden en radialen', tip: '$\\pi$ rad $= 180^\\circ$. Van radialen naar graden vervang je $\\pi$ door $180^\\circ$.' },
+        pivergeten:  { label: '$\\pi$ vergeten', tip: '$180^\\circ = \\pi$ rad: in een bijzondere hoek in radialen staat altijd $\\pi$.' },
+        draaizin:    { label: 'Verkeerde draaizin', tip: 'Positieve hoeken draai je tegenwijzerzin, negatieve wijzerzin.' },
+        tabelhoek:   { label: 'Waarde van een bijzondere hoek', tip: 'Ken de tabel: de sinus van $30^\\circ, 45^\\circ, 60^\\circ$ is $\\frac12, \\frac{\\sqrt2}{2}, \\frac{\\sqrt3}{2}$. De cosinus loopt omgekeerd.' },
+        sincos:      { label: 'Sinus en cosinus verwisseld', tip: 'De cosinus lees je af op de $x$-as, de sinus op de $y$-as.' },
+        kwadrant:    { label: 'Teken volgens het kwadrant', tip: 'Schets de cirkel. Boven de $x$-as is de sinus positief, rechts van de $y$-as is de cosinus positief.' },
+        verwant:     { label: 'Verwante hoeken', tip: 'Teken $\\alpha$ en de verwante hoek op de cirkel en vergelijk de coördinaten.' },
+        verwissel:   { label: 'Sinus en cosinus wisselen of niet', tip: 'Enkel bij $\\frac{\\pi}{2} - \\alpha$ wisselen sinus en cosinus van plaats.' },
+        grondform:   { label: 'Grondformule', tip: '$\\sin^2 \\alpha + \\cos^2 \\alpha = 1$ en $1 + \\tan^2 \\alpha = \\frac{1}{\\cos^2 \\alpha}$.' },
+        aflezen:     { label: 'Fout afgelezen op de cirkel', tip: '$P(\\cos \\alpha, \\sin \\alpha)$ ligt op de cirkel, $T(1, \\tan \\alpha)$ op de raaklijn.' },
+        lengtes:     { label: 'Lengtes op de cirkel', tip: 'De straal is 1. Schrijf eerst $|OQ| = \\cos \\alpha$, $|QP| = \\sin \\alpha$ en $|AT| = \\tan \\alpha$ bij de figuur.' },
+        tanbestaat:  { label: 'Wanneer bestaat de tangens niet?', tip: '$\\tan \\alpha$ bestaat niet als $\\cos \\alpha = 0$: recht boven of recht onder de oorsprong.' },
+        amplitude:   { label: 'Amplitude', tip: '$a = \\frac{\\text{max} - \\text{min}}{2}$: van de evenwichtslijn tot een top.' },
+        periode:     { label: 'Periode', tip: '$p = \\frac{2\\pi}{b}$ en $b = \\frac{2\\pi}{p}$. Deel je door $b$, dan deel je ook de periode.' },
+        verschuiving: { label: 'Horizontale verschuiving $c$', tip: 'In $x = c$ gaat de grafiek stijgend door de evenwichtslijn. De top ligt een kwart periode verder.' },
+        evenwicht:   { label: 'Evenwichtslijn', tip: '$d = \\frac{\\text{max} + \\text{min}}{2}$: midden tussen maximum en minimum.' },
+        bereik:      { label: 'Bereik', tip: 'Het bereik van een sinusfunctie is $[d - a, d + a]$.' },
+        verloop:     { label: 'Teken of verloop', tip: 'Schets één periode en kijk waar de grafiek onder de $x$-as ligt, stijgt of daalt.' },
+        standaard:   { label: 'Standaardvorm', tip: 'Zet $b$ buiten haakjes: ook het getal achter $x$ wordt door $b$ gedeeld.' },
+        tekenregel:  { label: 'Regel voor verwante hoeken', tip: '$-\\sin \\alpha = \\sin(\\alpha + \\pi)$, $\\sin(-\\alpha) = -\\sin \\alpha$ en $\\cos \\alpha = \\sin\\left(\\alpha + \\frac{\\pi}{2}\\right)$.' },
+        afzonder:    { label: 'Niet juist afgezonderd', tip: 'Breng eerst het losse getal naar het andere lid en deel dan door het getal voor de sinus of cosinus.' },
+        reekswaarde: { label: 'Startwaarde van een reeks', tip: 'Vul je startwaarde in de vergelijking in ter controle.' },
+        tweedereeks: { label: 'Tweede reeks oplossingen', tip: 'Sinus: $\\alpha$ en $\\pi - \\alpha$. Cosinus: $\\alpha$ en $-\\alpha$.' },
+        periodevergeten: { label: '$+\\,k \\cdot 2\\pi$ vergeten', tip: 'Een goniometrische vergelijking heeft oneindig veel oplossingen: schrijf altijd de periode erbij, met $k \\in Z$.' },
         ongelijk:    { label: 'Verkeerde kant van het snijpunt', tip: 'Kijk links en rechts van het snijpunt welke grafiek het hoogst ligt.' },
     },
     controle(o, meld) {
-        GETALX.controle(o, meld);
+        GETALX.controle(o, meld); EXTRA.controle(o, meld);
         if (!o.verb) meld('verb ontbreekt', 'niets te vergelijken met de verboden-lijst');
-        const t = [o.opgave, ...o.hints, ...o.stappen, ...o.delen.map(d => d.vraag + (d.juistTex || ''))].join(' ').replace(/<svg.*?<\/svg>/gs, '');
+        const t = [o.opgave, ...o.hints, ...o.stappen, ...o.delen.map(d => d.vraag + (d.juistTex || ''))].join(' ').replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]*>/g, '');
         if (/\d\.\d/.test(t)) meld('notatie', 'decimale punt: ' + t.match(/.{8}\d\.\d.{4}/));
         if (/mathbb/.test(t)) meld('notatie', 'IR verwacht');
     },
@@ -2475,6 +2525,324 @@ D.recursief = (vraag, juist, opt = {}) => {
 document.addEventListener('DOMContentLoaded', () => { WERKBALK.recursief = [['u<sub>n−1</sub>', 'u_(n-1)'], ['·', '*'], ['/', '/'], ['−', '-'], ['(', '('], [')', ')']]; });
 { const st = document.createElement('style'); st.textContent = '.rec-acc { border-left: 0 !important; position: relative; padding-left: 26px !important; } .rec-acc::before { content: ""; position: absolute; left: 6px; top: 4px; bottom: calc(50% + 4px); width: 9px; border-left: 3px solid #0f766e; border-top: 3px solid #0f766e; border-top-left-radius: 10px; } .rec-acc::after { content: ""; position: absolute; left: 6px; top: calc(50% - 4px); bottom: 4px; width: 9px; border-left: 3px solid #0f766e; border-bottom: 3px solid #0f766e; border-bottom-left-radius: 10px; }'; document.head.appendChild(st); }
 
+// ########## ../../../../../portaal-tools/app-motor/vragen_extra.js ##########
+// ===================== DRIE EXTRA VRAAGTYPES (22/12/2026, voor de apps van 5duHT semester 2) =====================
+// Los bestand: bouw.py laadt het niet vanzelf. Zet in volgorde.txt, na getal_extra.js en vóór de inhoud:
+//     ../../../../../portaal-tools/app-motor/vragen_extra.js
+// D.gob(vraag, juist, { label, reden, geen, fouten })   getal of meer getallen, of 'bestaat niet' / 'geen oplossing'
+//     juist = [] (bestaat niet), '3', of ['3', '-3']. De knop voor 'bestaat niet' staat er altijd: ze verklapt niets. ±3 mag.
+//     geen = tekst op die knop (standaard 'bestaat niet'); enkel = true: precies één getal (een wortel, een logaritme).
+// D.aflees(vraag, juist, { tol, label, fouten })        waarde die van een figuur afgelezen wordt (met een marge tol)
+// D.duid(vraag, soort, p, juist, { tol, fouten })       iets aanduiden op een figuur door erop te tikken (ook met de pijltjes)
+//     soort 'cirkel': p = { stap } (graden), juist = hoek in graden; soort 'schaal': p = { van, tot, stap } (machten van 10), juist = exponent
+//     Een app kan zelf soorten toevoegen: DUID.<soort> = { waarde(x, y, p), schuif(v, richting, p), teken(p, v, kleur), afstand(v, juist, p), naam }
+// Zelftest: roep EXTRA.controle(o, meld) op in INST.controle.
+{
+    const css = document.createElement('style');
+    css.textContent = `.duid { display: inline-block; max-width: 100%; cursor: pointer; border-radius: 12px; border: 2px dashed #cbd5e1; padding: 4px; touch-action: manipulation; } .duid:hover { border-color: #378ADD; } .duid:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+    .duid.vast { cursor: default; border: 0; padding: 0; } .duid.fout-vak { border-color: #e11d48; } .duid .meetlab { pointer-events: none; } .duid svg { max-width: 100%; height: auto; display: block; } .duid-uitleg { color: #64748b; font-size: .85rem; margin-top: 2px; }`;
+    document.head.appendChild(css);
+}
+const DUID = {
+    cirkel: {
+        W: 280, H: 280, R: 104, naam: 'Tik op de cirkel om het beeldpunt te plaatsen.',
+        waarde(x, y, p) { const g = Math.atan2(140 - y, x - 140) * 180 / Math.PI; return ((Math.round(g / p.stap) * p.stap) % 360 + 360) % 360; },
+        schuif: (v, d, p) => ((v === null ? 0 : v + d * p.stap) % 360 + 360) % 360,
+        afstand: v0 => (j => { const d = Math.abs(((v0 - j) % 360 + 360) % 360); return Math.min(d, 360 - d); }),
+        teken(p, v, kleur = '#1d4ed8') {
+            const { W, H, R } = DUID.cirkel, c = 140, P = (g, r) => [c + r * Math.cos(g * Math.PI / 180), c - r * Math.sin(g * Math.PI / 180)].map(q => +q.toFixed(1)), as = '#334155';
+            let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="goniometrische cirkel" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
+            s += `<line x1="8" y1="${c}" x2="268" y2="${c}" stroke="${as}" stroke-width="1.3"/><path d="M272 ${c}l-8 -4v8z" fill="${as}"/><line x1="${c}" y1="272" x2="${c}" y2="12" stroke="${as}" stroke-width="1.3"/><path d="M${c} 8l-4 8h8z" fill="${as}"/><text x="264" y="${c + 16}" font-size="13" font-style="italic" fill="${as}">x</text><text x="${c + 9}" y="18" font-size="13" font-style="italic" fill="${as}">y</text>`;
+            s += `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="#64748b" stroke-width="2"/>`;
+            for (let g = 0; g < 360; g += p.stap) { const dik = g % 45 === 0, [a, b] = P(g, R - (dik ? 6 : 4)), [d, e] = P(g, R + (dik ? 6 : 4)); s += `<line x1="${a}" y1="${b}" x2="${d}" y2="${e}" stroke="${dik ? '#334155' : '#94a3b8'}" stroke-width="${dik ? 1.8 : 1.1}"/>`; }
+            s += `<text x="${c + R + 7}" y="${c - 6}" font-size="11" fill="#475569">1</text><text x="${c - 12}" y="${c + 14}" font-size="11" fill="#475569">O</text>`;
+            if (v !== null) { const [a, b] = P(v, R), [d, e] = P(v, R + 19); s += `<line x1="${c}" y1="${c}" x2="${a}" y2="${b}" stroke="${kleur}" stroke-width="2.6"/><circle cx="${a}" cy="${b}" r="6" fill="${kleur}"/><text x="${d}" y="${e + 5}" font-size="15" font-weight="700" font-style="italic" text-anchor="middle" fill="${kleur}">P</text>`; }
+            return s + '</svg>';
+        },
+    },
+    schaal: {
+        W: 340, H: 84, naam: 'Tik op de schaal om het punt te plaatsen.',
+        X: (v, p) => 22 + (v - p.van) / (p.tot - p.van) * 296,
+        waarde(x, y, p) { const v = p.van + (x - 22) / 296 * (p.tot - p.van); return +Math.max(p.van, Math.min(p.tot, Math.round(v / p.stap) * p.stap)).toFixed(4); },
+        schuif: (v, d, p) => +(v === null ? p.van : Math.max(p.van, Math.min(p.tot, v + d * p.stap))).toFixed(4),
+        afstand: v0 => (j => Math.abs(v0 - j)),
+        teken(p, v, kleur = '#1d4ed8', extra = []) {
+            const { W, H, X } = DUID.schaal, lab = [];
+            let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="logaritmische schaal" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><line x1="10" y1="44" x2="328" y2="44" stroke="#334155" stroke-width="1.6"/><path d="M334 44l-8 -4v8z" fill="#334155"/>`;
+            for (let k = p.van; k <= p.tot; k++) { const x = X(k, p).toFixed(1); s += `<line x1="${x}" y1="38" x2="${x}" y2="50" stroke="#334155" stroke-width="1.6"/>`; lab.push(figLabel(W, H, +x, 54, `${p.tot - p.van > 7 ? '\\scriptsize ' : ''}10^{${k}}`, '#334155', 'm', 'o')); if (p.fijn && k < p.tot) for (let q = 1; q < 10; q++) { const y = X(k + q / 10, p).toFixed(1); s += `<line x1="${y}" y1="41" x2="${y}" y2="47" stroke="#94a3b8" stroke-width="1"/>`; } }
+            [...extra, ...(v === null || v === undefined ? [] : [{ v, naam: p.naam || 'P', kleur }])].forEach(q => { const x = X(q.v, p).toFixed(1); s += `<circle cx="${x}" cy="44" r="5.5" fill="${q.kleur}"/><text x="${x}" y="28" font-size="14" font-weight="700" font-style="italic" text-anchor="middle" fill="${q.kleur}">${esc(q.naam)}</text>`; });
+            return metLabels(W, s + '</svg>', lab);
+        },
+    },
+};
+const EXTRA = {
+    geen: s => /bestaat|geen|kan niet|∅/i.test(String(s || '')) || String(s || '').trim() === '/',
+    lijst(s) { const m = String(s).replace(/^\s*x\s*=\s*/, '').match(/^\s*(?:±|\+\s*\/?\s*-)\s*(.+)$/); if (!m) return leesLijst(s); const g = leesGetal(m[1]); return [g, { v: -g.v, dec: g.dec, tex: '-' + g.tex }]; },
+    duidW: (d, w) => { const s = String((w && w.v) || ''); return s === '' ? null : Number(s); },
+    // zelftest van deze types
+    controle(o, meld) {
+        o.delen.forEach((d, j) => {
+            if (!['gob', 'aflees', 'duid'].includes(d.type)) return;
+            const proef = (w, moet, soort) => { let r; try { r = nakijk(d, w); } catch (e) { r = { ok: null, soort: 'leesfout', msg: e.message }; }
+                if (r.ok !== moet || (soort && r.soort !== soort)) meld(`${d.type}, deel ${j}`, `${JSON.stringify(w)}: ${r.ok} ${r.soort || ''} ${r.msg}`, JSON.stringify(d.juist)); if (r.ok === false && !FOUT[r.soort]) meld('onbekende foutsoort', r.soort); wis(r.msg); };
+            if (d.type === 'gob') {
+                proef({ g: 'bestaat niet' }, !d.juist.length); proef({ g: '37,123' }, false);
+                if (d.juist.length) { proef({ g: d.txts.map(t => `2*(${t})/2`).join(' ; ') }, true); if (d.juist.length > 1) { proef({ g: d.txts[0] }, false, 'ontbreekt'); proef({ g: [...d.txts].reverse().join(' ; ') }, true); } }
+                (d.fouten || []).forEach(f => proef({ g: [].concat(f.w).join(' ; ') }, false, f.soort));
+            } else if (d.type === 'aflees') { proef({ g: String(d.juist + .6 * d.tol) }, true); proef({ g: String(d.juist + 3 * d.tol + .37) }, false); (d.fouten || []).forEach(f => proef({ g: String(f.w) }, false, f.soort)); }
+            else { proef({ v: '' }, null); proef({ v: String(DUID[d.soortFig].schuif(d.juist, 1, { ...d.p, stap: d.p.stap * Math.ceil((d.tol + 1e-6) / d.p.stap + 1) }) === d.juist ? DUID[d.soortFig].schuif(d.juist, -1, { ...d.p, stap: 3 * d.tol + d.p.stap }) : DUID[d.soortFig].schuif(d.juist, 1, { ...d.p, stap: d.p.stap * Math.ceil((d.tol + 1e-6) / d.p.stap + 1) })) }, false); (d.fouten || []).forEach(f => proef({ v: String(f.w) }, false, f.soort)); }
+        });
+    },
+};
+TYPES.gob = {
+    velden: d => [{ soort: 'tekst', key: 'g', label: d.label || '', ph: d.ph || 'typ je antwoord', kind: d.geen === 'geen oplossing' ? 'gobl' : 'gob' }],
+    controleer(d, w) {
+        const s = String(w.g || ''), n = d.juist.length;
+        if (!s.trim()) throw new LeesFout('Vul je antwoord in.');
+        if (EXTRA.geen(s)) return n ? NOK(d.tipWel || 'Toch wel: hier is er een antwoord.', { soort: d.bestSoort || 'bestaat' }) : OK('Juist! ' + (d.reden || ''));
+        const g = EXTRA.lijst(s);
+        if (!n) return NOK(d.reden, { soort: d.bestSoort || 'bestaat' });
+        const st = g.map(x => d.juist.findIndex(v => getalStatus(x, v, {}) === 'exact')), goed = new Set(st.filter(i => i >= 0)).size, mis = st.filter(i => i < 0).length;
+        if (goed === n && !mis) return OK();
+        for (const f of d.fouten || []) if (f.v.length === g.length && f.v.every(v => g.some(x => dicht(x.v, v, 1e-6)))) return NOK(f.msg, { soort: f.soort || 'onbekend' });
+        if (g.some(x => d.juist.some(v => getalStatus(x, v, {}) === 'benaderd'))) return NOK('Je afgeronde waarde klopt, maar geef de exacte waarde (een breuk of een wortel).', { soort: 'exact', score: d.punten / 2 });
+        if (goed && mis) return NOK(d.enkel ? 'Er is maar één juist antwoord.' : 'Niet al je antwoorden kloppen. Controleer elk getal door het in te vullen.', { soort: 'teveel', score: d.punten / 2 });
+        if (goed) return NOK(d.tipMeer || 'Dat klopt, maar er is nog een oplossing.', { soort: 'ontbreekt', score: d.punten / 2 });
+        if (n === 1 && g.length === 1 && Math.abs(d.juist[0]) > 1e-12) {
+            if (dicht(g[0].v, -d.juist[0])) return NOK('Het getal klopt, het teken niet.', { soort: 'teken' });
+            if (Math.abs(g[0].v) > 1e-12 && dicht(g[0].v, 1 / d.juist[0])) return NOK('Je antwoord is het omgekeerde van het juiste antwoord.', { soort: 'omgekeerd' });
+        }
+        return NOK(d.tip || 'Dit is niet juist.', { soort: d.soort || 'onbekend' });
+    },
+    toon(d, w) { const l = d.label ? d.label + ' ' : ''; if (EXTRA.geen(w.g)) return (/^x/.test(l) ? '' : l) + L`\text{${d.geen}}`; const g = EXTRA.lijst(w.g); return /=\s*$/.test(l) ? g.map(x => l + x.tex).join(L`\text{ of }`) : l + g.map(x => x.tex).join(' ; '); },
+    invoer: d => ({ g: d.txts.length ? d.txts.join(' ; ') : d.geen }),
+};
+D.gob = (vraag, juist, opt = {}) => {
+    const txts = [].concat(juist === null ? [] : juist).map(String), g = txts.map(t => leesGetal(t, false)), l = opt.label ? opt.label + ' ' : '';
+    const d = { type: 'gob', vraag, txts, juist: g.map(x => x.v), punten: 1, geen: 'bestaat niet', ...opt };
+    d.juistTex = opt.juistTex || (g.length ? g.map(x => (/=\s*$/.test(l) ? l : '') + x.tex).join(L`\text{ of }`) : (/^x/.test(l) ? '' : l) + L`\text{${d.geen}}`);
+    d.fouten = (opt.fouten || []).map(f => ({ ...f, v: [].concat(f.w).map(t => leesGetal(String(t), false).v) })).filter(f => !(f.v.length === g.length && f.v.every(v => g.some(x => dicht(x.v, v, 1e-6)))));
+    return d;
+};
+TYPES.aflees = {
+    velden: d => [{ soort: 'tekst', key: 'g', label: d.label || '', ph: 'typ een getal', kind: 'rond' }],
+    controleer(d, w) {
+        const g = leesGetal(GETALX.kaal(w.g));
+        if (Math.abs(g.v - d.juist) <= d.tol + 1e-9) return OK();
+        for (const f of d.fouten || []) if (Math.abs(g.v - f.w) <= d.tol + 1e-9) return NOK(f.msg, { soort: f.soort || 'onbekend' });
+        if (Math.abs(d.juist) > d.tol && Math.abs(g.v + d.juist) <= d.tol + 1e-9) return NOK('De grootte klopt, het teken niet.', { soort: 'teken', score: d.punten / 2 });
+        return NOK(d.tip || 'Dit is niet juist. Lees nog eens nauwkeurig af.', { soort: d.soort || 'onbekend' });
+    },
+    toon: (d, w) => (d.label ? d.label + ' ' : '') + leesGetal(GETALX.kaal(w.g)).tex,
+    invoer: d => ({ g: String(d.juist) }),
+};
+D.aflees = (vraag, juist, opt = {}) => {
+    const d = { type: 'aflees', vraag, juist, tol: .06, punten: 1, gewoon: true, ...opt };
+    d.juistTex = opt.juistTex || (d.label ? d.label.replace(/=\s*$/, d.precies ? '=' : L`\approx`) + ' ' : '') + kommaTex(juist);
+    d.fouten = (opt.fouten || []).filter(f => Math.abs(f.w - juist) > 2.1 * d.tol);
+    return d;
+};
+const duidHtml = (d, v, slot) => { const K = DUID[d.soortFig]; return `<div class="duid ${slot ? 'vast' : ''}" ${slot ? '' : `tabindex="0" role="slider" aria-label="${K.naam}"`} data-duid="${d.soortFig}" data-p="${esc(JSON.stringify(d.p))}"><input type="hidden" class="invoer" data-k="v" value="${v === null ? '' : v}"><div class="duid-fig">${K.teken(d.p, v)}</div></div>${slot ? '' : `<div class="duid-uitleg">${K.naam}</div>`}`; };
+TYPES.duid = {
+    velden: d => [{ soort: 'keuze', key: 'v', html: (w, slot) => duidHtml(d, EXTRA.duidW(d, w), slot) }],
+    controleer(d, w) {
+        const v = EXTRA.duidW(d, w), K = DUID[d.soortFig]; if (v === null) throw new LeesFout('Duid eerst een punt aan op de figuur.');
+        const af = K.afstand(v), al = [].concat(d.juist);
+        if (al.some(j => af(j) <= d.tol + 1e-9)) return OK();
+        for (const f of d.fouten || []) if (af(f.w) <= d.tol + 1e-9) return NOK(f.msg, { soort: f.soort || 'onbekend' });
+        return NOK(d.tip || 'Dit punt staat niet juist.', { soort: d.soort || 'onbekend' });
+    },
+    toon: () => null,
+    toonHtml: (d, w, rood) => { const v = EXTRA.duidW(d, w); return v === null ? '' : DUID[d.soortFig].teken(d.p, v, rood && rood.length ? '#be123c' : '#1d4ed8'); },
+    invoer: d => ({ v: String([].concat(d.juist)[0]) }),
+};
+D.duid = (vraag, soortFig, p, juist, opt = {}) => {
+    const d = { type: 'duid', vraag, soortFig, p, juist, tol: p.stap / 2, punten: 1, ...opt };
+    d.fouten = (opt.fouten || []).filter(f => [].concat(juist).every(j => DUID[soortFig].afstand(f.w)(j) > 2 * d.tol));
+    d.juistHtml = DUID[soortFig].teken(p, [].concat(juist)[0], '#15803d'); d.juistTex = null;
+    return d;
+};
+{
+    const zet = (el, v) => { const K = DUID[el.dataset.duid], p = JSON.parse(el.dataset.p); el.querySelector('input').value = v; el.querySelector('.duid-fig').innerHTML = K.teken(p, v); el.classList.remove('fout-vak');
+        if (typeof ST !== 'undefined' && ST.scherm === 'toets') bewaarToetsWaarden(); };
+    document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('.duid:not(.vast)'); if (!el) return;
+        const K = DUID[el.dataset.duid], b = el.querySelector('svg').getBoundingClientRect(); zet(el, K.waarde((e.clientX - b.left) / b.width * K.W, (e.clientY - b.top) / b.height * K.H, JSON.parse(el.dataset.p))); el.focus({ preventScroll: true }); });
+    document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('.duid:not(.vast)'), r = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!el || !r) return; e.preventDefault();
+        const s = el.querySelector('input').value, op = el.dataset.duid === 'cirkel' ? (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? 1 : -1) : r; zet(el, DUID[el.dataset.duid].schuif(s === '' ? null : Number(s), op, JSON.parse(el.dataset.p))); });
+    // live weergave onder het vak
+    const gewoon = werkPreviewBij;
+    werkPreviewBij = inp => {
+        const k = inp.dataset.kind; if (k !== 'gob' && k !== 'gobl') return gewoon(inp);
+        const vak = inp.closest('.deel').querySelector(`[data-prev="${inp.dataset.k}"]`), s = inp.value, l = inp.dataset.label ? inp.dataset.label + ' ' : '';
+        if (!s.trim()) { vak.innerHTML = ''; return; }
+        if (EXTRA.geen(s)) { vak.innerHTML = kt(L`\text{${k === 'gobl' ? 'geen oplossing' : 'bestaat niet'}}`); return; }
+        try { vak.innerHTML = kt(EXTRA.lijst(s).map(x => (/=\s*$/.test(l) ? l : '') + x.tex).join(L`\text{ of }`)); }
+        catch (e) { const v = Ex.leesVoorbeeld(naGelijk(s), { vars: [], inf: true }); vak.innerHTML = v.fout ? `<span class="lees-fout">${esc(e.leesfout ? e.message : 'Kan dit (nog) niet lezen.')}</span>` : kt(l + Ex.tex(v.boom) + L`\;\ldots`); }
+    };
+}
+document.addEventListener('DOMContentLoaded', () => {
+    WERKBALK.gob = [['/', '/'], ['−', '-'], ['√', 'sqrt('], ['bestaat niet', 'bestaat niet']];
+    WERKBALK.gobl = [[';', ' ; '], ['/', '/'], ['−', '-'], ['geen oplossing', 'geen oplossing']];
+});
+
+// ########## ../../../../../portaal-tools/app-motor/goniocirkel.js ##########
+// ===================== GONIOMETRISCHE CIRKEL MET STRALEN, HOEKBOGEN, PROJECTIES EN RAAKLIJN =====================
+// Los bestand (23/12/2026, voor 5doSW semester 2): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór de inhoud:
+//     ../../../../../portaal-tools/app-motor/goniocirkel.js
+// gonCirkel({ stralen, raak, boven, vlak, stukken, punten, bogen, breed })   alles in eenheden van de cirkel (straal 1)
+//   stralen: [{ g (graden), kleur, naam? (LaTeX bij het beeldpunt), hoek? (LaTeX bij de hoekboog), boog? (straal van de hoekboog), sin?, cos? (projecties tekenen), streep?, bij? ([dx, dy] in pixels: eigen plaats voor de naam) }]
+//   raak: true = raaklijn x = 1 tekenen (dan is de figuur breder; rechts = hoe ver, standaard 1.75), boven: true = raaklijn y = 1
+//   vlak: [{ p: [[x, y], …], kleur }]     stukken: [{ van, naar, kleur, dik?, streep?, naam?, bij? [x, y] }]
+//   punten: [{ op: [x, y], naam?, kleur?, bij? [dx, dy] in pixels }]     bogen: [{ van, tot, kleur, r? }] (graden) dikke cirkelboog
+const GK = { sin: '#D85A30', cos: '#1D9E75', tan: '#7c3aed', hoek: '#1d4ed8', grijs: '#64748b' };
+function gonCirkel(o) {
+    const R = o.R || 92, l = 1.38 * R, x1 = (o.rechts || (o.raak ? 1.75 : 1.38)) * R, bv = o.hoog ? o.hoog * R : l, W = Math.round(l + x1), H = Math.round(bv + l), lab = [], as = '#334155';
+    const X = x => +(l + x * R).toFixed(1), Y = y => +(bv - y * R).toFixed(1), P = (g, r = 1) => [r * Math.cos(g * Math.PI / 180), r * Math.sin(g * Math.PI / 180)];
+    const lijn = (p, q, k, w, extra = '') => `<line x1="${X(p[0])}" y1="${Y(p[1])}" x2="${X(q[0])}" y2="${Y(q[1])}" stroke="${k}" stroke-width="${w}" ${extra}/>`, T = (x, y, tex, k, a, v) => lab.push(figLabel(W, H, x, y, tex, k, a, v));
+    let s = `<svg class="meetfig" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="goniometrische cirkel" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
+    (o.vlak || []).forEach(v => { s += `<path d="M${v.p.map(q => `${X(q[0])} ${Y(q[1])}`).join('L')}Z" fill="${v.kleur}" fill-opacity=".2"/>`; });
+    s += `<line x1="2" y1="${Y(0)}" x2="${W - 6}" y2="${Y(0)}" stroke="${as}" stroke-width="1.2"/><path d="M${W - 1} ${Y(0)}l-8 -4v8z" fill="${as}"/><line x1="${X(0)}" y1="${H - 2}" x2="${X(0)}" y2="6" stroke="${as}" stroke-width="1.2"/><path d="M${X(0)} 1l-4 8h8z" fill="${as}"/>`
+        + `<text x="${W - 6}" y="${Y(0) + 15}" font-size="12" font-style="italic" text-anchor="end" fill="${as}">x</text><text x="${X(0) + 8}" y="12" font-size="12" font-style="italic" fill="${as}">y</text><circle cx="${X(0)}" cy="${Y(0)}" r="${R}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>`;
+    if (!o.kaal) s += `<text x="${X(1) + (o.raak ? 4 : 5)}" y="${Y(0) + 14}" font-size="11" fill="#475569">1</text><text x="${X(0) - 5}" y="${Y(0) + 14}" font-size="11" text-anchor="end" fill="#475569">O</text>`;
+    if (o.raak) s += `<line x1="${X(1)}" y1="4" x2="${X(1)}" y2="${H - 4}" stroke="#475569" stroke-width="1.1"/>`;
+    if (o.boven) s += `<line x1="6" y1="${Y(1)}" x2="${W - 6}" y2="${Y(1)}" stroke="#475569" stroke-width="1.1"/>`;
+    (o.bogen || []).forEach(b => { const N = Math.max(2, Math.ceil(Math.abs(b.tot - b.van) / 4)); let p = ''; for (let i = 0; i <= N; i++) { const [x, y] = P(b.van + (b.tot - b.van) * i / N, b.r || 1); p += `${i ? 'L' : 'M'}${X(x)} ${Y(y)}`; } s += `<path d="${p}" fill="none" stroke="${b.kleur}" stroke-width="${b.dik || 5}"/>`; });
+    (o.stralen || []).forEach(q => {
+        const k = q.kleur || GK.hoek, [a, b] = P(q.g);
+        if (q.hoek !== undefined || q.boog) {   // hoekboog met pijl; meer dan een toer wordt een spiraal
+            const r0 = q.boog || .24, N = Math.max(8, Math.ceil(Math.abs(q.g) / 5)), rr = t => r0 + (Math.abs(q.g) > 360 ? .06 * t * Math.abs(q.g) / 360 : 0); let p = '';
+            for (let i = 0; i <= N; i++) { const [x, y] = P(q.g * i / N, rr(i / N)); p += `${i ? 'L' : 'M'}${X(x)} ${Y(y)}`; }
+            const [ex, ey] = P(q.g, rr(1)), t = q.g * Math.PI / 180, z = q.g >= 0 ? -1 : 1, px = X(ex), py = Y(ey), ux = z * Math.sin(t), uy = z * Math.cos(t);
+            s += `<path d="${p}" fill="none" stroke="${k}" stroke-width="1.8"/>`;
+            if (Math.abs(q.g) > 18) s += `<path d="M${px} ${py}L${(px - 7 * ux - 3.4 * uy).toFixed(1)} ${(py - 7 * uy + 3.4 * ux).toFixed(1)}L${(px - 7 * ux + 3.4 * uy).toFixed(1)} ${(py - 7 * uy - 3.4 * ux).toFixed(1)}Z" fill="${k}"/>`;
+            if (q.hoek) { const m = Math.abs(q.g) > 360 ? q.g % 360 / 2 : q.g / 2, [hx, hy] = P(m, r0 + (q.hoekr || (/^-.*frac/.test(q.hoek) ? .3 : /frac/.test(q.hoek) ? .24 : .17))); T(X(hx), Y(hy), q.hoek, k); }
+        }
+        if (q.cos) s += lijn([0, 0], [a, 0], GK.cos, 4) + lijn([a, 0], [a, b], GK.sin, 1.2, 'stroke-dasharray="4 3"');
+        if (q.sin) s += lijn([0, 0], [0, b], GK.sin, 4) + lijn([0, b], [a, b], GK.cos, 1.2, 'stroke-dasharray="4 3"');
+        s += lijn([0, 0], [a, b], k, 2.2, q.streep ? 'stroke-dasharray="5 4"' : '') + `<circle cx="${X(a)}" cy="${Y(b)}" r="4.2" fill="${k}"/>`;
+        if (q.naam && q.bij) T(X(a) + q.bij[0], Y(b) + q.bij[1], q.naam, k);
+        else if (q.naam) { const c = Math.abs(a) < .2, [nx, ny] = P(q.g, 1.09); T(X(nx) + (c ? 6 : 0), Y(ny) - (Math.abs(b) < .15 ? 11 : 0), q.naam, k, a > -.01 ? 'l' : 'r', b >= 0 ? 'b' : 'o'); }
+    });
+    (o.stukken || []).forEach(q => { s += lijn(q.van, q.naar, q.kleur || GK.grijs, q.dik || 2.4, q.streep ? 'stroke-dasharray="5 4"' : ''); if (q.naam) T(X(q.bij[0]), Y(q.bij[1]), q.naam, q.kleur || GK.grijs, q.anker || 'm'); });
+    (o.punten || []).forEach(q => { s += `<circle cx="${X(q.op[0])}" cy="${Y(q.op[1])}" r="3.4" fill="${q.kleur || '#1e293b'}"/>`; if (q.naam) { const [dx, dy] = q.bij || [8, -10]; T(X(q.op[0]) + dx, Y(q.op[1]) + dy, q.naam, q.kleur || '#1e293b', dx > 0 ? 'l' : dx < 0 ? 'r' : 'm'); } });
+    return metLabels(W, s + '</svg>', lab);
+}
+// invulvakken voor hoeken: opt.hoek (knop π en √), opt.graden (° mag getypt worden)
+{
+    const v0 = TYPES.getal.velden, c0 = TYPES.getal.controleer, t0 = TYPES.getal.toon, prev = werkPreviewBij, kaal = s => String(s || '').replace(/°|graden/g, '');
+    TYPES.getal.velden = d => { const v = v0(d); if (d.graden) v[0].kind = 'getalgra'; else if (d.hoek) v[0].kind = 'getalgon'; return v; };
+    TYPES.getal.controleer = (d, w) => {
+        if (d.hoek && /°|graden/.test(String(w.g))) throw new LeesFout('Geef je antwoord in radialen, zonder °.');
+        return c0(d, d.graden ? { ...w, g: kaal(w.g) } : w);
+    };
+    TYPES.getal.toon = (d, w) => (d.graden ? t0(d, { ...w, g: kaal(w.g) }) + '^\\circ' : t0(d, w));
+    werkPreviewBij = inp => {
+        const k = inp.dataset.kind; if (k !== 'getalgon' && k !== 'getalgra') return prev(inp);
+        const oud = inp.value; inp.dataset.kind = 'getal'; if (k === 'getalgra') inp.value = kaal(oud);
+        try { prev(inp); } finally { inp.dataset.kind = k; if (inp.value !== oud) { const p = inp.selectionStart; inp.value = oud; try { inp.setSelectionRange(p, p); } catch (e) { /* geen cursor */ } } }
+    };
+    document.addEventListener('DOMContentLoaded', () => { WERKBALK.getalgon = [['π', 'pi'], ['√', 'sqrt('], ['/', '/'], ['−', '-'], [')', ')']]; WERKBALK.getalgra = [['°', '°'], ['−', '-'], ['/', '/']]; });
+}
+
+// ########## ../../../../../portaal-tools/app-motor/oplossingsreeks.js ##########
+// ===================== OPLOSSINGEN VAN EEN GONIOMETRISCHE VERGELIJKING: x = π/6 + k2π ∨ x = 5π/6 + k2π =====================
+// Los bestand (23/12/2026, voor 5doSW semester 2): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór de inhoud.
+// D.reeks(vraag, ['pi/6 + k*2pi', '5pi/6 + k*2pi'], { label: 'x =', tol?, fouten: [{ w: '…' of ['…', '…'], msg, soort }], tip, tweede (uitleg bij een vergeten reeks), periode (uitleg bij een foute periode) })
+//   lege lijst = geen oplossing. De leerling typt alles zelf, in één vak: reeksen gescheiden door ∨ (of 'of', ';', 'v'), ± mag, (k ∈ Z) mag.
+//   Elke gelijkwaardige schrijfwijze is juist: andere startwaarde, samengevoegde reeksen, andere volgorde.
+//   '+ k2π' vergeten: een halve punt minder. Afgerond getal: tol meegeven (bv. 0.002).
+const REEKS_GEEN = /geen\s+(enkele\s+)?opl|^\s*(∅|\{\s*\})\s*$|bestaat niet/i;
+const REEKS = {
+    delen: s => String(s || '').replace(/\(?\s*(met\s+)?k\s*(∈|\\in|in)\s*(ℤ|Z)\s*\)?/gi, ' ').split(/∨|;|\n|\bof\b|(?:^|\s)v(?=\s)/i).map(t => naGelijk(t).trim()),
+    een(t) {
+        const f = s => {
+            const n = Ex.ontleed(s, { vars: ['k'] }), w = k => Ex.waarde(n, { k }), A = w(0), P = w(1) - A;
+            if (![A, P].every(Number.isFinite)) throw new LeesFout('Dit kan ik niet berekenen.');
+            if (Math.abs(w(3) - A - 3 * P) > 1e-7) throw new LeesFout('Schrijf elke reeks als een startwaarde plus $k$ keer de periode.');
+            return { A, P, n };
+        };
+        const u = t.replace(/\+\s*[-−–]/, '±'), pm = u.match(/±/g);
+        if (!pm) { const r = f(t); return [{ ...r, tex: Ex.tex(r.n) }]; }
+        if (pm.length > 1) throw new LeesFout('Gebruik ± één keer per reeks.');
+        const kop = /^\s*±/.test(u), a = f(u.replace(/^\s*±/, '').replace('±', '+')), b = f(u.replace('±', '-'));
+        return [{ ...a, tex: kop ? '\\pm ' + Ex.tex(a.n) : Ex.tex(a.n) }, { ...b, tex: kop ? null : Ex.tex(b.n) }];
+    },
+    lees(s) {
+        if (REEKS_GEEN.test(String(s))) return [];
+        if (!String(s || '').trim()) throw new LeesFout('Vul je oplossingen in.');
+        if (/°|graden/.test(s)) throw new LeesFout('Geef de oplossingen in radialen, zonder °.');
+        const d = REEKS.delen(s); if (d.some(t => !t)) throw new LeesFout('Achter $\\lor$ hoort nog een reeks.', true);
+        return d.flatMap(REEKS.een);
+    },
+    tex: (l, label) => (l.length ? l.filter(r => r.tex !== null).map(r => `${label} ${r.tex}`).join(' \\;\\lor\\; ') : '\\text{geen oplossing}'),
+    punten(l, W) {
+        const uit = [];
+        l.forEach(({ A, P }) => {
+            const p = Math.abs(P);
+            if (p < 1e-9) { if (Math.abs(A) <= W) uit.push(A); return; }
+            if (W / p > 3000) { uit.push(NaN); return; }
+            for (let k = Math.ceil((-W - A) / p); A + k * p <= W; k++) uit.push(A + k * p);
+        });
+        return uit;
+    },
+    zit: (x, l, tol) => l.some(({ A, P }) => { const p = Math.abs(P); if (p < 1e-9) return Math.abs(x - A) <= tol; const q = (x - A) / p; return Math.abs(q - Math.round(q)) * p <= tol; }),
+    raam: l => 7 * Math.max(...l.map(r => Math.abs(r.P)), 1),
+    binnen: (l, m, W, tol) => REEKS.punten(l, W).every(x => Number.isFinite(x) && REEKS.zit(x, m, tol)),
+    gelijk(l, m, tol) { if (!l.length || !m.length) return l.length === m.length; const W = REEKS.raam(l.concat(m)); return REEKS.binnen(l, m, W, tol) && REEKS.binnen(m, l, W, tol); },
+};
+TYPES.reeks = {
+    velden: d => [{ soort: 'tekst', kind: 'reeks', key: 'r', label: '', ph: d.ph || 'bv. x = pi/7 + k2pi' }],
+    controleer(d, w) {
+        const L = REEKS.lees(w.r), J = d.reeksen.flatMap(REEKS.een), tol = d.tol || 1e-6, mis = (m, soort, score) => NOK(m[0].toUpperCase() + m.slice(1), { soort, ...(score ? { score } : {}) });
+        if (REEKS.gelijk(L, J, tol)) return OK(L.length && !/k\s*(∈|in)\s*(ℤ|Z)/i.test(w.r) ? 'Juist! Noteer op papier ook $(k \\in Z)$.' : 'Juist!');
+        for (const f of d.fouten || []) if (REEKS.gelijk(L, [].concat(f.w).flatMap(REEKS.een), tol)) return mis(f.msg, f.soort || d.soort || 'reekswaarde', f.score);
+        if (!J.length) return mis(d.tip || 'Ligt dit getal wel tussen $-1$ en 1?', 'reekswaarde');
+        if (!L.length) return mis('Er zijn wel oplossingen. Schets de cirkel.', 'reekswaarde');
+        const zonder = L.filter(r => Math.abs(r.P) < 1e-9), goed = r => REEKS.binnen([r], J, REEKS.raam([r, ...J]), tol);
+        if (zonder.length && zonder.every(goed)) return mis('Je vergat de periode. Er zijn oneindig veel oplossingen: schrijf er $+\\,k \\cdot$ de periode bij.', 'periodevergeten', J.every(j => L.some(r => REEKS.zit(r.A, [j], tol))) ? Math.max(0, d.punten - .5) : 0);
+        const fout = L.filter(r => !goed(r));
+        if (fout.length) {
+            const r = fout[0], bij = L.length > 1 ? `Bij $${d.label} ${r.tex === null ? '-' + Ex.tex(r.n) : r.tex}$: ` : '', half = fout.length < L.length ? d.punten / 2 : 0;
+            if (REEKS.zit(r.A, J, tol)) return mis(bij + (d.periode || 'de startwaarde klopt, maar de periode niet.'), 'periode', half);
+            return mis(bij + (d.tip || 'deze startwaarde klopt niet. Vul ze in de vergelijking in.'), d.soort || 'reekswaarde', half);
+        }
+        return mis(d.tweede || 'Je mist nog oplossingen. Schets de cirkel: hoeveel beeldpunten zijn er?', 'tweedereeks', d.punten / 2);
+    },
+    toon: (d, w) => REEKS.tex(REEKS.lees(w.r), d.label),
+    invoer: d => ({ r: d.reeksen.length ? d.reeksen.join(' ∨ ') : 'geen oplossing' }),
+    varianten(d) {
+        const R = d.reeksen, goed = [], fout = [];
+        if (!R.length) return { goed: [{ r: 'geen oplossingen' }], fout: [{ r: 'pi/7 + k*2pi' }] };
+        goed.push({ r: [...R].reverse().join(' of ') + ' (k ∈ Z)' }, { r: R.map(t => 'x = ' + t.replace('k', '(k+1)')).join(' ; ') }, { r: R.map(t => t.replace('k', '(-k)')).join(' v ') });
+        fout.push({ r: R.map(t => t.replace('k', '0')).join(' ∨ '), _s: 'periodevergeten' }, { r: R.map(t => t + ' + 0.317').join(' ∨ ') });
+        if (R.length > 1) fout.push({ r: R[0] });
+        (d.fouten || []).forEach(f => fout.push({ r: [].concat(f.w).join(' ∨ '), _s: f.soort }));
+        return { goed, fout };
+    },
+};
+D.reeks = (vraag, reeksen, opt = {}) => {
+    const d = { type: 'reeks', vraag, reeksen, label: 'x =', punten: 1, ...opt }, tol = d.tol || 1e-6, J = reeksen.flatMap(REEKS.een), lees = f => [].concat(f.w).flatMap(REEKS.een);
+    d.fouten = (opt.fouten || []).filter((f, i, l) => { const q = lees(f); return !REEKS.gelijk(q, J, tol) && l.findIndex(g => REEKS.gelijk(lees(g), q, tol)) === i; });
+    d.juistTex = opt.juistTex || REEKS.tex(J, d.label); return d;
+};
+{
+    const gewoon = werkPreviewBij, PM = /^\s*(±|\+\s*[-−–])/;
+    werkPreviewBij = inp => {
+        if (inp.dataset.kind !== 'reeks') return gewoon(inp);
+        const deel = inp.closest('.deel'), vak = deel && deel.querySelector(`[data-prev="${inp.dataset.k}"]`); if (!vak) return;
+        const s = inp.value; if (!s.trim()) { vak.innerHTML = ''; return; }
+        if (REEKS_GEEN.test(s)) { vak.innerHTML = kt('\\text{geen oplossing}'); return; }
+        const stuk = t => {
+            if (!t.replace(PM, '').trim()) return 'x = \\ldots';
+            const pm = PM.test(t), v = Ex.leesVoorbeeld(t.replace(PM, '').replace('±', '+'), { vars: ['k'] }); if (v.fout) throw new LeesFout(v.fout);
+            return `x = ${pm ? '\\pm ' : ''}${Ex.tex(v.boom)}${v.bezig ? '\\;\\ldots' : ''}`;
+        };
+        try { if (/°/.test(s)) throw new LeesFout('Geef de oplossingen in radialen, zonder °.'); vak.innerHTML = kt(REEKS.delen(s).map(stuk).join(' \\;\\lor\\; ')); }
+        catch (e) { vak.innerHTML = `<span class="lees-fout">${wis(e.leesfout ? e.message : 'Kan dit (nog) niet lezen.')}</span>`; }
+    };
+    document.addEventListener('DOMContentLoaded', () => { WERKBALK.reeks = [['π', 'pi'], ['k', 'k'], ['/', '/'], ['+', ' + '], ['−', '-'], ['±', '±'], ['∨', ' ∨ '], ['geen oplossing', 'geen oplossing']]; });
+}
+
 // ########## aanpassingen.js ##########
 // ===================== KLEINE AANPASSINGEN VAN DE MOTOR, ENKEL VOOR DEZE APP =====================
 // Een gemengde toets verdeelt de punten zoals op het SO (INST.verdeling); INST.zelden komt maar in een deel van de toetsen voor.
@@ -3791,7 +4159,7 @@ const MRS = [[3, 2, 7], [6, 2, 6], [7, 3, 5], [4, 3, 5], [7, 2, 5], [-1, 3, 6], 
 regGen({ id: 'so_rr', cat: 'som', niveau: 1, titel: 'Som van een rekenkundige rij', maak(r) {
     const [u, v] = r.pick(RRL.filter(q => !(q[0] instanceof Fr) && !(q[1] instanceof Fr))), n = r.pick([10, 12, 16, 20, 24, 30, 40]), x = RR(u, v), w = somR(x, n);
     return { opgave: `Gegeven is de rij $${termenT(x, 4)}$`, verb: [...vRij(x), ...vSom(x, n)],
-        delen: [zeef(D.getal(`Je zoekt de som van de eerste ${n} termen. Bepaal eerst $u_{${n}}$.`, x.t(n).txt(), { label: `u_{${n}} =`, gewoon: true, soort: 'rekenfout', tip: L`$u_n = u_1 + (n - 1) \cdot v$`, fouten: [{ w: x.t(n + 1).txt(), msg: `Van $u_1$ naar $u_{${n}}$ zet je ${n - 1} stappen, niet ${n}.`, soort: 'nmin1' }] })), zeef(D.getal(`Bepaal de som van de eerste ${n} termen.`, w.txt(), { label: `S_{${n}} =`, gewoon: true, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
+        delen: [zeef(D.getal(`Je zoekt de som van de eerste ${n} termen. Bepaal eerst $u_{${n}}$.`, x.t(n).txt(), { label: `u_{${n}} =`, gewoon: true, soort: 'rekenfout', tip: L`$u_n = u_1 + (n - 1) \cdot v$`, fouten: [{ w: x.t(n + 1).txt(), msg: `Van $u_1$ naar $u_{${n}}$ zet je ${n - 1} stappen, niet ${n}.`, soort: 'nmin1' }] })), zeef(D.getal(`Bepaal de som van de eerste ${n} termen.`, w.txt(), { label: `S_{${n}} =`, gewoon: true, toetsVraag: `Bepaal de som van de eerste ${n} termen.`, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
         hints: ['Welke soort rij is dit? Noteer $u_1$ en $v$.', `$${SRR}$`, `Bereken $u_{${n}}$ met $u_n = u_1 + (n - 1) \\cdot v$ en vul alles in.`], stappen: [`R.R. (${x.kort})`, ...srrStap(x, n, w)] };
 } });
 regGen({ id: 'so_mr', cat: 'som', niveau: 1, titel: 'Som van een meetkundige rij', maak(r) {
@@ -3808,21 +4176,21 @@ regGen({ id: 'so_sigma', cat: 'som', niveau: 2, titel: 'Somteken: eerst uitschri
     const uit = `${x.t(1).tex()} ${plusT('', x.t(2)).trim()} ${plusT('', x.t(3)).trim()} + ${RLD} ${plusT('', x.t(n)).trim()}`;
     return { opgave: `Bereken $\\displaystyle ${S_}$. Schrijf eerst enkele termen uit.`, verb: [...vSom(x, n)],
         delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Tel van $${i} = ${a}$ tot en met $${i} = ${b}$. De eerste telt ook mee.`, fouten: [{ w: String(b), msg: `De som begint niet bij 1 maar bij $${i} = ${a}$.`, soort: 'termen' }, { w: String(b - a), msg: `De term voor $${i} = ${a}$ telt ook mee.`, soort: 'termen' }] })),
-            zeef(D.getal('Bereken de som.', w.txt(), { label: `\\displaystyle ${S_} =`, gewoon: true, punten: 1, soort: 'somformule', tip: 'Noteer de soort rij, de eerste term, het verschil of het quotiënt, en het aantal termen.', fouten: s === 'r' ? srrF(x, n, w) : smrF(x, n, w) }))],
+            zeef(D.getal('Bereken de som.', w.txt(), { toetsVraag: 'Bereken de som.', label: `\\displaystyle ${S_} =`, gewoon: true, punten: 1, soort: 'somformule', tip: 'Noteer de soort rij, de eerste term, het verschil of het quotiënt, en het aantal termen.', fouten: s === 'r' ? srrF(x, n, w) : smrF(x, n, w) }))],
         hints: [`Vul $${i} = ${a}$ in, dan ${a + 1}, dan ${a + 2}, en als laatste ${b}. Schrijf de som uit.`, 'Welke soort rij herken je? Noteer $u_1$ en $v$ of $q$.', `Tel het aantal termen: van ${a} tot en met ${b}.`],
         stappen: [`$\\displaystyle ${S_} = ${uit}$`, `${x.s} (${x.kort}, $n = ${b} - ${a} + 1 = ${n}$)`, ...(s === 'r' ? srrStap(x, n, w) : smrStap(x, n, w))] };
 } });
 regGen({ id: 'so_tel', cat: 'som', niveau: 2, titel: 'Eerst het aantal termen zoeken (R.R.)', maak(r) {
     const [u, v, n] = r.pick([[7, 4, 26], [5, 6, 31], [12, 3, 25], [40, -2, 16], [9, 5, 21], [21, 7, 17], [100, -5, 15], [14, 8, 22], [102, 6, 33], [3, 9, 24], [11, 2, 35], [60, -4, 13]]), x = RR(u, v), w = somR(x, n), veel = [21, 102].includes(u);
     return { opgave: veel ? `Bepaal de som van alle veelvouden van ${v} van ${u} tot en met ${x.t(n).tex()}.` : `Bereken $${x.t(1).tex()} + ${x.t(2).tex()} + ${x.t(3).tex()} + ${RLD} + ${x.t(n).tex()}$.`, verb: vSom(x, n),
-        delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Los op: $u_n = ${x.t(n).tex()}$.`, fouten: [{ w: String(n - 1), msg: 'Dat is het aantal stappen, dus $n - 1$. Tel er nog 1 bij.', soort: 'nmin1' }] })), zeef(D.getal('Bereken de som.', w.txt(), { label: `S_{n} =`, gewoon: true, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
+        delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Los op: $u_n = ${x.t(n).tex()}$.`, fouten: [{ w: String(n - 1), msg: 'Dat is het aantal stappen, dus $n - 1$. Tel er nog 1 bij.', soort: 'nmin1' }] })), zeef(D.getal('Bereken de som.', w.txt(), { toetsVraag: 'Bereken de som.', label: `S_{n} =`, gewoon: true, soort: 'somformule', tip: `$${SRR}$`, fouten: srrF(x, n, w) }))],
         hints: ['Noteer $u_1$ en $v$. Je kent ook de laatste term $u_n$.', L`Zoek $n$ met $u_n = u_1 + (n - 1) \cdot v$.`, `$${SRR}$`],
         stappen: [`R.R. (${x.kort}, $u_n = ${x.t(n).tex()}$)`, `$${x.tex} = ${x.t(n).tex()} \\Leftrightarrow n - 1 = ${n - 1} \\Leftrightarrow n = ${n}$`, `$${SRR}$`, `!$S_{${n}} = \\frac{${n} \\cdot (${x.u.tex()} + ${x.t(n).tex()})}{2} = ${dg(w.tex())}$`] };
 } });
 regGen({ id: 'so_telm', cat: 'som', niveau: 3, titel: 'Eerst het aantal termen zoeken (M.R.)', maak(r) {
     const [u, q, n] = r.pick([[3, 2, 8], [2, -3, 6], [5, 2, 7], [1, -2, 9], [7, -2, 6], [2, 5, 6], [96, F(1, 2), 6], [-4, 3, 6], [3, -2, 8], [486, F(1, 3), 6], [10, 3, 6]]), x = MR(u, q), w = somR(x, n), t = i => plusT('', x.t(i)).trim(), o = `${x.t(1).tex()} ${t(2)} ${t(3)} ${t(4)} ${x.k.n < 0 ? '- '.replace('- ', x.t(5).n < 0 ? '- ' : '+ ') : x.u.n < 0 ? '- ' : '+ '}${RLD} ${t(n)}`;
     return { opgave: `Bereken $${o}$ met de somformule.`, verb: vSom(x, n),
-        delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Los op: $u_n = ${x.t(n).tex()}$.`, fouten: [{ w: String(n - 1), msg: 'Dat is $n - 1$, de exponent. Tel er nog 1 bij.', soort: 'nmin1' }] })), zeef(D.getal('Bereken de som.', w.txt(), { label: 'S_n =', gewoon: true, punten: 2, soort: 'somformule', tip: `$${SMR}$`, fouten: smrF(x, n, w) }))],
+        delen: [zeef(D.getal('Hoeveel termen telt deze som?', String(n), { label: 'n =', gewoon: true, soort: 'termen', tip: `Los op: $u_n = ${x.t(n).tex()}$.`, fouten: [{ w: String(n - 1), msg: 'Dat is $n - 1$, de exponent. Tel er nog 1 bij.', soort: 'nmin1' }] })), zeef(D.getal('Bereken de som.', w.txt(), { toetsVraag: 'Bereken de som.', label: 'S_n =', gewoon: true, punten: 2, soort: 'somformule', tip: `$${SMR}$`, fouten: smrF(x, n, w) }))],
         hints: [x.k.n < 0 ? 'De tekens wisselen: $q$ is negatief. Bereken $\\frac{u_2}{u_1}$.' : 'Noteer $u_1$ en $q$.', `Zoek $n$: $u_1 \\cdot q^{n - 1} = ${x.t(n).tex()}$. Schrijf beide leden als macht van hetzelfde getal.`, `$${SMR}$`],
         stappen: [`M.R. (${x.kort}, $u_n = ${x.t(n).tex()}$)`, `$${x.tex} = ${x.t(n).tex()} \\Leftrightarrow ${hk(x.k)}^{n - 1} = ${macht(x.k, n - 1).tex()} \\Leftrightarrow n = ${n}$`, ...smrStap(x, n, w)] };
 } });
@@ -4032,6 +4400,798 @@ LP.push(
         kern: KADER(`$${FAN}$`) + L`<ul><li>$a$: het vaste bedrag per maand</li><li>$i$: de rentevoet <b>per maand</b>, $i = (1 + i_{1j})^{\frac{1}{12}} - 1$</li><li>$n$: het aantal <b>maanden</b></li><li>$A_n$: het bedrag op het einde</li></ul><p>Bij een lening is het geleende bedrag $A_0$. Reken eerst naar het einde: $A_n = A_0 \cdot (1 + i)^n$.</p>` },
 );
 
+// ########## hulp_gonio.js ##########
+// ===================== HOEKEN EN GONIOMETRISCHE GETALLEN (SO 4 en SO 5, plannen 40-49) =====================
+// hoeken altijd in graden rekenen; GRT = graden in LaTeX, RADT/RADI = radialen in LaTeX en als invoer
+const GRT = g => `${g}^\\circ`;
+const RADI = g => { const q = F(g, 180); return q.nul ? '0' : `${q.n === 1 ? '' : q.n === -1 ? '-' : q.n}pi${q.d === 1 ? '' : '/' + q.d}`; };
+const piT = q => { q = Fr.of(q); if (q.nul) return '0'; const n = Math.abs(q.n), t = (n === 1 ? '' : n) + '\\pi'; return (q.n < 0 ? '-' : '') + (q.d === 1 ? t : `\\frac{${t}}{${q.d}}`); };   // (5/6)π
+const RADT = g => piT(F(g, 180));
+const hoekT = (g, rad) => (rad ? RADT(g) : GRT(g));
+const fnT = (fn, t) => `\\${fn} ${/^-|[+]|[^{(] - /.test(t) ? `\\left(${t}\\right)` : t}`;          // cos(-60°) met haakjes, cos 60° zonder
+const BIJZ = { sin: { 0: '0', 30: '1/2', 45: 'sqrt(2)/2', 60: 'sqrt(3)/2', 90: '1' }, cos: { 0: '1', 30: 'sqrt(3)/2', 45: 'sqrt(2)/2', 60: '1/2', 90: '0' }, tan: { 0: '0', 30: 'sqrt(3)/3', 45: '1', 60: 'sqrt(3)', 90: null } };
+const BIJT = { '0': '0', '1/2': L`\frac{1}{2}`, 'sqrt(2)/2': L`\frac{\sqrt{2}}{2}`, 'sqrt(3)/2': L`\frac{\sqrt{3}}{2}`, '1': '1', 'sqrt(3)/3': L`\frac{\sqrt{3}}{3}`, 'sqrt(3)': L`\sqrt{3}` };
+const FNN = { sin: 'sinus', cos: 'cosinus', tan: 'tangens' };
+// goniometrisch getal van g graden: { txt, tex, ref (scherpe hoek), min (teken -), kw, h (g tussen 0 en 360) }; tan 90° geeft txt null
+const gonG = (fn, g) => {
+    const h = ((g % 360) + 360) % 360, kw = h % 90 === 0 ? 0 : Math.floor(h / 90) + 1, ref = h <= 90 ? h : h <= 180 ? 180 - h : h <= 270 ? h - 180 : 360 - h, v = Math.round((fn === 'sin' ? Math.sin(h * Math.PI / 180) : fn === 'cos' ? Math.cos(h * Math.PI / 180) : Math.sin(h * Math.PI / 180) * Math.cos(h * Math.PI / 180)) * 1e6), b = BIJZ[fn][ref], min = v < 0;
+    return { h, kw, ref, min, txt: b === null ? null : (min ? '-' : '') + b, tex: b === null ? null : (min ? '-' : '') + BIJT[b] };
+};
+const REGEL = { min: { sin: '-', cos: '', tan: '-' }, sup: { sin: '', cos: '-', tan: '-' }, anti: { sin: '-', cos: '-', tan: '' } };
+const REGT = { min: L`-\alpha`, sup: L`180^\circ - \alpha`, anti: L`180^\circ + \alpha` }, SOORTV = { min: 'tegengestelde hoeken', sup: 'supplementaire hoeken', anti: 'antisupplementaire hoeken' };
+const regelT = (soort, fn, rad) => `\\${fn} (${rad ? REGT[soort].replace(/180\^\\circ/, '\\pi') : REGT[soort]}) = ${REGEL[soort][fn]}\\${fn} \\alpha`;
+// uitwerking zoals op het bord: omzetten naar graden, volle toeren weg, verwante hoek, regel, tabelwaarde
+const gonStap = (fn, g, rad, uit = '!') => {
+    const q = gonG(fn, g), r = [], B = t => fnT(fn, t), eind = q.txt === null ? L`\text{ bestaat niet}` : null; let links = B(hoekT(g, rad));
+    if (rad) { r.push(`$${links} = ${B(GRT(g))}$`); links = B(GRT(g)); }
+    let h = g;
+    if (g >= 360 || g <= -90) { h = q.h; const k = Math.abs(Math.round((h - g) / 360)); r.push(`$${links} = ${B(GRT(h))}$, want $${g} ${h > g ? '+' : '-'} ${k === 1 ? '' : k + ' \\cdot '}360 = ${h}$`); links = B(GRT(h)); }
+    if (q.kw === 0 || (q.kw === 1 && h >= 0)) { r.push(`${uit}$${r.length ? B(hoekT(g, rad)) : links}${eind ? eind : ` = ${q.tex}`}$${q.kw === 0 ? ` (aflezen op de cirkel${eind ? ': de cosinus is er 0, en delen door 0 kan niet' : ''})` : ''}`); return r; }
+    const s = q.kw === 2 ? 'sup' : q.kw === 3 ? 'anti' : 'min', arg = q.kw === 2 ? `180^\\circ - ${GRT(q.ref)}` : q.kw === 3 ? `180^\\circ + ${GRT(q.ref)}` : GRT(-q.ref);
+    if (!(q.kw === 4 && h < 0)) r.push(`$${links} = ${B(arg)}$${q.kw === 4 ? `, want $${h} - 360 = ${-q.ref}$` : ''}`);
+    r.push(`$${B(arg)} = ${REGEL[s][fn]}${B(GRT(q.ref))}$, want $${regelT(s, fn)}$`, `${uit}$${B(hoekT(g, rad))} = ${q.tex}$`);
+    return r;
+};
+// veelgemaakte fouten bij een waarde: verkeerd teken, sinus en cosinus verwisseld, hoek uit de verkeerde kolom
+const gonFout = (fn, g) => {
+    const q = gonG(fn, g), m = q.min ? '-' : '', uit = [];
+    if (fn !== 'tan') uit.push({ w: gonG(fn === 'sin' ? 'cos' : 'sin', g).txt, msg: `Dat is de ${fn === 'sin' ? 'cosinus' : 'sinus'}. De sinus lees je af op de $y$-as, de cosinus op de $x$-as.`, soort: 'sincos' });
+    else if (q.ref === 30 || q.ref === 60) uit.push({ w: m + (q.ref === 30 ? 'sqrt(3)' : 'sqrt(3)/3'), msg: L`Kijk de tabel na: $\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$. Welke van de twee is het grootst?`, soort: 'tabelhoek' });
+    if (q.min && q.txt !== '0') uit.push({ w: BIJZ[fn][q.ref], msg: `Het getal klopt, het teken niet. In welk kwadrant ligt het beeldpunt?`, soort: 'kwadrant' });
+    return uit;
+};
+const zeefG = d => zeef({ ...d, fouten: (d.fouten || []).filter(f => f.w !== null) });
+const gonDeel = (fn, g, rad, vraag, opt = {}) => {
+    const q = gonG(fn, g), l = `${fnT(fn, hoekT(g, rad))} =`;
+    if (fn === 'tan') return D.gob(vraag, q.txt === null ? [] : q.txt, { label: l, ph: 'typ je antwoord', reden: L`De cosinus van deze hoek is 0, en $\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$: delen door 0 kan niet.`, tipWel: 'De tangens bestaat hier wel: de cosinus van deze hoek is niet 0.', bestSoort: 'tanbestaat', soort: 'tabelhoek', tip: L`$\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$`, fouten: gonFout(fn, g).filter(f => q.txt !== null && f.w !== q.txt), ...opt });
+    return zeefG(D.getal(vraag, q.txt, { label: l, hoek: true, ph: 'exacte waarde', soort: 'tabelhoek', tip: 'Schets de cirkel en zoek de scherpe hoek met de $x$-as.', fouten: gonFout(fn, g), ...opt }));
+};
+// graden naar radialen en omgekeerd
+const naarRad = (g, vraag, opt = {}) => zeef(D.getal(vraag, RADI(g), { label: `${GRT(g)} =`, juistTex: `${RADT(g)}\\text{ rad}`, hoek: true, ph: 'in radialen', soort: 'radgraad', tip: L`$180^\circ = \pi \text{ rad}$, dus $1^\circ = \frac{\pi}{180} \text{ rad}$.`, fouten: [{ w: F(g, 180).txt(), msg: L`Je vergat $\pi$: $180^\circ$ is $\pi$ rad.`, soort: 'pivergeten' }, { w: F(180, g).txt() + '*pi', msg: L`Omgekeerd: vermenigvuldig met $\frac{\pi}{180}$.`, soort: 'radgraad' }, { w: F(g, 360).txt() + '*pi', msg: L`Een volle toer is $2\pi$ rad, dus $180^\circ$ is $\pi$ rad.`, soort: 'radgraad' }, { w: F(g, 90).txt() + '*pi', msg: L`$180^\circ$ is $\pi$ rad, niet $2\pi$ rad.`, soort: 'radgraad' }], ...opt }));
+const naarGr = (g, vraag, opt = {}) => zeef(D.getal(vraag, String(g), { label: `${RADT(g)} \\text{ rad} =`, juistTex: GRT(g), graden: true, gewoon: true, ph: 'in graden', soort: 'radgraad', tip: L`Vervang $\pi$ door $180^\circ$ en reken uit.`, fouten: [{ w: String(2 * g), msg: L`$\pi$ rad is $180^\circ$, geen $360^\circ$.`, soort: 'radgraad' }, { w: String(g / 2), msg: L`$\pi$ rad is $180^\circ$, geen $90^\circ$.`, soort: 'radgraad' }], ...opt }));
+const basisHoek = g => [60, 45, 30].find(b => g % b === 0) || null;
+const radStap = g => { const b = basisHoek(g), k = b && g / b; return b && Math.abs(k) > 1 && g % 90 ? `$${GRT(g)} = ${k} \\cdot ${GRT(b)} = ${k} \\cdot ${RADT(b)} = ${RADT(g)}$` : b ? `$${GRT(g)} = ${RADT(g)}$` : `$${GRT(g)} = ${g} \\cdot \\frac{\\pi}{180} = ${RADT(g)}$`; };
+const graStap = g => { const q = F(g, 180), e = 180 / q.d; return Math.abs(q.n) === 1 ? `$${RADT(g)} = ${q.d === 1 ? '' : `${q.n < 0 ? '-' : ''}\\frac{180^\\circ}{${q.d}} = `}${GRT(g)}$` : `$${RADT(g)} = ${q.n} \\cdot ${RADT(e)} = ${q.n} \\cdot ${GRT(e)} = ${GRT(g)}$`; };
+
+// ########## inhoud_gget.js ##########
+// ===================== GONIOMETRISCHE GETALLEN EN RADIALEN (SO 4, plannen 40-43) =====================
+const vHoek = (g, naar) => ({ soort: 'hoek', g: String(g), naar });
+const vGon = (fn, g) => ({ soort: 'gonget', f: fn, g: String(g) });
+// 1. graden en radialen
+const GR1 = [120, 135, 225, 270, 300, 315, 330, 150], GR2 = [36, 20, 50, 72, 80, 75, 105, 165, 24, 54, 140, 160, 25, 65, 70, 108], GR3 = [225, 240, 330, 315, 105, 144, 160, 75, 36, 70, 140, 270, 195];
+regGen({ id: 'gg_rad', cat: 'gget', niveau: 1, titel: 'Graden en radialen omzetten', maak(r) {
+    const a = r.pick(GR1), b = r.pick(GR3.filter(g => g !== a)), c = r.pick(GR2.filter(g => g !== b));
+    return { opgave: 'Zet om. Geef exacte waarden, zo ver mogelijk vereenvoudigd.', verb: [vHoek(a, 'rad'), vHoek(b, 'gr'), vHoek(c, 'rad')],
+        delen: [naarRad(a, 'Zet om naar radialen.'), naarGr(b, 'Zet om naar graden.'), naarRad(c, 'Zet om naar radialen.')],
+        hints: [L`$180^\circ = \pi \text{ rad}$`, `Is de hoek een veelvoud van $30^\\circ$ of $45^\\circ$? Dan gaat het uit het hoofd: ${basisHoek(a) && a % 90 ? `$${GRT(a)} = ${a / basisHoek(a)} \\cdot ${GRT(basisHoek(a))}$` : `$${GRT(a)} = ${a / 90} \\cdot 90^\\circ$`}.`, L`Anders: vermenigvuldig met $\frac{\pi}{180}$ en vereenvoudig de breuk.`],
+        stappen: ['!' + radStap(a), '!' + graStap(b), '!' + radStap(c)] };
+} });
+// 2. beeldpunt op de cirkel plaatsen (enkel oefenen)
+const PLAATS = [240, 135, 330, 300, 210, 225, 315, 150, 120, -30, -45, -60, -90, -120, -135, 390, 405, 420, 450, 480, 540, -210, -270, 750];
+const plaatsDeel = (g, rad, opt = {}) => D.duid(`Plaats het beeldpunt van $${hoekT(g, rad)}${rad ? L`\text{ rad}` : ''}$ op de cirkel. Tik op de cirkel, of gebruik de pijltjestoetsen.`, 'cirkel', { stap: 15 }, ((g % 360) + 360) % 360, { soort: 'kwadrant', tip: rad ? `Zet eerst om naar graden.` : 'Vertrek op de positieve $x$-as. Tegenwijzerzin is positief.', fouten: [{ w: ((-g % 360) + 360) % 360, msg: 'Je draaide in de verkeerde zin. Positief is tegenwijzerzin, negatief is wijzerzin.', soort: 'draaizin' }], ...opt });
+const plaatsStap = (g, rad) => { const h = ((g % 360) + 360) % 360, k = Math.abs(Math.round((h - g) / 360)); return [...(rad ? [graStap(g)] : []), ...(h !== g ? [`$${GRT(g)}$ en $${GRT(h)}$ hebben hetzelfde beeldpunt, want $${g} ${h > g ? '+' : '-'} ${k === 1 ? '' : k + ' \\cdot '}360 = ${h}$`] : [])]; };
+regGen({ id: 'gg_plaats', cat: 'gget', niveau: 1, titel: 'Een hoek op de goniometrische cirkel', maak(r) {
+    const a = r.pick(PLAATS.filter(g => g > 0 && g < 360)), b = r.pick(PLAATS.filter(g => g < 0 || g > 360));
+    return { opgave: 'Duid de hoeken aan op de goniometrische cirkel.', verb: [], delen: [plaatsDeel(a, true), plaatsDeel(b, true)],
+        hints: [L`$\pi \text{ rad} = 180^\circ$: zet eerst om naar graden.`, 'Vertrek op de positieve $x$-as. Positief is tegenwijzerzin, negatief is wijzerzin.', L`Meer dan $360^\circ$? Trek er volle toeren van af.`],
+        stappen: [...plaatsStap(a, true), ...plaatsStap(b, true), '>' + `<div class="duo"><div>${gonCirkel({ stralen: [{ g: a, hoek: RADT(a), naam: 'P' }] })}</div><div>${gonCirkel({ stralen: [{ g: b, hoek: RADT(b), naam: 'Q', kleur: GK.sin }] })}</div></div>`] };
+} });
+// 3. tabel met bijzondere hoeken
+const TABG = [30, 45, 60];
+regGen({ id: 'gg_tabel', cat: 'gget', niveau: 1, titel: 'Waarden van bijzondere hoeken', maak(r) {
+    const a = r.pick(TABG), b = r.pick(TABG.filter(g => g !== a)), c = r.pick([0, 90, 45, 30, 60]), q = [['sin', a, r.bool()], ['cos', b, r.bool()], [r.pick(c % 90 ? ['tan'] : ['tan', 'sin', 'cos']), c, r.bool(.6)]], s = r.shuffle(q);
+    return { opgave: 'Bereken als het kan. Geef exacte waarden.', verb: s.map(([f, g]) => vGon(f, g)), delen: s.map(([f, g, rad]) => gonDeel(f, g, rad, '', { punten: 1 })),
+        hints: ['Zet radialen om naar graden als je de hoek zo beter herkent.', L`Sinus van $0^\circ, 30^\circ, 45^\circ, 60^\circ, 90^\circ$: $\frac{\sqrt{0}}{2}, \frac{\sqrt{1}}{2}, \frac{\sqrt{2}}{2}, \frac{\sqrt{3}}{2}, \frac{\sqrt{4}}{2}$. De cosinus loopt omgekeerd.`, L`$\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$`],
+        stappen: s.flatMap(([f, g, rad]) => (f === 'tan' && g % 90 ? [`!$${fnT(f, hoekT(g, rad))} = \\frac{${fnT('sin', GRT(g))}}{${fnT('cos', GRT(g))}} = ${gonG(f, g).tex}$`] : gonStap(f, g, false).map(t => t.replace(`$${fnT(f, GRT(g))}`, `$${fnT(f, hoekT(g, rad))}`)))) };
+} });
+// 4. formules van verwante hoeken
+const VERW = [['min', L`-\alpha`, 'tegengestelde hoeken: spiegelen om de $x$-as'], ['sup', L`\pi - \alpha`, 'supplementaire hoeken: spiegelen om de $y$-as'], ['anti', L`\pi + \alpha`, 'antisupplementaire hoeken: het punt recht tegenover'], ['comp', L`\frac{\pi}{2} - \alpha`, 'complementaire hoeken: sinus en cosinus wisselen']];
+const verwJuist = (s, fn) => (s === 'comp' ? { sin: L`\cos \alpha`, cos: L`\sin \alpha`, tan: L`\cot \alpha` }[fn] : `${REGEL[s][fn]}\\${fn} \\alpha`);
+const verwFig = (s, a = 32) => { const b = { min: -a, sup: 180 - a, anti: 180 + a, comp: 90 - a }[s]; return gonCirkel({ R: 78, stralen: [{ g: a, sin: true, naam: L`\alpha`, kleur: GK.hoek }, { g: b, sin: true, naam: VERW.find(v => v[0] === s)[1], kleur: '#be185d' }] }); };
+const verwDeel = (s, fn, opt = {}) => {
+    const v = VERW.find(q => q[0] === s), j = verwJuist(s, fn), pool = fn === 'tan' ? [L`\tan \alpha`, L`-\tan \alpha`, L`\cot \alpha`, L`-\cot \alpha`] : [L`\sin \alpha`, L`-\sin \alpha`, L`\cos \alpha`, L`-\cos \alpha`], wissel = t => t.replace('-', '') !== j.replace('-', '');
+    const uit = t => (wissel(t) ? (s === 'comp' ? `Bij $${v[1]}$ wisselen sinus en cosinus van plaats.` : `Sinus blijft hier sinus en cosinus blijft cosinus. Enkel bij $\\frac{\\pi}{2} - \\alpha$ wisselen ze.`) : `Neem $\\alpha$ scherp en schets ${v[1].startsWith('-') ? 'ook $-\\alpha$' : `$${v[1]}$`}. Welk teken heeft de ${FNN[fn]} daar?`);
+    const l = `\\${fn} ${haakT(v[1])}`;
+    return D.keuze(`Vul aan: $${l} = \\ldots$`, pool.map(t => ({ t: `$${t}$`, uitleg: t === j ? '' : uit(t), soort: wissel(t) ? 'verwissel' : 'verwant' })), pool.indexOf(j), { punten: 1, ...opt, juistHtml: wis(`$${l} = ${j}$`) });
+};
+const VERWALLE = VERW.flatMap(v => ['sin', 'cos', 'tan'].map(f => [v[0], f]));
+regGen({ id: 'gg_verw', cat: 'gget', niveau: 1, titel: 'Formules voor verwante hoeken', maak(r) {
+    let s; do s = r.kies(VERWALLE, 3); while (new Set(s.map(q => q[0])).size < 3 || s.filter(q => q[1] === 'tan').length > 1);
+    return { opgave: 'Vul de formules voor verwante hoeken aan.', verb: [], delen: s.map(([v, f]) => verwDeel(v, f)),
+        hints: ['Schets de cirkel met een scherpe hoek $\\alpha$ en teken de tweede hoek erbij.', 'Vergelijk de hoogtes (sinus) en de $x$-waarden (cosinus) van de twee beeldpunten: gelijk of tegengesteld?', L`Bij $\frac{\pi}{2} - \alpha$ wisselen sinus en cosinus van plaats.`],
+        stappen: s.flatMap(([v, f]) => [`!$\\${f} ${haakT(VERW.find(q => q[0] === v)[1])} = ${verwJuist(v, f)}$ (${VERW.find(q => q[0] === v)[2]})`, '>' + verwFig(v)]) };
+} });
+// 5. grondformules
+const FORM = [
+    { l: L`\tan \alpha`, j: L`\frac{\sin \alpha}{\cos \alpha}`, x: [L`\frac{\cos \alpha}{\sin \alpha}`, L`\sin \alpha \cdot \cos \alpha`, L`\frac{1}{\cos \alpha}`], w: L`op de cirkel is $\tan \alpha$ de richtingscoëfficiënt van $OP$: $\frac{y}{x}$` },
+    { l: L`\cot \alpha`, j: L`\frac{\cos \alpha}{\sin \alpha}`, x: [L`\frac{\sin \alpha}{\cos \alpha}`, L`\frac{1}{\sin \alpha}`, L`-\tan \alpha`], w: L`$\cot \alpha = \frac{1}{\tan \alpha}$` },
+    { l: L`\sin^2 \alpha + \cos^2 \alpha`, j: '1', x: ['0', L`\tan^2 \alpha`, L`\sin \alpha + \cos \alpha`], w: 'Pythagoras in de cirkel met straal 1' },
+    { l: L`1 + \tan^2 \alpha`, j: L`\frac{1}{\cos^2 \alpha}`, x: [L`\frac{1}{\sin^2 \alpha}`, L`\cos^2 \alpha`, L`\cot^2 \alpha`], w: L`deel de grondformule door $\cos^2 \alpha$` },
+    { l: L`1 - \sin^2 \alpha`, j: L`\cos^2 \alpha`, x: [L`\cos \alpha`, L`-\cos^2 \alpha`, L`\tan^2 \alpha`], w: L`uit $\sin^2 \alpha + \cos^2 \alpha = 1$` },
+    { l: L`1 - \cos^2 \alpha`, j: L`\sin^2 \alpha`, x: [L`\sin \alpha`, L`-\sin^2 \alpha`, L`\frac{1}{\sin^2 \alpha}`], w: L`uit $\sin^2 \alpha + \cos^2 \alpha = 1$` },
+    { l: L`\tan \alpha \cdot \cot \alpha`, j: '1', x: ['0', L`\sin^2 \alpha`, L`\tan^2 \alpha`], w: L`$\cot \alpha$ is het omgekeerde van $\tan \alpha$` },
+    { l: L`1 + \cot^2 \alpha`, j: L`\frac{1}{\sin^2 \alpha}`, x: [L`\frac{1}{\cos^2 \alpha}`, L`\sin^2 \alpha`, L`\tan^2 \alpha`], w: L`deel de grondformule door $\sin^2 \alpha$` },
+];
+regGen({ id: 'gg_form', cat: 'gget', niveau: 1, titel: 'Grondformules', maak(r) {
+    const s = r.kies(FORM, 2);
+    return { opgave: 'Vul de formules aan. Alle noemers zijn verschillend van 0.', verb: [], delen: s.map(q => D.keuzeR(r, `Vul aan: $${q.l} = \\ldots$`, { t: `$${q.j}$`, uitleg: '' }, q.x.map(t => ({ t: `$${t}$`, uitleg: `Kijk na: ${q.w}.`, soort: 'grondform' })))),
+        hints: [L`De grondformule: $\sin^2 \alpha + \cos^2 \alpha = 1$.`, 'Test een voorstel met een hoek die je kent, bijvoorbeeld $\\alpha = 45^\\circ$.'],
+        stappen: s.map(q => `!$${q.l} = ${q.j}$ (${q.w})`) };
+} });
+// 6. exacte waarde van een grote of negatieve hoek
+const GROOT = { sin: [120, 135, 225, 240, 300, 315, 330, 390, 405, -45, -60, -120, 210], cos: [150, 210, 225, 240, 300, 315, 330, 420, 405, -45, -60, -135, -150], tan: [120, 150, 210, 225, 240, 300, 330, 390, -45, -60, -135, 405, 270] };
+regGen({ id: 'gg_groot', cat: 'gget', niveau: 2, titel: 'Exacte waarde met een verwante hoek', maak(r) {
+    const f = r.kies(['sin', 'cos', 'tan'], 2), g = r.pick(GROOT[f[0]]), h = r.pick(GROOT[f[1]].filter(q => q !== g)), q = [[f[0], g, r.bool()], [f[1], h, true]];
+    return { opgave: 'Bereken zonder hulpmiddel. Geef exacte waarden.', verb: q.map(([a, b]) => vGon(a, b)), delen: q.map(([a, b, rad]) => gonDeel(a, b, rad, '', { punten: 1 })),
+        hints: ['Schets de cirkel. In welk kwadrant ligt het beeldpunt?', L`Schrijf de hoek als $180^\circ - \ldots$, $180^\circ + \ldots$ of $-\ldots$ met een scherpe hoek. Bij een grote hoek laat je eerst volle toeren weg.`, 'Gebruik de formule voor verwante hoeken en dan de tabel.'],
+        stappen: q.flatMap(([a, b, rad]) => gonStap(a, b, rad)) };
+} });
+// 7. aflezen op de cirkel
+const k2 = v => nl(v, 2), AFG = [25, 35, 40, 50, 130, 140, 145, 155, 200, 215, 220, 230, 310, 320, 335, 345, 20, 160, 48, 312];
+regGen({ id: 'gg_aflees', cat: 'gget', niveau: 1, titel: 'Aflezen op de goniometrische cirkel', maak(r) {
+    const g = r.pick(AFG), t = g * Math.PI / 180, c = +Math.cos(t).toFixed(2), s = +Math.sin(t).toFixed(2), a = +Math.tan(t).toFixed(2), W = { sin: s, cos: c, tan: a }, f = r.kies(['sin', 'cos', 'tan'], 2);
+    const z = r.pick([['min', 'sin'], ['min', 'cos'], ['sup', 'sin'], ['sup', 'cos'], ['anti', 'sin'], ['anti', 'cos'], ['anti', 'tan'], ['min', 'tan']]), wz = +(W[z[1]] * (REGEL[z[0]][z[1]] ? -1 : 1)).toFixed(2), vz = VERW.find(q => q[0] === z[0])[1];
+    const gd = (l, v, x) => zeef(D.getal('', String(v), { label: `${l} =`, gewoon: true, juistTex: k2(v), soort: 'aflezen', tip: L`$P$ heeft coördinaten $(\cos \alpha \, ; \, \sin \alpha)$, en $T$ ligt op de hoogte $\tan \alpha$.`, fouten: x }));
+    const ft = { sin: [{ w: String(c), msg: 'Dat is de $x$-coördinaat van $P$, dus de cosinus.', soort: 'sincos' }, { w: String(a), msg: 'Dat lees je af bij $T$. De sinus is de $y$-coördinaat van $P$.', soort: 'aflezen' }], cos: [{ w: String(s), msg: 'Dat is de $y$-coördinaat van $P$, dus de sinus.', soort: 'sincos' }], tan: [{ w: String(s), msg: 'Dat is de $y$-coördinaat van $P$, dus de sinus. De tangens lees je af op de raaklijn.', soort: 'aflezen' }] };
+    return { opgave: L`$P$ is het beeldpunt van de hoek $\alpha$ op de goniometrische cirkel. $T$ is het snijpunt van de rechte $OP$ met de raaklijn $x = 1$. Lees af op de figuur (afgerond op 2 decimalen).`, verb: [{ soort: 'cirkpt', x: String(c), y: String(s) }],
+        figuur: gonCirkel({ raak: true, kaal: true, R: 100, rechts: 2.05, stralen: [{ g, hoek: L`\alpha`, naam: 'P', bij: [c > 0 ? -11 : -9, s > 0 ? -11 : 12] }], stukken: [{ van: c > 0 ? [Math.cos(t), Math.sin(t)] : [0, 0], naar: [1, Math.tan(t)], kleur: GK.grijs, dik: 1.5 }, { van: [Math.cos(t), Math.sin(t)], naar: [Math.cos(t), 0], kleur: GK.grijs, dik: 1.4, streep: true }, { van: [Math.cos(t), Math.sin(t)], naar: [0, Math.sin(t)], kleur: GK.grijs, dik: 1.4, streep: true }],
+            punten: [{ op: [Math.cos(t), 0], naam: k2(c), bij: [0, s > 0 ? 12 : -12] }, { op: [0, Math.sin(t)], naam: k2(s), bij: [c > 0 ? -7 : 7, 0] }, { op: [1, Math.tan(t)], naam: `T(1 \\, ; \\, ${k2(a)})`, bij: [7, 0] }] }),
+        delen: [...f.map(q => gd(`\\${q} \\alpha`, W[q], ft[q])), gd(`\\${z[1]} ${haakT(vz)}`, wz, [{ w: String(+(-wz).toFixed(2)), msg: 'Teken ook het beeldpunt van de tweede hoek. Verandert het teken?', soort: 'verwant' }])],
+        hints: ['De cosinus lees je af op de $x$-as, de sinus op de $y$-as.', 'De tangens is de $y$-coördinaat van $T$, op de raaklijn.', `Voor de laatste vraag: waar ligt het beeldpunt van $${vz}$?`],
+        stappen: [L`$P(\cos \alpha \, ; \, \sin \alpha)$ en $T(1 \, ; \, \tan \alpha)$`, ...f.map(q => `!$\\${q} \\alpha = ${k2(W[q])}$`), `!$\\${z[1]} ${haakT(vz)} = ${verwJuist(z[0], z[1])} = ${REGEL[z[0]][z[1]] ? (W[z[1]] < 0 ? `-(${k2(W[z[1]])}) = ` : '') : ''}${k2(wz)}$`] };
+} });
+// 8. een lengte of oppervlakte op de cirkel
+const LIJNST = [
+    { n: 'qa', v: 'De lengte van het lijnstuk $[QA]$ is gelijk aan …', j: L`1 - \cos \alpha`, x: [[L`\cos \alpha`, L`Dat is $|OQ|$.`], [L`1 - \sin \alpha`, 'De sinus is een hoogte, geen stuk op de $x$-as.'], [L`\tan \alpha - \sin \alpha`, 'Dat is een verschil van twee hoogtes.']], s: [L`$|OA| = 1$ (straal) en $|OQ| = \cos \alpha$`, L`$|QA| = |OA| - |OQ| = 1 - \cos \alpha$`], f: 'qa' },
+    { n: 'oqp', v: 'De oppervlakte van driehoek $OQP$ is gelijk aan …', j: L`\frac{1}{2} \sin \alpha \cdot \cos \alpha`, x: [[L`\sin \alpha \cdot \cos \alpha`, 'Dat is de oppervlakte van een rechthoek. Vergeet de factor $\\frac12$ niet.'], [L`\frac{1}{2} \sin \alpha`, L`De basis is $|OQ| = \cos \alpha$, niet de straal.`], [L`\frac{1}{2} \cos^2 \alpha`, L`De hoogte is $|QP| = \sin \alpha$.`]], s: [L`$|OQ| = \cos \alpha$ en $|QP| = \sin \alpha$`, L`Opp. $= \frac{|OQ| \cdot |QP|}{2} = \frac{1}{2} \sin \alpha \cdot \cos \alpha$`], f: 'oqp' },
+    { n: 'omtrek', v: 'De omtrek van driehoek $OQP$ is gelijk aan …', j: L`1 + \sin \alpha + \cos \alpha`, x: [[L`\sin \alpha + \cos \alpha`, 'De schuine zijde $[OP]$ telt ook mee.'], ['1', L`$\sin^2 \alpha + \cos^2 \alpha = 1$, maar hier staan geen kwadraten.`], [L`1 + \tan \alpha`, 'Zoek de drie zijden apart.']], s: [L`$|OQ| = \cos \alpha$, $|QP| = \sin \alpha$ en $|OP| = 1$ (straal)`, L`Omtrek $= 1 + \sin \alpha + \cos \alpha$`], f: 'oqp' },
+    { n: 'oap', v: 'De oppervlakte van driehoek $OAP$ is gelijk aan …', j: L`\frac{1}{2} \sin \alpha`, x: [[L`\sin \alpha`, 'Vergeet de factor $\\frac12$ niet.'], [L`\frac{1}{2} \tan \alpha`, 'De hoogte hoort bij $P$, niet bij $T$.'], [L`\frac{1}{2} \cos \alpha`, 'De basis is $|OA| = 1$. De hoogte vanuit $P$ is geen cosinus.']], s: [L`basis $|OA| = 1$, hoogte $|QP| = \sin \alpha$`, L`Opp. $= \frac{1 \cdot \sin \alpha}{2} = \frac{1}{2} \sin \alpha$`], f: 'oap' },
+    { n: 'pp', v: L`$P'$ is het spiegelbeeld van $P$ om de $x$-as. De lengte van $[PP']$ is gelijk aan …`, j: L`2 \sin \alpha`, x: [[L`\sin 2\alpha`, L`$2 \sin \alpha$ en $\sin 2\alpha$ zijn verschillend. Test met $\alpha = 30^\circ$.`], [L`2 \cos \alpha`, L`Het lijnstuk is verticaal: gebruik de hoogte van $P$.`], [L`\sin^2 \alpha`, 'Twee keer dezelfde lengte tel je op.']], s: [L`$|QP| = \sin \alpha$ en $|QP'| = \sin \alpha$`, L`$|PP'| = 2 \sin \alpha$`], f: 'pp' },
+    { n: 'qatp', v: 'De oppervlakte van vierhoek $QATP$ is gelijk aan …', j: L`\frac{1}{2} \tan \alpha - \frac{1}{2} \sin \alpha \cdot \cos \alpha`, x: [[L`\frac{1}{2} \tan \alpha - \frac{1}{2} \sin \alpha`, 'Je trekt driehoek $OQP$ af. Haar basis is $|OQ|$, niet 1.'], [L`\tan \alpha - \sin \alpha`, 'Dat is een verschil van twee lengtes, geen oppervlakte.'], [L`\frac{1}{2} \tan \alpha`, 'Dat is de oppervlakte van de grote driehoek $OAT$. Er moet nog iets af.']], s: [L`opp. $OAT = \frac{1 \cdot \tan \alpha}{2}$ en opp. $OQP = \frac{\cos \alpha \cdot \sin \alpha}{2}$`, L`Opp. $QATP = \frac{1}{2} \tan \alpha - \frac{1}{2} \sin \alpha \cdot \cos \alpha$`], f: 'qatp' },
+    { n: 'pt', v: 'De lengte van het lijnstuk $[PT]$ is gelijk aan …', j: L`\frac{1}{\cos \alpha} - 1`, x: [[L`\frac{1}{\cos \alpha}`, 'Dat is $|OT|$. Trek er de straal nog van af.'], [L`\tan \alpha - 1`, L`$\tan \alpha$ is $|AT|$, de verticale zijde.`], [L`1 - \cos \alpha`, 'Dat is $|QA|$, op de $x$-as.']], s: [L`in driehoek $OAT$: $\cos \alpha = \frac{|OA|}{|OT|} = \frac{1}{|OT|}$, dus $|OT| = \frac{1}{\cos \alpha}$`, L`$|PT| = |OT| - |OP| = \frac{1}{\cos \alpha} - 1$`], f: 'pt' },
+    { n: 'at', v: 'Hoeveel hoger ligt $T$ dan $P$?', j: L`\tan \alpha - \sin \alpha`, x: [[L`\tan \alpha`, L`Dat is de hoogte van $T$ boven de $x$-as.`], [L`1 - \cos \alpha`, 'Dat is een horizontale afstand.'], [L`\tan \alpha - 1`, L`De hoogte van $P$ is $\sin \alpha$, niet 1.`]], s: [L`hoogte van $T$: $\tan \alpha$, hoogte van $P$: $\sin \alpha$`, L`verschil: $\tan \alpha - \sin \alpha$`], f: 'at' },
+];
+const lijnFig = (f, g) => {
+    const t = g * Math.PI / 180, P = [Math.cos(t), Math.sin(t)], Q = [P[0], 0], A = [1, 0], T = [1, Math.tan(t)], O = [0, 0], k = GK.sin, zT = ['qatp', 'pt', 'at'].includes(f);
+    return gonCirkel({ kaal: true, R: 105, raak: zT, hoog: zT && T[1] > 1.2 ? T[1] + .28 : undefined, stralen: [{ g, hoek: L`\alpha`, boog: .2 }], vlak: { oqp: [{ p: [O, Q, P], kleur: k }], oap: [{ p: [O, A, P], kleur: k }], qatp: [{ p: [Q, A, T, P], kleur: k }] }[f] || [],
+        stukken: [{ van: P, naar: Q, kleur: GK.grijs, dik: 1.6 }, ...(zT ? [{ van: P, naar: T, kleur: GK.hoek, dik: 1.6 }] : []), ...({ qa: [{ van: Q, naar: A, kleur: k, dik: 5 }], pp: [{ van: P, naar: [P[0], -P[1]], kleur: k, dik: 5 }], pt: [{ van: P, naar: T, kleur: k, dik: 5 }], oap: [{ van: A, naar: P, kleur: GK.hoek, dik: 1.6 }], at: [{ van: P, naar: [1, P[1]], kleur: GK.grijs, dik: 1.6, streep: true }, { van: [1, P[1]], naar: T, kleur: k, dik: 5 }] }[f] || [])],
+        punten: [{ op: O, naam: 'O', bij: [-6, 12] }, { op: P, naam: 'P', bij: [-5, -13] }, { op: Q, naam: 'Q', bij: [-5, 12] }, { op: A, naam: 'A', bij: [7, 12] }, ...(zT ? [{ op: T, naam: 'T', bij: [8, 0] }] : []), ...(f === 'pp' ? [{ op: [P[0], -P[1]], naam: "P'", bij: [7, 10] }] : [])] });
+};
+regGen({ id: 'gg_lijn', cat: 'gget', niveau: 2, titel: 'Lengte of oppervlakte op de cirkel', maak(r) {
+    const q = r.pick(LIJNST), g = r.pick([38, 42, 46, 50]), zT = ['qatp', 'pt', 'at'].includes(q.f);
+    return { opgave: `$P$ is het beeldpunt van een scherpe hoek $\\alpha$ op de goniometrische cirkel. $Q$ is de loodrechte projectie van $P$ op de $x$-as en $A(1, 0)$ ligt op de cirkel.${zT ? ' De rechte $OP$ snijdt de raaklijn $x = 1$ in $T$.' : ''}`, verb: [{ soort: 'tekst', f: q.j }], figuur: lijnFig(q.f, g),
+        delen: [D.keuzeR(r, q.v, { t: `$${q.j}$`, uitleg: q.s[1] }, q.x.map(([t, u]) => ({ t: `$${t}$`, uitleg: u, soort: 'lengtes' })), { punten: 2 })],
+        hints: [L`De straal is 1. Welke lengtes zijn $\cos \alpha$ en $\sin \alpha$?`, ...(zT ? [L`In driehoek $OAT$ is $|OA| = 1$ en $|AT| = \tan \alpha$.`] : ['Zoek een rechthoekige driehoek met schuine zijde 1.']), 'Schrijf eerst de lengtes op, en maak dan de berekening.'], stappen: [q.s[0], '!' + q.s[1]] };
+} });
+// 9. uit één getal de andere berekenen
+const kwadUit = n => { let a = 1, b = n; for (let k = Math.floor(Math.sqrt(n)); k > 1; k--) if (n % (k * k) === 0) { a = k; b = n / (k * k); break; } return [a, b]; };
+const wBreuk = (n, d) => { const [a, b] = kwadUit(n), q = F(a, d), t = b === 1 ? String(q.n) : `${q.n === 1 ? '' : q.n}\\sqrt{${b}}`; return { v: Math.sqrt(n) / d, tex: q.d === 1 ? t : `\\frac{${t}}{${q.d}}`, txt: `sqrt(${n})/${d}` }; };      // √n/d
+const EENG = [['sin', 8, 17, 2], ['sin', -5, 13, 3], ['sin', 12, 13, 2], ['sin', -7, 25, 4], ['sin', -15, 17, 3], ['sin', 24, 25, 2], ['sin', -20, 29, 4], ['sin', 1, 3, 2], ['sin', -2, 3, 3], ['cos', -4, 5, 3], ['cos', 5, 13, 4], ['cos', -8, 17, 2], ['cos', 7, 25, 4], ['cos', -20, 29, 3], ['cos', 2, 3, 4], ['cos', -1, 4, 2], ['cos', 3, 5, 4]];
+const ROM = ['', 'eerste', 'tweede', 'derde', 'vierde'], TKW = { sin: [0, 1, 1, -1, -1], cos: [0, 1, -1, -1, 1] };
+const eenData = ([f, p, q, kw]) => {
+    const g = f === 'sin' ? 'cos' : 'sin', s = TKW[g][kw], w = wBreuk(q * q - p * p, q), m = s < 0 ? '-' : '', fT = F(p, q).tex(), v = s * w.v, W = { [f]: p / q, [g]: v }, tan = W.sin / W.cos, [a, b] = kwadUit(q * q - p * p);
+    const S_ = Math.abs(p), tm = tan < 0 ? '-' : '', heel = b === 1, tanT = heel ? (f === 'sin' ? F(S_, a) : F(a, S_)) : null, tanTxt = tm + (heel ? tanT.txt() : f === 'sin' ? `${S_}/sqrt(${q * q - p * p})` : `sqrt(${q * q - p * p})/${S_}`), wT = `${a === 1 ? '' : a}\\sqrt{${b}}`, tanTex = tm + (heel ? tanT.tex() : f === 'sin' ? `\\frac{${S_}}{${wT}}` : S_ === 1 ? wT : `\\frac{${wT}}{${S_}}`);
+    const G = { [f]: fT, [g]: m + w.tex }, delen = (x, y) => `\\frac{${x}}{${y}}`;
+    return { f, g, p, q, kw, s, m, fT, w, tan, tanTxt, tanTex, txt: m + w.txt, tex: m + w.tex, G, kwt: `1 - ${haakT(fT)}^2`, een: F(q * q - p * p, q * q), tanUit: delen(G.sin, G.cos) };
+};
+const eenStap = x => [`* $\\sin^2 \\alpha + \\cos^2 \\alpha = 1 \\Leftrightarrow \\${x.g}^2 \\alpha = 1 - \\${x.f}^2 \\alpha$`, `$\\Leftrightarrow \\${x.g} \\alpha = \\pm \\sqrt{1 - \\${x.f}^2 \\alpha}$`, `$\\alpha$ ligt in het ${ROM[x.kw]} kwadrant, dus $\\${x.g} \\alpha ${x.s < 0 ? '<' : '>'} 0$`, `!$\\${x.g} \\alpha = ${x.m}\\sqrt{${x.kwt}} = ${x.m}\\sqrt{${x.een.tex()}} = ${x.tex}$`, `!* $\\tan \\alpha = \\frac{\\sin \\alpha}{\\cos \\alpha} = ${x.tanUit} = ${x.tanTex}$`];
+const eenFouten = x => [{ w: `${x.s < 0 ? '' : '-'}${x.w.txt}`, msg: `Kies het teken met de cirkel: in het ${ROM[x.kw]} kwadrant is de ${FNN[x.g]} ${x.s < 0 ? 'negatief' : 'positief'}.`, soort: 'kwadrant' }, { w: `${x.m}(${x.een.txt()})`, msg: `Dat is $\\${x.g}^2 \\alpha$. Neem nog de vierkantswortel.`, soort: 'grondform' }, { w: F(1).min(F(Math.abs(x.p), x.q)).maal(x.s).txt(), msg: L`De kwadraten zijn samen 1: $\sin^2 \alpha + \cos^2 \alpha = 1$, niet de getallen zelf.`, soort: 'grondform' }];
+const vEen = x => [{ soort: 'gongev', f: x.f, w: `${x.p}/${x.q}`, kw: String(x.kw) }];
+const eenDelen = x => [zeef(D.getal(`Bereken de ${FNN[x.g]}.`, x.txt, { label: `\\${x.g} \\alpha =`, juistTex: x.tex, hoek: true, ph: 'exacte waarde', soort: 'grondform', tip: L`$\sin^2 \alpha + \cos^2 \alpha = 1$`, fouten: eenFouten(x) })),
+    zeef(D.getal('Bereken de tangens.', x.tanTxt, { label: L`\tan \alpha =`, juistTex: x.tanTex, hoek: true, ph: 'exacte waarde', soort: 'grondform', tip: L`$\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$`, fouten: [] }))];
+regGen({ id: 'gg_een', cat: 'gget', niveau: 2, titel: 'Uit één getal de andere berekenen', maak(r) {
+    const x = eenData(r.pick(EENG));
+    return { opgave: `Gegeven: $\\${x.f} \\alpha = ${x.fT}$ en $\\alpha$ ligt in het ${ROM[x.kw]} kwadrant.`, verb: vEen(x), delen: eenDelen(x),
+        hints: [`Gebruik de grondformule $\\sin^2 \\alpha + \\cos^2 \\alpha = 1$ en zonder $\\${x.g} \\alpha$ af.`, L`Schrijf eerst $\pm$. Schets de cirkel en kies dan het teken.`, L`$\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$. Delen door een breuk is vermenigvuldigen met het omgekeerde.`], stappen: eenStap(x) };
+} });
+// 10. gegeven de tangens
+const TANG = [[-3, 4, 2], [5, 12, 3], [-2, 1, 4], [3, 1, 3], [-1, 2, 2], [2, 3, 1], [-12, 5, 4], [4, 3, 3], [-1, 3, 4], [-15, 8, 2]];
+regGen({ id: 'gg_tan', cat: 'gget', niveau: 3, titel: 'Uit de tangens de andere berekenen', maak(r) {
+    const [p, q, kw] = r.pick(TANG), t = F(p, q), N = p * p + q * q, [a, b] = kwadUit(N), heel = b === 1, sc = TKW.cos[kw], ss = TKW.sin[kw], wT = `${a === 1 ? '' : a}\\sqrt{${b}}`, P = Math.abs(p);
+    const maak = (n, s) => ({ txt: `${s < 0 ? '-' : ''}${n}/sqrt(${N})`, tex: (s < 0 ? '-' : '') + (heel ? F(n, a).tex() : `\\frac{${n}}{${wT}}`) }), c = maak(q, sc), z = maak(P, ss), som = F(1).plus(t.maal(t));
+    const teken = (x, f) => [{ w: x.txt[0] === '-' ? x.txt.slice(1) : '-' + x.txt, msg: `Kies het teken met de cirkel: ${ROM[kw]} kwadrant.`, soort: 'kwadrant' }];
+    return { opgave: `Gegeven: $\\tan \\alpha = ${t.tex()}$ en $\\alpha$ ligt in het ${ROM[kw]} kwadrant.`, verb: [{ soort: 'gongev', f: 'tan', w: `${p}/${q}`, kw: String(kw) }],
+        delen: [zeef(D.getal('Bereken de cosinus.', c.txt, { label: L`\cos \alpha =`, juistTex: c.tex, hoek: true, ph: 'exacte waarde', soort: 'grondform', tip: L`$1 + \tan^2 \alpha = \frac{1}{\cos^2 \alpha}$`, fouten: [...teken(c), { w: `${sc < 0 ? '-' : ''}${som.d}/${som.n}`, msg: L`Dat is $\cos^2 \alpha$. Neem nog de vierkantswortel.`, soort: 'grondform' }] })), zeef(D.getal('Bereken de sinus.', z.txt, { label: L`\sin \alpha =`, juistTex: z.tex, hoek: true, ph: 'exacte waarde', soort: 'grondform', tip: L`$\sin \alpha = \tan \alpha \cdot \cos \alpha$`, fouten: teken(z) }))],
+        hints: [L`$1 + \tan^2 \alpha = \frac{1}{\cos^2 \alpha}$, dus $\cos^2 \alpha = \frac{1}{1 + \tan^2 \alpha}$.`, L`Schrijf $\pm$ en kies het teken met een cirkelschets.`, L`$\tan \alpha = \frac{\sin \alpha}{\cos \alpha} \Leftrightarrow \sin \alpha = \tan \alpha \cdot \cos \alpha$`],
+        stappen: [L`* $1 + \tan^2 \alpha = \frac{1}{\cos^2 \alpha} \Leftrightarrow \cos \alpha = \pm \sqrt{\frac{1}{1 + \tan^2 \alpha}}$`, `$\\alpha$ ligt in het ${ROM[kw]} kwadrant, dus $\\cos \\alpha ${sc < 0 ? '<' : '>'} 0$`, `!$\\cos \\alpha = ${sc < 0 ? '-' : ''}\\sqrt{\\frac{1}{1 + ${som.min(1).tex()}}} = ${sc < 0 ? '-' : ''}\\sqrt{${F(1).deel(som).tex()}} = ${c.tex}$`, `!* $\\sin \\alpha = \\tan \\alpha \\cdot \\cos \\alpha = ${t.tex()} \\cdot ${sc < 0 ? haakT(c.tex) : c.tex} = ${z.tex}$`] };
+} });
+// 11. identiteiten (regels ordenen, enkel oefenen); [linkerlid, tussenregels, rechterlid], waarom per regel
+const S_ = L`\sin \alpha`, C_ = L`\cos \alpha`, S2 = L`\sin^2 \alpha`, C2 = L`\cos^2 \alpha`, T_ = L`\tan \alpha`, T2 = L`\tan^2 \alpha`;
+const IDENT = [
+    { l: `${S_} \\cdot ${T_} + ${C_}`, r: `\\frac{1}{${C_}}`, m: [`${S_} \\cdot \\frac{${S_}}{${C_}} + ${C_}`, `\\frac{${S2}}{${C_}} + \\frac{${C2}}{${C_}}`, `\\frac{${S2} + ${C2}}{${C_}}`] },
+    { l: `(1 + ${T2}) \\cdot ${S2}`, r: T2, m: [`\\frac{1}{${C2}} \\cdot ${S2}`, `\\frac{${S2}}{${C2}}`] },
+    { l: `${T_} + \\cot \\alpha`, r: `\\frac{1}{${S_} \\cdot ${C_}}`, m: [`\\frac{${S_}}{${C_}} + \\frac{${C_}}{${S_}}`, `\\frac{${S2}}{${S_} \\cdot ${C_}} + \\frac{${C2}}{${S_} \\cdot ${C_}}`, `\\frac{${S2} + ${C2}}{${S_} \\cdot ${C_}}`] },
+    { l: `\\frac{(1 - ${C_})(1 + ${C_})}{${S_}}`, r: S_, m: [`\\frac{1 - ${C2}}{${S_}}`, `\\frac{${S2}}{${S_}}`] },
+    { l: `(${S_} + ${C_})^2 - 1`, r: `2 ${S_} \\cdot ${C_}`, m: [`${S2} + 2 ${S_} \\cdot ${C_} + ${C2} - 1`, `(${S2} + ${C2}) + 2 ${S_} \\cdot ${C_} - 1`, `1 + 2 ${S_} \\cdot ${C_} - 1`] },
+    { l: `\\frac{1}{1 - ${S_}} + \\frac{1}{1 + ${S_}}`, r: `\\frac{2}{${C2}}`, m: [`\\frac{(1 + ${S_}) + (1 - ${S_})}{(1 - ${S_})(1 + ${S_})}`, `\\frac{2}{1 - ${S2}}`] },
+    { l: `${C2} \\cdot (1 + ${T2}) - ${S2}`, r: C2, m: [`${C2} \\cdot \\frac{1}{${C2}} - ${S2}`, `1 - ${S2}`] },
+    { l: `\\frac{1}{${C2}} - 1`, r: T2, m: [`\\frac{1}{${C2}} - \\frac{${C2}}{${C2}}`, `\\frac{1 - ${C2}}{${C2}}`, `\\frac{${S2}}{${C2}}`] },
+    { l: `(1 - ${S2}) \\cdot ${T2}`, r: S2, m: [`${C2} \\cdot ${T2}`, `${C2} \\cdot \\frac{${S2}}{${C2}}`] },
+    { l: `\\frac{${C_}}{1 - ${S_}} - ${T_}`, r: `\\frac{1}{${C_}}`, m: [`\\frac{${C_}}{1 - ${S_}} - \\frac{${S_}}{${C_}}`, `\\frac{${C2} - ${S_} \\cdot (1 - ${S_})}{(1 - ${S_}) \\cdot ${C_}}`, `\\frac{${C2} + ${S2} - ${S_}}{(1 - ${S_}) \\cdot ${C_}}`, `\\frac{1 - ${S_}}{(1 - ${S_}) \\cdot ${C_}}`] },
+];
+regGen({ id: 'gg_ident', cat: 'gget', niveau: 3, titel: 'Een identiteit bewijzen', maak(r) {
+    const q = r.pick(IDENT), R_ = [`L.L. $= ${q.l}$`, ...q.m.map(t => `$= ${t}$`), `$= ${q.r} =$ R.L.`];
+    return { opgave: `Bewijs de identiteit $${q.l} = ${q.r}$. Alle noemers zijn verschillend van 0.`, verb: [{ soort: 'tekst', f: q.l }],
+        delen: [D.volgorde(r, 'Tik de regels aan in de juiste volgorde.', R_, { punten: 2 })],
+        hints: ['Begin bij het linkerlid (L.L.) en werk naar het rechterlid (R.L.).', L`Vervang eerst $\tan \alpha$ door $\frac{\sin \alpha}{\cos \alpha}$ of $1 + \tan^2 \alpha$ door $\frac{1}{\cos^2 \alpha}$, of werk een merkwaardig product uit.`, L`Zoek waar je $\sin^2 \alpha + \cos^2 \alpha = 1$ kan gebruiken.`], stappen: R_ };
+} });
+
+// ########## theorie_so4.js ##########
+// ===================== THEORIE SO 4 (volgens de cursus H7, 7.1 en 7.2) =====================
+Object.assign(THEORIE, {
+    gget: [
+        { titel: 'De goniometrische cirkel', gens: ['gg_plaats', 'gg_aflees', 'gg_lijn'], html:
+            `<div class="figuur">${gonCirkel({ raak: true, R: 100, stralen: [{ g: 38, hoek: L`\alpha`, naam: 'P', bij: [-10, -12], sin: true, cos: true }], stukken: [{ van: [1, 0], naar: [1, Math.tan(38 * Math.PI / 180)], kleur: GK.tan, dik: 4 }, { van: [Math.cos(38 * Math.PI / 180), Math.sin(38 * Math.PI / 180)], naar: [1, Math.tan(38 * Math.PI / 180)], kleur: GK.grijs, dik: 1.5 }], punten: [{ op: [1, Math.tan(38 * Math.PI / 180)], naam: L`T`, kleur: GK.tan, bij: [8, 4] }] })}</div>`
+            + L`<p>De straal is 1. Het beeldpunt van $\alpha$ is $P(\cos \alpha, \sin \alpha)$.</p><ul><li>$\cos \alpha$: de $x$-coördinaat van $P$</li><li>$\sin \alpha$: de $y$-coördinaat van $P$</li><li>$\tan \alpha$: de $y$-coördinaat van $T$, op de raaklijn $x = 1$</li></ul><p>Positieve hoeken draai je tegenwijzerzin, negatieve wijzerzin. $\alpha$ en $\alpha + 360^\circ$ hebben hetzelfde beeldpunt.</p>` },
+        { titel: 'Graden en radialen', gens: ['gg_rad'], html:
+            KADER(L`$\pi \text{ rad} = 180^\circ$`) + L`<p><b>1 radiaal</b> is de hoek waarbij de cirkelboog even lang is als de straal.</p><p><b>Bijzondere hoeken</b> gaan uit het hoofd: $\frac{\pi}{6} = 30^\circ$, $\frac{\pi}{4} = 45^\circ$, $\frac{\pi}{3} = 60^\circ$, $\frac{\pi}{2} = 90^\circ$. Bijvoorbeeld: $\frac{4\pi}{3} = 4 \cdot 60^\circ = 240^\circ$.</p><p><b>Andere hoeken:</b> $1^\circ = \frac{\pi}{180}$, dus $40^\circ = 40 \cdot \frac{\pi}{180} = \frac{2\pi}{9}$.</p>` },
+        { titel: 'Te kennen: bijzondere hoeken', gens: ['gg_tabel'], html:
+            '<table class="th-tabel"><tr><th></th>' + [0, 30, 45, 60, 90].map(g => `<th>$${RADT(g)}$</th>`).join('') + '</tr>' + rijT('', ...[0, 30, 45, 60, 90].map(g => `$${GRT(g)}$`)) + ['sin', 'cos', 'tan'].map(f => rijT(`$\\${f}$`, ...[0, 30, 45, 60, 90].map(g => (BIJZ[f][g] === null ? 'bestaat niet' : `$${BIJT[BIJZ[f][g]]}$`)))).join('') + '</table>'
+            + L`<p><b>Geheugensteun:</b> de sinus is $\frac{\sqrt{0}}{2}, \frac{\sqrt{1}}{2}, \frac{\sqrt{2}}{2}, \frac{\sqrt{3}}{2}, \frac{\sqrt{4}}{2}$. De cosinus loopt omgekeerd. De tangens is sinus gedeeld door cosinus.</p>` },
+        { titel: 'Verwante hoeken', gens: ['gg_verw', 'gg_groot'], html:
+            '<div class="duo">' + VERW.map(v => `<div style="text-align:center"><b>${v[2].split(':')[0]}</b>${verwFig(v[0])}</div>`).join('') + '</div><table class="th-tabel"><tr><th></th>' + VERW.map(v => `<th>$${v[1]}$</th>`).join('') + '</tr>' + ['sin', 'cos', 'tan'].map(f => rijT(`$\\${f}$`, ...VERW.map(v => `$${verwJuist(v[0], f)}$`))).join('') + '</table>'
+            + L`<p><b>Zo gebruik je ze:</b> laat volle toeren weg, schrijf de hoek met een scherpe hoek, pas de formule toe en gebruik de tabel.</p>` + KADER(L`$\cos 225^\circ = \cos (180^\circ + 45^\circ) = -\cos 45^\circ = -\frac{\sqrt{2}}{2}$`) },
+        { titel: 'Grondformules', gens: ['gg_form', 'gg_een', 'gg_tan', 'gg_ident'], html:
+            KADER(L`$\sin^2 \alpha + \cos^2 \alpha = 1 \qquad \tan \alpha = \frac{\sin \alpha}{\cos \alpha} \qquad \cot \alpha = \frac{\cos \alpha}{\sin \alpha} \qquad 1 + \tan^2 \alpha = \frac{1}{\cos^2 \alpha}$`)
+            + L`<p><b>Uit één getal de andere:</b> schrijf de formule, zonder af met $\pm$, schets de cirkel en kies het teken volgens het kwadrant. Zet een negatief getal tussen haakjes: $\sqrt{1 - \left(-\frac35\right)^2}$.</p><p><b>Identiteit bewijzen:</b> begin bij het linkerlid (L.L.) en werk tot je het rechterlid (R.L.) krijgt. Vaak vervang je eerst $\tan \alpha$ door $\frac{\sin \alpha}{\cos \alpha}$.</p>` },
+    ],
+});
+
+// ########## leerpad_so4.js ##########
+// ===================== LEERPAD SO 4: radialen, cirkel, verwante hoeken, van één getal naar de andere (23/12/2026) =====================
+const LPG = [120, 135, 150, 225, 300, 315, 330], LPH = [210, 225, 240, 315, 330, 270];
+lpTwee('lp_rad', 'gget', 1, 'Radialen', r => {
+    const g = r.pick(LPG), h = r.pick(LPH.filter(q => q !== g)), b = basisHoek(g), k = g / b, q = F(h, 180), naamB = RADT(b);
+    return { opgave: `Zet $${GRT(g)}$ om naar radialen en $${RADT(h)}$ naar graden.`, verb: [vHoek(g, 'rad'), vHoek(h, 'gr')],
+        B: [zeef(D.getal(`Hoeveel keer past $${GRT(b)}$ in $${GRT(g)}$?`, String(k), { gewoon: true, punten: .5, ph: 'geheel getal', soort: 'rekenfout', tip: `Deel ${g} door ${b}.` })),
+            zeef(D.getal(`Hoeveel radialen is $${GRT(b)}$?`, RADI(b), { hoek: true, punten: .5, label: `${GRT(b)} =`, ph: 'met π', soort: 'radgraad', tip: `$180^\\circ = \\pi$. Hoeveel keer past $${GRT(b)}$ in $180^\\circ$?`, fouten: [{ w: `${180 / b}*pi`, msg: 'Deel: de hoek is kleiner dan $180^\\circ$, dus kleiner dan $\\pi$.', soort: 'radgraad' }, { w: F(1, 180 / b).txt(), msg: L`Je vergat $\pi$.`, soort: 'pivergeten' }] })),
+            naarRad(g, `Schrijf nu $${GRT(g)}$ in radialen.`, { punten: .5 }), naarGr(h, `Vervang $\\pi$ door $180^\\circ$ en reken uit.`, { punten: .5 })],
+        Z: [naarRad(g, 'Zet om naar radialen.'), naarGr(h, 'Zet om naar graden.')],
+        hints: [L`$\pi \text{ rad} = 180^\circ$`, `$${GRT(g)}$ is een veelvoud van $${GRT(b)}$.`, L`Van radialen naar graden: vervang $\pi$ door $180^\circ$.`],
+        hintsB: [[`$${g} : ${b}$`], [`$180^\\circ : ${180 / b} = ${GRT(b)}$, dus deel ook $\\pi$ door ${180 / b}.`], [`Vermenigvuldig: $${k === 1 ? '' : k + ' \\cdot '}${naamB}$.`], [`Hoeveel graden is $${RADT(180 / q.d)}$? Vermenigvuldig dat met ${q.n}.`]],
+        uitlegB: [[`$${g} : ${b} = ${k}$`], [`$${GRT(b)} = \\frac{180^\\circ}{${180 / b}} = ${naamB}$`], [`$${GRT(g)} = ${k === 1 ? '' : `${k} \\cdot ${GRT(b)} = ${k} \\cdot ${naamB} = `}${RADT(g)}$`], [graStap(h)]],
+        stappen: [`!$${GRT(g)} = ${k === 1 ? '' : `${k} \\cdot ${GRT(b)} = ${k} \\cdot ${naamB} = `}${RADT(g)}$`, '!' + graStap(h)] };
+});
+const LPV = [['sin', 225], ['cos', 150], ['sin', 330], ['cos', 210], ['sin', 135], ['cos', 315], ['sin', 240], ['cos', 135], ['sin', 120], ['cos', 330], ['cos', 240], ['sin', 315]];
+lpTwee('lp_verw', 'gget', 1, 'Exacte waarde met een verwante hoek', r => {
+    const [fn, g] = r.pick(LPV), q = gonG(fn, g), rad = r.bool(), s = q.kw === 2 ? 'sup' : q.kw === 3 ? 'anti' : 'min', schrijf = q.kw === 2 ? `180^\\circ - ${GRT(q.ref)}` : q.kw === 3 ? `180^\\circ + ${GRT(q.ref)}` : `360^\\circ - ${GRT(q.ref)}`;
+    return { opgave: `Bereken $${fnT(fn, hoekT(g, rad))}$ zonder hulpmiddel.`, verb: [vGon(fn, g)],
+        B: [plaatsDeel(g, rad, { punten: .5 }),
+            zeef(D.getal('Welke scherpe hoek maakt $OP$ met de $x$-as?', String(q.ref), { graden: true, gewoon: true, punten: .5, juistTex: GRT(q.ref), ph: 'in graden', soort: 'verwant', tip: 'Meet altijd tot de $x$-as, nooit tot de $y$-as.', fouten: [{ w: String(90 - q.ref), msg: 'Dat is de hoek met de $y$-as. Meet tot de $x$-as.', soort: 'verwant' }] })),
+            D.keuze(`Welk teken heeft de ${FNN[fn]} in dat kwadrant?`, [{ t: 'positief', uitleg: `$P$ ligt ${fn === 'sin' ? 'boven de $x$-as' : 'rechts van de $y$-as'}.`, soort: 'kwadrant' }, { t: 'negatief', uitleg: `$P$ ligt ${fn === 'sin' ? 'onder de $x$-as' : 'links van de $y$-as'}.`, soort: 'kwadrant' }].map((o, i) => (i === (q.min ? 1 : 0) ? o : { ...o, uitleg: `De ${FNN[fn]} is de $${fn === 'sin' ? 'y' : 'x'}$-coördinaat van $P$. Kijk op de cirkel.` })), q.min ? 1 : 0, { janee: true, punten: .5 }),
+            gonDeel(fn, g, rad, 'Geef de exacte waarde.', { punten: .5 })],
+        Z: [gonDeel(fn, g, rad, 'Geef de exacte waarde.', { punten: 2 })],
+        hints: ['Schets de cirkel met het beeldpunt $P$.', 'Zoek de scherpe hoek met de $x$-as en het teken.', `Gebruik de tabel met bijzondere hoeken.`],
+        hintsB: [rad ? [graStap(g)] : ['Vertrek op de positieve $x$-as en draai tegenwijzerzin.'], [`$${GRT(g)}$ ligt dicht bij ${q.kw === 4 ? '$360^\\circ$' : '$180^\\circ$'}. Hoeveel graden zit ertussen?`], [`De ${FNN[fn]} is de $${fn === 'sin' ? 'y' : 'x'}$-coördinaat van $P$.`], [`Neem $${fnT(fn, GRT(q.ref))}$ uit de tabel en zet het juiste teken ervoor.`]],
+        uitlegB: [[`$${GRT(g)}$ ligt in het ${ROM[q.kw]} kwadrant.`], [`$${GRT(g)} = ${schrijf}$`], [`$P$ ligt ${fn === 'sin' ? (q.min ? 'onder' : 'boven') + ' de $x$-as' : (q.min ? 'links' : 'rechts') + ' van de $y$-as'}, dus de ${FNN[fn]} is ${q.min ? 'negatief' : 'positief'}.`], [`$${fnT(fn, GRT(g))} = ${q.min ? '-' : ''}${fnT(fn, GRT(q.ref))} = ${q.tex}$`]],
+        stappen: [...gonStap(fn, g, rad), '>' + gonCirkel({ stralen: [{ g: q.ref, naam: GRT(q.ref), kleur: GK.grijs, streep: true }, { g, hoek: '', naam: 'P', sin: fn === 'sin', cos: fn === 'cos' }] })] };
+});
+const LPE = EENG.filter(q => q[2] <= 17 && q[2] !== 3 && q[2] !== 4);
+lpTwee('lp_een', 'gget', 2, 'Van één getal naar de andere', r => {
+    const x = eenData(r.pick(LPE)), [d1, d2] = eenDelen(x);
+    return { opgave: `Gegeven: $\\${x.f} \\alpha = ${x.fT}$ en $\\alpha$ ligt in het ${ROM[x.kw]} kwadrant.`, verb: vEen(x),
+        B: [D.keuze(`Welk teken heeft $\\${x.g} \\alpha$?`, [{ t: 'positief', uitleg: x.s > 0 ? 'Juist: kijk naar het beeldpunt.' : `Schets het beeldpunt in het ${ROM[x.kw]} kwadrant.`, soort: 'kwadrant' }, { t: 'negatief', uitleg: x.s < 0 ? 'Juist: kijk naar het beeldpunt.' : `Schets het beeldpunt in het ${ROM[x.kw]} kwadrant.`, soort: 'kwadrant' }], x.s < 0 ? 1 : 0, { janee: true, punten: .5 }),
+            zeef(D.getal(`Bereken eerst het kwadraat van de ${FNN[x.g]}.`, x.een.txt(), { label: `\\${x.g}^2 \\alpha =`, hoek: true, punten: .5, ph: 'breuk', soort: 'grondform', tip: L`$\sin^2 \alpha + \cos^2 \alpha = 1$`, fouten: [{ w: F(1).min(F(Math.abs(x.p), x.q)).txt(), msg: 'Kwadrateer eerst het gegeven getal.', soort: 'grondform' }, { w: F(1).plus(F(x.p * x.p, x.q * x.q)).txt(), msg: 'Trek af: de kwadraten zijn samen 1.', soort: 'grondform' }, { w: F(x.p * x.p, x.q * x.q).txt(), msg: 'Dat is het kwadraat van het gegeven getal. Trek het af van 1.', soort: 'grondform' }] })), { ...d1, punten: .5 }, { ...d2, punten: .5 }],
+        Z: [d1, d2],
+        hints: [L`$\sin^2 \alpha + \cos^2 \alpha = 1$`, L`Schrijf $\pm$ en kies het teken met een cirkelschets.`, L`$\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$`],
+        hintsB: [[`Schets de cirkel en duid het ${ROM[x.kw]} kwadrant aan.`, `De ${FNN[x.g]} is de $${x.g === 'sin' ? 'y' : 'x'}$-coördinaat.`], [`$\\${x.g}^2 \\alpha = 1 - \\${x.f}^2 \\alpha = ${x.kwt}$`], ['Neem de vierkantswortel en zet het teken ervoor dat je al koos.'], [`$\\tan \\alpha = ${x.tanUit}$`, 'Delen door een breuk is vermenigvuldigen met het omgekeerde.']],
+        uitlegB: [[`In het ${ROM[x.kw]} kwadrant is de ${FNN[x.g]} ${x.s < 0 ? 'negatief' : 'positief'}.`], [`$\\${x.g}^2 \\alpha = ${x.kwt} = ${x.een.tex()}$`], [`$\\${x.g} \\alpha = ${x.m}\\sqrt{${x.een.tex()}} = ${x.tex}$`], [`$\\tan \\alpha = ${x.tanUit} = ${x.tanTex}$`]], stappen: eenStap(x) };
+});
+// ---------- werkvormen ----------
+const RADKL = ['#1d4ed8', '#D85A30', '#1D9E75', '#7c3aed', '#be185d', '#b45309'];
+const VERWN = ['', 'min', 'sup', 'anti', 'comp'], VERWS = ['', '−α', 'π − α', 'π + α', 'π/2 − α'];
+Object.assign(ONTDEK, {
+    rad: { opdracht: 'Neem een touwtje dat even lang is als de straal en leg het op de cirkel. Kies hoeveel touwtjes je na elkaar legt.', schuiven: [{ id: 'n', label: 'touwtjes', min: 1, max: 6, stap: 1, waarde: 1 }],
+        voorspel: { vraag: 'Hoeveel touwtjes passen er op een halve cirkel?', opties: ['precies 3', 'een beetje meer dan 3', 'precies 4'], juist: () => 1, waarom: () => L`Een halve cirkel is $\pi \cdot r$ lang. Er passen dus $\pi \approx 3{,}14$ touwtjes op.`, behoud: true },
+        teken: (w, gok) => { const n = gok === null ? 1 : w.n, e = 180 / Math.PI; return gonCirkel({ R: 105, bogen: Array.from({ length: n }, (_, i) => ({ van: i * e, tot: (i + 1) * e, kleur: RADKL[i] })), stukken: [{ van: [0, 0], naar: [1, 0], kleur: RADKL[0], dik: 4, naam: 'r', bij: [.66, .1] }], stralen: [{ g: n * e, hoek: `${n} \\text{ rad}`, boog: .28, hoekr: .22, kleur: '#334155' }] }); },
+        uit: w => `De hoek bij één touwtje heet <b>1 radiaal</b>. Hier: $${w.n}$ rad $\\approx ${nl(w.n * 180 / Math.PI, 1)}^\\circ$.<br>Een halve cirkel telt $\\pi$ touwtjes: $\\pi \\text{ rad} = 180^\\circ$. Een hele cirkel: $2\\pi \\text{ rad} = 360^\\circ$.` },
+    verw: { opdracht: 'Blauw is de hoek $\\alpha$, roze de verwante hoek. Kies eerst welke verwante hoek je bekijkt en voorspel. Verschuif daarna $\\alpha$: blijft je besluit kloppen?', schuiven: [{ id: 's', label: 'verwante hoek', min: 1, max: 3, stap: 1, waarde: 2, toon: v => VERWS[v] }, { id: 'a', label: L`$\alpha$`, min: 10, max: 80, stap: 5, waarde: 35, toon: v => v + '°' }],
+        voorspel: { vraag: 'Welk goniometrisch getal van de verwante hoek krijgt een ander teken dan dat van $\\alpha$?', opties: ['enkel de sinus', 'enkel de cosinus', 'sinus en cosinus'], juist: w => [0, 0, 1, 2][w.s], waarom: w => ['', 'De twee punten zijn elkaars spiegelbeeld om de $x$-as.', 'De twee punten zijn elkaars spiegelbeeld om de $y$-as.', 'De twee punten liggen recht tegenover elkaar.'][w.s] },
+        teken: (w, gok) => { const g = [0, -w.a, 180 - w.a, 180 + w.a][w.s]; return gonCirkel({ R: 105, stralen: [{ g: w.a, sin: gok !== null, cos: gok !== null, naam: L`\alpha` }, { g, sin: gok !== null, cos: gok !== null, naam: VERW.find(v => v[0] === VERWN[w.s])[1], kleur: '#be185d' }] }); },
+        uit: w => { const s = VERWN[w.s], h = VERW.find(v => v[0] === s)[1], d = (f, g) => nl(Math[f](g * Math.PI / 180), 2), g = [0, -w.a, 180 - w.a, 180 + w.a][w.s]; return `$\\sin ${GRT(w.a)} \\approx ${d('sin', w.a)}$ en $${fnT('sin', GRT(g))} \\approx ${d('sin', g)}$, dus $\\sin (${h}) = ${verwJuist(s, 'sin')}$.<br>$\\cos ${GRT(w.a)} \\approx ${d('cos', w.a)}$ en $${fnT('cos', GRT(g))} \\approx ${d('cos', g)}$, dus $\\cos (${h}) = ${verwJuist(s, 'cos')}$.`; } },
+    een: { opdracht: 'Van een hoek is enkel de sinus gekend. Verschuif de hoogte.', schuiven: [{ id: 's', label: L`$\sin \alpha$`, min: -.9, max: .9, stap: .1, waarde: .6 }],
+        voorspel: { vraag: 'Hoeveel beeldpunten horen er bij deze sinus?', opties: ['één', 'twee', 'oneindig veel'], juist: () => 1, waarom: () => 'Op elke hoogte snijdt een horizontale rechte de cirkel in twee punten: links en rechts.', behoud: true },
+        teken: (w, gok) => { const g = Math.asin(w.s) * 180 / Math.PI; return gonCirkel({ R: 105, stukken: [{ van: [-1.25, w.s], naar: [1.25, w.s], kleur: GK.sin, streep: true, dik: 1.8 }], stralen: gok === null ? [] : [{ g, cos: true, naam: 'P' }, { g: 180 - g, cos: true, naam: 'Q', kleur: '#be185d' }] }); },
+        uit: w => { const c = nl(Math.sqrt(1 - w.s * w.s), 2), s = nl(+w.s.toFixed(1)); return `$\\cos^2 \\alpha = 1 - ${w.s < -.01 ? `(${s})` : s}^2 = ${nl(+(1 - w.s * w.s).toFixed(2))}$, dus $\\cos \\alpha = \\pm \\sqrt{${nl(+(1 - w.s * w.s).toFixed(2))}} \\approx \\pm ${c}$.<br>Rechts is de cosinus positief, links negatief. Daarom heb je het <b>kwadrant</b> nodig om te kiezen.`; } },
+});
+LP_ETAPPES.push({ id: 'so4', naam: 'Goniometrische getallen (SO 4)' });
+LP.push(
+    { id: 'rad', etappe: 'so4', titel: 'Radialen', kort: 'van graden naar radialen en terug', ontdek: ONTDEK.rad, B: 'lp_rad_b', Z: ['lp_rad_z', 'gg_rad'],
+        kern: KADER(L`$\pi \text{ rad} = 180^\circ$`) + `<table class="th-tabel"><tr>${[30, 45, 60, 90].map(g => `<th>$${GRT(g)}$</th>`).join('')}</tr><tr>${[30, 45, 60, 90].map(g => `<td>$${RADT(g)}$</td>`).join('')}</tr></table>` + L`<p>Zoek een veelvoud van een bijzondere hoek: $150^\circ = 5 \cdot 30^\circ = 5 \cdot \frac{\pi}{6} = \frac{5\pi}{6}$.</p><p>Lukt dat niet? Vermenigvuldig met $\frac{\pi}{180}$: $20^\circ = 20 \cdot \frac{\pi}{180} = \frac{\pi}{9}$.</p>` },
+    { id: 'verw', etappe: 'so4', titel: 'Verwante hoeken', kort: 'exacte waarden buiten het eerste kwadrant', ontdek: ONTDEK.verw, B: 'lp_verw_b', Z: ['lp_verw_z', 'gg_verw', 'gg_groot'],
+        kern: '<table class="th-tabel"><tr><th></th>' + VERW.map(v => `<th>$${v[1]}$</th>`).join('') + '</tr>' + ['sin', 'cos', 'tan'].map(f => rijT(`$\\${f}$`, ...VERW.map(v => `$${verwJuist(v[0], f)}$`))).join('') + '</table>' + L`<p>Je hoeft dit niet vanbuiten te leren zonder te begrijpen: <b>schets de cirkel</b> en je ziet het teken.</p><p>Waarde zoeken: beeldpunt, scherpe hoek met de $x$-as, teken, tabel.</p>` },
+    { id: 'een', etappe: 'so4', titel: 'Van één getal naar de andere', kort: 'grondformule, teken volgens het kwadrant', ontdek: ONTDEK.een, B: 'lp_een_b', Z: ['lp_een_z', 'gg_een'],
+        kern: KADER(L`$\sin^2 \alpha + \cos^2 \alpha = 1 \qquad \tan \alpha = \frac{\sin \alpha}{\cos \alpha}$`) + L`<ol><li>Schrijf de grondformule en zonder af: er komt $\pm \sqrt{\ldots}$</li><li>Schets de cirkel en kies het teken volgens het kwadrant.</li><li>Vul in. Zet een negatief getal tussen haakjes.</li></ol>` },
+);
+
+// ########## hulp_sin.js ##########
+// ===================== SINUSFUNCTIES EN GONIOMETRISCHE VERGELIJKINGEN (SO 5, plannen 44-49) =====================
+// Een getal dat al dan niet een veelvoud van π is: PV(1/2, true) = π/2. { q, pi, v, tex, txt }
+const piI = q => { q = Fr.of(q); return q.nul ? '0' : `${q.n === 1 ? '' : q.n === -1 ? '-' : q.n}pi${q.d === 1 ? '' : '/' + q.d}`; };
+const PV = (q, pi) => { q = Fr.of(q); const p = !!pi && !q.nul; return { q, pi: p, v: q.v * (p ? Math.PI : 1), tex: p ? piT(q) : q.tex(), txt: p ? piI(q) : q.txt() }; };
+const pvPlus = (a, b) => (a.q.nul ? b : b.q.nul ? a : PV(a.q.plus(b.q), a.pi));      // enkel met dezelfde soort
+const pvMaal = (a, f) => PV(a.q.maal(f), a.pi);
+// sinusfunctie in standaardvorm: a·sin[b(x − c)] + d; b en c zijn PV's, a en d breuken
+const SF = (a, b, c, d) => ({ a: Fr.of(a), b, c, d: Fr.of(d) });
+const sfP = f => (f.b.pi ? PV(F(2).deel(f.b.q)) : PV(F(2).deel(f.b.q), true));     // periode 2π/b
+const sfW = f => x => f.a.v * Math.sin(f.b.v * (x - f.c.v)) + f.d.v;
+const cofT = q => { q = Fr.of(q); return q.gelijk(1) ? '' : q.gelijk(-1) ? '-' : q.tex() + ' '; };
+const sfPlus = (tex, neg) => (neg ? ' - ' : ' + ') + tex;
+const dT = d => (d.nul ? '' : sfPlus(d.abs().tex(), d.v < 0));
+const sfArg = (b, c, x = 'x') => { const een = !b.pi && b.q.gelijk(1), in1 = c.q.nul ? x : `${x}${sfPlus(pvMaal(c, c.v < 0 ? -1 : 1).tex, c.v > 0)}`; return c.q.nul ? (een ? x : `${b.tex} ${x}`) : een ? in1 : `${b.tex} \\left(${in1}\\right)`; };
+const haakA = (b, c, s) => (/\\left\(/.test(s) ? `\\left[${s}\\right]` : `\\left(${s}\\right)`);
+const sfT = (f, x = 'x', fn = 'sin') => { const s = sfArg(f.b, f.c, x); return `${cofT(f.a)}\\${fn}${haakA(f.b, f.c, s)}${dT(f.d)}`; };
+const sfI = (f, x = 'x', fn = 'sin') => `${f.a.txt()}*${fn}(${/^-?\d+$/.test(f.b.txt) ? f.b.txt : `(${f.b.txt})`}*(${x}-(${f.c.txt})))+(${f.d.txt()})`;
+const sfV = (f, fn) => ({ soort: 'sinf', f: sfI(f, 'x', fn) });
+// passende verticale verschuivingen bij elke amplitude (combinaties uit de cursus en de toetsen komen niet voor)
+const DBIJ = { '1/2': [-2, 1, 3], 1: [-3, -2, -1, 2], '3/2': [-2, 2, 3], 2: [-3, 3, 4, 5], '5/2': [-2, 2, 3], 3: [-3, -2, 1, 3, 5], 4: [-3, -2, -1, 1, 3], 5: [-3, -2, 2, 3], 6: [-4, 1, 2, 3], 7: [-3, 3, 4], 8: [-3, 1, 3, 5] };
+const dBij = (r, a) => F(r.pick(DBIJ[Fr.of(a).txt()]));
+// verschuivingen (× π) bij elke b in een vergelijking
+const cBij = (r, b) => F(...r.pick({ 2: [[1, 3], [1, 4], [1, 2], [1, 8], [1, 12]], 3: [[1, 12], [1, 8], [1, 9], [1, 5]] }[Fr.of(b).txt()] || [[1, 3], [1, 4], [1, 6], [1, 2], [1, 8]])).maal(r.bool() ? 1 : -1);
+// foute functies die toevallig juist of dubbel zijn, weglaten
+const sfZeef = (l, f) => { const v = s => [.31, .77, 1.9, 3.3].map(x => Ex.waarde(Ex.ontleed(s, { vars: ['x'] }), { x })), gl = (s, t) => { const q = v(t); return v(s).every((y, j) => Math.abs(y - q[j]) < 1e-7); }; return l.filter((q, i) => !gl(q.w, sfI(f)) && l.findIndex(z => gl(z.w, q.w)) === i); };
+// is een uitdrukking in standaardvorm geschreven? geeft een melding of null
+const stdVorm = n => {
+    const zoek = m => (!m || typeof m !== 'object' ? [] : [...(m.t === 'fn' ? [m] : []), ...zoek(m.a), ...zoek(m.b)]), fs = zoek(n);
+    if (fs.some(m => m.v === 'cos' || m.v === 'tan')) return 'Dit klopt, maar in de standaardvorm staat een sinus. Schrijf de cosinus als een sinus.';
+    const s = fs.filter(m => m.v === 'sin'); if (s.length !== 1) return 'De standaardvorm bevat precies één sinus.';
+    const u = v => { const kopie = m => (m === s[0] ? { t: 'num', v } : m && typeof m === 'object' ? { ...m, ...(m.a ? { a: kopie(m.a) } : {}), ...(m.b ? { b: kopie(m.b) } : {}) } : m); return Ex.waarde(kopie(n), { x: .37, t: .37 }); };
+    if (u(1) - u(0) < 0) return 'Dit klopt, maar in de standaardvorm is $a > 0$. Werk het minteken voor de sinus weg.';
+    const A = s[0].a, w = x => Ex.waarde(A, { x, t: x }), b = w(1) - w(0), los = ['add', 'sub'].includes(A.t);
+    if (b < 0) return 'Dit klopt, maar in de standaardvorm is $b > 0$. Gebruik $\\sin(-\\alpha) = -\\sin \\alpha$.';
+    if (los && Math.abs(b - 1) > 1e-9 && Math.abs(w(0)) > 1e-9) return 'Dit klopt, maar zet $b$ nog buiten haakjes.';
+    return null;
+};
+// ---------- grafiek van sinusfuncties met KaTeX-getallen op de x-as ----------
+// golf({ krommen:[{f, kleur, naam, a, b, streep}], x:[a, b], y:[a, b], stap: PV (afstand tussen twee getallen), recht?: f (rechthoek van één periode), even?: d (evenwichtslijn), punten, lab:[{op, tex, kleur, bij}], hoog, breed })
+// grijs met een witte rand: leesbaar als een kromme door het getal loopt
+const HALO = '#475569;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 0 4px #fff';
+const golf = o => {
+    const B = o.breed || 400, H = o.hoog || 230, m = 12, [x0, x1] = o.x, [y0, y1] = o.y, X = x => m + (x - x0) * (B - 2 * m) / (x1 - x0), Y = y => H - m - (y - y0) * (H - 2 * m) / (y1 - y0), st = o.stap, lab = [];
+    for (let k = Math.ceil(x0 / st.v - 1e-9); k * st.v <= x1 + 1e-9; k++) if (k && X(k * st.v) > m + 8 && X(k * st.v) < B - m - 14 && !(o.om && k % o.om)) lab.push(figLabel(B, H, X(k * st.v), Y(0) + 5, `\\scriptsize ${pvMaal(st, k).tex}`, HALO, 'm', 'o'));
+    const r = o.recht;
+    (o.lab || []).forEach(l => { const [dx, dy] = l.bij || [6, -6]; lab.push(figLabel(B, H, X(l.op[0]) + dx, Y(l.op[1]) + dy, l.tex, l.kleur || '#1e293b', dx > 0 ? 'l' : dx < 0 ? 'r' : 'm')); });
+    return metLabels(B, grafiek({ x: o.x, y: o.y, breed: B, hoog: H, zonderGetallen: true, eenheidX: { stap: st.v, tekst: () => '' }, asX: o.asX, asY: o.asY, titel: o.titel || 'grafiek van een sinusfunctie',
+        rechthoeken: r ? [{ a: r.c.v, b: r.c.v + sfP(r).v, van: r.d.v - r.a.v, h: r.d.v + r.a.v, kleur: '#f59e0b' }] : [],
+        lijnen: [...(o.even !== undefined ? [{ van: [x0, o.even], naar: [x1, o.even], streep: true, kleur: '#1D9E75' }] : []), ...(o.lijnen || [])],
+        krommen: o.krommen, punten: o.punten || [] }).replace('<svg ', '<svg class="meetfig" '), lab);
+};
+// ---------- vergelijkingen ----------
+// reeks A + k·P, beide in eenheden π (breuken): invoer en LaTeX
+const rkW = (A, P) => `${piI(A)} + k*${piI(P).replace(/^pi/, 'pi')}`;
+const perT = P => (Fr.of(P).gelijk(1) ? 'k \\pi' : `k \\cdot ${piT(P)}`);
+const rkT = (A, P) => { const pt = perT(P); return Fr.of(A).nul ? pt : `${piT(A)} + ${pt}`; };
+const KZ = '\\quad (k \\in Z)';
+// α₀ in graden bij een bijzondere waarde: sin en tan negatief → negatieve hoek, cos → hoek tussen 0° en 180°
+const hoekBij = (fn, w) => { for (const g of fn === 'cos' ? [0, 30, 45, 60, 90, 120, 135, 150, 180] : [0, 30, 45, 60, 90, -30, -45, -60, -90]) if (gonG(fn, g).txt === w) return g; return null; };
+// oplossingen voor het argument, in eenheden π: [[start, periode], …] (al samengevoegd waar de cirkel maar één of twee tegenoverliggende punten geeft)
+const argRk = (fn, g) => { const a = F(g, 180); if (fn === 'tan') return [[a, F(1)]]; if (fn === 'sin') return g === 0 ? [[F(0), F(1)]] : Math.abs(g) === 90 ? [[a, F(2)]] : [[a, F(2)], [F(1).min(a), F(2)]]; return g === 90 ? [[a, F(1)]] : g === 0 || g === 180 ? [[a, F(2)]] : [[a, F(2)], [a.neg(), F(2)]]; };
+// uitwerking zoals op het bord. e = { fn, b (breuk), c (breuk × π), g (α₀ in graden), voor?: regels om af te zonderen }
+const gvLos = e => {
+    const b = Fr.of(e.b), c = Fr.of(e.c), R = argRk(e.fn, e.g), arg = sfArg(PV(b), PV(c, true)), eenB = b.gelijk(1), v = gonG(e.fn, e.g), op = ' \\;\\lor\\; ';
+    const mooi = R.map(([A, P]) => [A.deel(b).plus(c), P.deel(b)]), stap = [], Lx = `\\${e.fn} ${arg === 'x' ? 'x' : /\\left\(/.test(arg) ? `\\left[${arg}\\right]` : `\\left(${arg}\\right)`}`, bijz = R.length === 1 && e.fn !== 'tan';
+    stap.push(`$${Lx} = ${v.tex}$`);
+    if (!bijz) stap.push(`$${Lx} = \\${e.fn} ${/^-/.test(RADT(e.g)) ? `\\left(${RADT(e.g)}\\right)` : RADT(e.g)}$`);
+    stap.push('>' + gvCirkel(e.fn, e.g));
+    const reg = (l, f, eind) => (l === 'x' || R.length === 1 ? `$${R.map((_, i) => `${l} = ${f(i)}`).join(op)}${eind ? KZ : ''}$` : `$\\begin{array}{l} ${l} = ${f(0)} \\\\[4pt] \\lor\\; ${l} = ${f(1)} \\end{array}$`);
+    const rauw = i => (i === 1 && e.fn === 'sin' ? (e.g < 0 ? `\\pi - \\left(${RADT(e.g)}\\right)` : `\\pi - ${RADT(e.g)}`) + ' + k \\cdot 2\\pi' : rkT(...R[i]));
+    if (!eenB || !c.nul || (R.length > 1 && e.fn === 'sin')) stap.push(reg(arg, rauw));
+    if (R.length > 1 && e.fn === 'sin' && !(eenB && c.nul)) stap.push(reg(arg, i => rkT(...R[i])));
+    if (!eenB && !c.nul) stap.push(reg(sfArg(PV(1), PV(c, true)), i => rkT(R[i][0].deel(b), R[i][1].deel(b))));
+    stap.push('!' + reg('x', i => rkT(...mooi[i]), true));
+    return { R, mooi, arg, Lx, w: mooi.map(([A, P]) => rkW(A, P)), juistTex: R.map((_, i) => `x = ${rkT(...mooi[i])}`).join(op), stap };
+};
+// cirkelschets bij fn α = waarde: de twee beeldpunten en de lijn waarop ze liggen
+const gvCirkel = (fn, g) => {
+    const t = g * Math.PI / 180, R = argRk(fn, g), a2 = fn === 'sin' ? 180 - g : fn === 'cos' ? -g : g + 180, zelfde = Math.abs(((a2 - g) % 360 + 360) % 360) < 1e-9, s = Math.sin(t), c = Math.cos(t), N = L`\alpha`;
+    const lijn = fn === 'sin' ? { van: [-1.25, s], naar: [1.25, s], kleur: GK.sin, streep: true } : fn === 'cos' ? { van: [c, -1.25], naar: [c, 1.25], kleur: GK.cos, streep: true } : { van: [c > 0 ? -c * 1.15 : c, c > 0 ? -s * 1.15 : s], naar: [1, Math.tan(t)], kleur: GK.tan, streep: true };
+    return gonCirkel({ R: 72, raak: fn === 'tan', rechts: fn === 'tan' ? 1.7 : undefined, hoog: fn === 'tan' && Math.abs(g) > 50 ? 1.95 : undefined, stukken: [lijn], stralen: [{ g, naam: RADT(g) }, ...(zelfde ? [] : [{ g: a2, naam: fn === 'sin' ? (g === 0 ? L`\pi` : g < 0 ? L`\pi - (${RADT(g)})` : L`\pi - ${RADT(g)}`) : fn === 'cos' ? RADT(-g) : L`${RADT(g)} + \pi`.replace(/^0 \+ /, ''), kleur: '#be185d' }])] });
+};
+const gvV = (fn, w, b = 1, c = 0) => ({ soort: 'gvg', fn, w, b: Fr.of(b).txt(), c: piI(c) });
+// standaardfouten bij een vergelijking
+const gvFouten = (e, L0) => {
+    const b = Fr.of(e.b), c = Fr.of(e.c), R = L0.R, uit = [], M = f => R.map(([A, P]) => f(A, P)).map(([A, P]) => rkW(A, P));
+    if (!b.gelijk(1)) uit.push({ w: M((A, P) => [A.deel(b).plus(c), P]), msg: `Deel ook de periode door $${b.tex()}$: $${perT(R[0][1])}$ wordt $${perT(R[0][1].deel(b))}$.`, soort: 'periode' }, { w: M((A, P) => [A.maal(b).plus(c), P.maal(b)]), msg: `Deel door $${b.tex()}$, niet vermenigvuldigen.`, soort: 'reekswaarde' });
+    if (!c.nul) uit.push({ w: M((A, P) => [A.deel(b).min(c), P.deel(b)]), msg: `Breng $${piT(c.abs())}$ met het juiste teken naar het andere lid.`, soort: 'teken' });
+    if (!b.gelijk(1) && !c.nul) uit.push({ w: M((A, P) => [A.plus(c).deel(b), P.deel(b)]), msg: `Deel eerst door $${b.tex()}$. Breng daarna pas $${piT(c.abs())}$ naar het andere lid.`, soort: 'reekswaarde' });
+    if (R.length === 2) {
+        const A = R[0][0], tweede = e.fn === 'sin' ? A.neg() : F(1).min(A), z = [[A, F(2)], [tweede, F(2)]].map(([p, q]) => rkW(p.deel(b).plus(c), q.deel(b)));
+        uit.push({ w: z, msg: e.fn === 'sin' ? L`Bij de sinus zijn de twee hoeken supplementair: $\alpha$ en $\pi - \alpha$.` : L`Bij de cosinus zijn de twee hoeken tegengesteld: $\alpha$ en $-\alpha$.`, soort: 'tweedereeks' });
+        uit.push({ w: L0.w[0], msg: e.fn === 'sin' ? L`Je mist een reeks. Twee supplementaire hoeken hebben dezelfde sinus: ook $\pi - \alpha$ hoort erbij.` : L`Je mist een reeks. Twee tegengestelde hoeken hebben dezelfde cosinus: ook $-\alpha$ hoort erbij.`, soort: 'tweedereeks', score: 'half' });
+        const om = R.map(([p, q]) => [F(1, 2).min(p), q]).map(([p, q]) => rkW(p.deel(b).plus(c), q.deel(b))); uit.push({ w: om, msg: `Je gebruikte de hoek van de ${e.fn === 'sin' ? 'cosinus' : 'sinus'}. Kijk de tabel na.`, soort: 'sincos' });
+    }
+    return uit;
+};
+const gvDeel = (vraag, e, opt = {}) => {
+    const l = gvLos(e), p = opt.punten || 1, b = Fr.of(e.b);
+    return D.reeks(vraag, l.w, { juistTex: l.juistTex, punten: p, tip: 'deze startwaarde klopt niet. Kijk elke stap na.', periode: b.gelijk(1) ? `de periode is hier $${piT(l.R[0][1])}$.` : `je deelt ook de periode door $${b.tex()}$: $${perT(l.R[0][1].deel(b))}$.`,
+        tweede: e.fn === 'sin' ? L`Je mist een reeks: $\alpha$ én $\pi - \alpha$ hebben dezelfde sinus.` : e.fn === 'cos' ? L`Je mist een reeks: $\alpha$ én $-\alpha$ hebben dezelfde cosinus.` : L`Bij de tangens is de periode $\pi$.`, ...opt, fouten: [...(opt.fouten || []), ...gvFouten(e, l).map(f => (f.score === 'half' ? { ...f, score: p / 2 } : f))] });
+};
+
+// ########## inhoud_sin.js ##########
+// ===================== ONDERDEEL: SINUS-, COSINUS- EN TANGENSFUNCTIES (SO 5, plannen 44-48) =====================
+const STDT = L`$a \cdot \sin\left[b\left(x - c\right)\right] + d$`;
+const halfW = f => pvMaal(sfP(f), F(1, 4));                                    // een kwart periode
+const parT = f => `$\\begin{array}{l} a = ${f.a.tex()} \\\\[4pt] b = ${f.b.tex}, \\text{ dus } p = \\frac{2\\pi}{${f.b.tex}} = ${sfP(f).tex} \\\\[7pt] c = ${f.c.tex} \\\\[4pt] d = ${f.d.tex()}, \\text{ dus evenwichtslijn } y = ${f.d.tex()} \\end{array}$`;
+// willekeurige functie in standaardvorm. pi = true: getallen op de x-as in π
+const PIB = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [1, 3], [3, 2], [2, 3]].map(q => F(...q)), GWB = [F(1), F(1, 2), F(1, 3), F(1, 4), F(2, 3), F(1, 5), F(2), F(2, 5)];
+const PIC = [[1, 2], [-1, 2], [1, 3], [-1, 3], [1, 4], [-1, 4], [1, 6], [-1, 6], [1, 1], [-1, 1]].map(q => F(...q));
+const sfWillek = (r, opt = {}) => {
+    const pi = opt.pi === undefined ? r.bool() : opt.pi, a = opt.a || r.pick([F(2), F(3), F(4), F(5), F(6), F(7), F(1, 2), F(3, 2), F(5, 2)]), d = opt.d || dBij(r, a);
+    if (pi) { const b = r.pick(PIB.filter(q => !(opt.nietEen && q.gelijk(1)))); return SF(a, PV(b), PV(r.pick(PIC), true), d); }
+    const b = r.pick(GWB); return SF(a, PV(b, true), PV(F(r.pick([-4, -3, -2, -1, 1, 2, 3, 4]))), d);
+};
+const pFout = f => { const p = sfP(f); return [{ w: f.b.txt, msg: L`Dat is $b$. De periode is $p = \frac{2\pi}{b}$.`, soort: 'periode' }, { w: f.b.pi ? `2*pi/(${f.b.q.txt()})` : F(2).deel(f.b.q).txt(), msg: f.b.pi ? L`In $b$ staat ook $\pi$: die valt weg in $\frac{2\pi}{b}$.` : L`Je vergat $\pi$: $p = \frac{2\pi}{b}$.`, soort: 'pivergeten' }, { w: `(${f.b.txt})*2*pi`, msg: L`Deel door $b$: $p = \frac{2\pi}{b}$.`, soort: 'periode' }, { w: `(${p.txt})/2`, msg: L`Een volledige golf is $2\pi$ gedeeld door $b$.`, soort: 'periode' }]; };
+const aDeel = (f, vraag, opt = {}) => zeef(D.getal(vraag, f.a.txt(), { label: 'a =', soort: 'amplitude', tip: 'De amplitude is de afstand van de evenwichtslijn tot een top.', fouten: [{ w: f.a.maal(2).txt(), msg: 'Dat is de afstand tussen een maximum en een minimum. De amplitude is de helft.', soort: 'amplitude' }, { w: f.a.plus(f.d).txt(), msg: 'Dat is het maximum. De amplitude meet je vanaf de evenwichtslijn.', soort: 'amplitude' }], ...opt }));
+const pDeel = (f, vraag, opt = {}) => zeef(D.getal(vraag, sfP(f).txt, { label: 'p =', hoek: true, ph: 'exacte waarde', soort: 'periode', tip: L`$p = \frac{2\pi}{b}$`, fouten: pFout(f), ...opt }));
+const dDeel = (f, vraag, opt = {}) => D.rechte(vraag, `y = ${f.d.txt()}`, { soort: 'evenwicht', tip: 'De evenwichtslijn is $y = d$, midden tussen maximum en minimum.', ...opt });
+
+// ---------- kenmerken van sin, cos en tan ----------
+const BASIS = {
+    nul: [['sin', 'Bepaal alle nulwaarden van $\\sin x$.', ['0 + k*pi'], 'k \\pi', ['0 + k*2pi'], 'Ook $\\sin \\pi = 0$: de nulwaarden volgen elkaar op met $\\pi$ ertussen.'], ['cos', 'Bepaal alle nulwaarden van $\\cos x$.', ['pi/2 + k*pi'], '\\frac{\\pi}{2} + k \\pi', ['0 + k*pi'], 'Dat zijn de nulwaarden van de sinus.']],
+    top: [['sin', 'Voor welke $x$ bereikt $\\sin x$ een maximum?', ['pi/2 + k*2pi'], '\\frac{\\pi}{2} + k \\cdot 2\\pi', ['0 + k*2pi'], 'Daar is de cosinus maximaal. De sinus is de $y$-coördinaat van het beeldpunt.'], ['sin', 'Voor welke $x$ bereikt $\\sin x$ een minimum?', ['-pi/2 + k*2pi'], '-\\frac{\\pi}{2} + k \\cdot 2\\pi', ['pi + k*2pi'], 'Daar is de cosinus minimaal. De sinus is de $y$-coördinaat van het beeldpunt.'],
+        ['cos', 'Voor welke $x$ bereikt $\\cos x$ een maximum?', ['0 + k*2pi'], 'k \\cdot 2\\pi', ['pi/2 + k*2pi'], 'Daar is de sinus maximaal. De cosinus is de $x$-coördinaat van het beeldpunt.'], ['cos', 'Voor welke $x$ bereikt $\\cos x$ een minimum?', ['pi + k*2pi'], '\\pi + k \\cdot 2\\pi', ['-pi/2 + k*2pi'], 'Daar is de sinus minimaal. De cosinus is de $x$-coördinaat van het beeldpunt.']],
+    kort: [['sin', 'negatief', ']pi ; 2pi['], ['sin', 'positief', ']0 ; pi['], ['cos', 'negatief', ']pi/2 ; 3pi/2['], ['sin', 'dalend', '[pi/2 ; 3pi/2]'], ['cos', 'dalend', '[0 ; pi]'], ['cos', 'stijgend', '[pi ; 2pi]']],
+};
+const basisFig = fn => golf({ x: [-6.6, 13], y: [-1.5, 1.5], hoog: 130, stap: PV(F(1, 2), true), om: 2, krommen: [{ f: x => Math[fn](x), naam: '', kleur: fn === 'sin' ? GK.sin : GK.cos }], titel: fn });
+regGen({ id: 'si_basis', cat: 'sin', niveau: 1, titel: 'Kenmerken van sinus en cosinus', maak(r) {
+    const n = r.pick(BASIS.nul), t = r.pick(BASIS.top), k = r.pick(BASIS.kort), teken = /tief$/.test(k[1]), fns = [...new Set([n[0], t[0], k[0]])];
+    return { opgave: 'Beantwoord de vragen. Een kleine schets helpt.', verb: [],
+        delen: [...[n, t].map(q => D.reeks(q[1], q[2], { juistTex: 'x = ' + q[3], fouten: [{ w: q[4], msg: q[5], soort: 'sincos' }], tip: 'schets de cirkel of de grafiek en kijk opnieuw.', tweede: 'Er zijn er meer: kijk op de cirkel of er nog een beeldpunt is.' })),
+            D.interval(`Op welk interval binnen $[0, 2\\pi]$ is $\\${k[0]} x$ ${k[1]}?${teken ? '' : ' Neem de grenzen mee.'}`, k[2], { soort: 'verloop', tip: teken ? `De ${FNN[k[0]]} is de $${k[0] === 'sin' ? 'y' : 'x'}$-coördinaat van het beeldpunt.` : 'Schets één periode en kijk tussen welke toppen de grafiek ' + (k[1] === 'dalend' ? 'daalt.' : 'stijgt.') })],
+        hints: ['Schets één periode van de grafiek.', 'De sinus is de $y$-coördinaat, de cosinus de $x$-coördinaat van het beeldpunt.', 'Herhaalt iets zich elke halve toer, dan is het $+\\,k\\pi$. Herhaalt het zich elke toer, dan is het $+\\,k \\cdot 2\\pi$.'],
+        stappen: ['>' + fns.map(f => `<div>$y = \\${f} x$${basisFig(f)}</div>`).join(''), `Nulwaarden van $\\${n[0]} x$: $${n[3]}${KZ}$`, `${/max/.test(t[1]) ? 'Maximum' : 'Minimum'} van $\\${t[0]} x$ voor $x = ${t[3]}${KZ}$`, `!$\\${k[0]} x$ is ${k[1]} op $${verzTex(leesVerzameling(k[2]))}$`] };
+} });
+const tanFig = (a = -1.9, b = 5) => golf({ x: [a, b], y: [-4, 4], hoog: 230, breed: 380, stap: PV(F(1, 2), true), krommen: [{ f: x => (Math.abs(Math.cos(x)) < .03 ? NaN : Math.tan(x)), naam: '', kleur: GK.tan }], lijnen: [-1, 1, 3, 5].map(k => k * Math.PI / 2).filter(x => x > a && x < b).map(x => ({ van: [x, -4], naar: [x, 4], streep: true, kleur: '#94a3b8' })), titel: 'tangensfunctie' });
+regGen({ id: 'si_tan', cat: 'sin', niveau: 1, titel: 'De tangensfunctie', maak(r) {
+    const m = r.pick([-3, -2, 1, 2, 3, 4, 5, 6, 7]), va = r.bool(), q = va ? F(2 * m + 1, 2) : F(m), tussen = va ? [F(m), F(m + 1)] : [F(2 * m - 1, 2), F(2 * m + 1, 2)], per = r.bool();
+    return { opgave: L`Gegeven: $f(x) = \tan x$.`, verb: [],
+        delen: [va ? D.reeks('Bepaal alle nulwaarden van $f$.', ['0 + k*pi'], { juistTex: L`x = k \pi`, tip: L`de tangens is nul waar de sinus nul is.`, tweede: L`Ook $\tan \pi = 0$: de periode van de tangens is $\pi$.` }) : D.reeks('Bepaal alle verticale asymptoten van $f$.', ['pi/2 + k*pi'], { juistTex: L`x = \frac{\pi}{2} + k \pi`, tip: 'er is een V.A. waar de cosinus nul is.', tweede: L`Ook in $-\frac{\pi}{2}$ is de cosinus nul: de periode is $\pi$.` }),
+            va ? D.rechte(`Welke verticale asymptoot ligt tussen $x = ${piT(tussen[0])}$ en $x = ${piT(tussen[1])}$?`, `x = ${piI(q)}`, { soort: 'tanbestaat', tip: L`Zoek de hoek waar de cosinus nul is: $\frac{\pi}{2} + k\pi$.` }) : D.getal(`Welke nulwaarde ligt tussen $${piT(tussen[0])}$ en $${piT(tussen[1])}$?`, piI(q), { label: 'x =', hoek: true, soort: 'tanbestaat', tip: L`De nulwaarden zijn $k\pi$.` }),
+            per ? D.getal('Wat is de periode van $f$?', 'pi', { label: 'p =', hoek: true, soort: 'periode', tip: L`$\tan (x + \pi) = \tan x$`, fouten: [{ w: '2*pi', msg: L`De tangens herhaalt zich al na een halve toer: $\tan (x + \pi) = \tan x$.`, soort: 'periode' }] }) : D.interval('Wat is het bereik van $f$?', ']-inf ; +inf[', { soort: 'bereik', tip: 'De raaklijn $x = 1$ is een volledige rechte: elke waarde komt voor.', fouten: [{ w: '[-1 ; 1]', msg: 'Dat is het bereik van sinus en cosinus. De tangens lees je af op de raaklijn.', soort: 'bereik' }] })],
+        hints: [L`$\tan x = \frac{\sin x}{\cos x}$`, 'Een breuk is nul als de teller nul is, en bestaat niet als de noemer nul is.', L`De tangens lees je af op de raaklijn $x = 1$. Na een halve toer krijg je hetzelfde snijpunt.`],
+        stappen: ['>' + tanFig(), va ? L`$\tan x = 0 \Leftrightarrow \sin x = 0$, dus $x = k\pi \quad (k \in Z)$` : L`$\tan x$ bestaat niet als $\cos x = 0$, dus V.A.: $x = \frac{\pi}{2} + k\pi \quad (k \in Z)$`, va ? `V.A.: $x = \\frac{\\pi}{2} + k\\pi$. Tussen $${piT(tussen[0])}$ en $${piT(tussen[1])}$: $x = ${piT(q)}$` : `Nulwaarden: $k\\pi$. Tussen $${piT(tussen[0])}$ en $${piT(tussen[1])}$: $x = ${piT(q)}$`, per ? L`!$p = \pi$` : L`!$\text{ber} = IR$`] };
+} });
+// ---------- aflezen uit de standaardvorm ----------
+const berI = f => `[${f.d.min(f.a).txt()} ; ${f.d.plus(f.a).txt()}]`;
+regGen({ id: 'si_lees', cat: 'sin', niveau: 1, titel: 'Kenmerken uit de standaardvorm', maak(r) {
+    const f = sfWillek(r, { nietEen: true });
+    return { opgave: `Gegeven: $f(x) = ${sfT(f)}$.`, verb: [sfV(f)],
+        delen: [pDeel(f, 'Bereken de periode.'), dDeel(f, 'Geef de vergelijking van de evenwichtslijn.'),
+            D.interval('Bepaal het bereik.', berI(f), { soort: 'bereik', tip: 'Het bereik loopt van $d - a$ tot $d + a$.', fouten: [{ w: `[${f.a.neg().txt()} ; ${f.a.txt()}]`, msg: 'Verschuif het bereik nog verticaal met $d$.', soort: 'bereik' }] })],
+        hints: [`Vergelijk met ${STDT}.`, L`$p = \frac{2\pi}{b}$ en de evenwichtslijn is $y = d$.`, 'Vanaf de evenwichtslijn gaat de grafiek $a$ naar boven en $a$ naar onder.'],
+        stappen: [parT(f), `Minimum: $${f.d.tex()} - ${f.a.tex()} = ${f.d.min(f.a).tex()}$`, `Maximum: $${f.d.tex()} + ${f.a.tex()} = ${f.d.plus(f.a).tex()}$`, `!$\\text{ber} f = ${verzTex(leesVerzameling(berI(f)))}$`] };
+} });
+const pvSom = (a, b) => (a.q.nul ? b : b.q.nul ? a : PV(a.q.plus(b.q), a.pi));
+regGen({ id: 'si_top', cat: 'sin', niveau: 2, titel: 'Toppen berekenen', maak(r) {
+    const f = sfWillek(r, { nietEen: true }), k = halfW(f), xm = pvSom(f.c, k), xn = pvSom(f.c, pvMaal(k, 3)), M = f.d.plus(f.a), m = f.d.min(f.a);
+    const fx = [{ w: [f.c.txt, M.txt()], msg: 'In $x = c$ zit de grafiek op de evenwichtslijn. De top ligt een kwart periode verder.', soort: 'verschuiving' }, { w: [pvSom(f.c, pvMaal(k, 2)).txt, M.txt()], msg: 'Na een halve periode zit de grafiek weer op de evenwichtslijn.', soort: 'periode' }];
+    return { opgave: `Gegeven: $f(x) = ${sfT(f)}$.`, verb: [sfV(f)],
+        delen: [D.punt('Bepaal het eerste maximum rechts van $x = c$.', 'A', [xm.txt, M.txt()], { soort: 'verschuiving', tip: 'Het maximum ligt een kwart periode rechts van $c$, op hoogte $d + a$.', fouten: fx }), D.punt('Bepaal het minimum dat daarop volgt.', 'B', [xn.txt, m.txt()], { soort: 'verschuiving', tip: 'Van maximum tot minimum is het een halve periode.' })],
+        hints: ['Bepaal $a$, $p$, $c$ en $d$.', 'In $x = c$ gaat de grafiek stijgend door de evenwichtslijn.', L`De top ligt op $x = c + \frac{p}{4}$, het minimum op $x = c + \frac{3p}{4}$.`],
+        stappen: [parT(f), '>' + sfFig(f, { lab: true }), `$x_A = c + \\frac{p}{4} = ${f.c.tex}${sfPlus(k.tex)} = ${xm.tex}$ en $y_A = d + a = ${M.tex()}$`, `$x_B = c + \\frac{3p}{4} = ${f.c.tex}${sfPlus(pvMaal(k, 3).tex)} = ${xn.tex}$ en $y_B = d - a = ${m.tex()}$`, `!$${puntTex('A', xm.tex, M.tex())}$ en $${puntTex('B', xn.tex, m.tex())}$`] };
+} });
+// figuur met rechthoek van één periode; lab: toppen benoemen
+function sfFig(f, o = {}) {
+    const p = sfP(f), a = f.a.v, d = f.d.v, c = f.c.v, x0 = Math.min(0, c) - p.v * .3, x1 = Math.max(0, c + p.v) + p.v * .25, y0 = Math.min(0, d - a) - a * .5, y1 = Math.max(0, d + a) + a * .55, q = pvMaal(p, F(1, 4)), st = o.stap || q, n = (x1 - x0) / st.v;
+    return golf({ x: [x0, x1], y: [y0, y1], stap: st, om: n > 11 ? 2 : 0, recht: o.geenRecht ? null : f, even: o.geenEven ? undefined : d, hoog: o.hoog || 230, breed: o.breed, krommen: [{ f: sfW(f), naam: '' }],
+        punten: o.lab ? [[c + p.v / 4, d + a], [c + 3 * p.v / 4, d - a]] : [], lab: o.lab ? [{ op: [c + p.v / 4, d + a], tex: 'A', kleur: '#1e3a8a', bij: [6, -8] }, { op: [c + 3 * p.v / 4, d - a], tex: 'B', kleur: '#1e3a8a', bij: [6, 8] }] : [] });
+}
+regGen({ id: 'si_recht', cat: 'sin', niveau: 1, titel: 'De rechthoek voor één periode', maak(r) {
+    const f = sfWillek(r, { nietEen: true }), p = sfP(f), e = pvSom(f.c, p);
+    return { opgave: `Je schetst $f(x) = ${sfT(f)}$ in een rechthoek waarin precies één periode past. De rechthoek begint bij $x = c$.`, verb: [sfV(f)],
+        delen: [D.interval('Van waar tot waar loopt de rechthoek horizontaal?', `[${f.c.txt} ; ${e.txt}]`, { soort: 'verschuiving', tip: 'De rechthoek loopt van $c$ tot $c + p$.', fouten: [{ w: `[${f.c.txt} ; ${pvSom(f.c, pvMaal(p, F(1, 2))).txt}]`, msg: 'Dat is maar een halve periode.', soort: 'periode' }, { w: `[${pvMaal(f.c, -1).txt} ; ${pvSom(pvMaal(f.c, -1), p).txt}]`, msg: 'Let op het teken: in de standaardvorm staat $x - c$.', soort: 'teken' }] }),
+            D.interval('Van waar tot waar loopt de rechthoek verticaal?', berI(f), { soort: 'evenwicht', tip: 'De rechthoek loopt van $d - a$ tot $d + a$.', fouten: [{ w: `[${f.a.neg().txt()} ; ${f.a.txt()}]`, msg: 'Vergeet de verticale verschuiving $d$ niet.', soort: 'evenwicht' }] })],
+        hints: ['Bepaal eerst $a$, $p$, $c$ en $d$.', 'Horizontaal: van $c$ tot $c + p$.', 'Verticaal: van $d - a$ tot $d + a$.'],
+        stappen: [parT(f), `Horizontaal: van $${f.c.tex}$ tot $${f.c.tex}${sfPlus(p.tex)} = ${e.tex}$`, `Verticaal: van $${f.d.tex()} - ${f.a.tex()} = ${f.d.min(f.a).tex()}$ tot $${f.d.tex()} + ${f.a.tex()} = ${f.d.plus(f.a).tex()}$`, 'Start in $(c, d)$, stijg naar de top, kruis de evenwichtslijn in het midden, ga naar het minimum en eindig op de evenwichtslijn.', '>' + sfFig(f)] };
+} });
+// ---------- naar de standaardvorm ----------
+const stdDeel = (vraag, f, fouten, opt = {}) => D.uitdr(vraag, 'f(x) =', sfI(f), { vars: ['x'], dom: [-3, 4], vorm: stdVorm, ph: 'a*sin(b*(x - c)) + d', soort: 'standaard', factorSoort: 'amplitude', tip: 'Werk je antwoord terug uit: krijg je het gegeven voorschrift?', juistTex: `f(x) = ${sfT(f)}`, fouten: sfZeef(fouten, f), ...opt });
+// los: a·sin(bx − e) + d met e = b·c
+const losT = (a, b, e, d, fn = 'sin', bmin = false) => `${cofT(a)}\\${fn}\\left(${bmin ? '-' : ''}${cofT(b)}x${e.nul ? '' : sfPlus(piT(e.abs()), e.v > 0)}\\right)${dT(d)}`;
+const STDB = [2, 3, 4, 5, 6].map(b => F(b)), STDE = [[1, 1], [1, 2], [1, 3], [1, 4], [2, 3], [3, 4], [3, 2], [2, 1]].map(q => F(...q));
+regGen({ id: 'si_std', cat: 'sin', niveau: 1, titel: 'Naar de standaardvorm: b buiten haakjes', maak(r) {
+    const b = r.pick([...STDB, F(1, 2)]), e = r.pick(STDE).maal(r.bool() ? 1 : -1), c = e.deel(b), a = F(r.pick([2, 3, 4, 5, 6, 7])), d = dBij(r, a), f = SF(a, PV(b), PV(c, true), d);
+    return { opgave: `Schrijf $f(x) = ${losT(a, b, e, d)}$ in de standaardvorm ${STDT}.`, verb: [sfV(f)],
+        delen: [stdDeel('', f, [{ w: sfI(SF(a, PV(b), PV(e, true), d)), msg: `Deel ook $${piT(e.abs())}$ door ${b.tex().length > 1 ? '$b$' : `$${b.tex()}$`} als je $b$ buiten haakjes zet.`, soort: 'standaard' }, { w: sfI(SF(a, PV(b), PV(c.neg(), true), d)), msg: 'Het teken binnen de haakjes blijft hetzelfde.', soort: 'teken' }], { punten: 2 })],
+        hints: ['Zet $b$ buiten haakjes, voor $x$ én voor het getal.', `Deel $${piT(e.abs())}$ door $${b.tex()}$.`, 'Controleer door de haakjes weer uit te werken.'],
+        stappen: [`$f(x) = ${losT(a, b, e, d)}$`, `$${piT(e.abs())} : ${b.d === 1 ? b.tex() : `${b.tex()}`} = ${piT(c.abs())}$`, `!$f(x) = ${sfT(f)}$`] };
+} });
+regGen({ id: 'si_min', cat: 'sin', niveau: 2, titel: 'Naar de standaardvorm: mintekens wegwerken', maak(r) {
+    const soort = r.int(0, 1), b = r.pick([F(1), F(2), F(3), F(4), F(5)]), a = F(r.pick([2, 4, 5, 6, 7])), d = dBij(r, a);
+    const e = r.pick(soort ? [[1, 1], [1, 2], [1, 3], [1, 4], [2, 3]].map(q => F(...q)) : [[1, 3], [1, 4], [1, 6], [2, 3], [3, 4]].map(q => F(...q)));
+    if (soort) {   // a sin(−bx + e) + d = −a sin(bx − e) + d = a sin(bx − e + π) + d
+        const n = e.min(1), f = SF(a, PV(b), PV(n.deel(b), true), d), g = SF(a, PV(b), PV(e.deel(b), true), d);
+        return { opgave: `Schrijf $f(x) = ${cofT(a)}\\sin\\left(-${cofT(b)}x + ${piT(e)}\\right)${dT(d)}$ in de standaardvorm ${STDT}.`, verb: [sfV(f)],
+            delen: [stdDeel('', f, [{ w: sfI(g), msg: L`$\sin(-\alpha) = -\sin \alpha$: er komt een minteken voor de sinus. Dat werk je daarna ook nog weg.`, soort: 'tekenregel' }], { punten: 2 })],
+            hints: [L`Eerst $b$ positief maken: $\sin(-\alpha) = -\sin \alpha$.`, L`Dan $a$ positief maken: $-\sin \alpha = \sin(\alpha + \pi)$.`, 'Zet ten slotte $b$ buiten haakjes.'],
+            stappen: [`$f(x) = ${cofT(a)}\\sin\\left[-\\left(${cofT(b)}x - ${piT(e)}\\right)\\right]${dT(d)}$`, `$= -${cofT(a)}\\sin\\left(${cofT(b)}x - ${piT(e)}\\right)${dT(d)}$, want $\\sin(-\\alpha) = -\\sin \\alpha$`, `$= ${cofT(a)}\\sin\\left(${cofT(b)}x - ${piT(e)} + \\pi\\right)${dT(d)}$, want $-\\sin \\alpha = \\sin(\\alpha + \\pi)$`, `$= ${losT(a, b, n, d)}$`, `!$f(x) = ${sfT(f)}$`] };
+    }
+    const s = r.bool() ? 1 : -1, E = e.maal(s), n = E.min(1), f = SF(a, PV(b), PV(n.deel(b), true), d), ander = SF(a, PV(b), PV(E.plus(1).deel(b), true), d);   // −a sin(bx − E) + d
+    return { opgave: `Schrijf $f(x) = ${losT(a.neg(), b, E, d)}$ in de standaardvorm ${STDT}.`, verb: [sfV(f)],
+        delen: [stdDeel('', f, [{ w: sfI(SF(a, PV(b), PV(E.deel(b), true), d)), msg: L`Je mag het minteken niet zomaar weglaten: $-\sin \alpha = \sin(\alpha + \pi)$.`, soort: 'tekenregel' }, { w: sfI(SF(a, PV(b), PV(E.deel(b).min(1), true), d)), msg: L`Tel eerst $\pi$ op bij de hoek en zet daarna pas $b$ buiten haakjes.`, soort: 'standaard' }], { punten: 2 })],
+        hints: [L`$-\sin \alpha = \sin(\alpha + \pi)$`, L`Tel $\pi$ op binnen de haakjes.`, 'Zet daarna $b$ buiten haakjes.'],
+        stappen: [`$f(x) = ${cofT(a)}\\sin\\left(${cofT(b)}x${sfPlus(piT(E.abs()), E.v > 0)} + \\pi\\right)${dT(d)}$, want $-\\sin \\alpha = \\sin(\\alpha + \\pi)$`, `$= ${losT(a, b, n, d)}$`, `!$f(x) = ${sfT(f)}$`, `Ook juist: $${sfT(ander)}$. De twee waarden van $c$ verschillen één periode.`] };
+} });
+regGen({ id: 'si_cos', cat: 'sin', niveau: 2, titel: 'Van cosinus naar sinus', maak(r) {
+    const b = r.pick([F(1), F(2), F(3), F(4), F(5)]), e = r.pick([F(0), F(1, 3), F(1, 4), F(1, 6), F(2, 3), F(1)]).maal(r.bool() ? 1 : -1), a = F(r.pick([2, 3, 4, 5, 6])), d = dBij(r, a), n = e.min(F(1, 2)), f = SF(a, PV(b), PV(n.deel(b), true), d);
+    return { opgave: `Schrijf $f(x) = ${losT(a, b, e, d, 'cos')}$ in de standaardvorm ${STDT}.`, verb: [sfV(f)],
+        delen: [stdDeel('', f, [{ w: sfI(SF(a, PV(b), PV(e.deel(b), true), d)), msg: L`Je mag cos niet zomaar door sin vervangen: $\cos \alpha = \sin\left(\alpha + \frac{\pi}{2}\right)$.`, soort: 'tekenregel' }, { w: sfI(SF(a, PV(b), PV(e.plus(F(1, 2)).deel(b), true), d)), msg: L`Let op het teken: $\cos \alpha = \sin\left(\alpha + \frac{\pi}{2}\right)$.`, soort: 'tekenregel' }], { punten: 2 })],
+        hints: [L`$\cos \alpha = \sin\left(\alpha + \frac{\pi}{2}\right)$`, L`Tel $\frac{\pi}{2}$ op binnen de haakjes.`, 'Zet daarna $b$ buiten haakjes.'],
+        stappen: [`$f(x) = ${cofT(a)}\\sin\\left(${cofT(b)}x${e.nul ? '' : sfPlus(piT(e.abs()), e.v > 0)} + \\frac{\\pi}{2}\\right)${dT(d)}$, want $\\cos \\alpha = \\sin\\left(\\alpha + \\frac{\\pi}{2}\\right)$`, ...(e.nul ? [] : [`$= ${losT(a, b, n, d)}$`]), `!$f(x) = ${sfT(f)}$`] };
+} });
+// ---------- grafiek en voorschrift ----------
+// functies met mooie punten op het rooster: c is een veelvoud van een kwart periode
+const sfRooster = r => {
+    const pi = r.bool(), a = F(r.pick([1, 2, 3, 4])), d = dBij(r, a);
+    const p = pi ? PV(r.pick([F(1), F(4), F(2, 3), F(2), F(1, 2), F(4, 3)]), true) : PV(F(r.pick([4, 8, 12, 2, 16]))), b = pi ? PV(F(2).deel(p.q)) : PV(F(2).deel(p.q), true), c = pvMaal(p, F(r.pick([-1, 1, 1, -1, 0]), 4));
+    return SF(a, b, c, d);
+};
+const roosterFig = (f, o = {}) => { const p = sfP(f).v, d = f.d.v, a = f.a.v; return golf({ x: [-.62 * p, 1.4 * p], y: [Math.min(-1.5, d - a - 1), Math.max(1.5, d + a + 1)], stap: pvMaal(sfP(f), F(1, 4)), hoog: Math.min(290, 60 + 32 * (Math.max(1.5, d + a + 1) - Math.min(-1.5, d - a - 1))), breed: 400, krommen: [{ f: sfW(f), naam: '' }], ...o }); };
+const roosterStap = f => { const M = f.d.plus(f.a), m = f.d.min(f.a), p = sfP(f); return [`Maximum $${M.tex()}$ en minimum $${m.tex()}$`, `$a = \\frac{${M.tex()} - ${m.v < 0 ? `(${m.tex()})` : m.tex()}}{2} = ${f.a.tex()}$ en $d = \\frac{${M.tex()} + ${m.v < 0 ? `(${m.tex()})` : m.tex()}}{2} = ${f.d.tex()}$`, `Periode $p = ${p.tex}$, dus $b = \\frac{2\\pi}{p} = ${f.b.tex}$`, `De grafiek gaat stijgend door de evenwichtslijn $y = ${f.d.tex()}$ in $x = ${f.c.tex}$, dus $c = ${f.c.tex}$`]; };
+const voorFouten = f => sfZeef([{ w: sfI(SF(f.a.maal(2), f.b, f.c, f.d)), msg: 'De amplitude is de helft van het verschil tussen maximum en minimum.', soort: 'amplitude' }, { w: sfI(SF(f.a, sfP(f), f.c, f.d)), msg: L`Dat is de periode. Bereken $b = \frac{2\pi}{p}$.`, soort: 'periode' }, ...(f.c.q.nul ? [] : [{ w: sfI(SF(f.a, f.b, pvMaal(f.c, -1), f.d)), msg: 'Kijk het teken bij $c$ na: in de standaardvorm staat $x - c$.', soort: 'teken' }]), { w: sfI(SF(f.a, f.b, pvSom(f.c, pvMaal(sfP(f), F(1, 2))), f.d)), msg: 'Neem een punt waar de grafiek <b>stijgend</b> door de evenwichtslijn gaat.', soort: 'verschuiving' }, { w: sfI(SF(f.a, f.b, pvSom(f.c, halfW(f)), f.d)), msg: 'Dat is de $x$-waarde van de top. Voor $c$ kijk je waar de grafiek stijgend door de evenwichtslijn gaat.', soort: 'verschuiving' }, { w: sfI(SF(f.a, f.b, f.c, F(0))), msg: 'Je vergat de verticale verschuiving $d$.', soort: 'evenwicht' }], f);
+const voorDeel = (vraag, f, opt = {}) => D.uitdr(vraag, 'f(x) =', sfI(f), { vars: ['x'], dom: [-3, 5], ph: 'a*sin(b*(x - c)) + d', soort: 'verschuiving', factorSoort: 'amplitude', tip: 'Vul de $x$-waarde van een top in je voorschrift in. Krijg je het maximum?', juistTex: `f(x) = ${sfT(f)}`, fouten: voorFouten(f), punten: 2, ...opt });
+regGen({ id: 'si_voor', cat: 'sin', niveau: 2, titel: 'Voorschrift uit de grafiek', maak(r) {
+    const f = sfRooster(r);
+    return { opgave: `Bepaal een voorschrift van de vorm ${STDT}.`, figuur: roosterFig(f), verb: [sfV(f)], delen: [voorDeel('', f)],
+        hints: ['Lees maximum en minimum af. Daarmee vind je $a$ en $d$.', L`Lees de periode af van top tot top. Dan is $b = \frac{2\pi}{p}$.`, 'Zoek waar de grafiek stijgend door de evenwichtslijn gaat: dat is $c$.'],
+        stappen: [...roosterStap(f), '>' + roosterFig(f, { recht: f, even: f.d.v }), `!$f(x) = ${sfT(f)}$`] };
+} });
+regGen({ id: 'si_twee', cat: 'sin', niveau: 3, titel: 'Voorschrift uit twee toppen', maak(r) {
+    const f0 = sfRooster(r), k = r.pick([1, 3, 5]), p = sfP(f0), f = SF(f0.a, f0.b, pvMaal(p, F(r.pick([-2, -1, 1, 2, 3]), 8)), f0.d), xm = pvSom(f.c, halfW(f)), xn = pvSom(xm, pvMaal(p, F(1, 2))), M = f.d.plus(f.a), m = f.d.min(f.a);
+    return { opgave: `Een sinusfunctie $f$ bereikt een maximum in $${puntTex('A', xm.tex, M.tex())}$. Het eerstvolgende minimum is $${puntTex('B', xn.tex, m.tex())}$. Bepaal een voorschrift van $f$.`, verb: [sfV(f)], delen: [voorDeel('', f)],
+        hints: ['Maximum en minimum geven je $a$ en $d$.', 'Van een maximum tot het volgende minimum is het een halve periode.', L`$c$ ligt een kwart periode links van het maximum.`],
+        stappen: [`$a = \\frac{${M.tex()} - ${m.v < 0 ? `(${m.tex()})` : m.tex()}}{2} = ${f.a.tex()}$ en $d = \\frac{${M.tex()} + ${m.v < 0 ? `(${m.tex()})` : m.tex()}}{2} = ${f.d.tex()}$`, `$\\frac{p}{2} = ${xn.tex} - ${xm.v < 0 ? `\\left(${xm.tex}\\right)` : xm.tex} = ${pvMaal(p, F(1, 2)).tex}$, dus $p = ${p.tex}$`, `$b = \\frac{2\\pi}{p} = ${f.b.tex}$`, `$c = x_A - \\frac{p}{4} = ${xm.tex} - ${halfW(f).tex} = ${f.c.tex}$`, `!$f(x) = ${sfT(f)}$`] };
+} });
+regGen({ id: 'si_koppel', cat: 'sin', niveau: 1, titel: 'Welk voorschrift hoort bij de grafiek?', maak(r) {
+    const f = sfRooster(r), soort = r.int(0, 3), t = q => `$f(x) = ${sfT(q)}$`, alt = [[SF(f.a, pvMaal(f.b, 2), f.c, f.d), 'Lees de periode af van top tot top. Een grotere $b$ geeft een kortere periode.', 'periode'], [SF(f.a, pvMaal(f.b, F(1, 2)), f.c, f.d), 'Lees de periode af van top tot top. Een kleinere $b$ geeft een langere periode.', 'periode'], [SF(f.a.plus(1), f.b, f.c, f.d), 'De amplitude is de afstand van de evenwichtslijn tot de top.', 'amplitude'], [SF(f.a, f.b, f.c, f.d.neg()), 'Kijk waar de evenwichtslijn ligt: boven of onder de $x$-as?', 'evenwicht'], [SF(f.a, f.b, f.c.q.nul ? pvMaal(sfP(f), F(1, 4)) : pvMaal(f.c, -1), f.d), 'Kijk waar de grafiek stijgend door de evenwichtslijn gaat.', 'verschuiving']];
+    return { opgave: 'Hieronder staat de grafiek van $f$.', figuur: roosterFig(f), verb: [sfV(f)],
+        delen: [D.keuzeR(r, 'Welk voorschrift past erbij?', { t: t(f), uitleg: '' }, r.shuffle(alt).slice(0, 3).map(([q, uitleg, soort]) => ({ t: t(q), uitleg, soort })))],
+        hints: ['Zoek de evenwichtslijn en de amplitude.', L`Lees de periode af en bereken $b = \frac{2\pi}{p}$.`, 'Kijk ten slotte naar $c$.'], stappen: [...roosterStap(f), `!$f(x) = ${sfT(f)}$`] };
+} });
+const VERAND = [['a', 2, 'is dubbel zo groot'], ['a', 3, 'is drie keer zo groot'], ['a', F(1, 2), 'is half zo groot']], VERANP = [['p', 2, 'is dubbel zo lang'], ['p', 3, 'is drie keer zo lang'], ['p', F(1, 2), 'is half zo lang'], ['p', F(1, 3), 'is drie keer zo kort']];
+regGen({ id: 'si_verand', cat: 'sin', niveau: 2, titel: 'Een voorschrift aanpassen', maak(r) {
+    const f = sfWillek(r, { a: F(r.pick([4, 6, 8])), d: F(r.pick([-3, 3, 5])), nietEen: true }), v = r.pick(VERAND), w = r.pick(VERANP), g = SF(f.a.maal(v[1]), PV(f.b.q.deel(w[1]), f.b.pi), f.c, f.d), fout = SF(g.a, PV(f.b.q.maal(w[1]), f.b.pi), f.c, f.d);
+    return { opgave: `Gegeven: $f(x) = ${sfT(f)}$. De functie $g$ heeft dezelfde evenwichtslijn en dezelfde $c$. De amplitude van $g$ ${v[2]} en de periode van $g$ ${w[2]} als die van $f$.`.replace(/(zo kort|zo lang|zo groot) en/, '$1 en'), verb: [sfV(f), sfV(g)],
+        delen: [D.uitdr('Bepaal het voorschrift van $g$.', 'g(x) =', sfI(g), { vars: ['x'], dom: [-3, 5], ph: 'a*sin(b*(x - c)) + d', soort: 'periode', factorSoort: 'amplitude', tip: L`Pas enkel $a$ en $b$ aan. Let op: $b = \frac{2\pi}{p}$.`, juistTex: `g(x) = ${sfT(g)}`, fouten: [{ w: sfI(fout), msg: L`$b = \frac{2\pi}{p}$: een langere periode geeft een kleinere $b$, een kortere periode een grotere $b$.`, soort: 'periode' }, { w: sfI(SF(f.a, g.b, f.c, f.d)), msg: 'Pas ook de amplitude aan.', soort: 'amplitude' }, { w: sfI(SF(g.a, f.b, f.c, f.d)), msg: 'Pas ook de periode aan.', soort: 'periode' }], punten: 2 })],
+        hints: ['Wat verandert er aan $a$? Wat verandert er aan $p$?', L`$p$ en $b$ zijn omgekeerd evenredig: $b = \frac{2\pi}{p}$.`, 'De getallen $c$ en $d$ blijven staan.'],
+        stappen: [`$a_g = ${Fr.of(v[1]).tex()} \\cdot ${f.a.tex()} = ${g.a.tex()}$`, `$p_g = ${Fr.of(w[1]).tex()} \\cdot p_f$, dus $b_g = ${f.b.tex} : ${Fr.of(w[1]).tex()} = ${g.b.tex}$`, `!$g(x) = ${sfT(g)}$`] };
+} });
+// ---------- vraagstukken: van context naar voorschrift ----------
+// [context, grootheid, eenheid, tijdseenheid, minima, amplitudes, periodes (breuk), kwartplaatsen van de top (deel van p), vraag-wanneer]
+const SINCTX = [
+    ['Een gondel van een reuzenrad gaat op en neer. De hoogte $h$ (in meter) hangt af van de tijd $t$ (in minuten).', 'h', 'm', 'min', [2, 3], [15, 20, 25], [[6, 1], [8, 1], [12, 1]], [[1, 2]], 'de laagste stand', 'de hoogste stand', 'zit de gondel'],
+    ['Een atleet springt op een trampoline. De hoogte $h$ van het hoofd (in dm) hangt af van de tijd $t$ (in seconden).', 'h', 'dm', 's', [14, 15, 16], [10, 12, 14], [[2, 1], [3, 2], [8, 5]], [[1, 2], [3, 8]], 'het laagste punt', 'het hoogste punt', 'is het hoofd'],
+    ['Een roeiboot versnelt bij elke slag. De snelheid $v$ (in km/h) hangt af van de tijd $t$ (in seconden).', 'v', 'km/h', 's', [12, 14, 15], [2, 3], [[2, 1], [5, 2], [3, 1]], [[1, 4], [1, 2]], 'de laagste snelheid', 'de hoogste snelheid', 'is de snelheid'],
+    ['Bij elke hartslag loopt de linkerhartkamer vol en leeg. Het volume $V$ (in ml) hangt af van de tijd $t$ (in seconden).', 'V', 'ml', 's', [50, 54, 60], [30, 35, 40], [[4, 5], [1, 1], [6, 5]], [[1, 4], [1, 2]], 'het kleinste volume', 'het grootste volume', 'is het volume'],
+    ['De tip van een wiek van een windmolen draait rond. De hoogte $h$ van de tip (in meter) hangt af van de tijd $t$ (in seconden).', 'h', 'm', 's', [30, 40, 50], [35, 40, 45], [[4, 1], [5, 1], [6, 1]], [[1, 4], [1, 2], [3, 4]], 'de laagste stand', 'de hoogste stand', 'is de tip'],
+    ['Twee kinderen draaien een springtouw rond. De hoogte $h$ van het midden van het touw (in cm) hangt af van de tijd $t$ (in seconden).', 'h', 'cm', 's', [2, 4], [100, 110, 120], [[4, 5], [1, 1], [3, 5]], [[1, 4], [1, 2]], 'het laagste punt', 'het hoogste punt', 'is het midden van het touw'],
+    ['Een zuiger in een stoommachine beweegt op en neer. De afstand $s$ tot de bodem (in cm) hangt af van de tijd $t$ (in seconden).', 's', 'cm', 's', [6, 8, 10], [30, 40, 45], [[2, 1], [3, 1], [8, 5]], [[1, 4], [1, 2]], 'de kleinste afstand', 'de grootste afstand', 'is de afstand'],
+];
+const nlF = q => nl(Fr.of(q).v);
+regGen({ id: 'si_vraag', cat: 'sin', niveau: 3, titel: 'Vraagstuk: een periodiek verschijnsel', maak(r) {
+    const x = r.pick(SINCTX), [ctx, g, een, te, mins, amps, ps, kw, laag, hoog] = x, a = F(r.pick(amps)), min = F(r.pick(mins)), p = F(...r.pick(ps)), d = min.plus(a), max = d.plus(a), tm = p.maal(F(...r.pick(kw))), c = tm.min(p.deel(4)), f = SF(a, PV(F(2).deel(p), true), PV(c), d);
+    const t1 = p.maal(F(r.pick([11, 13, 17, 23]), 10)), w = sfW(f)(t1.v), gr = d.plus(a.maal(F(1, 2))), t2 = c.v + p.v / 12, eerste = Math.min(...[t2, c.v + 5 * p.v / 12].flatMap(q => [q - p.v, q, q + p.v]).filter(q => q >= 0)), vT = c.nul ? `${a.tex()} \\sin\\left(${f.b.tex} t\\right) + ${d.tex()}` : `${a.tex()} \\sin\\left[${f.b.tex} \\left(t${sfPlus(nlF(c.abs()), c.v > 0)}\\right)\\right] + ${d.tex()}`;
+    return { opgave: `${ctx} Dit verschijnsel is te beschrijven met een sinusfunctie. Op $t = ${nlF(tm)}$ ${te} wordt voor het eerst ${hoog} bereikt: $${nlF(max)}$ ${een}. De eerstvolgende keer dat ${laag} bereikt wordt, is op $t = ${nlF(tm.plus(p.deel(2)))}$ ${te}: $${nlF(min)}$ ${een}.`, verb: [sfV(f)],
+        delen: [D.uitdr(`Bepaal een voorschrift van $${g}(t)$.`, `${g}(t) =`, sfI(f, 't'), { vars: ['t'], dom: [0, 6], ph: 'a*sin(b*(t - c)) + d', soort: 'verschuiving', factorSoort: 'amplitude', tip: `Vul $t = ${nlF(tm)}$ in. Krijg je $${nlF(max)}$?`, juistTex: `${g}(t) = ${vT}`, fouten: voorFouten(f).map(q => ({ ...q, w: q.w.replace(/x/g, 't'), msg: q.msg.replace('$x - c$', '$t - c$').replace('$x$-waarde', '$t$-waarde') })), punten: 3 }),
+            D.rond(`Bereken $${g}(${nlF(t1)})$ op 1 decimaal.`, w, { dec: 1, label: `${g}(${nlF(t1)}) \\approx`, eenheid: een, gg: true, tip: 'Zet GeoGebra op radialen en vul in.' }),
+            D.rond(`Na hoeveel ${te === 'min' ? 'minuten' : 'seconden'} wordt voor het eerst $${nlF(gr)}$ ${een} bereikt? Rond af op 2 decimalen.`, eerste, { dec: 2, label: 't \\approx', eenheid: te, gg: true, tip: `Teken de grafiek en de rechte $y = ${nlF(gr)}$. Neem het eerste snijpunt met $t \\geq 0$.` })],
+        hints: ['Bereken $a$ en $d$ met het grootste en het kleinste getal.', L`Bepaal $p$ en daarna $b = \frac{2\pi}{p}$.`, L`$c$ ligt een kwart periode vóór de top.`],
+        stappen: [`$a = \\frac{${max.tex()} - ${min.tex()}}{2} = ${a.tex()}$ en $d = \\frac{${max.tex()} + ${min.tex()}}{2} = ${d.tex()}$`, `Van hoogste naar laagste is een halve periode: $\\frac{p}{2} = ${nlF(p.deel(2))}$, dus $p = ${nlF(p)}$`, `$b = \\frac{2\\pi}{p} = ${f.b.tex}$`, `$c = ${nlF(tm)} - ${nlF(p.deel(4))} = ${nlF(c)}$`, `!$${g}(t) = ${vT}$`, `!$${g}(${nlF(t1)}) \\approx ${nl(w, 1)}$ ${een}`, `Snijpunt van de grafiek met $y = ${nlF(gr)}$ in GeoGebra`, `!$t \\approx ${nl(eerste, 2)}$ ${te}`] };
+} });
+
+// ########## inhoud_gvgl.js ##########
+// ===================== ONDERDEEL: GONIOMETRISCHE VERGELIJKINGEN (SO 5, plan 49) =====================
+// waarden die de leerling exact moet herkennen; wat al op een SO, in de cursus of in de voorbereiding stond, staat hier niet
+const GVW = { sin: ['sqrt(3)/2', '-sqrt(2)/2', '0', '1', '-1'], cos: ['sqrt(3)/2', '0', '-1'], tan: ['sqrt(3)', '-1', 'sqrt(3)/3', '-sqrt(3)/3', '0'] };
+const GVALLE = { sin: ['1/2', '-1/2', 'sqrt(2)/2', '-sqrt(2)/2', 'sqrt(3)/2', '-sqrt(3)/2'], cos: ['1/2', '-1/2', 'sqrt(2)/2', '-sqrt(2)/2', 'sqrt(3)/2', '-sqrt(3)/2'] };
+const wTex = w => (w[0] === '-' ? '-' + BIJT[w.slice(1)] : BIJT[w]);
+const GVH = [L`Welke hoek $\alpha$ ken je bij deze waarde? Een negatieve sinus: neem een negatieve hoek.`, L`Sinus: $\alpha$ en $\pi - \alpha$. Cosinus: $\alpha$ en $-\alpha$. Tel er telkens $k \cdot 2\pi$ bij.`];
+regGen({ id: 'gv_basis', cat: 'gvgl', niveau: 1, titel: 'Eenvoudige vergelijking met sinus en cosinus', maak(r) {
+    const ws = r.pick(GVW.sin), wc = r.pick(GVW.cos), es = { fn: 'sin', b: 1, c: 0, g: hoekBij('sin', ws) }, ec = { fn: 'cos', b: 1, c: 0, g: hoekBij('cos', wc) }, geen = r.bool(.2), n = r.pick(['3/2', '2', '-2', '4/3']), nt = leesGetal(n).tex, q = r.bool() ? 'sin' : 'cos';
+    const A = [es, ec].map(e => ({ d: gvDeel(`$\\${e.fn} x = ${gonG(e.fn, e.g).tex}$`, e), s: gvLos(e).stap, v: gvV(e.fn, gonG(e.fn, e.g).txt) }));
+    if (geen) A[q === 'sin' ? 0 : 1] = { d: D.reeks(`$\\${q} x = ${nt}$`, [], { tip: `Een ${FNN[q]} ligt altijd tussen $-1$ en 1.` }), s: [`!$\\${q} x = ${nt}$ heeft geen oplossing, want $-1 \\leq \\${q} x \\leq 1$`], v: gvV(q, n) };
+    return { opgave: 'Los op in IR.', verb: A.map(a => a.v), delen: A.map(a => a.d), hints: ['Schets de cirkel. Bij de sinus trek je een horizontale rechte, bij de cosinus een verticale.', ...GVH], stappen: A.flatMap(a => a.s) };
+} });
+regGen({ id: 'gv_tan', cat: 'gvgl', niveau: 1, titel: 'Vergelijking met de tangens', maak(r) {
+    const b = r.pick([F(1), F(1), F(2), F(3), F(4), F(1, 2)]), w = r.pick(GVW.tan), e = { fn: 'tan', b, c: 0, g: hoekBij('tan', w) }, l = gvLos(e);
+    return { opgave: `Los op in IR: $${l.Lx} = ${gonG('tan', e.g).tex}$.`, verb: [gvV('tan', w, b)], delen: [gvDeel('', e, { punten: 2, fouten: [{ w: rkW(F(e.g, 180).deel(b), F(2).deel(b)), msg: L`De periode van de tangens is $\pi$, niet $2\pi$.`, soort: 'periode' }] })],
+        hints: ['Zoek de hoek in de tabel.', L`De tangens herhaalt zich al na een halve toer: $+\,k\pi$.`, b.gelijk(1) ? 'Er is maar één reeks nodig.' : `Deel alles door $${b.tex()}$, ook de periode.`], stappen: l.stap };
+} });
+const GVB = [F(2), F(3), F(4), F(5), F(1, 2), F(1, 5)];
+regGen({ id: 'gv_b', cat: 'gvgl', niveau: 2, titel: 'Een getal voor x', maak(r) {
+    const fn = r.pick(['sin', 'cos']), b = r.pick(GVB), w = r.pick(GVALLE[fn]), e = { fn, b, c: 0, g: hoekBij(fn, w) }, l = gvLos(e);
+    return { opgave: `Los op in IR: $${l.Lx} = ${wTex(w)}$.`, verb: [gvV(fn, w, b)], delen: [gvDeel('', e, { punten: 2 })], hints: [`Laat $${b.tex()} x$ staan en zoek eerst de twee reeksen.`, GVH[1], `Deel op het einde alles door $${b.tex()}$, ook de periode.`], stappen: l.stap };
+} });
+const GVC = [[1, 3], [1, 4], [1, 6], [1, 2], [1, 5], [1, 8]].map(q => F(...q));
+regGen({ id: 'gv_c', cat: 'gvgl', niveau: 2, titel: 'Een verschuiving binnen de haakjes', maak(r) {
+    const fn = r.pick(['sin', 'cos']), c = r.pick(GVC).maal(r.bool() ? 1 : -1), w = r.pick([...GVALLE[fn], '1']), e = { fn, b: 1, c, g: hoekBij(fn, w) }, l = gvLos(e);
+    return { opgave: `Los op in IR: $${l.Lx} = ${wTex(w)}$.`, verb: [gvV(fn, w, 1, c)], delen: [gvDeel('', e, { punten: 2 })], hints: ['Behandel alles tussen de haakjes als één hoek.', GVH[1], `Breng op het einde $${piT(c.abs())}$ naar het andere lid.`], stappen: l.stap };
+} });
+// a·fn[b(x − c)] + d = w: eerst afzonderen
+const gvVolE = (r, fns = ['sin', 'cos']) => {
+    const fn = r.pick(fns), w = r.pick(GVALLE[fn]), b = r.pick([F(2), F(3), F(4), F(1, 2)]), c = cBij(r, b), a = F(r.pick([2, 4, 6, -2, -4, 8])), d = F(r.pick([0, 1, 3, -3, 5, -5, 2]));
+    return { fn, w, b, c, a, d, g: hoekBij(fn, w) };
+};
+// getal a·w + d als LaTeX (w een bijzondere waarde): 4·(√3/2) + 1 = 2√3 + 1. Enkel het stuk met de wortel staat rechts, d blijft links.
+const gvMaal = (a, w) => { const neg = (a.v < 0) !== (w[0] === '-'), k = w.replace('-', ''), wort = k.match(/sqrt\((\d)\)/), q = a.abs().deel(2), m = (neg ? '-' : ''); return wort ? `${m}${q.gelijk(1) ? '' : q.tex()}\\sqrt{${wort[1]}}` : m + q.tex(); };
+const gvVolStap = e => {
+    const l = gvLos(e), L1 = `${cofT(e.a)}${l.Lx}`, R1 = gvMaal(e.a, e.w);
+    return { l, L1, R1, voor: [...(e.d.nul ? [] : [`$${L1} = ${R1}$`]), ...[]] };
+};
+regGen({ id: 'gv_vol', cat: 'gvgl', niveau: 3, titel: 'Volledige vergelijking', maak(r) {
+    const e = gvVolE(r), { l, L1, R1, voor } = gvVolStap(e), wortel = /sqrt/.test(e.w), rechts = e.d.nul ? R1 : wortel ? 0 : e.a.maal(leesGetal(e.w).v < 0 ? F(-1, 2) : F(1, 2)).plus(e.d).tex();
+    const opg = e.d.nul ? `${L1} = ${R1}` : wortel ? `${L1}${/^-/.test(R1) ? ' + ' + R1.slice(1) : ' - ' + R1} = 0` : `${L1}${dT(e.d)} = ${rechts}`;
+    return { opgave: `Los op in IR: $${opg}$.`, verb: [gvV(e.fn, e.w, e.b, e.c)], delen: [gvDeel('', e, { punten: 3 })],
+        hints: [`Zonder eerst $${l.Lx}$ af.`, `Laat $${l.arg}$ staan en zoek de twee reeksen.`, `Deel door $${e.b.tex()}$, ook de periode. Breng daarna $${piT(e.c.abs())}$ naar het andere lid.`], stappen: [`$${opg}$`, ...(e.d.nul ? [] : voor), ...l.stap] };
+} });
+// niet-bijzondere waarde: met GeoGebra op 3 decimalen
+regGen({ id: 'gv_rond', cat: 'gvgl', niveau: 2, titel: 'Geen bijzondere waarde', maak(r) {
+    const fn = r.pick(['sin', 'cos']), w = r.pick([.3, .7, .2, -.3, -.6, .8, .15, -.25, .65]), b = r.pick([1, 1, 2, 3]), h = fn === 'sin' ? Math.asin(w) : Math.acos(w), a1 = +h.toFixed(3), P = `k*${b === 1 ? '2pi' : `2pi/${b}`}`, s = [h, fn === 'sin' ? Math.PI - h : -h].map(x => (x / b).toFixed(3)), t3 = v => nl(+v, 3), arg = b === 1 ? 'x' : `${b}x`, Pt = b === 1 ? 'k \\cdot 2\\pi' : perT(F(2, b)), L0 = `\\${fn} ${b === 1 ? 'x' : `\\left(${b}x\\right)`}`;
+    const n2 = fn === 'sin' ? `\\pi ${h < 0 ? '+' : '-'} ${t3(Math.abs(a1))}` : t3(-a1);
+    return { opgave: `Los op in IR: $${L0} = ${nl(w)}$. Rond af op 3 decimalen.`, verb: [gvV(fn, String(w), b)],
+        delen: [D.reeks('', s.map(q => `${q} + ${P}`), { tol: .0021, gg: true, punten: 2, juistTex: s.map(q => `x \\approx ${t3(q)} + ${Pt}`).join(' \\;\\lor\\; '), tip: `Zet GeoGebra op radialen. Neem $\\${fn}^{-1}(${nl(w)})$.`, periode: b === 1 ? 'de periode is $2\\pi$.' : `deel ook de periode door ${b}.`, tweede: fn === 'sin' ? L`Je mist een reeks: $\alpha$ én $\pi - \alpha$ hebben dezelfde sinus.` : L`Je mist een reeks: $\alpha$ én $-\alpha$ hebben dezelfde cosinus.`,
+            fouten: [{ w: [h, fn === 'sin' ? -h : Math.PI - h].map(x => `${(x / b).toFixed(3)} + ${P}`), msg: fn === 'sin' ? L`Bij de sinus is de tweede hoek $\pi - \alpha$.` : L`Bij de cosinus is de tweede hoek $-\alpha$.`, soort: 'tweedereeks' }, ...(b === 1 ? [] : [{ w: [h, fn === 'sin' ? Math.PI - h : -h].map(x => `${(x / b).toFixed(3)} + k*2pi`), msg: `Deel ook de periode door ${b}.`, soort: 'periode' }]), { w: [h, fn === 'sin' ? Math.PI - h : -h].map(x => `${(x / b * 180 / Math.PI).toFixed(3)} + ${P}`), msg: 'Dat is in graden. Zet GeoGebra op radialen.', soort: 'radgraad' }] })],
+        hints: [`$${nl(w)}$ staat niet in de tabel. Gebruik $\\${fn}^{-1}$ in GeoGebra, in radialen.`, GVH[1], b === 1 ? 'Rond pas op het einde af.' : `Deel op het einde alles door ${b}, ook de periode.`],
+        stappen: [`$${L0} = ${nl(w)}$`, `$\\${fn}^{-1}(${nl(w)}) \\approx ${t3(a1)}$`, `$${arg} \\approx ${t3(a1)} + k \\cdot 2\\pi \\;\\lor\\; ${arg} \\approx ${n2} + k \\cdot 2\\pi$`, `!$x \\approx ${t3(s[0])} + ${Pt} \\;\\lor\\; x \\approx ${t3(s[1])} + ${Pt}${KZ}$`] };
+} });
+// oplossingen in een interval
+regGen({ id: 'gv_interval', cat: 'gvgl', niveau: 3, titel: 'Oplossingen in een interval', maak(r) {
+    const fn = r.pick(['sin', 'cos']), b = r.pick([F(1), F(2), F(1, 2), F(2), F(3)]), w = r.pick(b.gelijk(1) ? GVW[fn].filter(q => !['0', '1', '-1'].includes(q)) : GVALLE[fn]), e = { fn, b, c: 0, g: hoekBij(fn, w) }, l = gvLos(e), tot = b.gelijk(F(1, 2)) ? 4 : b.gelijk(3) ? 1 : 2, opl = [];
+    l.mooi.forEach(([A, P]) => { for (let k = -6; k <= 12; k++) { const q = A.plus(P.maal(k)); if (q.v >= -1e-9 && q.v <= tot + 1e-9) opl.push(q); } }); opl.sort((p, q) => p.v - q.v);
+    return { opgave: `Los op: $${l.Lx} = ${wTex(w)}$. Zoek daarna de oplossingen in $[0, ${piT(F(tot))}]$.`, verb: [gvV(fn, w, b)],
+        delen: [gvDeel('Geef alle oplossingen in IR.', e, { punten: 2 }), D.getallen(`Welke oplossingen liggen in $[0, ${piT(F(tot))}]$?`, opl.map(piI), { label: 'x =', soort: 'ontbreekt', tip: 'Vul $k = 0, 1, 2, \\ldots$ in en ook $k = -1$. Hou enkel wat in het interval ligt.' })],
+        hints: [GVH[1], b.gelijk(1) ? 'Vul gehele getallen in voor $k$.' : `Deel ook de periode door $${b.tex()}$.`, 'Een reeks met een negatieve startwaarde kan toch oplossingen in het interval geven: neem $k = 1$.'],
+        stappen: [...l.stap, ...l.mooi.map(([A, P]) => { const ks = []; for (let k = -6; k <= 12; k++) { const q = A.plus(P.maal(k)); if (q.v >= -1e-9 && q.v <= tot + 1e-9) ks.push([k, q]); } return ks.length ? `$x = ${rkT(A, P)}$ geeft ${ks.map(([k, q]) => `$${piT(q)}$ ($k = ${k}$)`).join(', ')}` : `$x = ${rkT(A, P)}$ geeft geen oplossing in het interval`; }), `!$x = ${opl.map(piT).join(L` \;\lor\; x = `)}$`] };
+} });
+// waar bereikt een sinusfunctie een waarde? (snijpunten met een horizontale rechte)
+regGen({ id: 'gv_snij', cat: 'gvgl', niveau: 3, titel: 'Snijpunten met een horizontale rechte', maak(r) {
+    const e = gvVolE(r, ['sin']); e.a = e.a.abs(); e.w = r.pick(['1/2', '-1/2', '1', '-1', '0']); e.g = hoekBij('sin', e.w); e.d = dBij(r, e.a);
+    const l = gvLos(e), f = SF(e.a, PV(e.b), PV(e.c, true), e.d), y = e.a.maal(e.w === '1/2' ? F(1, 2) : e.w === '-1/2' ? F(-1, 2) : F(+e.w)).plus(e.d), yT = y.tex();
+    return { opgave: `Gegeven: $f(x) = ${sfT(f)}$. Bepaal exact voor welke $x$-waarden de grafiek van $f$ ${y.nul ? 'de $x$-as' : `de rechte $y = ${yT}$`} ${Math.abs(+e.w) === 1 ? 'raakt' : 'snijdt'}.`, verb: [sfV(f), gvV('sin', e.w, e.b, e.c)], delen: [gvDeel('', e, { punten: 3 })],
+        hints: [`Stel $f(x) = ${yT}$.`, 'Zonder de sinus af.', `Zoek de hoek${R2(l) ? 'en' : ''} op de cirkel en werk $x$ uit.`], stappen: [`$${sfT(f)} = ${yT}$`, `$${cofT(e.a)}${l.Lx} = ${y.min(e.d).tex()}$`, ...l.stap] };
+} });
+function R2(l) { return l.R.length > 1; }
+
+// ########## theorie_so5.js ##########
+// ===================== THEORIE SO 5 (volgens de cursus H7, 7.3 tot 7.5) =====================
+const THF = SF(2, PV(2), PV(F(1, 4), true), 1);
+Object.assign(THEORIE, {
+    sin: [
+        { titel: 'Sinus en cosinus', gens: ['si_basis'], html:
+            `<div class="figuur"><b>$y = \\sin x$</b>${basisFig('sin')}</div><div class="figuur"><b>$y = \\cos x$</b>${basisFig('cos')}</div>`
+            + '<table class="th-tabel"><tr><th></th><th>$\\sin x$</th><th>$\\cos x$</th></tr>' + rijT('domein', '$\\text{IR}$', '$\\text{IR}$') + rijT('bereik', '$[-1, 1]$', '$[-1, 1]$') + rijT('periode', '$2\\pi$', '$2\\pi$') + rijT('nulwaarden', '$k\\pi$', '$\\frac{\\pi}{2} + k\\pi$') + rijT('maximum voor', '$x = \\frac{\\pi}{2} + k \\cdot 2\\pi$', '$x = k \\cdot 2\\pi$') + '</table>'
+            + L`<p>Telkens met $k \in Z$. De cosinus is een verschoven sinus: $\cos x = \sin\left(x + \frac{\pi}{2}\right)$.</p>` },
+        { titel: 'De tangens', gens: ['si_tan'], html:
+            `<div class="figuur">${tanFig()}</div>` + L`<ul><li>domein: $\text{IR} \setminus \left\{\frac{\pi}{2} + k\pi\right\}$, want daar is $\cos x = 0$</li><li>bereik: $\text{IR}$</li><li>periode: $\pi$</li><li>nulwaarden: $k\pi$</li><li>V.A.: $x = \frac{\pi}{2} + k\pi$</li></ul>` },
+        { titel: 'De algemene sinusfunctie', gens: ['si_lees', 'si_top', 'si_recht'], html:
+            KADER(L`$f(x) = a \cdot \sin\left[b\left(x - c\right)\right] + d \qquad a > 0,\; b > 0$`) + `<table class="th-tabel">${rijT('$a$', 'amplitude: van de evenwichtslijn tot een top')}${rijT('$b$', 'periode $p = \\frac{2\\pi}{b}$')}${rijT('$c$', 'horizontale verschuiving: hier gaat de grafiek stijgend door de evenwichtslijn')}${rijT('$d$', 'evenwichtslijn $y = d$')}</table>`
+            + `<p><b>Schetsen in een rechthoek.</b> Voorbeeld: $f(x) = ${sfT(THF)}$.</p><p>${parT(THF)}</p><div class="figuur">${sfFig(THF)}</div><p>Horizontaal van $c$ tot $c + p$, verticaal van $d - a$ tot $d + a$. Start in $(c, d)$ en stijg. De top ligt een kwart periode verder.</p>` },
+        { titel: 'Naar de standaardvorm', gens: ['si_std', 'si_min', 'si_cos'], html:
+            L`<ol><li>Zet $b$ buiten haakjes: $\sin(3x - \pi) = \sin\left[3\left(x - \frac{\pi}{3}\right)\right]$</li><li>Is $b < 0$: $\sin(-\alpha) = -\sin \alpha$</li><li>Is $a < 0$: $-\sin \alpha = \sin(\alpha + \pi)$</li><li>Staat er een cosinus: $\cos \alpha = \sin\left(\alpha + \frac{\pi}{2}\right)$</li></ol><p>Tel eerst $\pi$ of $\frac{\pi}{2}$ op bij de hoek en zet pas daarna $b$ buiten haakjes.</p>` },
+        { titel: 'Voorschrift opstellen', gens: ['si_voor', 'si_twee', 'si_koppel', 'si_verand', 'si_vraag'], html:
+            `<table class="th-tabel">${rijT('$a = \\frac{\\text{max} - \\text{min}}{2}$', '$d = \\frac{\\text{max} + \\text{min}}{2}$')}${rijT('$b = \\frac{2\\pi}{p}$', '$c$: de grafiek gaat stijgend door $y = d$')}</table>` + L`<p>Van maximum tot minimum is het een <b>halve</b> periode. Ken je de plaats van een top, dan is $c = x_{\text{top}} - \frac{p}{4}$.</p><p>Er zijn meerdere goede waarden voor $c$: ze verschillen telkens een periode.</p><p><b>De situatie verandert?</b> Is de periode 2 keer zo lang, dan is $b$ 2 keer zo klein.</p>` },
+    ],
+    gvgl: [
+        { titel: 'Vergelijkingen met sinus en cosinus', gens: ['gv_basis', 'gv_b', 'gv_c', 'gv_vol', 'gv_snij'], html:
+            `<div class="duo"><div style="text-align:center"><b>$\\sin x = \\sin \\alpha$</b>${gvCirkel2('sin')}</div><div style="text-align:center"><b>$\\cos x = \\cos \\alpha$</b>${gvCirkel2('cos')}</div></div>`
+            + KADER(L`$\sin x = \sin \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = \pi - \alpha + k \cdot 2\pi$`) + KADER(L`$\cos x = \cos \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = -\alpha + k \cdot 2\pi$`)
+            + L`<ol><li>Zonder de sinus of cosinus af.</li><li>Schets de cirkel en schrijf het rechterlid met een bijzondere hoek. Negatieve sinus: neem een negatieve hoek.</li><li>Schrijf de twee reeksen. Laat alles tussen de haakjes staan.</li><li>Deel door $b$, <b>ook de periode</b>. Breng daarna $c$ naar rechts.</li></ol><p>Vergeet $(k \in Z)$ niet. Is het rechterlid groter dan 1 of kleiner dan $-1$, dan is er geen oplossing.</p>` },
+        { titel: 'Vergelijkingen met de tangens', gens: ['gv_tan'], html: KADER(L`$\tan x = \tan \alpha \Leftrightarrow x = \alpha + k\pi$`) + L`<p>Eén reeks volstaat: de tangens herhaalt zich na een halve toer.</p>` },
+        { titel: 'Geen bijzondere waarde', gens: ['gv_rond'], html: L`<p>Staat de waarde niet in de tabel, neem dan $\sin^{-1}$ of $\cos^{-1}$ in GeoGebra, in <b>radialen</b>. GeoGebra geeft maar één hoek. De tweede vind je zelf met $\pi - \alpha$ of $-\alpha$.</p>` },
+        { titel: 'Oplossingen in een interval', gens: ['gv_interval'], html: L`<p>Los eerst volledig op. Vul dan $k = \ldots, -1, 0, 1, 2, \ldots$ in en hou de waarden die in het interval liggen.</p>` },
+    ],
+});
+function gvCirkel2(fn) {
+    const g = 40, t = g * Math.PI / 180, s = Math.sin(t), c = Math.cos(t);
+    return gonCirkel({ R: 72, stukken: [fn === 'sin' ? { van: [-1.25, s], naar: [1.25, s], kleur: GK.sin, streep: true } : { van: [c, -1.25], naar: [c, 1.25], kleur: GK.cos, streep: true }], stralen: [{ g, naam: L`\alpha` }, { g: fn === 'sin' ? 180 - g : -g, naam: fn === 'sin' ? L`\pi - \alpha` : L`-\alpha`, kleur: '#be185d' }] });
+}
+
+// ########## leerpad_so5.js ##########
+// ===================== LEERPAD SO 5: sinusgrafiek, parameters, standaardvorm, voorschrift, vergelijkingen (23/12/2026) =====================
+// ---------- stap 1: van cirkel naar grafiek ----------
+const LPS = [['sin', 'max', 'pi/2', 1], ['sin', 'min', '-pi/2', -1], ['cos', 'max', '0', 1], ['cos', 'min', 'pi', -1]];
+lpTwee('lp_golf', 'sin', 1, 'Sinus en cosinus lezen', r => {
+    const [fn, s, x0, w0] = r.pick(LPS), A = r.int(2, 7), w = A * w0, m = r.int(1, 4), x1 = F(x0 === 'pi/2' ? 1 : x0 === '-pi/2' ? -1 : x0 === '0' ? 0 : 2, 2), xm = x1.plus(2 * m), nul = fn === 'sin' ? ['0 + k*pi', 'k \\pi'] : ['pi/2 + k*pi', '\\frac{\\pi}{2} + k \\pi'], top = s === 'max' ? 'maximum' : 'minimum', tT = `${x1.nul ? '' : piT(x1) + ' + '}k \\cdot 2\\pi`;
+    const topD = (v, p) => D.reeks(v, [`${x0} + k*2pi`], { juistTex: `x = ${tT}`, punten: p, tip: `zoek op de cirkel waar de ${FNN[fn]} gelijk is aan $${w0}$.`, periode: 'toppen van dezelfde soort liggen een volledige periode uit elkaar.' }), nulD = p => D.reeks(`Bepaal alle nulwaarden van $f$.`, [nul[0]], { juistTex: `x = ${nul[1]}`, punten: p, tip: `zoek op de cirkel waar de ${FNN[fn]} nul is.`, tweede: 'Er zijn twee beeldpunten, een halve toer uit elkaar.' });
+    return { opgave: `Gegeven: $f(x) = ${A} \\${fn} x$.`, verb: [{ soort: 'sinf', f: `${A}*${fn}(x)` }],
+        B: [D.getal(`Hoe groot is het ${top} van $f$?`, String(w), { punten: .5, soort: 'bereik', tip: `$\\${fn} x$ ligt tussen $-1$ en 1. Vermenigvuldig met ${A}.` }), D.getal(`Voor welke $x$ in $\\left]-\\pi, \\pi\\right]$ wordt dat ${top} bereikt?`, x0, { label: 'x =', hoek: true, punten: .5, soort: 'sincos', tip: `De ${FNN[fn]} is de $${fn === 'sin' ? 'y' : 'x'}$-coördinaat van het beeldpunt.` }), topD(`Geef nu alle $x$ waarvoor dat ${top} bereikt wordt.`, .5), nulD(.5)],
+        Z: [topD(`Voor welke $x$ bereikt $f$ een ${top}?`, 1), D.getal(`Welk van die $${'x'}$-waarden ligt tussen $${piT(xm.min(F(1, 2)))}$ en $${piT(xm.plus(F(1, 2)))}$?`, piI(xm), { label: 'x =', hoek: true, soort: 'periode', tip: `Tel genoeg keer $2\\pi$ op bij $${x1.nul ? '0' : piT(x1)}$.` })],
+        hints: ['Schets de cirkel.', `De ${FNN[fn]} is de $${fn === 'sin' ? 'y' : 'x'}$-coördinaat van het beeldpunt.`, 'Eén toer verder krijg je hetzelfde beeldpunt.'],
+        hintsB: [[`Tussen welke waarden ligt $\\${fn} x$?`], [`Waar op de cirkel is de $${fn === 'sin' ? 'y' : 'x'}$-coördinaat gelijk aan $${w0}$?`], ['Na elke volledige toer kom je op hetzelfde punt: $+\\,k \\cdot 2\\pi$.'], [`Waar op de cirkel is de $${fn === 'sin' ? 'y' : 'x'}$-coördinaat nul? Er zijn twee punten.`]],
+        uitlegB: [[`$-1 \\leq \\${fn} x \\leq 1$, dus $-${A} \\leq f(x) \\leq ${A}$`], [`$\\${fn} ${x0 === '-pi/2' ? '\\left(-\\frac{\\pi}{2}\\right)' : x1.nul ? '0' : piT(x1)} = ${w0}$`], [`$x = ${tT}${KZ}$`], [`$x = ${nul[1]}${KZ}$`]],
+        stappen: ['>' + basisFig(fn), `!$x = ${tT}${KZ}$`, `$k = ${m}$ geeft $x = ${x1.nul ? '' : piT(x1) + ' + '}${m} \\cdot 2\\pi = ${piT(xm)}$`, `!Nulwaarden: $x = ${nul[1]}${KZ}$`] };
+});
+// ---------- stap 2: a, b, c en d ----------
+lpTwee('lp_par', 'sin', 1, 'Schetsen met een rechthoek', r => {
+    const f = sfWillek(r, { nietEen: true, a: F(r.pick([2, 3, 4, 5, 6, 7])) }), k = halfW(f), xm = pvSom(f.c, k), M = f.d.plus(f.a), m = f.d.min(f.a), cd = D.getal('In welke $x$-waarde start je de rechthoek?', f.c.txt, { label: 'c =', hoek: true, punten: .5, soort: 'verschuiving', tip: 'Vergelijk met $x - c$.', fouten: [{ w: pvMaal(f.c, -1).txt, msg: 'Let op het teken: in de standaardvorm staat $x - c$.', soort: 'teken' }] });
+    return { opgave: `Gegeven: $f(x) = ${sfT(f)}$.`, verb: [sfV(f)],
+        B: [pDeel(f, 'Bereken de periode.', { punten: .5 }), cd, D.interval('Tussen welke $y$-waarden ligt de rechthoek?', berI(f), { punten: .5, soort: 'bereik', tip: 'Van $d - a$ tot $d + a$.' }), D.punt('Bepaal de top in de rechthoek.', 'T', [xm.txt, M.txt()], { punten: .5, soort: 'verschuiving', tip: 'De top ligt een kwart periode rechts van $c$, op hoogte $d + a$.' })],
+        Z: [pDeel(f, 'Bereken de periode.'), D.interval('Bepaal het bereik.', berI(f), { soort: 'bereik', tip: 'Van $d - a$ tot $d + a$.' }), D.punt('Bepaal het eerste maximum rechts van $x = c$.', 'T', [xm.txt, M.txt()], { soort: 'verschuiving', tip: 'De top ligt een kwart periode rechts van $c$, op hoogte $d + a$.' })],
+        hints: [`Vergelijk met ${STDT}.`, L`$p = \frac{2\pi}{b}$`, L`De top ligt op $x = c + \frac{p}{4}$.`],
+        hintsB: [[`$b = ${f.b.tex}$ en $p = \\frac{2\\pi}{b}$`], ['Welk getal wordt van $x$ afgetrokken?'], [`De evenwichtslijn is $y = ${f.d.tex()}$. Ga $${f.a.tex()}$ naar boven en naar onder.`], [`Een kwart periode is $${k.tex}$. Tel dat op bij $c$.`]],
+        uitlegB: [[`$p = \\frac{2\\pi}{${f.b.tex}} = ${sfP(f).tex}$`], [`$c = ${f.c.tex}$`], [`$${f.d.tex()} - ${f.a.tex()} = ${m.tex()}$ en $${f.d.tex()} + ${f.a.tex()} = ${M.tex()}$`], [`$x_T = ${f.c.tex} + ${k.tex} = ${xm.tex}$ en $y_T = ${M.tex()}$`]],
+        stappen: [parT(f), '>' + sfFig(f), `$\\text{ber} f = ${verzTex(leesVerzameling(berI(f)))}$`, `!$${puntTex('T', xm.tex, M.tex())}$`] };
+});
+// ---------- stap 3: standaardvorm ----------
+lpTwee('lp_std', 'sin', 2, 'Naar de standaardvorm', r => {
+    const b = F(r.pick([2, 3, 4, 5])), e = r.pick([[1, 2], [1, 3], [1, 4], [2, 3], [3, 4]].map(q => F(...q))).maal(r.bool() ? 1 : -1), a = F(r.pick([2, 4, 5, 6, 7])), d = dBij(r, a), n = e.min(1), f = SF(a, PV(b), PV(n.deel(b), true), d), op = n.neg();
+    const hd = zeef(D.getal(`Schrijf $-\\sin\\left(${cofT(b)}x${sfPlus(piT(e.abs()), e.v > 0)}\\right) = \\sin\\left(${cofT(b)}x + \\ldots\\right)$. Wat komt op de puntjes?`, piI(op), { hoek: true, punten: .5, soort: 'tekenregel', tip: L`$-\sin \alpha = \sin(\alpha + \pi)$: tel $\pi$ op.`, fouten: [{ w: piI(e.neg()), msg: L`Het minteken valt niet zomaar weg: tel $\pi$ op bij de hoek.`, soort: 'tekenregel' }, { w: piI(e.plus(1)), msg: 'Kijk het teken van het getal in de haakjes na.', soort: 'teken' }] }));
+    return { opgave: `Schrijf $f(x) = ${losT(a.neg(), b, e, d)}$ in de standaardvorm ${STDT}.`, verb: [sfV(f)],
+        B: [D.keuze('Wat moet je hier eerst wegwerken?', [{ t: 'het minteken voor de sinus', uitleg: '' }, { t: 'het getal $d$', uitleg: 'In de standaardvorm mag $d$ blijven staan.', soort: 'standaard' }, { t: 'niets, dit is al de standaardvorm', uitleg: 'In de standaardvorm is $a > 0$ en staat $b$ buiten haakjes.', soort: 'standaard' }], 0, { punten: .5 }), hd,
+            D.getal(`Zet $${b.tex()}$ buiten haakjes: $${b.tex()}\\left(x + \\ldots\\right)$. Wat komt op de puntjes?`, piI(op.deel(b)), { hoek: true, punten: .5, soort: 'standaard', tip: `Deel $${piT(op)}$ door ${b.tex()}.`, fouten: [{ w: piI(op), msg: `Deel ook $${piT(op)}$ door ${b.tex()}.`, soort: 'standaard' }] }), stdDeel('Schrijf nu de volledige standaardvorm.', f, [], { punten: .5 })],
+        Z: [stdDeel('', f, [{ w: sfI(SF(a, PV(b), PV(e.deel(b), true), d)), msg: L`Je mag het minteken niet zomaar weglaten: $-\sin \alpha = \sin(\alpha + \pi)$.`, soort: 'tekenregel' }, { w: sfI(SF(a, PV(b), PV(e.deel(b).min(1), true), d)), msg: L`Tel eerst $\pi$ op bij de hoek en zet daarna pas $b$ buiten haakjes.`, soort: 'standaard' }], { punten: 2 })],
+        hints: [L`$-\sin \alpha = \sin(\alpha + \pi)$`, L`Tel $\pi$ op binnen de haakjes.`, 'Zet daarna $b$ buiten haakjes.'],
+        hintsB: [['In de standaardvorm is $a > 0$ en $b > 0$.'], [L`$-\sin \alpha = \sin(\alpha + \pi)$`, `Bereken $${piT(e.neg())} + \\pi$.`], [`$${piT(op)} : ${b.tex()}$`], ['Zet alles samen. $a$ is nu positief en $d$ blijft staan.']],
+        uitlegB: [[`$a = ${a.neg().tex()}$ is negatief.`], [`$${piT(e.neg())} + \\pi = ${piT(op)}$`], [`$${piT(op)} : ${b.tex()} = ${piT(op.deel(b))}$`], [`$f(x) = ${sfT(f)}$`]],
+        stappen: [`$f(x) = ${cofT(a)}\\sin\\left(${cofT(b)}x${sfPlus(piT(e.abs()), e.v > 0)} + \\pi\\right)${dT(d)}$`, `$= ${losT(a, b, n, d)}$`, `!$f(x) = ${sfT(f)}$`] };
+});
+// ---------- stap 4: voorschrift uit de grafiek ----------
+lpTwee('lp_voor', 'sin', 2, 'Voorschrift uit een grafiek', r => {
+    const f = sfRooster(r);
+    return { opgave: `Bepaal een voorschrift van de vorm ${STDT}.`, figuur: roosterFig(f), verb: [sfV(f)],
+        B: [aDeel(f, 'Bepaal de amplitude.', { punten: .5 }), dDeel(f, 'Geef de vergelijking van de evenwichtslijn.', { punten: .5 }), pDeel(f, 'Lees de periode af.', { punten: .5, tip: 'Meet van een top tot de volgende top.', fouten: [] }), D.getal('Bereken $b$.', f.b.txt, { label: 'b =', hoek: true, punten: .5, soort: 'periode', tip: L`$b = \frac{2\pi}{p}$`, fouten: [{ w: sfP(f).txt, msg: L`Dat is de periode. Bereken $b = \frac{2\pi}{p}$.`, soort: 'periode' }].filter(q => Math.abs(sfP(f).v - f.b.v) > 1e-9) }), voorDeel('Schrijf het voorschrift. Lees $c$ zelf af.', f, { punten: 1 })],
+        Z: [voorDeel('', f)],
+        hints: ['Lees maximum en minimum af: daarmee vind je $a$ en $d$.', L`Lees de periode af. $b = \frac{2\pi}{p}$`, 'Zoek waar de grafiek stijgend door de evenwichtslijn gaat: dat is $c$.'],
+        hintsB: [['Neem de helft van het verschil tussen maximum en minimum.'], ['De evenwichtslijn ligt midden tussen maximum en minimum.'], ['Zoek twee opeenvolgende toppen. Hoeveel streepjes zitten ertussen?'], [`Vul $p = ${sfP(f).tex}$ in.`], ['Zoek een punt op de evenwichtslijn waar de grafiek stijgt.']],
+        uitlegB: [[`$\\frac{${f.d.plus(f.a).tex()} - ${f.d.min(f.a).v < 0 ? `(${f.d.min(f.a).tex()})` : f.d.min(f.a).tex()}}{2} = ${f.a.tex()}$`], [`$y = ${f.d.tex()}$`], [`$p = ${sfP(f).tex}$`], [`$b = \\frac{2\\pi}{p} = ${f.b.tex}$`], [`$c = ${f.c.tex}$, dus $f(x) = ${sfT(f)}$`]],
+        stappen: [...roosterStap(f), '>' + roosterFig(f, { recht: f, even: f.d.v }), `!$f(x) = ${sfT(f)}$`] };
+});
+// ---------- stap 5: vergelijking ----------
+lpTwee('lp_gvgl', 'gvgl', 2, 'Goniometrische vergelijking', r => {
+    const kb = r.pick([2, 3, 4]), fn = r.pick(['sin', 'cos']), w = r.pick(GVALLE[fn]), e = { fn, w, b: F(kb), c: cBij(r, kb), a: F(r.pick([4, 6, 8])), d: F(0), g: hoekBij(fn, w) }, l = gvLos(e), R1 = gvMaal(e.a, w), kaal = { fn, b: 1, c: 0, g: e.g }, lk = gvLos(kaal), opg = `${cofT(e.a)}${l.Lx} = ${R1}`, zonderC = { fn, b: e.b, c: 0, g: e.g }, lz = gvLos(zonderC), hk = piT(e.c.abs());
+    return { opgave: `Los op in IR: $${opg}$.`, verb: [gvV(fn, w, e.b, e.c)],
+        B: [zeef(D.getal(`Zonder af. Waaraan is $${l.Lx}$ gelijk?`, w, { hoek: true, punten: .5, soort: 'afzonder', tip: `Deel beide leden door ${e.a.tex()}.`, ph: 'exacte waarde' })),
+            zeef(D.getal(`Schrijf dat als $\\${fn} \\alpha$ met een bijzondere hoek ${fn === 'cos' ? 'tussen 0 en $\\pi$' : 'tussen $-\\frac{\\pi}{2}$ en $\\frac{\\pi}{2}$'}.`, RADI(e.g), { label: '\\alpha =', hoek: true, punten: .5, soort: 'tabelhoek', tip: 'Gebruik de tabel en een cirkelschets.', fouten: [{ w: RADI(-e.g), msg: 'Kijk het teken na op de cirkel.', soort: 'kwadrant' }] })),
+            gvDeel(`Noem alles tussen de haakjes even $x$. Los op: $\\${fn} x = ${wTex(w)}$.`, kaal, { punten: 1 }), gvDeel(`Vervang nu $x$ weer door $${l.arg}$ en werk $x$ uit.`, e, { punten: 1 })],
+        Z: [gvDeel('', e, { punten: 3 })],
+        hints: [`Zonder eerst $${l.Lx}$ af.`, GVH[1], `Deel door $${e.b.tex()}$, ook de periode. Breng daarna $${hk}$ naar het andere lid.`],
+        hintsB: [[`$${R1} : ${e.a.tex()}$`], [`Voor welke hoek is de ${FNN[fn]} gelijk aan $${wTex(w)}$?`], [GVH[1]], [`$${l.arg} = ${rkT(...l.R[0])}$ en $${l.arg} = ${rkT(...l.R[1])}$`, `Deel alles door ${e.b.tex()}, ook de periode. Werk daarna $${hk}$ weg.`]],
+        uitlegB: [[`$${l.Lx} = ${wTex(w)}$`], [`$\\${fn} ${e.g < 0 ? `\\left(${RADT(e.g)}\\right)` : RADT(e.g)} = ${wTex(w)}$`], [`$${lk.juistTex}$`], [`Delen door ${e.b.tex()}: $${lz.juistTex.replace(/x =/g, `${sfArg(PV(1), PV(e.c, true))} =`)}$`, `$${l.juistTex}$`]],
+        stappen: [`$${opg}$`, ...l.stap] };
+});
+// ---------- werkvormen ----------
+// cirkel links, grafiek rechts: het beeldpunt schrijft de sinusgrafiek
+const cirkelGolf = (g, fn) => {
+    const W = 460, H = 170, R = 56, cx = 68, my = 84, gx = 160, sch = 280 / (2 * Math.PI), t = g * Math.PI / 180, X = x => gx + x * sch, px = cx + R * Math.cos(t), py = my - R * Math.sin(t), lab = [], ln = (a, b, c, d, k, w, e = '') => `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="${k}" stroke-width="${w}" ${e}/>`;
+    let s = `<svg class="meetfig" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="cirkel en sinusgrafiek"><rect width="${W}" height="${H}" fill="#fff"/>` + ln(4, my, 134, my, '#334155', 1.1) + ln(cx, 14, cx, 154, '#334155', 1.1) + `<circle cx="${cx}" cy="${my}" r="${R}" fill="none" stroke="#94a3b8" stroke-width="1.6"/>` + ln(gx, my, W - 6, my, '#334155', 1.1) + ln(gx, 14, gx, 154, '#334155', 1.1);
+    [1, 2, 3, 4].forEach(k => { s += ln(X(k * Math.PI / 2), my - 3, X(k * Math.PI / 2), my + 3, '#334155', 1); lab.push(figLabel(W, H, X(k * Math.PI / 2), my + 5, `\\scriptsize ${piT(F(k, 2))}`, '#475569', 'm', 'o')); });
+    let p = ''; for (let i = 0; i <= 90; i++) { const x = t * i / 90; p += `${i ? 'L' : 'M'}${X(x).toFixed(1)} ${(my - R * Math.sin(x)).toFixed(1)}`; }
+    s += `<path d="${p}" fill="none" stroke="${GK.sin}" stroke-width="2.4"/>` + ln(px, py, X(t), py, '#94a3b8', 1.2, 'stroke-dasharray="4 4"') + ln(cx, my, px, py, GK.hoek, 2.2) + ln(px, my, px, py, GK.sin, 3.4) + ln(X(t), my, X(t), py, GK.sin, 3.4) + `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.4" fill="${GK.hoek}"/><circle cx="${X(t).toFixed(1)}" cy="${py.toFixed(1)}" r="4.4" fill="${GK.sin}"/>`;
+    return metLabels(W, s + '</svg>', lab);
+};
+const PARF = w => SF(w.a, PV(F(w.b)), PV(F(w.c, 4), true), w.d);
+const DOELS = SF(2, PV(2), PV(F(1, 4), true), 1);
+Object.assign(ONTDEK, {
+    golf: { opdracht: 'Draai het beeldpunt rond de cirkel. De oranje lijn is telkens $\\sin x$: links op de cirkel, rechts als hoogte op de grafiek.', schuiven: [{ id: 'g', label: 'draaihoek $x$', min: 0, max: 360, stap: 15, waarde: 45, toon: v => v + '°' }],
+        voorspel: { vraag: 'Waar is $\\sin x$ negatief?', opties: ['tussen $\\frac{\\pi}{2}$ en $\\frac{3\\pi}{2}$', 'tussen $\\pi$ en $2\\pi$', 'tussen $0$ en $\\pi$'], juist: () => 1, waarom: () => 'Dan ligt het beeldpunt onder de $x$-as.', behoud: true },
+        teken: w => cirkelGolf(w.g), uit: w => `$x = ${w.g ? RADT(w.g) : '0'}$ geeft $\\sin x \\approx ${nl(+Math.sin(w.g * Math.PI / 180).toFixed(2))}$.<br>Na $2\\pi$ begint alles opnieuw: de <b>periode</b> is $2\\pi$.<br>De grafiek is het hoogst bij $\\frac{\\pi}{2}$, het laagst bij $\\frac{3\\pi}{2}$.` },
+    par: { opdracht: 'Verander telkens één getal en kijk wat er gebeurt. De rechthoek bevat precies één periode.', schuiven: [{ id: 'a', label: '$a$', min: 1, max: 3, stap: 1, waarde: 1 }, { id: 'b', label: '$b$', min: 1, max: 4, stap: 1, waarde: 1 }, { id: 'c', label: '$c$', min: -2, max: 2, stap: 1, waarde: 0, toon: v => ['−π/2', '−π/4', '0', 'π/4', 'π/2'][v + 2] }, { id: 'd', label: '$d$', min: -2, max: 2, stap: 1, waarde: 0 }],
+        voorspel: { vraag: 'Je maakt $b$ dubbel zo groot. Wat gebeurt er met de periode?', opties: ['ze wordt dubbel zo groot', 'ze wordt half zo groot', 'ze blijft gelijk'], juist: () => 1, waarom: () => 'De hoek loopt dubbel zo snel, dus een golf is al na de helft van de afstand klaar.', behoud: true },
+        teken: w => { const f = PARF(w); return golf({ x: [-2.2, 8.3], y: [-5.4, 5.4], hoog: 250, stap: PV(F(1, 2), true), recht: f, even: w.d, krommen: [{ f: x => Math.sin(x), naam: '', kleur: '#94a3b8', streep: true }, { f: sfW(f), naam: '' }] }); },
+        uit: w => { const f = PARF(w); return `$f(x) = ${sfT(f)}$<br>amplitude $a = ${w.a}$, periode $p = \\frac{2\\pi}{${w.b}} = ${sfP(f).tex}$, start in $x = ${f.c.tex}$, evenwichtslijn $y = ${w.d}$`; } },
+    std: { opdracht: 'De grijze grafiek is $y = \\sin(2x)$. De blauwe is $y = \\sin(2x - \\pi)$. Verschuif de oranje grafiek $y = \\sin\\left[2\\left(x - c\\right)\\right]$ tot ze op de blauwe ligt.', schuiven: [{ id: 'c', label: '$c$', min: 0, max: 4, stap: 1, waarde: 0, toon: v => ['0', 'π/4', 'π/2', '3π/4', 'π'][v] }],
+        voorspel: { vraag: 'Hoeveel is $\\sin(2x)$ naar rechts verschoven om $\\sin(2x - \\pi)$ te krijgen?', opties: ['$\\pi$', '$\\frac{\\pi}{2}$', '$2\\pi$'], juist: () => 1, waarom: () => '$2x - \\pi = 2\\left(x - \\frac{\\pi}{2}\\right)$', behoud: true },
+        teken: w => golf({ x: [-.6, 7], y: [-1.5, 1.5], hoog: 170, stap: PV(F(1, 2), true), krommen: [{ f: x => Math.sin(2 * x), naam: '', kleur: '#cbd5e1' }, { f: x => Math.sin(2 * x - Math.PI), naam: '' }, { f: x => Math.sin(2 * (x - w.c * Math.PI / 4)), naam: '', kleur: '#ea580c', streep: true }] }),
+        uit: w => (w.c === 2 ? 'De grafieken vallen samen.' : 'Ze vallen nog niet samen.') + '<br>De verschuiving zie je pas als $b$ <b>buiten haakjes</b> staat: $\\sin(2x - \\pi) = \\sin\\left[2\\left(x - \\frac{\\pi}{2}\\right)\\right]$, dus $c = \\frac{\\pi}{2}$.' },
+    voor: { opdracht: 'Maak de oranje grafiek gelijk aan de blauwe. Begin met $d$ (de evenwichtslijn), daarna $a$, dan $b$ en ten slotte $c$.', schuiven: [{ id: 'd', label: '$d$', min: -2, max: 2, stap: 1, waarde: 0 }, { id: 'a', label: '$a$', min: 1, max: 3, stap: 1, waarde: 1 }, { id: 'b', label: '$b$', min: 1, max: 4, stap: 1, waarde: 1 }, { id: 'c', label: '$c$', min: -2, max: 2, stap: 1, waarde: 0, toon: v => ['−π/2', '−π/4', '0', 'π/4', 'π/2'][v + 2] }],
+        teken: w => golf({ x: [-2.2, 7], y: [-5.4, 5.4], hoog: 250, stap: PV(F(1, 4), true), om: 2, krommen: [{ f: sfW(DOELS), naam: '' }, { f: sfW(PARF(w)), naam: '', kleur: '#ea580c', streep: true }] }),
+        uit: w => { const z = (ok, t) => `${ok ? '✔' : '✖'} ${t}`; return [z(w.d === 1, 'de evenwichtslijn'), z(w.a === 2, 'de amplitude'), z(w.b === 2, 'de periode'), z(w.b === 2 ? w.c === 1 : false, 'de startplaats')].join(' &nbsp; ') + (w.d === 1 && w.a === 2 && w.b === 2 && w.c === 1 ? `<br>Gevonden: $f(x) = ${sfT(DOELS)}$` : ''); } },
+    gvgl: { opdracht: 'Kies een hoogte. Je zoekt alle $x$ met $\\sin x = $ die hoogte.', schuiven: [{ id: 's', label: 'hoogte', min: -1, max: 1, stap: .25, waarde: .5, toon: v => String(v).replace('.', ',').replace('-', '−') }],
+        voorspel: { vraag: 'Hoeveel oplossingen heeft $\\sin x = 0{,}5$ in IR?', opties: ['één', 'twee', 'oneindig veel'], juist: () => 2, waarom: () => 'Op de cirkel zie je twee beeldpunten. Elke volledige toer geeft ze opnieuw.', behoud: true },
+        teken: (w, gok) => { const a = Math.asin(w.s), g = a * 180 / Math.PI, pt = []; if (gok !== null) for (let k = -1; k <= 2; k++) [a, Math.PI - a].forEach((q, i) => { const x = q + 2 * k * Math.PI; if (x > -6.4 && x < 12.8) pt.push([x, w.s, { kleur: i ? '#be185d' : GK.hoek }]); });
+            return gonCirkel({ R: 70, stukken: [{ van: [-1.25, w.s], naar: [1.25, w.s], kleur: GK.sin, streep: true }], stralen: gok === null ? [] : [{ g, naam: L`\alpha` }, { g: 180 - g, naam: L`\pi - \alpha`, kleur: '#be185d' }] }) + golf({ x: [-6.5, 13], y: [-1.5, 1.5], hoog: 130, stap: PV(F(1), true), krommen: [{ f: x => Math.sin(x), naam: '', kleur: '#94a3b8' }], lijnen: [{ van: [-6.5, w.s], naar: [13, w.s], streep: true, kleur: GK.sin }], punten: pt }); },
+        uit: w => (Math.abs(w.s) === 1 ? 'Hier vallen de twee beeldpunten samen: één reeks volstaat.' : `Eén toer telt twee oplossingen: $\\alpha \\approx ${nl(+Math.asin(w.s).toFixed(2))}$ en $\\pi - \\alpha \\approx ${nl(+(Math.PI - Math.asin(w.s)).toFixed(2))}$.`) + '<br>Alle oplossingen: tel er $k \\cdot 2\\pi$ bij, met $k \\in Z$.' },
+});
+LP_ETAPPES.push({ id: 'so5', naam: 'Sinusfuncties en vergelijkingen (SO 5)' });
+LP.push(
+    { id: 'golf', etappe: 'so5', titel: 'Van cirkel naar grafiek', kort: 'toppen, nulwaarden en periode', ontdek: ONTDEK.golf, B: 'lp_golf_b', Z: ['lp_golf_z', 'si_basis', 'si_tan'], kern: '<div class="figuur">' + basisFig('sin') + '</div>' + L`<ul><li>$\sin x$: nulwaarden $k\pi$, maximum bij $\frac{\pi}{2} + k \cdot 2\pi$</li><li>$\cos x$: nulwaarden $\frac{\pi}{2} + k\pi$, maximum bij $k \cdot 2\pi$</li><li>periode $2\pi$, bereik $[-1, 1]$</li></ul>` },
+    { id: 'par', etappe: 'so5', titel: 'Wat doen a, b, c en d?', kort: 'amplitude, periode, verschuiving, rechthoek', ontdek: ONTDEK.par, B: 'lp_par_b', Z: ['lp_par_z', 'si_recht', 'si_lees'], kern: KADER(L`$f(x) = a \cdot \sin\left[b\left(x - c\right)\right] + d$`) + L`<ul><li>$a$: amplitude</li><li>$p = \frac{2\pi}{b}$: periode</li><li>$c$: hier start de golf, stijgend door de evenwichtslijn</li><li>$y = d$: evenwichtslijn</li></ul><p>Rechthoek: van $c$ tot $c + p$ en van $d - a$ tot $d + a$. De top ligt een kwart periode na $c$.</p>` },
+    { id: 'std', etappe: 'so5', titel: 'De standaardvorm', kort: 'b buiten haakjes, mintekens wegwerken', ontdek: ONTDEK.std, B: 'lp_std_b', Z: ['lp_std_z', 'si_std', 'si_cos'], kern: KADER(L`$-\sin \alpha = \sin(\alpha + \pi) \qquad \sin(-\alpha) = -\sin \alpha \qquad \cos \alpha = \sin\left(\alpha + \frac{\pi}{2}\right)$`) + L`<p>Pas eerst de regel toe, zet daarna $b$ buiten haakjes:</p><p>$\sin(2x - \pi) = \sin\left[2\left(x - \frac{\pi}{2}\right)\right]$</p>` },
+    { id: 'voor', etappe: 'so5', titel: 'Voorschrift uit een grafiek', kort: 'a, d, p en c aflezen', ontdek: ONTDEK.voor, B: 'lp_voor_b', Z: ['lp_voor_z', 'si_twee'], kern: `<table class="th-tabel">${rijT('$a = \\frac{\\text{max} - \\text{min}}{2}$', '$d = \\frac{\\text{max} + \\text{min}}{2}$')}${rijT('$b = \\frac{2\\pi}{p}$', '$c$: stijgend door $y = d$')}</table><p>Meerdere waarden van $c$ zijn goed: ze verschillen een periode.</p>` },
+    { id: 'gvgl', etappe: 'so5', titel: 'Goniometrische vergelijkingen', kort: 'twee reeksen, delen door b', ontdek: ONTDEK.gvgl, B: 'lp_gvgl_b', Z: ['lp_gvgl_z', 'gv_b', 'gv_c'], kern: KADER(L`$\sin x = \sin \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = \pi - \alpha + k \cdot 2\pi$`) + KADER(L`$\cos x = \cos \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = -\alpha + k \cdot 2\pi$`) + L`<p>Afzonderen, cirkel, twee reeksen, delen door $b$ (ook de periode), $c$ naar rechts.</p>` },
+);
+
 // ########## delen.js ##########
 // ===================== ELKE KAART OP HET PORTAAL TOONT ENKEL HAAR EIGEN ONDERWERP (Tom, 22/12/2026) =====================
 // Het portaal opent '5doSW semester 2.html?deel=rijen'. Zonder deel: exponentiële functies en logaritmen (de eerste kaart).
@@ -4052,6 +5212,7 @@ if (DEEL !== 'alles') {
     INST.titel = K.titel; if (K.opslag) INST.opslag = K.opslag;
     INST.verdeling.mix = K.mix || (K.so.length > 1 ? INST.verdeling.mix : INST.verdeling[K.so[0]]);
     INST.typhulp = K.typhulp || INST.typhulp;
+    if (K.werkbalk) document.addEventListener('DOMContentLoaded', () => Object.assign(WERKBALK, K.werkbalk));   // knoppen die bij het onderwerp passen
     document.title = K.titel + ' · 5doSW';
 }
 
