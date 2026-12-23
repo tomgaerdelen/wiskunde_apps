@@ -346,6 +346,8 @@
     .verken-schuif { display: grid; grid-template-columns: minmax(96px, 150px) 1fr 48px; align-items: center; gap: 10px; margin: 8px 0; font-size: .95rem; font-weight: 600; color: #334155; }
     .verken-schuif input { width: 100%; min-width: 0; height: 28px; accent-color: #0f766e; }
     .verken-schuif output { text-align: right; font-variant-numeric: tabular-nums; }
+    .verken-schuif.op-slot { opacity: .45; } .verken-schuif.op-slot input { cursor: not-allowed; }
+    .verken-slot { margin: 4px 0 8px; font-size: .9rem; font-weight: 600; color: #92400e; } .verken-slot[hidden] { display: none; }
     .verken-uit { min-height: 5.2em; margin-top: 8px; padding: 10px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
     .duo > div { min-width: 0; } .duo svg { max-width: 100%; height: auto; }
     .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo-kop { font-weight: 700; margin-bottom: 2px; } .duo-uit { min-height: 3.4em; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--rand); overflow-x: auto; }
@@ -1267,7 +1269,7 @@ function leesPunten(str) {
     if (!g.length) throw new LeesFout('Schrijf elk punt tussen haakjes, bijvoorbeeld (1 ; 2), (3 ; -4).');
     return g.map(splitsCoord);
 }
-const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}\\,;\\; ${y}\\right)`;
+const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}${/\{,\}/.test(x + y) ? '\\,;\\;' : ','} ${y}\\right)`;          // (2, 5); enkel bij kommagetallen (2,5 ; 1)
 // ---------- rechten: y = mx + q, x = a, ax + by + c = 0 ----------
 const RTEST = [[0.37, -1.21], [2.3, 0.8], [-1.7, 2.9], [3.1, -2.2]];
 function leesRechte(str) {
@@ -1339,7 +1341,7 @@ function normaliseer(iv) {
     return out;
 }
 function verzTex(iv) {
-    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\mathbb{R}`;
+    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\text{IR}`;
     return iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex},\; ${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `);
 }
 function verzVergelijk(S1, S2) {
@@ -1600,7 +1602,8 @@ TYPES.keuze = {
     controleer(d, w) {
         if (w.k === undefined || w.k === '') throw new LeesFout('Kies een antwoord.');
         const k = +w.k;
-        if (k === d.juist) return OK(d.opties[k].uitleg ? 'Juist! ' + d.opties[k].uitleg : 'Juist!');
+        // na een juist antwoord: 'goed' (eigen tekst) of anders 'uitleg'. Is 'uitleg' een tip voor wie fout koos: goed: '' of INST.keuzeEnkelJuist (23/12/2026)
+        if (k === d.juist) { const g = (d.opties[k].goed ?? (INST.keuzeEnkelJuist ? '' : d.opties[k].uitleg || '').replace(/^Juist( gebruikt)?[.:]?\s*/, '').replace(/^[a-z]/, c => c.toUpperCase())); return OK(g ? 'Juist! ' + g : 'Juist!'); }
         const o = d.opties[k];
         return NOK(o && o.uitleg ? o.uitleg : (d.tip || 'Dit is niet de juiste keuze.'), { soort: (o && o.soort) || d.soort || 'inzicht' });
     },
@@ -2332,7 +2335,9 @@ function grafiek(o) {
     const naam = (o.eenheidX && o.eenheidX.tekst) || gTekst;
     const lijn = (a, b, c, d, k, w, extra = '') => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${k}" stroke-width="${w}" ${extra}/>`;
     const reeks = (a, b, s) => { const r = []; for (let k = Math.ceil(a / s - 1e-9); k * s <= b + 1e-9; k++) r.push(k * s); return r; };
-    let s = `<svg viewBox="0 0 ${B} ${H}" width="${B}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${H}" fill="#fff"/>`;
+    // ligt de x-as (bijna) onderaan, dan komt er plaats bij voor de getallen eronder: anders zijn ze half afgesneden (23/12/2026)
+    const HV = y0 <= 0 && y1 >= 0 && !o.zonderGetallen ? Math.max(H, Math.ceil(Y(0) + 20)) : H;
+    let s = `<svg viewBox="0 0 ${B} ${HV}" width="${B}" height="${HV}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.titel || 'grafiek')}" font-family="system-ui, Segoe UI, Arial, sans-serif"><rect width="${B}" height="${HV}" fill="#fff"/>`;
     // schema: algemene figuur zonder rooster en zonder getallen op de y-as
     if (!o.schema) reeks(x0, x1, sx).forEach(x => { s += lijn(X(x), Y(y0), X(x), Y(y1), '#e2e8f0', 1); });
     if (!o.schema) reeks(y0, y1, sy).forEach(y => { s += lijn(X(x0), Y(y), X(x1), Y(y), '#e2e8f0', 1); });
@@ -2512,7 +2517,8 @@ const GETALX = {
 };
 D.rond = (vraag, juist, opt = {}) => {
     const d = { type: 'rond', vraag, juist, dec: 2, punten: 1, gg: 'rekenwerk', gewoon: true, ...opt };
-    d.juistTex = (d.label ? d.label + ' ' : '') + (d.bereken ? d.bereken + (Math.abs(juist - +juist.toFixed(d.dec)) < 1e-9 ? ' = ' : L` \approx `) : '') + kommaTex(juist, d.dec) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
+    const heel = Math.abs(juist - Math.round(juist)) < 1e-9;          // 36 in plaats van 36,00
+    d.juistTex = (d.label ? (heel ? d.label.replace(/\\approx\s*$/, '=') : d.label) + ' ' : '') + (d.bereken ? d.bereken + (Math.abs(juist - +juist.toFixed(d.dec)) < 1e-9 ? ' = ' : L` \approx `) : '') + (heel ? kommaTex(Math.round(juist)) : kommaTex(juist, d.dec)) + (d.eenheid === '%' ? L`\,\%` : d.eenheid ? L`\text{ ${d.eenheid}}` : '');
     // een fout die toevallig (bijna) hetzelfde getal geeft, telt niet mee
     d.fouten = (opt.fouten || []).map(f => ({ ...f, v: f.w })).filter(f => Number.isFinite(f.v) && Math.abs(f.v - juist) > 12 * Math.pow(10, -Math.max(1, d.dec)) && Math.abs(f.v + juist) > .2 * Math.min(1, Math.abs(juist)));
     return d;
@@ -3499,7 +3505,7 @@ TYPES.cpol = {
         return { goed: [{ r: `(${r})*1`, g: String(g + 360) }, { r, g: g + '°' }], fout: [{ r: CW.txt(o), g: String(g) }, { r, g: String(g + 15) }, { r, g: String(g + 180) }, { r: '-' + (CW.of(d.r).k === 1 ? `(${r})` : r), g: String(g) }, { r: CW.txt(o), g: String(g - 25) }, ...(d.foutR || []).map(f => ({ r: typeof f.w === 'number' ? String(f.w) : CW.txt(f.w), g: String(g), _s: f.soort || 'cmod' })), ...(d.foutG || []).map(f => ({ r, g: String(f.w), _s: f.soort || 'carg' }))] };
     },
 };
-D.cpol = (vraag, r, g, opt = {}) => ({ type: 'cpol', vraag, r, g, punten: 1, juistTex: (opt.label ? opt.label + ' ' : '') + CX.pol(r, CX.norm(g), true), ...opt });
+D.cpol = (vraag, r, g, opt = {}) => ({ type: 'cpol', vraag, r, g, punten: 1, juistTex: (opt.label ? opt.label + ' ' : '') + CX.pol(r, CX.norm(g)), ...opt });
 // ---------- vlak van Gauss ----------
 function gaussVlak(o) {
     const [x0, x1] = o.x || [-5, 5], [y0, y1] = o.y || [-4, 4], e = o.e || Math.min(30, 300 / (x1 - x0)), m = 14, W = Math.round((x1 - x0) * e + 2 * m), H = Math.round((y1 - y0) * e + 2 * m), X = x => +(m + (x - x0) * e).toFixed(1), Y = y => +(m + (y1 - y) * e).toFixed(1), lab = [], T = (x, y, t, k, a, v) => lab.push(figLabel(W, H, x, y, t, k, a, v)), as = '#334155';
@@ -3931,7 +3937,7 @@ regGen({ id: 'ex_twee', cat: 'expf', niveau: 3, titel: 'a en b uit twee punten',
         delen: [D.getal('Bepaal $a$.', a.txt(), { label: 'a =', gewoon: true, ph: 'geheel getal of breuk', punten: 2, tip: 'Vul beide punten in, schrijf $b$ in functie van $a$ en vul dat in de andere vergelijking in.', fouten: [{ w: F(1).deel(a).txt(), msg: 'Je keerde $a$ om. Kijk de exponenten na.', soort: 'aomgekeerd' }, { w: a.neg().txt(), msg: L`Het grondtal kan niet negatief zijn: $${IRa}$.`, soort: 'teken' }, { w: w.txt(), msg: `Dit is $${machtT('a', k)}$ en niet $a$ zelf.`, soort: 'onbekend' }].filter(f => Math.abs(leesGetal(f.w, false).v - a.v) > 1e-9) }),
             D.getal('Bepaal $b$.', String(b), { label: 'b =', gewoon: true, ph: 'typ een getal', tip: 'Vul $a$ in één van de twee vergelijkingen in.' })],
         hints: ['Vul beide punten in het voorschrift in: je krijgt twee vergelijkingen.', `Uit de eerste volgt $b = ${bUit}$.`, 'Vul dat in de tweede vergelijking in. Dan blijft enkel $a$ over.'],
-        stappen: [`$P$ invullen: $b \\cdot ${machtT('a', x1)} = ${y1.n}$`, `$Q$ invullen: $b \\cdot ${machtT('a', x2)} = ${y2.n}$`, `Uit de eerste: $b = ${bUit}$`, `In de tweede: $${bUit} \\cdot ${machtT('a', x2)} = ${y2.n}$`, `$${na} = ${y2.n}$`, ...(y1.n === 1 ? zonderKop(losA(k, w, a), k) : losA(k, w, a)), `$b = ${x1 > 0 ? `\\frac{${y1.n}}{${machtT(aT(a), x1)}}` : keer1(y1.n) + machtT(aT(a), -x1)}${y1.n === 1 && x1 === -1 ? '' : ' = ' + b}$`, `!Opl: $f(x) = ${vsT(b, a)}$`] };
+        stappen: [`$P$ invullen: $b \\cdot ${machtT('a', x1)} = ${y1.n}$`, `$Q$ invullen: $b \\cdot ${machtT('a', x2)} = ${y2.n}$`, `Uit de eerste: $b = ${bUit}$`, `In de tweede: $${bUit} \\cdot ${machtT('a', x2)} = ${y2.n}$`, `$${na} = ${y2.n}$`, ...(y1.n === 1 ? zonderKop(losA(k, w, a), k) : losA(k, w, a)), (bt => `$b = ${bt}${bt === String(b) || (y1.n === 1 && x1 === -1) ? '' : ' = ' + b}$`)(x1 > 0 ? `\\frac{${y1.n}}{${machtT(aT(a), x1)}}` : keer1(y1.n) + machtT(aT(a), -x1)), `!Opl: $f(x) = ${vsT(b, a)}$`] };
 } });
 regGen({ id: 'ex_zonder', cat: 'expf', niveau: 3, titel: 'Voorschrift b·aˣ + c zonder Sy', maak(r) {
     const [b, p, q, c, x1, x2] = r.pick(ZONDER), a = F(p, q), y1 = macht(a, x1).maal(b).plus(c).n, y2 = macht(a, x2).maal(b).plus(c).n, k = x2 - x1, u1 = y1 - c, u2 = y2 - c, w = F(u2, u1);
@@ -4112,7 +4118,7 @@ const THEORIE = {
 // ===================== LEERPAD ETAPPE 1 (SO 1): drie stappen (werkvormen goedgekeurd door Tom, 22/12/2026) =====================
 // zoals lpPaar van de motor, maar geeft ook verb door (vergelijking met de verboden-lijst)
 function lpTwee(id, cat, niveau, titel, bouw) {
-    regGen({ id: id + '_b', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgave, figuur: o.figuur, delen: o.B, hintsB: o.hintsB, uitlegB: o.uitlegB, hints: o.hintsB.flat(), stappen: o.stappen, verb: o.verb }; } });
+    regGen({ id: id + '_b', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgave, figuur: o.figuur, delen: o.B, hintsB: o.hintsB, uitlegB: o.uitlegB, hints: o.hintsB.flat(), stappen: o.stappenB || o.stappen, verb: o.verb }; } });
     regGen({ id: id + '_z', cat, niveau, titel, lp: true, maak(r) { const o = bouw(r); return { opgave: o.opgaveZ || o.opgave, figuur: o.figuur, delen: o.Z, hints: o.hints, stappen: o.stappen, verb: o.verb }; } });
 }
 lpTwee('lp_factor', 'groei', 1, 'Groeifactor omvormen', r => {
@@ -4700,11 +4706,12 @@ LP.push(
 const RLD = L`\ldots`, hk = g => { g = Fr.of(g); return g.n < 0 || g.d !== 1 ? (g.n < 0 && g.d === 1 ? `(${g.n})` : haakT(g.tex())) : g.tex(); };   // haakjes rond een negatief getal of een breuk
 const hv = g => { g = Fr.of(g); return g.n < 0 ? (g.d === 1 ? `(${g.n})` : haakT(g.tex())) : g.tex(); };                                        // enkel rond een negatief getal
 const hi = g => `(${Fr.of(g).txt()})`, NENV = [1, 2, 3, 4, 5, 6].map(n => ({ n }));
+const minT = (a, b) => (Fr.of(b).nul ? `${a} - 0` : plusT(a, Fr.of(b).neg()));
 const plusT = (a, b) => { b = Fr.of(b); return `${a} ${b.n < 0 ? '-' : '+'} ${b.abs().tex()}`; };                                             // a + b of a − b
 const maalW = g => { g = Fr.of(g); return g.gelijk(1) ? '' : g.gelijk(-1) ? '-' : `${g.n < 0 && g.d > 1 ? g.tex() : g.tex()} \\cdot `; };
 const RR = (u, v) => { u = Fr.of(u); v = Fr.of(v); const t = n => u.plus(v.maal(n - 1));
     return { s: 'R.R.', u, k: v, t, tex: `${u.tex()} + (n - 1) \\cdot ${hv(v)}`, txt: `${u.txt()} + (n - 1)*${hi(v)}`, kort: `$u_1 = ${u.tex()}$, $v = ${v.tex()}$`, rt: plusT('u_{n - 1}', v), rx: `w + ${hi(v)}`,
-        verschil: `$u_2 - u_1 = ${plusT(t(2).tex(), u.neg())} = ${v.tex()}$ en $u_3 - u_2 = ${plusT(t(3).tex(), t(2).neg())} = ${v.tex()}$`,
+        verschil: `$u_2 - u_1 = ${minT(t(2).tex(), u)} = ${v.tex()}$ en $u_3 - u_2 = ${minT(t(3).tex(), t(2))} = ${v.tex()}$`,
         fe: [{ w: `${u.txt()} + n*${hi(v)}`, msg: 'Voor $n = 1$ moet je $u_1$ vinden. Hoeveel keer komt $v$ erbij om van $u_1$ naar $u_n$ te gaan?', soort: 'nmin1' }, { w: `(n - 1)*${hi(v)}`, msg: 'Je vergat de eerste term $u_1$.', soort: 'startterm' }, { w: `${u.txt()}*${hi(v)}^(n - 1)`, msg: 'Dat is de formule van een meetkundige rij. Kijk of er telkens iets bij komt of vermenigvuldigd wordt.', soort: 'soortrij' }, { w: `${u.txt()} - (n - 1)*${hi(v)}`, msg: 'Kijk het teken van $v$ na: $v = u_2 - u_1$.', soort: 'teken' }] }; };
 const MR = (u, q) => { u = Fr.of(u); q = Fr.of(q); const t = n => u.maal(macht(q, n - 1));
     return { s: 'M.R.', u, k: q, t, tex: `${u.tex()} \\cdot ${hk(q)}^{n - 1}`, txt: `${u.d === 1 ? u.txt() : hi(u)}*${hi(q)}^(n - 1)`, kort: `$u_1 = ${u.tex()}$, $q = ${q.tex()}$`, rt: `${maalW(q)}u_{n - 1}`, rx: `${hi(q)}*w`,
@@ -4715,7 +4722,7 @@ const deelT = (a, b) => (a.d === 1 && b.d === 1 ? `\\frac{${a.n}}{${b.n}}` : `${
 const GN = [['2*n^2', '2n^2', [[1, '2 \\cdot 1^2'], [2, '2 \\cdot 2^2'], [3, '2 \\cdot 3^2']]], ['n^2 + 5', 'n^2 + 5', [[1, '1^2 + 5'], [2, '2^2 + 5'], [3, '3^2 + 5']]], ['n^3', 'n^3', [[1, '1^3'], [2, '2^3'], [3, '3^3']]], ['n^2 - 4', 'n^2 - 4', [[1, '1^2 - 4'], [2, '2^2 - 4'], [3, '3^2 - 4']]], ['n^3 - 1', 'n^3 - 1', [[1, '1^3 - 1'], [2, '2^3 - 1'], [3, '3^3 - 1']]], ['1/n', '\\frac{1}{n}', [[2, '\\frac{1}{2}'], [3, '\\frac{1}{3}'], [4, '\\frac{1}{4}']]], ['n/(n + 3)', '\\frac{n}{n + 3}', [[1, '\\frac{1}{1 + 3}'], [2, '\\frac{2}{2 + 3}'], [3, '\\frac{3}{3 + 3}']]], ['3*n^2', '3n^2', [[1, '3 \\cdot 1^2'], [2, '3 \\cdot 2^2'], [3, '3 \\cdot 3^2']]], ['n^2 + 10', 'n^2 + 10', [[1, '1^2 + 10'], [2, '2^2 + 10'], [3, '3^2 + 10']]], ['10 - n^2', '10 - n^2', [[1, '10 - 1^2'], [2, '10 - 2^2'], [3, '10 - 3^2']]]];
 const GEENR = q => { const w = n => Ex.waarde(Ex.ontleed(q[0], { vars: ['n'] }), { n }), t = n => { const x = w(n); if (Number.isInteger(x)) return F(x); return q[0] === '1/n' ? F(1, n) : F(n, n + 3); };
     const br = !Number.isInteger(w(2)), a = t(2).min(t(1)), b = t(3).min(t(2));
-    return { s: 'geen van beide', t, tex: q[1], txt: q[0], pat: q[2], breuk: br, verschil: `$${plusT(t(2).tex(), t(1).neg())} = ${a.tex()}$, maar $${plusT(t(3).tex(), t(2).neg())} = ${b.tex()}$: geen vast verschil. Ook het quotiënt is niet constant`, fe: [] }; };
+    return { s: 'geen van beide', t, tex: q[1], txt: q[0], pat: q[2], breuk: br, verschil: `$${minT(t(2).tex(), t(1))} = ${a.tex()}$, maar $${minT(t(3).tex(), t(2))} = ${b.tex()}$: geen vast verschil. Ook het quotiënt is niet constant`, fe: [] }; };
 // een breuk als 3/6 laten staan toont het patroon beter
 const termenT = (x, m) => Array.from({ length: m }, (_, i) => (x.tex === '\\frac{n}{n + 3}' ? `\\frac{${i + 1}}{${i + 4}}` : x.t(i + 1).tex())).join(',\\; ') + `,\\; ${RLD}`;
 const RRL = [[7, 4], [3, 8], [20, -3], [-5, 6], [11, -7], [2, 9], [-12, 5], [40, -6], [F(1, 2), F(3, 2)], [6, F(-1, 2)], [F(3, 4), F(1, 4)], [1, F(2, 3)], [-8, -3], [15, 10], [30, -9], [-1, F(5, 2)]];
@@ -4920,7 +4927,7 @@ regGen({ id: 'so_vmr', cat: 'som', niveau: 3, titel: 'Vraagstuk met een meetkund
             D.rond(c.s(k) + ' Rond af op 2 decimalen.', sk, { label: `S_{${k}} =`, eenheid: 'm', bereken: `${U} \\cdot \\frac{1 - (${Q})^{${k}}}{1 - ${Q}}`, tip: `$${SMR}$`, fouten: [{ w: u * (1 - Math.pow(q, k - 1)) / (1 - q), msg: 'De exponent in de somformule is $n$, niet $n - 1$.', soort: 'somformule' }, { w: uk, msg: 'Dat is één term. Gevraagd is het totaal.', soort: 'termsom' }] }),
             D.rond(c.l + ' Rond af op 2 decimalen.', l.v, { label: L`\lim\limits_{n \to +\infty} S_n =`, eenheid: 'm', bereken: `\\frac{${U}}{1 - ${Q}}`, soort: 'limsom', tip: L`Naar welk getal gaat $q^n$ als $n$ heel groot wordt?`, fouten: [{ w: u / q, msg: L`De noemer is $1 - q$, niet $q$.`, soort: 'limsom' }] })],
         hints: [`Er blijft telkens ${100 - p} % over: M.R. met $u_1 = ${U}$ en $q = ${Q}$.`, `Eén seconde: $u_n = u_1 \\cdot q^{n - 1}$. Alles samen: $${SMR}$.`, L`Voor heel grote $n$ gaat $q^n$ naar 0. Dan blijft $u_1 \cdot \frac{1}{1 - q}$ over.`],
-        stappen: [`M.R. ($u_1 = ${U}$, $q = 1 - \\frac{${p}}{100} = ${Q}$)`, `$u_{${k}} = ${U} \\cdot (${Q})^{${k - 1}} \\approx ${nl(uk, 2)}$ m`, `$S_{${k}} = ${U} \\cdot \\frac{1 - (${Q})^{${k}}}{1 - ${Q}} \\approx ${nl(sk, 2)}$ m`, L`$(${'#'})^n \to 0$ als $n \to +\infty$`.replace('#', Q), `!$\\lim\\limits_{n \\to +\\infty} S_n = ${U} \\cdot \\frac{1}{1 - ${Q}} ${Math.abs(l.v * 100 - Math.round(l.v * 100)) < 1e-9 ? '=' : '\\approx'} ${nl(l.v, 2)}$ m`] };
+        stappen: [`M.R. ($u_1 = ${U}$, $q = 1 - \\frac{${p}}{100} = ${Q}$)`, `$u_{${k}} = ${U} \\cdot (${Q})^{${k - 1}} \\approx ${nl(uk, 2)}$ m`, `$S_{${k}} = ${U} \\cdot \\frac{1 - (${Q})^{${k}}}{1 - ${Q}} \\approx ${nl(sk, 2)}$ m`, L`$(${'#'})^n \to 0$ als $n \to +\infty$`.replace('#', Q), `!$\\lim\\limits_{n \\to +\\infty} S_n = ${U} \\cdot \\frac{1}{1 - ${Q}} ${Math.abs(l.v * 100 - Math.round(l.v * 100)) < 1e-9 ? '=' : '\\approx'} ${Math.abs(l.v - Math.round(l.v)) < 1e-9 ? nl(Math.round(l.v)) : nl(l.v, 2)}$ m`] };
 } });
 
 // ########## inhoud_fin.js ##########
@@ -5358,7 +5365,7 @@ const LPE = EENG.filter(q => q[2] <= 17 && q[2] !== 3 && q[2] !== 4);
 lpTwee('lp_een', 'gget', 2, 'Van één getal naar de andere', r => {
     const x = eenData(r.pick(LPE)), [d1, d2] = eenDelen(x);
     return { opgave: `Gegeven: $\\${x.f} \\alpha = ${x.fT}$ en $\\alpha$ ligt in het ${ROM[x.kw]} kwadrant.`, verb: vEen(x),
-        B: [D.keuze(`Welk teken heeft $\\${x.g} \\alpha$?`, [{ t: 'positief', uitleg: x.s > 0 ? 'Juist: kijk naar het beeldpunt.' : `Schets het beeldpunt in het ${ROM[x.kw]} kwadrant.`, soort: 'kwadrant' }, { t: 'negatief', uitleg: x.s < 0 ? 'Juist: kijk naar het beeldpunt.' : `Schets het beeldpunt in het ${ROM[x.kw]} kwadrant.`, soort: 'kwadrant' }], x.s < 0 ? 1 : 0, { janee: true, punten: .5 }),
+        B: [D.keuze(`Welk teken heeft $\\${x.g} \\alpha$?`, [{ t: 'positief', uitleg: x.s > 0 ? 'Kijk naar het beeldpunt.' : `Schets het beeldpunt in het ${ROM[x.kw]} kwadrant.`, soort: 'kwadrant' }, { t: 'negatief', uitleg: x.s < 0 ? 'Kijk naar het beeldpunt.' : `Schets het beeldpunt in het ${ROM[x.kw]} kwadrant.`, soort: 'kwadrant' }], x.s < 0 ? 1 : 0, { janee: true, punten: .5 }),
             zeef(D.getal(`Bereken eerst het kwadraat van de ${FNN[x.g]}.`, x.een.txt(), { label: `\\${x.g}^2 \\alpha =`, hoek: true, punten: .5, ph: 'breuk', soort: 'grondform', tip: L`$\sin^2 \alpha + \cos^2 \alpha = 1$`, fouten: [{ w: F(1).min(F(Math.abs(x.p), x.q)).txt(), msg: 'Kwadrateer eerst het gegeven getal.', soort: 'grondform' }, { w: F(1).plus(F(x.p * x.p, x.q * x.q)).txt(), msg: 'Trek af: de kwadraten zijn samen 1.', soort: 'grondform' }, { w: F(x.p * x.p, x.q * x.q).txt(), msg: 'Dat is het kwadraat van het gegeven getal. Trek het af van 1.', soort: 'grondform' }] })), { ...d1, punten: .5 }, { ...d2, punten: .5 }],
         Z: [d1, d2],
         hints: [L`$\sin^2 \alpha + \cos^2 \alpha = 1$`, L`Schrijf $\pm$ en kies het teken met een cirkelschets.`, L`$\tan \alpha = \frac{\sin \alpha}{\cos \alpha}$`],
@@ -5665,7 +5672,7 @@ regGen({ id: 'si_vraag', cat: 'sin', niveau: 3, titel: 'Vraagstuk: een periodiek
             D.rond(`Bereken $${g}(${nlF(t1)})$ op 1 decimaal.`, w, { dec: 1, label: `${g}(${nlF(t1)}) \\approx`, eenheid: een, gg: true, tip: 'Zet GeoGebra op radialen en vul in.' }),
             D.rond(`Na hoeveel ${te === 'min' ? 'minuten' : 'seconden'} wordt voor het eerst $${nlF(gr)}$ ${een} bereikt? Rond af op 2 decimalen.`, eerste, { dec: 2, label: 't \\approx', eenheid: te, gg: true, tip: `Teken de grafiek en de rechte $y = ${nlF(gr)}$. Neem het eerste snijpunt met $t \\geq 0$.` })],
         hints: ['Bereken $a$ en $d$ met het grootste en het kleinste getal.', L`Bepaal $p$ en daarna $b = \frac{2\pi}{p}$.`, L`$c$ ligt een kwart periode vóór de top.`],
-        stappen: [`$a = \\frac{${max.tex()} - ${min.tex()}}{2} = ${a.tex()}$ en $d = \\frac{${max.tex()} + ${min.tex()}}{2} = ${d.tex()}$`, `Van hoogste naar laagste is een halve periode: $\\frac{p}{2} = ${nlF(p.deel(2))}$, dus $p = ${nlF(p)}$`, `$b = \\frac{2\\pi}{p} = ${f.b.tex}$`, `$c = ${nlF(tm)} - ${nlF(p.deel(4))} = ${nlF(c)}$`, `!$${g}(t) = ${vT}$`, `!$${g}(${nlF(t1)}) \\approx ${nl(w, 1)}$ ${een}`, `Snijpunt van de grafiek met $y = ${nlF(gr)}$ in GeoGebra`, `!$t \\approx ${nl(eerste, 2)}$ ${te}`] };
+        stappen: [`$a = \\frac{${max.tex()} - ${min.tex()}}{2} = ${a.tex()}$ en $d = \\frac{${max.tex()} + ${min.tex()}}{2} = ${d.tex()}$`, `Van hoogste naar laagste is een halve periode: $\\frac{p}{2} = ${nlF(p.deel(2))}$, dus $p = ${nlF(p)}$`, `$b = \\frac{2\\pi}{p} = ${f.b.tex}$`, `$c = ${nlF(tm)} - ${nlF(p.deel(4))} = ${nlF(c)}$`, `!$${g}(t) = ${vT}$`, `!$${g}(${nlF(t1)}) \\approx ${nl(w, 1)}$ ${een}`, `Snijpunt van de grafiek met $y = ${nlF(gr)}$ in GeoGebra`, `!$t ${Math.abs(eerste - Math.round(eerste)) < 1e-6 ? '= ' + nl(Math.round(eerste)) : '\\approx ' + nl(eerste, 2)}$ ${te}`] };
 } });
 
 // ########## inhoud_gvgl.js ##########
@@ -5826,16 +5833,17 @@ lpTwee('lp_voor', 'sin', 2, 'Voorschrift uit een grafiek', r => {
         stappen: [...roosterStap(f), '>' + roosterFig(f, { recht: f, even: f.d.v }), `!$f(x) = ${sfT(f)}$`] };
 });
 // ---------- stap 5: vergelijking ----------
+const gvAlfa = d => ({ ...d, juistTex: d.juistTex.replace(/x =/g, '\\alpha =') });
 lpTwee('lp_gvgl', 'gvgl', 2, 'Goniometrische vergelijking', r => {
     const kb = r.pick([2, 3, 4]), fn = r.pick(['sin', 'cos']), w = r.pick(GVALLE[fn]), e = { fn, w, b: F(kb), c: cBij(r, kb), a: F(r.pick([4, 6, 8])), d: F(0), g: hoekBij(fn, w) }, l = gvLos(e), R1 = gvMaal(e.a, w), kaal = { fn, b: 1, c: 0, g: e.g }, lk = gvLos(kaal), opg = `${cofT(e.a)}${l.Lx} = ${R1}`, zonderC = { fn, b: e.b, c: 0, g: e.g }, lz = gvLos(zonderC), hk = piT(e.c.abs());
     return { opgave: `Los op in IR: $${opg}$.`, verb: [gvV(fn, w, e.b, e.c)],
         B: [zeef(D.getal(`Zonder af. Waaraan is $${l.Lx}$ gelijk?`, w, { hoek: true, punten: .5, soort: 'afzonder', tip: `Deel beide leden door ${e.a.tex()}.`, ph: 'exacte waarde' })),
             zeef(D.getal(`Schrijf dat als $\\${fn} \\alpha$ met een bijzondere hoek ${fn === 'cos' ? 'tussen 0 en $\\pi$' : 'tussen $-\\frac{\\pi}{2}$ en $\\frac{\\pi}{2}$'}.`, RADI(e.g), { label: '\\alpha =', hoek: true, punten: .5, soort: 'tabelhoek', tip: 'Gebruik de tabel en een cirkelschets.', fouten: [{ w: RADI(-e.g), msg: 'Kijk het teken na op de cirkel.', soort: 'kwadrant' }] })),
-            gvDeel(`Noem alles tussen de haakjes even $x$. Los op: $\\${fn} x = ${wTex(w)}$.`, kaal, { punten: 1 }), gvDeel(`Vervang nu $x$ weer door $${l.arg}$ en werk $x$ uit.`, e, { punten: 1 })],
+            gvAlfa(gvDeel(`Noem alles tussen de haakjes $\\alpha$. Los op: $\\${fn} \\alpha = ${wTex(w)}$.`, kaal, { punten: 1, ph: 'bv. α = pi/7 + k2pi', label: '\\alpha =' })), gvDeel(`Vervang nu $\\alpha$ weer door $${l.arg}$ en werk uit naar $x$.`, e, { punten: 1 })],
         Z: [gvDeel('', e, { punten: 3 })],
         hints: [`Zonder eerst $${l.Lx}$ af.`, GVH[1], `Deel door $${e.b.tex()}$, ook de periode. Breng daarna $${hk}$ naar het andere lid.`],
         hintsB: [[`$${R1} : ${e.a.tex()}$`], [`Voor welke hoek is de ${FNN[fn]} gelijk aan $${wTex(w)}$?`], [GVH[1]], [`$${l.arg} = ${rkT(...l.R[0])}$ en $${l.arg} = ${rkT(...l.R[1])}$`, `Deel alles door ${e.b.tex()}, ook de periode. Werk daarna $${hk}$ weg.`]],
-        uitlegB: [[`$${l.Lx} = ${wTex(w)}$`], [`$\\${fn} ${e.g < 0 ? `\\left(${RADT(e.g)}\\right)` : RADT(e.g)} = ${wTex(w)}$`], [`$${lk.juistTex}$`], [`Delen door ${e.b.tex()}: $${lz.juistTex.replace(/x =/g, `${sfArg(PV(1), PV(e.c, true))} =`)}$`, `$${l.juistTex}$`]],
+        uitlegB: [[`$${l.Lx} = ${wTex(w)}$`], [`$\\${fn} ${e.g < 0 ? `\\left(${RADT(e.g)}\\right)` : RADT(e.g)} = ${wTex(w)}$`], [`$${lk.juistTex.replace(/x =/g, '\\alpha =')}$`], [`Delen door ${e.b.tex()}: $${lz.juistTex.replace(/x =/g, `${sfArg(PV(1), PV(e.c, true))} =`)}$`, `$${l.juistTex}$`]],
         stappen: [`$${opg}$`, ...l.stap] };
 });
 // ---------- werkvormen ----------
@@ -6211,7 +6219,7 @@ lpTwee('lp_bet', 'mtoe', 1, 'Betekenis van een product', r => {
         hints: ['De rijen van $G$ moeten dezelfde labels hebben als de kolommen van $T$.', 'De buitenste labels blijven over: die staan bij de rijen en de kolommen van $H$.'],
         hintsB: [[`De eerste kolom hoort bij «${c.kol[0]}», de tweede bij «${c.kol[1]}».`], ['Kijk naar de buitenste labels: die van de rijen van $T$ en die van de kolommen van $G$.'], [`$${mKort(T, G, i, j)}$`.replace(/(\d)\.(\d)/g, '$1{,}$2')], ['Voer $T$ en $G$ in GeoGebra in en bereken $T \\cdot G$.']],
         uitlegB: [[`$G = ${mxT(G)}$`], [`$T \\cdot G$ geeft ${c.bet}.`], [`$${mKort(T, G, i, j)} = ${nl(H[i][j])}$ ${c.eh}`.replace(/(\d)\.(\d)/g, '$1{,}$2')], [`$H = ${mxT(H)}$`]],
-        stappen: [`$G = ${mxT(G)}$`, `!$H = T \\cdot G = ${mxT(H)}$`, `$H$ geeft ${c.bet}`, `!Opl: ${c.rij[w]} ($${nl(H[w][1])}$ ${c.eh})`] };
+        stappenB: [`$G = ${mxT(G)}$`, `!$H = T \\cdot G = ${mxT(H)}$`, `$H$ geeft ${c.bet}`], stappen: [`$G = ${mxT(G)}$`, `!$H = T \\cdot G = ${mxT(H)}$`, `$H$ geeft ${c.bet}`, `!Opl: ${c.rij[w]} ($${nl(H[w][1])}$ ${c.eh})`] };
 });
 lpTwee('lp_model', 'mtoe', 2, 'Van graaf naar matrix', r => {
     const les = r.bool(), n = r.pick([3, 4, 5]); let A, P, fig, namen, lab, s, f, c, wat;
@@ -6368,7 +6376,7 @@ regGen({ id: 'st_voorst', cat: 'stel', niveau: 2, titel: 'Voorstellingen van de 
 } });
 regGen({ id: 'st_param', cat: 'stel', niveau: 3, titel: 'Een stelsel met een parameter', maak(r) {
     const a = r.pick([-3, -2, 2, 3]), b = r.nz(-5, 6), c = r.pick([-4, -3, -2, 2, 3, 4]), k = a * c, onein = r.bool(), d = onein ? b * c : b * c + r.nz(-5, 5), t = (n, v) => `${n < 0 ? '- ' : '+ '}${Math.abs(n) === 1 ? '' : Math.abs(n)}${v}`;
-    return { opgave: `Gegeven: $\\begin{cases} x ${t(a, 'y')} = ${b} \\\\ ${c}x + ky = ${d} \\end{cases}$`, verb: [], delen: [D.getal(`Voor welke waarde van $k$ heeft dit stelsel niet juist één oplossing?`, String(k), { label: 'k =', punten: 1, soort: 'aantal', tip: `Maak een $0$ onder de $1$ met $R_2 ${c > 0 ? '-' : '+'} ${Math.abs(c)}R_1$. Wanneer staat er $0y$?`, fouten: [{ w: String(-k), msg: 'Kijk het teken na.', soort: 'teken' }] }), D.keuze('Hoeveel oplossingen heeft het stelsel dan?', [{ t: 'geen oplossingen', uitleg: 'De tweede rij wordt $0 = 0$.', soort: 'aantal' }, { t: 'oneindig veel oplossingen', uitleg: `De tweede rij wordt $0 = ${d - b * c}$.`, soort: 'aantal' }], onein ? 1 : 0, { punten: 1 })],
+    return { opgave: `Gegeven: $\\begin{cases} x ${t(a, 'y')} = ${b} \\\\ ${c}x + ky = ${d} \\end{cases}$`, verb: [], delen: [D.getal(`Voor welke waarde van $k$ heeft dit stelsel niet juist één oplossing?`, String(k), { label: 'k =', punten: 1, soort: 'aantal', tip: `Maak een $0$ onder de $1$ met $R_2 ${c > 0 ? '-' : '+'} ${Math.abs(c)}R_1$. Wanneer staat er $0y$?`, fouten: [{ w: String(-k), msg: 'Kijk het teken na.', soort: 'teken' }] }), D.keuze('Hoeveel oplossingen heeft het stelsel dan?', ['geen oplossingen', 'oneindig veel oplossingen'].map(q => ({ t: q, uitleg: `De tweede rij wordt $0 = ${d - b * c}$: ${onein ? 'dat klopt altijd' : 'dat kan niet'}.`, soort: 'aantal' })), onein ? 1 : 0, { punten: 1 })],
         hints: [`Breng in echelonvorm: $R_2 ${c > 0 ? '-' : '+'} ${Math.abs(c)}R_1$.`, 'Er is niet juist één oplossing als de coëfficiënt van $y$ in rij 2 nul is.'], stappen: [`$\\left[\\begin{array}{cc|c} 1 & ${a} & ${b} \\\\ ${c} & k & ${d} \\end{array}\\right] \\;\\sim\\; \\left[\\begin{array}{cc|c} 1 & ${a} & ${b} \\\\ 0 & k ${k > 0 ? '- ' + k : '+ ' + -k} & ${d - b * c} \\end{array}\\right]$ met $R_2 ${c > 0 ? '-' : '+'} ${Math.abs(c)}R_1$`, `!$k ${k > 0 ? '- ' + k : '+ ' + -k} = 0 \\iff k = ${k}$`, `!Rij 2 wordt $0 = ${d - b * c}$: ${onein ? 'oneindig veel oplossingen' : 'geen oplossingen'}`] };
 } });
 // ---------- vraagstukken: x + y + z = N en p1x + p2y + p3z = B; elk minstens 1 ----------
@@ -6680,7 +6688,7 @@ const cPolF = (r, g) => { const G = CX.norm(g), [a, b] = CX.naar(r, g), at = cAs
 // herleiden tussen -180° en 180°
 const redStap = t => { const G = CX.norm(t), k = Math.round((G - t) / 360); return k ? [`$${gT(t)} ${k > 0 ? '+' : '-'} ${Math.abs(k) === 1 ? '' : Math.abs(k) + ' \\cdot '}360^\\circ = ${gT(G)}$`] : []; };
 // goniometrische vorm uitrekenen tot a + bi
-const naarAB = (r, g) => { const G = CX.norm(g), c = CX.cos(G), s = CX.sin(G); return [`$\\cos ${gr(G)} = ${CW.tex(c)}$ en $\\sin ${gr(G)} = ${CW.tex(s)}$`, ...(cAs(G) ? [] : [`$${CW.gelijk(r, 1) ? '' : CW.tex(r)}\\left(${CX.tex([c, s])}\\right)$`]), `!$${CX.tex(CX.naar(r, G))}$`]; };
+const naarAB = (r, g) => { const G = CX.norm(g), c = CX.cos(G), s = CX.sin(G); return [`$\\cos ${gr(G)} = ${CW.tex(c)}$ en $\\sin ${gr(G)} = ${CW.tex(s)}$`, ...(cAs(G) || CW.gelijk(r, 1) ? [] : [`$${CW.tex(r)}\\left(${CX.tex([c, s])}\\right)$`]), `!$${CX.tex(CX.naar(r, G))}$`]; };
 const cABF = (r, g) => { const G = CX.norm(g), z = CX.naar(r, G), c = CX.cos(G), s = CX.sin(G), l = [{ w: [CW.maal(r, s), CW.maal(r, c)], msg: 'Je wisselde cosinus en sinus. De cosinus geeft het reële deel.', soort: 'sincos' }, { w: [CW.neg(z[0]), CW.neg(z[1])], msg: 'Schets de hoek op de cirkel en kijk beide tekens na.', soort: 'kwadrant' }]; return cFout(z, l); };
 const cGon = (t, n) => cVerb('gm', t, n), polV = (op, t, n) => ({ soort: 'cplx', op, t: t.map(([r, g]) => [CW.txt(r), String(g)]), ...(n ? { n: n.map(String) } : {}) });
 regGen({
@@ -6707,7 +6715,7 @@ regGen({
         return { opgave: `Gegeven: $z_1 = ${CX.pol(...p)}$ en $z_2 = ${CX.pol(...q)}$. Bereken in goniometrische vorm.`, verb: [polV('pol*', [p, q]), polV('pol/', [p, q])],
             delen: [D.cpol('$z_1 \\cdot z_2$', R, s, { label: '=', soort: 'cregel', tipR: 'Vermenigvuldig de moduli.', tipG: 'Tel de argumenten op.', foutR: cFR(R, [{ w: CW.of(p[0].q.plus(q[0].q)), msg: 'Vermenigvuldig de moduli, tel ze niet op.', soort: 'cregel' }]), foutG: cFG(s, [{ w: v, msg: 'Bij een product tel je de argumenten op.', soort: 'cregel' }]) }), D.cpol('$\\dfrac{z_1}{z_2}$', Q, v, { label: '=', tipR: 'Deel de moduli.', tipG: 'Trek de argumenten van elkaar af: eerst dat van de teller.', foutR: cFR(Q, [{ w: CW.deel(q[0], p[0]), msg: 'Omgekeerd: deel de modulus van de teller door die van de noemer.', soort: 'cregel' }]), foutG: cFG(v, [{ w: s, msg: 'Bij een quotiënt trek je de argumenten af.', soort: 'cregel' }, { w: -v, msg: 'Omgekeerd: argument van de teller min argument van de noemer.', soort: 'cregel' }]) })],
             hints: ['Product: moduli vermenigvuldigen, argumenten optellen.', 'Quotiënt: moduli delen, argumenten aftrekken.'],
-            stappen: [`$z_1 \\cdot z_2$: $r = ${CW.tex(p[0])} \\cdot ${CW.tex(q[0])} = ${CW.tex(R)}$ en $\\theta = ${cSomG([[1, p[1]], [1, q[1]]])} = ${gT(s)}$`, ...redStap(s), `!$z_1 \\cdot z_2 = ${CX.pol(R, CX.norm(s), true)}$`, `$\\dfrac{z_1}{z_2}$: $r = ${Q.q.d === 1 ? `\\dfrac{${CW.tex(p[0])}}{${CW.tex(q[0])}} = ${CW.tex(Q)}` : (CW.tex(Q) === `\\frac{${CW.tex(p[0])}}{${CW.tex(q[0])}}` ? CW.tex(Q) : `\\dfrac{${CW.tex(p[0])}}{${CW.tex(q[0])}} = ${CW.tex(Q)}`)}$ en $\\theta = ${cSomG([[1, p[1]], [-1, q[1]]])} = ${gT(v)}$`, ...redStap(v), `!$\\dfrac{z_1}{z_2} = ${CX.pol(Q, CX.norm(v), true)}$`] };
+            stappen: [`$z_1 \\cdot z_2$: $r = ${CW.tex(p[0])} \\cdot ${CW.tex(q[0])} = ${CW.tex(R)}$ en $\\theta = ${cSomG([[1, p[1]], [1, q[1]]])} = ${gT(s)}$`, ...redStap(s), `!$z_1 \\cdot z_2 = ${CX.pol(R, CX.norm(s))}$`, `$\\dfrac{z_1}{z_2}$: $r = ${Q.q.d === 1 ? `\\dfrac{${CW.tex(p[0])}}{${CW.tex(q[0])}} = ${CW.tex(Q)}` : (CW.tex(Q) === `\\frac{${CW.tex(p[0])}}{${CW.tex(q[0])}}` ? CW.tex(Q) : `\\dfrac{${CW.tex(p[0])}}{${CW.tex(q[0])}} = ${CW.tex(Q)}`)}$ en $\\theta = ${cSomG([[1, p[1]], [-1, q[1]]])} = ${gT(v)}$`, ...redStap(v), `!$\\dfrac{z_1}{z_2} = ${CX.pol(Q, CX.norm(v), true)}$`] };
     } });
 regGen({
     id: 'cg_prodab', cat: 'cgon', niveau: 2, titel: 'Product of quotiënt, uitkomst a + bi', maak(r) {
@@ -6721,7 +6729,7 @@ regGen({
         let g1, d, r1, f; do { g1 = r.int(-5, 6) * 30; d = r.pick([-120, -90, -60, -30, 30, 60, 90, 120, 150, 180]); r1 = r.pick([1, 2, 3]); f = r.pick([1, 2, 3, F(1, 2), F(3, 2)]); } while (CW.v(f) * r1 > 4 || CW.v(f) * r1 < 1 || CW.maal(f, r1).q.d > 1); const r2 = CW.maal(f, r1), P = (R, g) => [CW.v(R) * Math.cos(g * Math.PI / 180), CW.v(R) * Math.sin(g * Math.PI / 180)], g2 = CX.norm(g1 + d), nm = (g, r0) => [Math.cos(g * Math.PI / 180) * 17, -Math.sin(g * Math.PI / 180) * 17 - (Math.abs(Math.sin(g * Math.PI / 180)) < .3 ? 12 : 0)];
         return { opgave: 'Vermenigvuldig je $z$ met een complex getal $u$, dan krijg je $w$. De hoeken zijn veelvouden van $30^\\circ$.', figuur: gaussVlak({ x: [-5, 5], y: [-5, 5], e: 27, cirkels: [1, 2, 3, 4].map(k => ({ r: k, kleur: '#cbd5e1' })), punten: [{ z: P(r1, g1), pijl: true, kleur: '#1d4ed8', naam: 'z', bij: nm(g1) }, { z: P(r2, g2), pijl: true, kleur: '#D85A30', naam: 'w', bij: nm(g2) }] }), verb: [],
             delen: [D.cpol('Bepaal $u$ in goniometrische vorm.', f, d, { label: 'u =', tipR: 'De modulus van $w$ is de modulus van $z$ maal die van $u$.', tipG: 'Het argument van $u$ is de hoek waarover je $z$ draait.', foutR: cFR(f, [{ w: r2, msg: 'Dit is de modulus van $w$. Hoeveel keer zo lang is $w$ als $z$?', soort: 'cregel' }, { w: CW.deel(1, f), msg: 'Omgekeerd: hoeveel keer zo lang is $w$ als $z$?', soort: 'cregel' }]), foutG: cFG(d, [{ w: g2, msg: 'Dit is het argument van $w$. Over welke hoek draait $z$?', soort: 'cregel' }, { w: -d, msg: 'Kijk naar de draaizin. Tegenwijzerzin is positief.', soort: 'cregel' }]) })],
-            hints: ['Vergelijk de lengtes: elke cirkel is één eenheid verder.', 'Over welke hoek draait de pijl van $z$ naar $w$?'], stappen: [`$z$: $r = ${r1}$ en $\\theta = ${gT(CX.norm(g1))}$`, `$w$: $r = ${CW.tex(r2)}$ en $\\theta = ${gT(g2)}$`, `$u = \\dfrac{w}{z}$: $r = \\dfrac{${CW.tex(r2)}}{${r1}}${r1 === 1 || CW.tex(CW.of(f)) !== `\\frac{${CW.tex(r2)}}{${r1}}` ? ` = ${CW.tex(CW.of(f))}` : ''}$ en $\\theta = ${cSomG([[1, g2], [-1, CX.norm(g1)]])} = ${gT(g2 - CX.norm(g1))}$`, ...redStap(g2 - CX.norm(g1)), `!$u = ${CX.pol(CW.of(f), CX.norm(d), true)}$`] };
+            hints: ['Vergelijk de lengtes: elke cirkel is één eenheid verder.', 'Over welke hoek draait de pijl van $z$ naar $w$?'], stappen: [`$z$: $r = ${r1}$ en $\\theta = ${gT(CX.norm(g1))}$`, `$w$: $r = ${CW.tex(r2)}$ en $\\theta = ${gT(g2)}$`, `$u = \\dfrac{w}{z}$: $r = \\dfrac{${CW.tex(r2)}}{${r1}}${r1 === 1 || CW.tex(CW.of(f)) !== `\\frac{${CW.tex(r2)}}{${r1}}` ? ` = ${CW.tex(CW.of(f))}` : ''}$ en $\\theta = ${cSomG([[1, g2], [-1, CX.norm(g1)]])} = ${gT(g2 - CX.norm(g1))}$`, ...redStap(g2 - CX.norm(g1)), `!$u = ${CX.pol(CW.of(f), CX.norm(d))}$`] };
     } });
 regGen({
     id: 'cg_macht', cat: 'cgon', niveau: 3, titel: 'Macht via de goniometrische vorm', maak(r) {
@@ -7650,33 +7658,46 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 //         teken(w, gok): gok = gekozen optie of null (dan kan de figuur pas na de keuze méér tonen),
 //         vraag?: { t, opties:[{t, j?, uitleg}] } }
 // Bij 'voorspel' verschijnt uit(w) pas nadat de leerling gekozen heeft. Nergens punten.
+// Een schuif die vóór de voorspelling niets aan de figuur kan veranderen, staat dan op slot ("Kies eerst een antwoord"); na de keuze blijft
+// alles zichtbaar terwijl je schuift, met een knop om een nieuwe stand te voorspellen (Tom, 23/12/2026: sliders die niets doen).
 function verkennen(el, cfg) {
     const w = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), p = cfg.voorspel;
-    let gok = null;
+    let gok = null, bewogen = false;
+    const standen = s => { const uit = []; for (let v = s.min; v <= s.max + 1e-9; v += s.stap) uit.push(+v.toFixed(6)); return uit; };
+    const slot = p ? stilleSchuiven(cfg, standen) : [], vrij = slot.length > 0 && !p.behoud;
     const toon = (s, v) => s.toon ? s.toon(v) : gTekst(v);
     el.innerHTML = `<div class="verken-opdracht">${wis(cfg.opdracht)}</div><div class="figuur" data-v="fig"></div>
         ${cfg.schuiven.map(s => `<label class="verken-schuif"><span>${wis(s.label)}</span><input type="range" data-v="${s.id}" min="${s.min}" max="${s.max}" step="${s.stap}" value="${s.waarde}"><output data-vu="${s.id}">${toon(s, s.waarde)}</output></label>`).join('')}
+        ${slot.length ? '<div class="verken-slot" data-v="slot">🔒 Kies eerst een antwoord hieronder. Daarna kan je schuiven.</div>' : ''}
         ${cfg.uit ? '<div class="verken-uit" data-v="uit" aria-live="polite"></div>' : ''}
         ${cfg.vraag ? `<div class="verken-vraag"><b>${wis(cfg.vraag.t)}</b><div class="opties">${cfg.vraag.opties.map((o, i) => `<button type="button" class="optie" data-vk="${i}"><span>${wis(o.t)}</span></button>`).join('')}</div><div data-v="antw"></div></div>` : ''}`;
     const fig = el.querySelector('[data-v="fig"]'), uit = el.querySelector('[data-v="uit"]');
     const teken = () => {
         fig.innerHTML = cfg.teken(w, gok);
+        if (slot.length) {
+            slot.forEach(id => { const i = el.querySelector(`input[data-v="${id}"]`); i.disabled = gok === null; i.closest('.verken-schuif').classList.toggle('op-slot', gok === null); });
+            el.querySelector('[data-v="slot"]').hidden = gok !== null;
+        }
         if (!cfg.uit) return;
         if (!p) { uit.innerHTML = wis(cfg.uit(w), true); return; }
         const j = p.juist(w);
         uit.innerHTML = gok === null
             ? `<b>${wis(p.vraag)}</b><div class="opties janee" style="margin-top:8px">${p.opties.map((t, i) => `<button type="button" class="optie" data-gok="${i}"><span>${wis(t)}</span></button>`).join('')}</div>`
-            : `<div class="feedback ${gok === j ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j ? '✔' : '🔍'}</span><div>${gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}`;
+            : `<div class="feedback ${gok === j && !bewogen ? 'juist' : 'info'}" style="margin:0 0 8px"><span class="ico">${gok === j && !bewogen ? '✔' : '🔍'}</span><div>${bewogen ? `Nu is het <b>${wis(p.opties[j])}</b>.` : gok === j ? 'Goed voorspeld!' : `Toch niet: het is <b>${wis(p.opties[j])}</b>.`} ${wis(p.waarom(w))}</div></div>${wis(cfg.uit(w), true)}${vrij ? '<div class="knop-rij" style="margin-top:8px"><button type="button" class="knop knop-licht knop-klein" data-opnieuw>Nieuwe voorspelling</button></div>' : ''}`;
     };
     el.oninput = e => {
         const s = cfg.schuiven.find(q => q.id === e.target.dataset.v); if (!s) return;
         w[s.id] = +e.target.value; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]);
-        if (!(p && p.behoud)) gok = null;
+        if (p && !p.behoud) { if (vrij && gok !== null) bewogen = true; else gok = null; }
         teken();
     };
     el.onclick = e => {
         const g = e.target.closest('[data-gok]'), k = e.target.closest('[data-vk]');
-        if (g) { gok = +g.dataset.gok; teken(); }
+        if (g) { gok = +g.dataset.gok; bewogen = false; teken(); }
+        if (e.target.closest('[data-opnieuw]')) {   // nieuwe stand kiezen en die eerst laten voorspellen
+            cfg.schuiven.filter(s => slot.includes(s.id)).forEach(s => { const m = standen(s).filter(v => v !== w[s.id]); w[s.id] = m[Math.floor(Math.random() * m.length)]; el.querySelector(`input[data-v="${s.id}"]`).value = w[s.id]; el.querySelector(`[data-vu="${s.id}"]`).textContent = toon(s, w[s.id]); });
+            gok = null; bewogen = false; teken();
+        }
         if (k) {
             const o = cfg.vraag.opties[+k.dataset.vk];
             el.querySelectorAll('[data-vk]').forEach(b => b.classList.toggle('gekozen', b === k));
@@ -7684,6 +7705,11 @@ function verkennen(el, cfg) {
         }
     };
     teken();
+}
+// schuiven die vóór de voorspelling niets aan de figuur veranderen
+function stilleSchuiven(cfg, standen) {
+    const b = Object.fromEntries(cfg.schuiven.map(s => [s.id, s.waarde])), f0 = cfg.teken(b, null);
+    return cfg.schuiven.filter(s => standen(s).every(v => cfg.teken({ ...b, [s.id]: v }, null) === f0)).map(s => s.id);
 }
 // zelftest: elke stand van elke schuif moet een geldige tekening en geldige LaTeX geven
 function verkenControle(x, fouten) {
@@ -7695,6 +7721,14 @@ function verkenControle(x, fouten) {
             if (/NaN|Infinity|undefined/.test(c.teken(w, null) + (c.voorspel ? c.teken(w, 0) : '') + (c.uit ? c.uit(w) : ''))) fouten.push(['leerpad', x.id, `werkvorm ${s.id} = ${v}`, 'NaN of undefined']);
             if (c.uit) wis(c.uit(w));
             if (c.voorspel) { const j = c.voorspel.juist(w); if (!c.voorspel.opties[j]) fouten.push(['leerpad', x.id, 'voorspelling', j]); wis(c.voorspel.waarom(w)); }
+        }
+        for (const s of c.schuiven) {   // een schuif moet zichtbaar iets doen: elke stap verandert de figuur of de tekst eronder
+            let vorig = null;
+            for (let v = s.min; v <= s.max + 1e-9; v += s.stap) {
+                const w = { ...basis, [s.id]: +v.toFixed(6) }, nu = c.teken(w, c.voorspel ? 0 : null) + (c.uit ? c.uit(w) : '');
+                if (nu === vorig) { fouten.push(['leerpad', x.id, `schuif ${s.id} = ${v}`, 'schuiven verandert niets']); break; }
+                vorig = nu;
+            }
         }
         if (c.vraag) { wis(c.vraag.t); c.vraag.opties.forEach(o => { wis(o.t); wis(o.uitleg); }); if (c.vraag.opties.filter(o => o.j).length !== 1) fouten.push(['leerpad', x.id, 'werkvorm', 'niet precies één juist antwoord']); }
     } catch (e) { fouten.push(['leerpad', x.id, 'werkvorm', e.message]); }
