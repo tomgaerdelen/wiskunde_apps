@@ -14,15 +14,15 @@ REM_REGISTREER({
     { id: 'q2', onderwerp: 'Cyclische partiële integratie', pt: 4,
       opgave: 'Bereken: $\\displaystyle\\int e^{-2x}\\sin 5x\\,\\mathrm{d}x$. Gebruik twee keer partiële integratie.',
       velden: [
-        { type: 'expr', label: 'Primitieve:', ok: 'e^(-2x)*(-2sin(5x)-5cos(5x))/29', plusC: true, dom: [-1, 1], check: { primVan: 'e^(-2x)*sin(5x)' }, hulp: 'Typ de e-macht als e^(-2x).' }
+        { type: 'expr', label: 'Primitieve:', ok: 'e^(-2x)*(-2sin(5x)-5cos(5x))/29', plusC: true, dom: [-1, 1], check: { primVan: 'e^(-2x)*sin(5x)' }, hulp: 'Typ de exp. functie als e^(-2x).' }
       ],
-      tip: 'Kies bij beide stappen dezelfde soort voor $u$ (bv. telkens de e-macht). Na de tweede stap komt de beginintegraal $I$ terug: breng die naar het andere lid.',
+      tip: 'Kies bij beide stappen dezelfde soort voor $u$ (bv. telkens de exp. functie). Na de tweede stap komt de beginintegraal $I$ terug: breng die naar het andere lid.',
       uitwerking: 'Stel $u=e^{-2x}$, $\\mathrm{d}v=\\sin 5x\\,\\mathrm{d}x$: $I=-\\dfrac15e^{-2x}\\cos 5x-\\dfrac25\\displaystyle\\int e^{-2x}\\cos 5x\\,\\mathrm{d}x$\nNog eens $u=e^{-2x}$, $\\mathrm{d}v=\\cos 5x\\,\\mathrm{d}x$: $I=-\\dfrac15e^{-2x}\\cos 5x-\\dfrac25\\left(\\dfrac15e^{-2x}\\sin 5x+\\dfrac25I\\right)$\n$\\iff\\dfrac{29}{25}I=-\\dfrac15e^{-2x}\\cos 5x-\\dfrac2{25}e^{-2x}\\sin 5x$\n$\\iff I=\\dfrac{e^{-2x}(-2\\sin 5x-5\\cos 5x)}{29}+c,\\ c\\in\\text{IR}$',
-      les: 'Bij een product van een e-macht en sin of cos komt de integraal na twee keer P.I. terug.' },
+      les: 'Bij een product van een exp. functie en een goniom. functie komt de integraal na twee keer P.I. terug.' },
     { id: 'q3', onderwerp: 'Twee keer partiële integratie', pt: 3,
       opgave: 'Bereken: $\\displaystyle\\int x^2\\,e^{\\frac x2}\\,\\mathrm{d}x$',
       velden: [
-        { type: 'expr', label: 'Primitieve:', ok: 'e^(x/2)*(2x^2-8x+16)', plusC: true, dom: [-3, 3], check: { primVan: 'x^2*e^(x/2)' }, hulp: 'Typ de e-macht als e^(x/2).' }
+        { type: 'expr', label: 'Primitieve:', ok: 'e^(x/2)*(2x^2-8x+16)', plusC: true, dom: [-3, 3], check: { primVan: 'x^2*e^(x/2)' }, hulp: 'Typ de exp. functie als e^(x/2).' }
       ],
       tip: 'Kies telkens $u$ = de veelterm, dan daalt de graad. $\\displaystyle\\int e^{\\frac x2}\\,\\mathrm{d}x=2e^{\\frac x2}+c$.',
       uitwerking: '$u=x^2$, $\\mathrm{d}v=e^{\\frac x2}\\,\\mathrm{d}x$: $v=2e^{\\frac x2}$\n$I=2x^2e^{\\frac x2}-\\displaystyle\\int 4x\\,e^{\\frac x2}\\,\\mathrm{d}x$\n$u=4x$: $I=2x^2e^{\\frac x2}-8x\\,e^{\\frac x2}+\\displaystyle\\int 8e^{\\frac x2}\\,\\mathrm{d}x$\n$=e^{\\frac x2}(2x^2-8x+16)+c,\\ c\\in\\text{IR}$' }
