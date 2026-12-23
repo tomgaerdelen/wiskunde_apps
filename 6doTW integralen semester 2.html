@@ -294,6 +294,10 @@
     /* html2canvas legt een pagina het betrouwbaarst vast als ze linksboven in het document staat (achter de app) */
     .pdf-pagina { position: absolute; left: 0; top: 0; z-index: -1; width: 700px; background: #fff; font-size: 14px; }
     .pdf-pagina .katex-display { overflow: visible; }
+    /* pdf: zonder vaste plaats zet html2canvas hoge strepen, haken, accolades, hoedjes en doorstrepingen van KaTeX verkeerd (enkel de pdf, niet het scherm) */
+    .pdf-pagina .katex .delimsizing .vlist > span > span:not([class]), .pdf-pagina .katex .svg-align > span:not([class]) { position: relative; }
+    .pdf-pagina .katex .svg-align > span:not([class]) { width: 100%; }
+    .pdf-pagina .katex .delimsizing svg, .pdf-pagina .katex .svg-align > span:not([class]) > svg { top: 0; left: 0; }
     .pdf-pagina .vk, .pdf-bron .vk, .pdf-pagina .leerkracht, .pdf-bron .leerkracht { overflow: visible; }
     .pdf-pagina .antw-grid, .pdf-bron .antw-grid { grid-template-columns: 1fr 1fr; }
 
