@@ -8,7 +8,7 @@ REM_REGISTREER({
         { type: 'getal', label: '$y=$', ok: '-e^6', hulp: 'Exact, met e.', check: { waarde: '(6-7)*e^6' } },
         { type: 'kies', label: 'Soort:', opties: ['relatief minimum', 'relatief maximum'], ok: 'relatief minimum' }
       ],
-      tip: 'Zet de e-macht telkens voorop.',
+      tip: 'Zet $e^x$ telkens voorop.',
       uitwerking: '$f\'(x)=e^x+(x-7)\\,e^x=(x-6)\\,e^x=0\\iff x=6$\n$f\'\'(x)=e^x+(x-6)\\,e^x=(x-5)\\,e^x$, dus $f\'\'(6)=e^6>0$: relatief minimum\n$f(6)=-e^6$' },
     { id: 'q12', onderwerp: 'Buigpunten', pt: 3, opgave: 'Gegeven: $f(x)=(x^2-2x)\\,e^x$. Bepaal de $x$-coördinaten van de buigpunten (exact).',
       velden: [
