@@ -9,7 +9,7 @@ REM_REGISTREER({
       ],
       tip: 'Macht: $\\log_a x^n=n\\cdot\\log_a x$. Verschil: $\\log_a x-\\log_a y=\\log_a\\dfrac{x}{y}$.',
       uitwerking: '$\\log_3\\left(27^4\\right)=4\\cdot\\log_3 27=4\\cdot 3=12$\n$\\log 500-\\log 5=\\log\\dfrac{500}{5}=\\log 100=2$' },
-    { id: 'q3', onderwerp: 'Rekenregels (2)', pt: 2, opgave: 'Bereken zonder rekenmachine.',
+    { id: 'q3', onderwerp: 'Rekenregels (2)', pt: 2, opgave: 'Bereken zonder GeoGebra.',
       velden: [
         { type: 'getal', label: '$3\\cdot\\log_2 6-\\log_2 27=$', ok: '3', check: { waarde: '3log_2(6)-log_2(27)' } },
         { type: 'getal', label: '$2\\cdot\\log_3\\dfrac{9}{5}+2\\cdot\\log_3 5=$', ok: '4', check: { waarde: '2log_3(9/5)+2log_3(5)' } }
