@@ -117,6 +117,7 @@
 
     /* ---------- labels ---------- */
     .label { font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+    @media (max-width: 640px) { .label { white-space: normal; } }
     .label.n1 { background: #dcfce7; color: #166534; } .label.n2 { background: #fef9c3; color: #854d0e; } .label.n3 { background: #fee2e2; color: #991b1b; }
     .label.pt { background: #e0e7ff; color: #3730a3; }
     .label.ict { background: #f1f5f9; color: #475569; text-transform: none; }
@@ -671,6 +672,17 @@ function staartdelingTex(f, d, res) {
 // ---------- HTML en KaTeX ----------
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 let KATEX_STRIKT = false;     // tijdens de zelftest: fouten in LaTeX melden
+// kleine opkuis van formules in opgaven en uitwerkingen: 1x → x, "+ −3" → "− 3", "= 0 = 0" → "= 0", "x = 6 ⇔ x = 6" → "x = 6"
+function poets(t) {
+    t = String(t).replace(/(?<!\^)\+ ?-(?=[\d\\a-zA-Z(])/g, '- ').replace(/(?<![\d}_^.,a-zA-Z\\])(?<![_^]\{)1 ?(?=[xykat](?![a-zA-Z])|\\pi)/g, '').replace(/([xyk]) [+-] 0$/, '$1').replace(/(?<![a-z\\])e\^\{1\}/g, 'e');
+    if (/\\begin|&/.test(t)) return t;
+    const zelfde = (a, b) => a.trim().replace(/\\[dt]frac/g, '\\frac') === b.trim().replace(/\\[dt]frac/g, '\\frac');
+    const pijl = t.includes('\\iff') ? ' \\iff ' : ' \\;\\Leftrightarrow\\; ', g = t.split(/\s*(?:\\;)?\s*\\(?:Leftrightarrow|iff)(?![a-z])\s*(?:\\;)?\s*/);
+    const h = g.filter((x, i) => i === 0 || !x.trim() || !zelfde(x, g[i - 1]));
+    if (h.length < g.length) t = h.join(pijl);
+    const e = t.split(' = ').map(q => /x/.test(q) ? q.replace(/ [+-] 0$/, '') : q);
+    return e.filter((x, i) => i < 2 || !zelfde(x, e[i - 1])).join(' = ');
+}
 function kt(tex, disp = false) {
     if (window.katex) {
         try { return katex.renderToString(tex, { displayMode: disp, throwOnError: KATEX_STRIKT, strict: 'ignore' }); }
@@ -691,7 +703,7 @@ function wis(s) {
         const w = disp ? 2 : 1;
         const k = s.indexOf(disp ? '$$' : '$', j + w);
         if (k < 0) { out += s.slice(j); break; }
-        out += kt(s.slice(j + w, k), disp);
+        out += kt(poets(s.slice(j + w, k)), disp);
         i = k + w;
     }
     return out;
@@ -767,7 +779,22 @@ function svgGrafiek(o) {
         const kleur = p.kleur || '#16a34a';
         if (p.x < xmin - 1e-9 || p.x > xmax + 1e-9 || p.y < ymin - 1e-9 || p.y > ymax + 1e-9) return;
         s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r || 3.8}" fill="${p.open ? '#ffffff' : kleur}" stroke="${kleur}" stroke-width="1.8"/>`;
-        if (p.label) s += `<text x="${X(p.x) + 6}" y="${Y(p.y) - 6}" font-size="11.5" font-weight="bold" fill="#1e293b">${esc(p.label)}</text>`;
+        if (p.label) {
+            // label naast het punt, op de plaats waar de kromme, de assen en de getallen het minst in de weg zitten
+            const tl = esc(p.label).replace(/-/g, '−'), br = tl.length * 6.3, px = X(p.x), py = Y(p.y);
+            const fs = (o.krommen || []).filter(k => k.f), kand = [[7, -7], [-br - 7, -7], [7, 16], [-br - 7, 16], [10, 4], [-br - 10, 4]];
+            const last = ([dx, dy]) => {
+                const x0 = px + dx, x1 = x0 + br, y0 = py + dy - 10, y1 = py + dy + 2; let k = 0;
+                if (x0 < 0 || x1 > W || y0 < 0 || y1 > H) k += 60;
+                for (let i = 0; i <= 12; i++) { const x = xmin + (x0 + br * i / 12) / sx; fs.forEach(q => { let y; try { y = Y(+q.f(x)); } catch (e) { return; } if (y > y0 - 2 && y < y1 + 2) k += 6; }); }
+                if (y0 < ax + 14 && y1 > ax - 1) k += 5;
+                if (x0 < ay + 1 && x1 > ay - 16) k += 5;
+                (o.punten || []).forEach(q => { if (q !== p && X(q.x) > x0 - 5 && X(q.x) < x1 + 5 && Y(q.y) > y0 - 5 && Y(q.y) < y1 + 5) k += 20; });
+                return k;
+            };
+            const [dx, dy] = kand.reduce((a, b) => (last(b) < last(a) ? b : a));
+            s += `<text x="${px + dx}" y="${py + dy}" font-size="11.5" font-weight="bold" fill="#1e293b" stroke="#ffffff" stroke-width="3" paint-order="stroke">${tl}</text>`;
+        }
     });
     return s + '</svg>';
 }
@@ -1075,7 +1102,7 @@ function vzTex(S) {
             const sep = /\{,\}/.test(S.aTex + S.bTex) ? ' ;\\ ' : ',\\ ';
             return `${S.ai ? '[' : ']'}${S.aTex}${sep}${S.bTex}${S.bi ? ']' : '['}`;
         }
-        case 'pts': return S.p.length ? L`\{${S.p.map(q => q.tex).join(' ;\\ ')}\}` : L`\varnothing`;
+        case 'pts': { const tt = S.p.map(q => q.tex); return tt.length ? L`\{${tt.join(tt.some(x => x.includes('{,}')) ? ' ;\\ ' : ',\\ ')}\}` : L`\varnothing`; }
         case 'uni': return `${vzTex(S.x)} \\cup ${vzTex(S.y)}`;
         case 'dif': return `${vzTex(S.x)} \\setminus ${vzTex(S.y)}`;
     }
@@ -1140,11 +1167,11 @@ function leesVerz(str) {
             while (p < s.length && '+-0'.includes(s[p])) mods += s[p++];
             const plus = mods.includes('+'), min = mods.includes('-'), nul = mods.includes('0');
             if (plus && min) throw new LeesFout('IR+ en IR- tegelijk kan niet.');
-            const nm = L`\mathbb{R}` + (plus ? (nul ? '^+_0' : '^+') : min ? (nul ? '^-_0' : '^-') : (nul ? '_0' : ''));
+            const nm = L`\text{IR}` + (plus ? (nul ? '^+_0' : '^+') : min ? (nul ? '^-_0' : '^-') : (nul ? '_0' : ''));
             if (plus) return VZ.iv(0, Infinity, !nul, false, '0', INF_TEX(1), nm);
             if (min) return VZ.iv(-Infinity, 0, false, !nul, INF_TEX(-1), '0', nm);
-            if (nul) return VZ.dif(VZ.iv(-Infinity, Infinity, false, false, '', '', L`\mathbb{R}`), VZ.pts([{ v: 0, tex: '0' }]));
-            return VZ.iv(-Infinity, Infinity, false, false, INF_TEX(-1), INF_TEX(1), L`\mathbb{R}`);
+            if (nul) return VZ.dif(VZ.iv(-Infinity, Infinity, false, false, '', '', L`\text{IR}`), VZ.pts([{ v: 0, tex: '0' }]));
+            return VZ.iv(-Infinity, Infinity, false, false, INF_TEX(-1), INF_TEX(1), L`\text{IR}`);
         }
         if (c === '∅') { p++; return VZ.leeg(); }
         if (c === '{') {
@@ -1255,7 +1282,7 @@ const FOUTSOORTEN = {
     verloop: { label: 'verloopschema', tip: 'Een verloopschema toont waar de functie stijgt ↗ en daalt ↘, met de extrema (maximum en minimum) en hun functiewaarde.' },
     homografisch: { label: 'homografische functie', tip: 'Bij $f(x) = \\frac{ax + b}{cx + d}$: V.A. $x = -\\frac{d}{c}$, H.A. $y = \\frac{a}{c}$, nulwaarde $x = -\\frac{b}{a}$, symmetrisch t.o.v. het snijpunt van de asymptoten.' },
     even_oneven: { label: 'n even of oneven', tip: 'Bij $n$ even liggen beide takken aan dezelfde kant (symmetrie t.o.v. de $y$-as); bij $n$ oneven aan verschillende kanten (symmetrie t.o.v. de oorsprong). Let op het minteken!' },
-    wortel_even: { label: 'even wortel uit een negatief getal', tip: 'Een even machtswortel ($\\sqrt{\\ }$, $\\sqrt[4]{\\ }$, …) van een strikt negatief getal bestaat niet in $\\mathbb{R}$. Een oneven machtswortel wel: $\\sqrt[3]{-8} = -2$.' },
+    wortel_even: { label: 'even wortel uit een negatief getal', tip: 'Een even machtswortel ($\\sqrt{\\ }$, $\\sqrt[4]{\\ }$, …) van een strikt negatief getal bestaat niet in $\\text{IR}$. Een oneven machtswortel wel: $\\sqrt[3]{-8} = -2$.' },
     plusmin: { label: '± vergeten', tip: 'Bij $x^n = a$ met $n$ even en $a > 0$ zijn er twee oplossingen: $x = \\pm\\sqrt[n]{a}$.' },
     macht: { label: 'rekenregels van machten', tip: '$a^p \\cdot a^q = a^{p+q}$, $\\frac{a^p}{a^q} = a^{p-q}$, $(a^p)^q = a^{p \\cdot q}$, $a^{-p} = \\frac{1}{a^p}$ en $a^{\\frac{m}{n}} = \\sqrt[n]{a^m}$.' },
     vereenvoudig: { label: 'niet volledig vereenvoudigd', tip: 'Zet alle wortels om naar machten met rationale exponenten, tel de exponenten op en schrijf het resultaat als één macht (of één wortel).' },
@@ -1423,7 +1450,7 @@ TYPES.getal = {
             return NOK(d.welBestaanMsg || 'Dit bestaat wel: bereken de waarde.', d.welBestaanCode || 'wortel_even');
         }
         const g = leesGetal(schoonGetal(s));
-        if (d.juist === null) return NOK(d.nietMsg || 'Dit bestaat niet in $\\mathbb{R}$.', d.nietCode || 'wortel_even');
+        if (d.juist === null) return NOK(d.nietMsg || 'Dit bestaat niet in $\\text{IR}$.', d.nietCode || 'wortel_even');
         // juist, of een andere aanvaarde waarde (bv. gerekend met een afgeronde groeifactor); tol = toegelaten afwijking
         for (const j of [d.juist, ...(d.ookOK || [])]) {
             const st = getalOK(g, j);
@@ -2009,7 +2036,7 @@ regGen({ id: 'h1_domein', cat: 'h1', niveau: 1, titel: 'Domein uit het voorschri
     return {
         opgave: L`Bepaal het domein van de functie $f$ met $$f(x) = ${f}$$`,
         delen: [D.verz('Het domein:', dom, { label: L`\text{dom } f =`, uitgesloten: uit, code: 'domein' })],
-        hints: ['Een veeltermfunctie is overal gedefinieerd: $\\text{dom } f = \\mathbb{R}$.', 'Een breuk bestaat niet als de noemer $0$ is. Zoek de nulwaarden van de noemer en sluit ze uit: $\\mathbb{R} \\setminus \\{\\ldots\\}$.'],
+        hints: ['Een veeltermfunctie is overal gedefinieerd: $\\text{dom } f = \\text{IR}$.', 'Een breuk bestaat niet als de noemer $0$ is. Zoek de nulwaarden van de noemer en sluit ze uit: $\\text{IR} \\setminus \\{\\ldots\\}$.'],
         stappen: [...st, L`!$\text{dom } f = ${vzTex(leesVerz(dom))}$`],
     };
 } });
@@ -2062,6 +2089,8 @@ function veeltermGrafiek(r, graadMax = 4) {
         const xl = Math.min(-5, wortels[0] - 1.3), xr = Math.max(5, wortels[n - 1] + 1.3);
         const vs = venster(f, wortels[0] - 0.9, wortels[n - 1] + 0.9);
         if (vs.ymax - vs.ymin > 60) continue;
+        // tussen twee nulwaarden moet de grafiek duidelijk boven of onder de x-as liggen (minstens 10 px bij 260 px hoogte)
+        if (wortels.slice(1).some((w, i) => { let m = 0; for (let j = 1; j < 20; j++) m = Math.max(m, Math.abs(f(wortels[i] + (w - wortels[i]) * j / 20))); return m / (vs.ymax - vs.ymin) * 260 < 10; })) continue;
         return { lin, a: F(Math.round(a * 4), 4), P, f, wortels, xl, xr, vs };
     }
     throw new Error('veelterm');
@@ -2188,7 +2217,7 @@ regGen({ id: 'h1_asymptoten', cat: 'h1', niveau: 1, titel: 'Asymptoten en limiet
         hints: ['Een verticale asymptoot $x = a$: de grafiek gaat naar $+\\infty$ of $-\\infty$ als $x$ naar $a$ gaat.', 'Een horizontale asymptoot $y = b$: de grafiek komt dichter en dichter bij de rechte $y = b$ voor heel grote en heel kleine $x$.'],
         stappen: [L`De grafiek gaat naar $\pm\infty$ bij $x = ${p}$: V.A. $x = ${p}$ $\;\Leftrightarrow\; \lim_{x \to ${p}} f(x) = \pm\infty$.`,
             L`Voor heel grote en heel kleine $x$ komt de grafiek dichter en dichter bij de rechte $y = ${q}$: H.A. $y = ${q}$.`,
-            L`!Rechts van de V.A. gaat de grafiek naar $${k > 0 ? '+' : '-'}\infty$: $\;\lim_{x \to ${p},\, x > ${p}} f(x) = ${k > 0 ? '+' : '-'}\infty$`],
+            L`!Rechts van de V.A. gaat de grafiek naar $${k > 0 ? '+' : '-'}\infty$: $\;\lim\limits_{x \underset{>}{\to} ${p}} f(x) = ${k > 0 ? '+' : '-'}\infty$`],
     };
 } });
 
@@ -2300,7 +2329,7 @@ regGen({ id: 'h1_transfo_vs', cat: 'h1', niveau: 2, titel: 'Voorschrift na trans
     const { B, keuze, res, std, st } = T;
     const fouten = T.verschilt ? [{ txt: transTxt(B, std.a, std.c, std.d), msg: 'Je voerde de transformaties niet in de gegeven volgorde uit. Een verschuiving die vóór de spiegeling of uitrekking gebeurt, wordt mee gespiegeld/uitgerekt!', code: 'volgorde' }] : [];
     return {
-        opgave: L`Welk functievoorschrift krijg je als je de grafiek van $f(x) = ${B.naam}$ achtereenvolgens ${keuze.map(stapTekst).join(', daarna ')}?`,
+        opgave: L`Op de grafiek van $f(x) = ${B.naam}$ voer je na elkaar deze transformaties uit: ${keuze.map(stapTekst).join(', daarna ')}. Welk functievoorschrift krijg je?`,
         delen: [D.uitdr('Het voorschrift van de nieuwe functie:', transTxt(B, res.a, res.c, res.d), transTex(B, res.a, res.c, res.d), { label: 'g(x) =', fouten, ph: 'bv. -3(x + 2)^2 + 3', code: 'volgorde' })],
         hints: ['Werk stap voor stap: schrijf na elke transformatie het nieuwe voorschrift $f_1(x)$, $f_2(x)$, … op.', L`Spiegelen om de $x$-as: $-f(x)$. Verticaal uitrekken met factor $k$: $k \cdot f(x)$. Verschuiven volgens $\vec v(c, d)$: $f(x - c) + d$.`, 'Bij spiegelen of uitrekken verandert het héle voorschrift, dus ook een getal dat er al bij opgeteld werd.'],
         stappen: [...st, L`!$g(x) = ${transTex(B, res.a, res.c, res.d)}$`],
@@ -2351,10 +2380,10 @@ regGen({ id: 'h1_vraagstuk', cat: 'h1', niveau: 1, titel: 'Vraagstukken met een 
     if (v === 1) {
         const s = r.pick([5, 6, 7.5, 8]), t = r.pick([3, 3.5, 4, 4.5]), d1 = r.pick([2, 3, 5]), k = r.int(4, 9), B = rondAf(s + t * k, 4);
         return {
-            opgave: `Een fietsverhuurder aan zee rekent $€\\,${dec(s)}$ voor de huur van een helm en een slot, plus $€\\,${dec(t)}$ per uur dat je met de fiets rijdt.`,
+            opgave: `Een fietsverhuurder aan zee rekent $€\\,${decTex(s)}$ voor de huur van een helm en een slot, plus $€\\,${decTex(t)}$ per uur dat je met de fiets rijdt.`,
             delen: [D.getal(L`Wat kost een fiets voor $${d1}$ uur?`, rondAf(s + t * d1, 4), { label: '€', code: 'vraagstuk' }),
                 D.uitdr('Geef de formule voor de huurprijs $K$ (in euro) in functie van het aantal uur $x$.', `${s} + ${t}x`, L`${decTex(s)} + ${decTex(t)}x`, { label: 'K(x) =', code: 'model', fouten: [{ txt: `${t}x`, msg: 'Vergeet het vaste bedrag voor helm en slot niet.', code: 'model' }, { txt: `${s}x + ${t}`, msg: 'Het bedrag voor helm en slot is vast; de prijs per uur vermenigvuldig je met $x$.', code: 'model' }] }),
-                D.getal(L`Je hebt $€\,${dec(B)}$ betaald. Hoeveel uur heb je gefietst?`, k, { label: L`\text{uur} =`, code: 'vraagstuk' })],
+                D.getal(L`Je hebt $€\,${decTex(B)}$ betaald. Hoeveel uur heb je gefietst?`, k, { label: L`\text{uur} =`, code: 'vraagstuk' })],
             hints: [L`$K(x) = \text{vast bedrag} + \text{prijs per uur} \cdot x$`, L`Los $K(x) = ${decTex(B)}$ op naar $x$.`],
             stappen: [L`$K(${d1}) = ${decTex(s)} + ${decTex(t)} \cdot ${d1} = €\,${decTex(s + t * d1)}$`, L`$K(x) = ${decTex(s)} + ${decTex(t)}x$`, L`$${decTex(s)} + ${decTex(t)}x = ${decTex(B)} \;\Leftrightarrow\; ${decTex(t)}x = ${decTex(B - s)} \;\Leftrightarrow\; x = ${k}$`, L`!$€\,${decTex(s + t * d1)}$; $K(x) = ${decTex(s)} + ${decTex(t)}x$; $${k}$ uur`],
         };
@@ -2362,10 +2391,10 @@ regGen({ id: 'h1_vraagstuk', cat: 'h1', niveau: 1, titel: 'Vraagstukken met een 
     if (v === 2) {
         const d0 = r.pick([1, 1.5, 2]), g = r.pick([0.3, 0.4, 0.5]), t0 = r.pick([3, 4, 6]), k = r.int(10, 18), Dk = rondAf(d0 + g * k, 4);
         return {
-            opgave: `Op een vijver ligt een ijslaag van $${dec(d0)}$ cm dik. Het blijft vriezen: de ijslaag wordt elk uur $${dec(g)}$ cm dikker.`,
+            opgave: `Op een vijver ligt een ijslaag van $${decTex(d0)}$ cm dik. Het blijft vriezen: de ijslaag wordt elk uur $${decTex(g)}$ cm dikker.`,
             delen: [D.getal(L`Hoe dik is het ijs na $${t0}$ uur?`, rondAf(d0 + g * t0, 4), { label: L`\text{cm} =`, code: 'vraagstuk' }),
                 D.uitdr('Geef de formule voor de dikte $d$ (in cm) in functie van de tijd $t$ (in uur).', `${d0} + ${g}t`, L`${decTex(d0)} + ${decTex(g)}t`, { label: 'd(t) =', vars: ['t'], code: 'model', fouten: [{ txt: `${g}t`, msg: 'Vergeet de ijslaag die er al lag niet.', code: 'model' }] }),
-                D.getal(L`Vanaf een dikte van $${dec(Dk)}$ cm mag er geschaatst worden. Na hoeveel uur is dat?`, k, { label: 't =', code: 'vraagstuk' })],
+                D.getal(L`Vanaf een dikte van $${decTex(Dk)}$ cm mag er geschaatst worden. Na hoeveel uur is dat?`, k, { label: 't =', code: 'vraagstuk' })],
             hints: ['Dikte $=$ begindikte $+$ (aangroei per uur) $\\cdot\\ t$.', L`Los $d(t) = ${decTex(Dk)}$ op.`],
             stappen: [L`$d(${t0}) = ${decTex(d0)} + ${decTex(g)} \cdot ${t0} = ${decTex(d0 + g * t0)}$ cm`, L`$d(t) = ${decTex(d0)} + ${decTex(g)}t$`, L`$${decTex(d0)} + ${decTex(g)}t = ${decTex(Dk)} \;\Leftrightarrow\; ${decTex(g)}t = ${decTex(Dk - d0)} \;\Leftrightarrow\; t = ${k}$`, L`!Na $${k}$ uur.`],
         };
@@ -2412,7 +2441,7 @@ regGen({ id: 'h1_extremum', cat: 'h1', niveau: 2, titel: 'Vraagstuk: zelf het vo
                 'In GeoGebra: typ het voorschrift en gebruik Extremum(A, 0, ' + (L0 / 2) + ').'],
             stappen: [ren ? L`$A(${x0}) = ${x0} \cdot (${L0} - 2 \cdot ${x0}) = ${x0} \cdot ${L0 - 2 * x0} = ${x0 * (L0 - 2 * x0)}$ m²` : L`Bodem $= ${L0} - 2 \cdot ${x0} = ${L0 - 2 * x0}$ cm`,
                 L`Derde zijde: $${L0} - 2x$, dus $A(x) = x(${L0} - 2x)$`,
-                L`$x > 0$ en $${L0} - 2x > 0 \;\Leftrightarrow\; x < ${decTex(L0 / 2)}$: dom $A = \left]0,\ ${decTex(L0 / 2)}\right[$`,
+                L`$x > 0$ en $${L0} - 2x > 0 \;\Leftrightarrow\; x < ${decTex(L0 / 2)}$: dom $A = \left]0${Number.isInteger(L0 / 2) ? ',' : ' ;'}\ ${decTex(L0 / 2)}\right[$`,
                 L`GeoGebra: Extremum$(A, 0, ${decTex(L0 / 2)})$ geeft $(${decTex(xm, 2)} ;\ ${decTex(Am, 2)})$`,
                 L`!Maximaal voor $x = ${decTex(xm, 2)}$ ${eenh}; maximale oppervlakte $${decTex(Am, 2)}$ ${eenh}²`],
         };
@@ -2429,7 +2458,7 @@ regGen({ id: 'h1_extremum', cat: 'h1', niveau: 2, titel: 'Vraagstuk: zelf het vo
         hints: ['Omtrek van de vierkante doorsnede: $4x$. Lengte $=$ ' + L0 + ' $- 4x$.', 'Volume $=$ $x \\cdot x \\cdot$ lengte.', 'Praktisch domein: $x > 0$ en de lengte $' + L0 + ' - 4x > 0$.', 'In GeoGebra: Extremum(V, 0, ' + (L0 / 4) + ').'],
         stappen: [L`Lengte $= ${L0} - 4 \cdot ${x0} = ${L0 - 4 * x0}$ cm, dus $V = ${x0} \cdot ${x0} \cdot ${L0 - 4 * x0} = ${V0}$ cm³`,
             L`Lengte $= ${L0} - 4x$, dus $V(x) = x^2(${L0} - 4x)$`,
-            L`$x > 0$ en $${L0} - 4x > 0 \;\Leftrightarrow\; x < ${decTex(L0 / 4)}$: dom $V = \left]0,\ ${decTex(L0 / 4)}\right[$`,
+            L`$x > 0$ en $${L0} - 4x > 0 \;\Leftrightarrow\; x < ${decTex(L0 / 4)}$: dom $V = \left]0${Number.isInteger(L0 / 4) ? ',' : ' ;'}\ ${decTex(L0 / 4)}\right[$`,
             L`GeoGebra: Extremum$(V, 0, ${decTex(L0 / 4)})$ geeft $(${decTex(xm, 2)} ;\ ${decTex(Vm, 2)})$`,
             L`!Maximaal voor $x = ${decTex(xm, 2)}$ cm; maximaal volume $${decTex(Vm, 2)}$ cm³`],
     };
@@ -2580,7 +2609,7 @@ regGen({ id: 'h2_graad', cat: 'h2', niveau: 1, titel: 'Graad, hoogstegraadscoëf
         let P = new Poly([a]); fac.forEach(f => { P = P.maal(f.p.macht(f.m)); });
         if (P.graad > 7 || Math.abs(P.co(0).v) > 1e6) continue;
         const tex = coefTex(a) + fac.map(f => macht(L`\left(${f.p.tex()}\right)`, f.m)).join('');
-        const lcZonder = a, gr = P.graad;
+        const lcZonder = a, gr = P.graad, lcF = fac.filter(f => !f.p.lc.gelijk(1));
         return {
             opgave: L`Gegeven is de veeltermfunctie $f$ met $$f(x) = ${tex}$$`,
             delen: [D.getal('Wat is de graad van $f$?', gr, { label: L`\text{graad} =`, code: 'graad', fouten: [{ w: fac.length, msg: 'Je telde het aantal factoren. Tel de exponenten van de factoren op.', code: 'graad' }] }),
@@ -2588,8 +2617,8 @@ regGen({ id: 'h2_graad', cat: 'h2', niveau: 1, titel: 'Graad, hoogstegraadscoëf
                 D.getal('Wat is de constante term van $f$? (= $f(0)$)', P.co(0), { code: 'rekenfout' })],
             hints: ['Werk niet alles uit! De graad is de som van de exponenten van de factoren.', 'De hoogstegraadsterm krijg je door uit elke factor de term met $x$ te nemen: bv. $(2x + 1)^2 \\to (2x)^2 = 4x^2$.', 'De constante term is $f(0)$: vul $x = 0$ in in de ontbonden vorm.'],
             stappen: [L`Graad: $${fac.map(f => f.m).join(' + ')}${fac.length === 1 ? '' : ` = ${gr}`}$`,
-                L`Hoogstegraadscoëfficiënt: $${a}${fac.map(f => f.p.lc.gelijk(1) ? '' : L` \cdot ${f.p.lc.tex()}^{${f.m}}`).join('')} = ${P.lc.tex()}$`,
-                L`Constante term: $f(0) = ${a}${fac.map(f => L` \cdot \left(${f.p.co(0).tex()}\right)^{${f.m}}`).join('')} = ${P.co(0).tex()}$`,
+                L`Hoogstegraadscoëfficiënt: $${a}${lcF.length ? lcF.map(f => L` \cdot ${f.p.lc.tex()}${f.m === 1 ? '' : `^{${f.m}}`}`).join('') + ` = ${P.lc.tex()}` : ''}$`,
+                L`Constante term: $f(0) = ${a}${fac.map(f => L` \cdot \left(${f.p.co(0).tex()}\right)${f.m === 1 ? '' : `^{${f.m}}`}`).join('')} = ${P.co(0).tex()}$`,
                 L`!graad $${gr}$, hoogstegraadscoëfficiënt $${P.lc.tex()}$, constante term $${P.co(0).tex()}$`],
         };
     }
@@ -2911,7 +2940,7 @@ const WAAR_FOUT = [
     { u: 'Bij exponentiële groei is het verschil tussen twee opeenvolgende waarden constant.', j: false, v: ['Bij exponentiële groei is het quotiënt constant (de groeifactor); een constant verschil hoort bij lineaire groei.', 'Het klopt: dat verschil is de groeifactor.', 'Het verschil is bij exponentiële groei altijd 0.'] },
     { u: 'Een daling van 15 % per jaar geeft een groeifactor $0{,}85$ per jaar.', j: true, v: ['$a = 1 - \\frac{15}{100} = 0{,}85$.', 'Want bij een daling is $a = 0{,}15$.', 'Want bij een daling is $a = 1{,}15$.'] },
     { u: 'Een stijging van 4 % per jaar gedurende 10 jaar is in totaal een stijging van 40 %.', j: false, v: ['Over 10 jaar is de groeifactor $1{,}04^{10} \\approx 1{,}48$: ongeveer 48 %, geen 40 %.', 'Het klopt: $10 \\cdot 4\\,\\% = 40\\,\\%$.', 'Het is in totaal maar 14 %.'] },
-    { u: 'Een homografische functie heeft als bereik $\\mathbb{R}$.', j: false, v: ['De H.A. $y = \\frac{a}{c}$ wordt nooit bereikt: ber $f = \\mathbb{R} \\setminus \\{\\frac{a}{c}\\}$.', 'Het bereik is altijd $\\mathbb{R}^+$.', 'Het klopt, want het domein is ook $\\mathbb{R}$.'] },
+    { u: 'Een homografische functie heeft als bereik $\\text{IR}$.', j: false, v: ['De H.A. $y = \\frac{a}{c}$ wordt nooit bereikt: ber $f = \\text{IR} \\setminus \\{\\frac{a}{c}\\}$.', 'Het bereik is altijd $\\text{IR}^+$.', 'Het klopt, want het domein is ook $\\text{IR}$.'] },
     { u: 'De grafiek van $f(x + 3)$ is de grafiek van $f(x)$, 3 eenheden naar links verschoven.', j: true, v: ['$f(x - c)$ verschuift $c$ eenheden naar rechts; hier is $c = -3$: 3 naar links.', 'Een plus betekent een verschuiving naar boven.', 'Een plus betekent altijd naar rechts.'] },
     { u: '$\\left(a^{\\frac{1}{2}}\\right)^4 = a^2$ (met $a > 0$).', j: true, v: ['$(a^p)^q = a^{p \\cdot q}$ en $\\frac12 \\cdot 4 = 2$.', 'Want $\\frac12 + 4 = 2$.', 'Want $\\sqrt{a^4} = a^4$.'] },
     { u: '$\\sqrt{a^2 + 9} = a + 3$ (met $a > 0$).', j: false, v: ['Een wortel van een som is niet de som van de wortels: met $a = 4$ is $\\sqrt{25} = 5 \\neq 7$.', 'Het klopt, want $\\sqrt{a^2} = a$ en $\\sqrt{9} = 3$.', 'Het klopt alleen als $a$ even is.'] },
@@ -3024,7 +3053,7 @@ regGen({ id: 'h3_dom_nulw_horner', cat: 'h3', niveau: 3, titel: 'Domein en nulwa
             delen: [D.verz('Het domein:', `R \\ {${s}}`, { label: L`\text{dom } g =`, code: 'nulw_noemer' }),
                 D.getallen('De nulwaarden:', ws, { label: 'x =', wat: 'nulwaarden', punten: 2, code: 'nulwaarden' })],
             hints: [L`N: $${N.tex()} = 0$ geeft de uitgesloten waarde.`, 'T: zoek een nulwaarde van de teller tussen de delers van de constante term en deel met Horner.', 'Ontbind het quotiënt verder met som en product (of de discriminant).'],
-            stappen: [L`N: $${N.tex()} = 0 \Leftrightarrow x = ${s}$, dus $\text{dom } g = \mathbb{R} \setminus \{${s}\}$`, 'T:', ...o.st.map(x => x.replace(/f\(/g, 'T(')), L`!Nulwaarden: $${ws.map(x => x.tex()).join(';\\ ')}$ (geen ervan is $${s}$)`],
+            stappen: [L`N: $${N.tex()} = 0 \Leftrightarrow x = ${s}$, dus $\text{dom } g = \text{IR} \setminus \{${s}\}$`, 'T:', ...o.st.map(x => x.replace(/f\(/g, 'T(')), L`!Nulwaarden: $${ws.map(x => x.tex()).join(';\\ ')}$ (geen ervan is $${s}$)`],
         };
     }
 } });
@@ -3062,8 +3091,8 @@ regGen({ id: 'h3_homografisch', cat: 'h3', niveau: 1, titel: 'Homografische func
             D.getal('De verticale asymptoot:', p, { label: 'x =', code: 'va_ha', fouten: [...(n !== null && n !== p ? [{ w: n, msg: 'Je gaf de nulwaarde. De V.A. is de nulwaarde van de noemer.', code: 'va_ha' }] : []), ...(q !== p ? [{ w: q, msg: 'Je gaf de horizontale asymptoot.', code: 'va_ha' }] : []), ...(d !== 0 && -p !== p ? [{ w: -p, msg: L`Let op het teken: $${H.N.tex()} = 0 \Leftrightarrow x = ${p}$.`, code: 'teken' }] : [])] }),
             D.getal('De horizontale asymptoot:', q, { label: 'y =', code: 'va_ha', fouten: [...(c !== 1 && a !== q ? [{ w: a, msg: L`De H.A. is $y = \frac{a}{c}$: deel de coëfficiënt van $x$ in de teller door die in de noemer.`, code: 'homografisch' }] : []), ...(p !== q ? [{ w: p, msg: 'Je gaf de verticale asymptoot.', code: 'va_ha' }] : [])] }),
             D.getallen('De nulwaarde (typ "geen" als er geen is):', n === null ? [] : [F(n)], { label: 'x =', wat: 'nulwaarden', code: 'homografisch', geenMsg: 'De teller is een constante ($\\neq 0$): er is geen nulwaarde.' })],
-        hints: [L`Bij $f(x) = \frac{ax + b}{cx + d}$: domein $\mathbb{R} \setminus \{-\frac{d}{c}\}$ en V.A. $x = -\frac{d}{c}$.`, L`H.A.: $y = \frac{a}{c}$ (het quotiënt van de hoogstegraadscoëfficiënten).`, L`Nulwaarde: $ax + b = 0$, dus $x = -\frac{b}{a}$.`],
-        stappen: [L`$a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$`, L`Domein: $\mathbb{R} \setminus \{${p}\}$ en V.A.: $x = -\frac{d}{c} = ${p}$`, L`H.A.: $y = \frac{a}{c} = \frac{${a}}{${c}} = ${q}$`, n === null ? 'Nulwaarde: de teller is een constante, dus geen nulwaarde.' : L`Nulwaarde: $${H.T.tex()} = 0 \Leftrightarrow x = ${n}$`, L`!dom $f = \mathbb{R} \setminus \{${p}\}$; V.A. $x = ${p}$; H.A. $y = ${q}$; nulwaarde: $${n === null ? L`\text{geen}` : n}$`],
+        hints: [L`Bij $f(x) = \frac{ax + b}{cx + d}$: domein $\text{IR} \setminus \{-\frac{d}{c}\}$ en V.A. $x = -\frac{d}{c}$.`, L`H.A.: $y = \frac{a}{c}$ (het quotiënt van de hoogstegraadscoëfficiënten).`, L`Nulwaarde: $ax + b = 0$, dus $x = -\frac{b}{a}$.`],
+        stappen: [L`$a = ${a}$, $b = ${b}$, $c = ${c}$, $d = ${d}$`, L`Domein: $\text{IR} \setminus \{${p}\}$ en V.A.: $x = -\frac{d}{c} = ${p}$`, L`H.A.: $y = \frac{a}{c} = \frac{${a}}{${c}} = ${q}$`, n === null ? 'Nulwaarde: de teller is een constante, dus geen nulwaarde.' : L`Nulwaarde: $${H.T.tex()} = 0 \Leftrightarrow x = ${n}$`, L`!dom $f = \text{IR} \setminus \{${p}\}$; V.A. $x = ${p}$; H.A. $y = ${q}$; nulwaarde: $${n === null ? L`\text{geen}` : n}$`],
     };
 } });
 
@@ -3076,14 +3105,14 @@ regGen({ id: 'h3_homografisch2', cat: 'h3', niveau: 2, titel: 'Homografische fun
     return {
         opgave: L`Gegeven is de homografische functie $$f(x) = ${H.tex}$$`,
         delen: [D.punt2('Het symmetriemiddelpunt van de grafiek:', 'M', p, q, { code: 'homografisch', tip: 'Het symmetriemiddelpunt is het snijpunt van de asymptoten.' }),
-            D.verz('Het bereik:', `R \\ {${q}}`, { label: L`\text{ber } f =`, code: 'homografisch', fouten: [{ txt: `R \\ {${p}}`, msg: 'Dat is het domein. Het bereik is $\\mathbb{R}$ zonder de $y$-waarde van de H.A.', code: 'dom_ber' }] }),
+            D.verz('Het bereik:', `R \\ {${q}}`, { label: L`\text{ber } f =`, code: 'homografisch', fouten: [{ txt: `R \\ {${p}}`, msg: 'Dat is het domein. Het bereik is $\\text{IR}$ zonder de $y$-waarde van de H.A.', code: 'dom_ber' }] }),
             D.keuze('Het verloop van $f$:', [{ t: 'stijgend (op elk interval van het domein)', code: 'homografisch' }, { t: 'dalend (op elk interval van het domein)', code: 'homografisch' }], H.stijgend ? 0 : 1, { janee: true, code: 'homografisch' }),
             D.tt('De tekentabel van $f$:', xs, tokens, { polen: [F(p)] })],
-        hints: ['De grafiek is een hyperbool, symmetrisch t.o.v. het snijpunt van de asymptoten.', L`Het bereik is $\mathbb{R} \setminus \{\frac{a}{c}\}$.`, 'Verloop: kijk naar de tekenwissel bij de V.A. Zijn de functiewaarden net vóór de V.A. positief (en erna negatief), dan is $f$ stijgend.'],
-        stappen: [L`V.A. $x = ${p}$ en H.A. $y = ${q}$, dus symmetriemiddelpunt $M(${p}, ${q})$ en $\text{ber } f = \mathbb{R} \setminus \{${q}\}$.`,
+        hints: ['De grafiek is een hyperbool, symmetrisch t.o.v. het snijpunt van de asymptoten.', L`Het bereik is $\text{IR} \setminus \{\frac{a}{c}\}$.`, 'Verloop: kijk naar de tekenwissel bij de V.A. Zijn de functiewaarden net vóór de V.A. positief (en erna negatief), dan is $f$ stijgend.'],
+        stappen: [L`V.A. $x = ${p}$ en H.A. $y = ${q}$, dus symmetriemiddelpunt $M(${p}, ${q})$ en $\text{ber } f = \text{IR} \setminus \{${q}\}$.`,
             L`$$${ttTex(xs.map(x => x.tex()), [{ label: 'f(x)', tokens }])}$$`,
             L`Net vóór de V.A. is $f(x)$ ${links === '+' ? 'positief (gaat naar $+\\infty$)' : 'negatief (gaat naar $-\\infty$)'}: $f$ is ${H.stijgend ? 'stijgend' : 'dalend'}.`,
-            L`!$M(${p}, ${q})$; ber $f = \mathbb{R} \setminus \{${q}\}$; $f$ is ${H.stijgend ? 'stijgend' : 'dalend'}`],
+            L`!$M(${p}, ${q})$; ber $f = \text{IR} \setminus \{${q}\}$; $f$ is ${H.stijgend ? 'stijgend' : 'dalend'}`],
     };
 } });
 
@@ -3121,8 +3150,8 @@ regGen({ id: 'h3_vs_asym', cat: 'h3', niveau: 2, titel: 'Homografische functie m
     return {
         opgave: L`Noteer een voorschrift van een homografische functie $f$ waarvan de grafiek de rechten met vergelijking $x = ${p}$ en $y = ${q}$ als asymptoten heeft en waarbij $${n}$ een nulwaarde is.`,
         delen: [D.vrij('Een voorschrift:', breukTxt(T, N), breukTex(T, N), [CH.va(p), CH.ha(q), CH.nul(n)], { vorm: 'homografisch', punten: 3, foutVoorbeelden: [breukTxt(Poly.van(q, -q * (n + 1)), N), breukTxt(T, Poly.xMin(p + 1))] })],
-        hints: [L`Schrijf $f(x) = \frac{ax + b}{cx + d}$. V.A. $x = ${p}$: $-\frac{d}{c} = ${p}$. H.A. $y = ${q}$: $\frac{a}{c} = ${q}$.`, L`Kies $c = 1$: dan is $d = ${-p}$ en $a = ${q}$.`, L`Nulwaarde $${n}$: $a \cdot ${F(n).texH()} + b = 0$, dus $b = ${-q * n}$.`],
-        stappen: [L`$f(x) = \frac{ax + b}{cx + d}$`, L`V.A. $x = ${p}$: $\;c \cdot ${F(p).texH()} + d = 0$; H.A. $y = ${q}$: $\;\frac{a}{c} = ${q} \Leftrightarrow a = ${q}c$; nulwaarde: $\;a \cdot ${F(n).texH()} + b = 0$`, L`Kies $c = 1$: $a = ${q}$, $b = ${-q * n}$, $d = ${-p}$`, L`!$f(x) = ${breukTex(T, N)}$ (elk veelvoud van teller en noemer samen is ook goed)`],
+        hints: [L`Kies $c = 1$: $f(x) = \frac{ax + b}{x + d}$.`, L`V.A. $x = ${p}$: $d = ${-p}$. H.A. $y = ${q}$: $a = ${q}$. Schrijf het voorschrift opnieuw met deze waarden.`, L`Nulwaarde $${n}$: de teller is $0$ voor $x = ${n}$. Zo vind je $b$.`],
+        stappen: [L`Kies $c = 1$: $\;f(x) = \frac{ax + b}{x + d}$`, L`V.A. $x = ${p}$: $\;d = ${-p}$`, L`H.A. $y = ${q}$: $\;a = ${q}$`, L`$f(x) = \frac{${coefTex(q)}x + b}{${N.tex()}}$`, L`Nulwaarde $${n}$: $\;${q} \cdot ${F(n).texH()} + b = 0 \;\Leftrightarrow\; b = ${-q * n}$`, L`!$f(x) = ${breukTex(T, N)}$ (elk veelvoud van teller en noemer samen is ook goed)`],
     };
 } });
 
@@ -3137,8 +3166,8 @@ regGen({ id: 'h3_vs_punt', cat: 'h3', niveau: 3, titel: 'Homografische functie d
             return {
                 opgave: L`Noteer een voorschrift van een homografische functie $f$ waarvan de grafiek door het punt $P(${px}, ${py})$ gaat, de $y$-as als asymptoot heeft en waarbij $${n}$ een nulwaarde is.`,
                 delen: [D.vrij('Een voorschrift:', breukTxt(T, N), breukTex(T, N), [CH.va(0), CH.nul(n), CH.punt(px, py)], { vorm: 'homografisch', punten: 3, foutVoorbeelden: [breukTxt(T.maal(2), N), breukTxt(Poly.van(1, -n), N)] })],
-                hints: ['De $y$-as als asymptoot: V.A. $x = 0$, dus $d = 0$.', L`Nulwaarde $${n}$: $b = ${-n}a$. Kies $a = 1$.`, L`Bepaal $c$ met het punt: $f(${px}) = ${py}$.`],
-                stappen: [L`V.A. $x = 0 \Rightarrow d = 0$: $\;f(x) = \frac{ax + b}{cx}$`, L`Nulwaarde $${n}$: $\;${n}a + b = 0 \Leftrightarrow b = ${-n}a$. Kies $a = 1$: $f(x) = \frac{${xmr(n)}}{cx}$`, L`$f(${px}) = ${py} \;\Leftrightarrow\; \frac{${px - n}}{${px}c} = ${py} \;\Leftrightarrow\; c = ${F(px - n, px * py).tex()}$`, L`!$f(x) = ${breukTex(T, N)}$`],
+                hints: [L`Kies $c = 1$: $f(x) = \frac{ax + b}{x + d}$. De $y$-as als asymptoot: V.A. $x = 0$, dus $d = 0$.`, L`Nulwaarde $${n}$: $${n}a + b = 0$, dus $b = ${coefTex(-n)}a$.`, L`Bepaal $a$ met het punt: $f(${px}) = ${py}$.`],
+                stappen: [L`Kies $c = 1$: $\;f(x) = \frac{ax + b}{x + d}$`, L`V.A. $x = 0$: $\;d = 0$, dus $f(x) = \frac{ax + b}{x}$`, L`Nulwaarde $${n}$: $\;${coefTex(n)}a + b = 0 \;\Leftrightarrow\; b = ${coefTex(-n)}a$, dus $f(x) = \frac{ax ${n > 0 ? '-' : '+'} ${coefTex(Math.abs(n))}a}{x}$`, L`$f(${px}) = ${py} \;\Leftrightarrow\; \frac{${coefTex(px)}a ${n > 0 ? '-' : '+'} ${coefTex(Math.abs(n))}a}{${px}} = ${py} \;\Leftrightarrow\; ${coefTex(px - n)}a = ${px * py} \;\Leftrightarrow\; a = ${k.tex()}$`, L`!$f(x) = ${breukTex(T, N)}$`],
             };
         }
         if (v === 1) {
@@ -3148,8 +3177,8 @@ regGen({ id: 'h3_vs_punt', cat: 'h3', niveau: 3, titel: 'Homografische functie d
             return {
                 opgave: L`Noteer een voorschrift van een homografische functie $f$ waarvan de grafiek door het punt $P(${px}, ${py})$ gaat en de $x$-as en de rechte met vergelijking $x = ${vx}$ als asymptoten heeft.`,
                 delen: [D.vrij('Een voorschrift:', breukTxt(T, N), breukTex(T, N), [CH.va(vx), CH.ha(0), CH.punt(px, py)], { vorm: 'homografisch', punten: 3, foutVoorbeelden: [breukTxt(new Poly([k + 1]), N), breukTxt(Poly.van(1, k), N)] })],
-                hints: ['De $x$-as als asymptoot: H.A. $y = 0$, dus $a = 0$: $f(x) = \\frac{b}{cx + d}$.', L`V.A. $x = ${vx}$: kies $c = 1$, dan is $d = ${-vx}$.`, L`Bepaal $b$ met het punt $P(${px}, ${py})$.`],
-                stappen: [L`H.A. $y = 0 \Rightarrow a = 0$: $\;f(x) = \frac{b}{cx + d}$`, L`V.A. $x = ${vx}$: kies $c = 1$, $d = ${-vx}$: $\;f(x) = \frac{b}{${xmr(vx)}}$`, L`$f(${px}) = ${py} \;\Leftrightarrow\; \frac{b}{${px - vx}} = ${py} \;\Leftrightarrow\; b = ${k}$`, L`!$f(x) = ${breukTex(T, N)}$`],
+                hints: [L`Kies $c = 1$: $f(x) = \frac{ax + b}{x + d}$. De $x$-as als asymptoot: H.A. $y = 0$, dus $a = 0$.`, L`V.A. $x = ${vx}$: $d = ${-vx}$. Schrijf het voorschrift opnieuw.`, L`Bepaal $b$ met het punt $P(${px}, ${py})$.`],
+                stappen: [L`Kies $c = 1$: $\;f(x) = \frac{ax + b}{x + d}$`, L`V.A. $x = ${vx}$: $\;d = ${-vx}$; H.A. $y = 0$: $\;a = 0$`, L`$f(x) = \frac{b}{${xmr(vx)}}$`, L`$f(${px}) = ${py} \;\Leftrightarrow\; \frac{b}{${px - vx}} = ${py} \;\Leftrightarrow\; b = ${k}$`, L`!$f(x) = ${breukTex(T, N)}$`],
             };
         }
         const vx = r.int(-4, 4), n = r.int(-5, 5);
@@ -3159,8 +3188,8 @@ regGen({ id: 'h3_vs_punt', cat: 'h3', niveau: 3, titel: 'Homografische functie d
         return {
             opgave: L`Noteer een voorschrift van een homografische functie $f$ waarvan de grafiek door $P(${px}, ${py})$ gaat, met verticale asymptoot $x = ${vx}$ en nulwaarde $${n}$.`,
             delen: [D.vrij('Een voorschrift:', breukTxt(T, N), breukTex(T, N), [CH.va(vx), CH.nul(n), CH.punt(px, py)], { vorm: 'homografisch', punten: 3, foutVoorbeelden: [breukTxt(T.maal(2), N), breukTxt(Poly.van(1, -n), N)] })],
-            hints: [L`V.A. $x = ${vx}$ en nulwaarde $${n}$: $f(x) = \frac{a(${xmr(n)})}{${xmr(vx)}}$.`, L`Bepaal $a$ met het punt: $f(${px}) = ${py}$.`],
-            stappen: [L`$f(x) = \frac{a(${xmr(n)})}{${xmr(vx)}}$`, L`$f(${px}) = ${py} \;\Leftrightarrow\; \frac{${px - n}a}{${px - vx}} = ${py} \;\Leftrightarrow\; a = ${k.tex()}$`, L`!$f(x) = ${breukTex(T, N)}$`],
+            hints: [L`Kies $c = 1$: $f(x) = \frac{ax + b}{x + d}$. V.A. $x = ${vx}$: $d = ${-vx}$.`, L`Nulwaarde $${n}$: de teller is $0$ voor $x = ${n}$, dus $b = ${n === 0 ? '0' : coefTex(-n) + 'a'}$.`, L`Bepaal $a$ met het punt: $f(${px}) = ${py}$.`],
+            stappen: [L`Kies $c = 1$: $\;f(x) = \frac{ax + b}{x + d}$`, L`V.A. $x = ${vx}$: $\;d = ${-vx}$, dus $f(x) = \frac{ax + b}{${xmr(vx)}}$`, n === 0 ? L`Nulwaarde $0$: $\;b = 0$, dus $f(x) = \frac{ax}{${xmr(vx)}}$` : L`Nulwaarde $${n}$: $\;${coefTex(n)}a + b = 0 \;\Leftrightarrow\; b = ${coefTex(-n)}a$, dus $f(x) = \frac{a(${xmr(n)})}{${xmr(vx)}}$`, L`$f(${px}) = ${py} \;\Leftrightarrow\; \frac{${coefTex(px - n)}a}{${px - vx}} = ${py} \;\Leftrightarrow\; ${coefTex(px - n)}a = ${py * (px - vx)} \;\Leftrightarrow\; a = ${k.tex()}$`, L`!$f(x) = ${breukTex(T, N)}$`],
         };
     }
 } });
@@ -3180,12 +3209,13 @@ regGen({ id: 'h3_vs_tabel', cat: 'h3', niveau: 2, titel: 'Voorschrift uit een ta
             if (!((xsS.includes(0) && d !== 0) || xsS.includes(n))) continue;
             const tab = L`\begin{array}{c|${'c'.repeat(xsS.length)}} x & ${xsS.join(' & ')} \\ \hline f(x) & ${xsS.map(x => x === -d ? L`\big|` : F(a * x + b, x + d).tex()).join(' & ')} \end{array}`;
             const pt = xsS.includes(0) && d !== 0 ? 0 : n;
+            const x2 = [n, ...xsS].find(x => xsS.includes(x) && x !== -d && x !== pt), y2 = F(a * x2 + b, x2 + d), r2 = y2.maal(x2 + d);
             return {
                 opgave: L`De tabel hoort bij een homografische functie met voorschrift $f(x) = \frac{ax + b}{x + d}$. Stel het voorschrift op. $$${tab}$$`,
                 delen: [D.uitdr('Het voorschrift:', breukTxt(T, N), breukTex(T, N), { label: 'f(x) =', punten: 2, fouten: fout, code: 'homografisch' })],
                 hints: [L`Waar in de tabel een streep staat, bestaat $f$ niet: dat is de V.A.`, L`Vul twee andere punten uit de tabel in om $a$ en $b$ te bepalen (bv. een nulwaarde of $f(0)$).`],
                 stappen: [L`V.A. $x = ${-d}$ $\Rightarrow$ $f(x) = \frac{ax + b}{${N.tex()}}$`, pt === 0 ? L`$f(0) = ${F(b, d).tex()} \Leftrightarrow \frac{b}{${d}} = ${F(b, d).tex()} \Leftrightarrow b = ${b}$` : L`$f(${n}) = 0 \Leftrightarrow ${n}a + b = 0 \Leftrightarrow b = ${-n}a$`,
-                    L`Een tweede punt uit de tabel invullen geeft $a = ${a}$ (en $b = ${b}$).`, L`!$f(x) = ${breukTex(T, N)}$`],
+                    pt === 0 ? L`$f(${x2}) = ${y2.tex()} \;\Leftrightarrow\; \frac{${coefTex(x2)}a ${b < 0 ? '-' : '+'} ${Math.abs(b)}}{${x2 + d}} = ${y2.tex()} \;\Leftrightarrow\; ${coefTex(x2)}a = ${r2.min(b).tex()} \;\Leftrightarrow\; a = ${a}$` : L`$f(${x2}) = ${y2.tex()} \;\Leftrightarrow\; \frac{${coefTex(x2)}a ${n > 0 ? '-' : '+'} ${coefTex(Math.abs(n))}a}{${x2 + d}} = ${y2.tex()} \;\Leftrightarrow\; ${coefTex(x2 - n)}a = ${r2.tex()} \;\Leftrightarrow\; a = ${a}$, dus $b = ${b}$`, L`!$f(x) = ${breukTex(T, N)}$`],
             };
         }
         const svg = svgGrafiek({ xmin: -7, xmax: 7, ymin: -7, ymax: 7, b: 320, va: [-d], ha: [a], krommen: [{ f, N: 1600 }], punten: [{ x: n, y: 0, kleur: '#1e293b' }] });
@@ -3224,7 +3254,7 @@ regGen({ id: 'h3_xn', cat: 'h3', niveau: 1, titel: 'Kenmerken van f(x) = 1/xⁿ:
     const s = r.pick([1, -1]);
     const lijst = r.neemN(XN_UITSPRAKEN[s], 4);
     return {
-        opgave: L`Elk kenmerk hoort bij een functie met een voorschrift van de vorm $f(x) = ${s < 0 ? '-' : ''}\frac{1}{x^n}$ met $n \in \mathbb{N}_0$${s < 0 ? ' (let op het minteken!)' : ''}. Onderzoek telkens of $n$ even of oneven is.`,
+        opgave: L`Elk kenmerk hoort bij een functie met een voorschrift van de vorm $f(x) = ${s < 0 ? '-' : ''}\frac{1}{x^n}$ met $n \in \text{IN}_0$${s < 0 ? ' (let op het minteken!)' : ''}. Onderzoek telkens of $n$ even of oneven is.`,
         delen: [D.koppel('Even of oneven?', lijst.map(([t, j], i) => ({ kort: 'abcd'[i] + ')', label: 'abcd'[i] + ') ' + t, juist: j })), ['n even', 'n oneven'], { code: 'even_oneven' })],
         hints: [L`Teken (in gedachten) $${s < 0 ? '-' : ''}\frac{1}{x^2}$ (n even) en $${s < 0 ? '-' : ''}\frac{1}{x}$ (n oneven).`, 'Bij $n$ even liggen beide takken aan dezelfde kant van de $x$-as (symmetrie t.o.v. de $y$-as); bij $n$ oneven aan verschillende kanten (symmetrie t.o.v. de oorsprong).', s < 0 ? 'Het minteken spiegelt de grafiek om de $x$-as.' : 'V.A. $x = 0$ en H.A. $y = 0$.'],
         stappen: [L`n even: $${s < 0 ? '-' : ''}\frac{1}{x^2}$ ${s > 0 ? 'ligt helemaal boven de $x$-as, stijgt en daalt dan, is symmetrisch t.o.v. de $y$-as' : 'ligt helemaal onder de $x$-as, daalt en stijgt dan, is symmetrisch t.o.v. de $y$-as'}.`,
@@ -3350,7 +3380,7 @@ regGen({ id: 'h3_vraagstuk', cat: 'h3', niveau: 2, titel: 'Vraagstukken met rati
             delen: [D.uitdr('Schrijf het percentage voeding $P$ in de ton (als decimaal getal, bv. $0{,}08$ voor $8\\%$) in functie van $x$.', `(${p1 / 100}*${V1} + ${p2 / 100}x)/(${V1} + x)`, L`\frac{${decTex(p1 / 100)} \cdot ${V1} + ${decTex(p2 / 100)}x}{${V1} + x}`, { label: 'P(x) =', alt: [`(${p1}*${V1} + ${p2}x)/(${V1} + x)`], code: 'model', fouten: [{ txt: `(${p1 / 100}*${V1} + ${p2 / 100}x)/${V1}`, msg: 'Het totale volume in de ton is $' + V1 + ' + x$ liter, niet enkel ' + V1 + ' liter.', code: 'model' }] }),
                 D.getal(`Hoeveel liter moet hij erbij gieten om $${p}\\%$ voeding te krijgen?`, x, { label: 'x =', punten: 2, code: 'vraagstuk' })],
             hints: ['Percentage $=$ $\\frac{\\text{liter voeding}}{\\text{totaal aantal liter}}$.', L`Liter voeding: $${decTex(p1 / 100)} \cdot ${V1} + ${decTex(p2 / 100)}x$; totaal: $${V1} + x$.`, L`Stel $P(x) = ${decTex(p / 100)}$ en vermenigvuldig beide leden met de noemer.`],
-            stappen: [L`$P(x) = \frac{${decTex(p1 / 100)} \cdot ${V1} + ${decTex(p2 / 100)}x}{${V1} + x}$`, L`$P(x) = ${decTex(p / 100)} \;\Leftrightarrow\; ${decTex(p1 * V1 / 100)} + ${decTex(p2 / 100)}x = ${decTex(p / 100)}(${V1} + x)$`, L`>$\Leftrightarrow\; ${decTex((p2 - p) / 100)}x = ${decTex((p - p1) * V1 / 100)} \;\Leftrightarrow\; x = ${x.tex()}${x.geheel ? '' : ` \approx ${decTex(x.v, 2)}`}$ liter`, L`!Hij moet $${x.tex()}${x.geheel ? '' : ` \approx ${decTex(x.v, 2)}`}$ liter bijgieten.`],
+            stappen: [L`$P(x) = \frac{${decTex(p1 / 100)} \cdot ${V1} + ${decTex(p2 / 100)}x}{${V1} + x}$`, L`$P(x) = ${decTex(p / 100)} \;\Leftrightarrow\; ${decTex(p1 * V1 / 100)} + ${decTex(p2 / 100)}x = ${decTex(p / 100)}(${V1} + x)$`, L`>$\Leftrightarrow\; ${decTex((p2 - p) / 100)}x = ${decTex((p - p1) * V1 / 100)} \;\Leftrightarrow\; x = ${x.tex()}${x.geheel ? '' : L` \approx ${decTex(x.v, 2)}`}$ liter`, L`!Hij moet $${x.tex()}${x.geheel ? '' : L` \approx ${decTex(x.v, 2)}`}$ liter bijgieten.`],
         };
     }
     if (v === 1) {
@@ -3376,14 +3406,14 @@ regGen({ id: 'h3_vraagstuk', cat: 'h3', niveau: 2, titel: 'Vraagstukken met rati
     ]);
     const N = r.pick([10, 20, 30, 60].filter(n => Fv % n === 0 || (Fv / n) * 10 === Math.round(Fv / n * 10))), X = r.pick([40, 50, 60, 75, 100, 120].filter(n => (Fv / n) * 100 === Math.round(Fv / n * 100)));
     const tk = rondAf(vk + Fv / X, 6);
-    const vastTekst = ding.startsWith('een fitness') ? `kost $€\\,${Fv}$ per jaar; per ${stuk} betaal je nog $€\\,${dec(vk)}$ extra` : ding.startsWith('een nieuwe padel') ? `kost $€\\,${Fv}$; per ${stuk} betaal je bovendien $€\\,${dec(vk)}$ voor de baan` : `kost $€\\,${Fv}$; per ${stuk} kost het materiaal nog $€\\,${dec(vk)}$`;
+    const vastTekst = ding.startsWith('een fitness') ? `kost $€\\,${Fv}$ per jaar; per ${stuk} betaal je nog $€\\,${decTex(vk)}$ extra` : ding.startsWith('een nieuwe padel') ? `kost $€\\,${Fv}$; per ${stuk} betaal je bovendien $€\\,${decTex(vk)}$ voor de baan` : `kost $€\\,${Fv}$; per ${stuk} kost het materiaal nog $€\\,${decTex(vk)}$`;
     return {
         opgave: `${ding[0].toUpperCase() + ding.slice(1)} ${vastTekst}. Stel $x$ het aantal ${stuks}.`,
         delen: [D.uitdr('De totale kosten $K$:', `${Fv} + ${vk}x`, L`${Fv} + ${decTex(vk)}x`, { label: 'K(x) =', punten: 0.5, code: 'model' }),
             D.uitdr(`De gemiddelde kost $k$ per ${stuk}:`, `(${Fv} + ${vk}x)/x`, L`\frac{${Fv} + ${decTex(vk)}x}{x}`, { label: 'k(x) =', code: 'model', fouten: [{ txt: `${Fv}/x`, msg: 'Vergeet de kosten per stuk niet: $k(x) = \\frac{K(x)}{x}$.', code: 'model' }] }),
             D.getal(L`Wat is de gemiddelde kost per ${stuk} bij $${N}$ ${stuks}?`, rondAf(vk + Fv / N, 6), { label: '€', code: 'vraagstuk' }),
-            D.getal(`Welk bedrag benadert de gemiddelde kost als $x$ heel groot wordt?`, vk, { label: '€', code: 'model', fouten: [{ w: 0, msg: L`Het vaste bedrag wordt over steeds meer ${stuks} verdeeld en wordt dus klein, maar de $€\,${dec(vk)}$ per ${stuk} blijft.`, code: 'model' }] }),
-            D.getal(L`Bij hoeveel ${stuks} is de gemiddelde kost $€\,${dec(tk, 4)}$?`, X, { label: 'x =', code: 'vraagstuk' })],
+            D.getal(`Welk bedrag benadert de gemiddelde kost als $x$ heel groot wordt?`, vk, { label: '€', code: 'model', fouten: [{ w: 0, msg: L`Het vaste bedrag wordt over steeds meer ${stuks} verdeeld en wordt dus klein, maar de $€\,${decTex(vk)}$ per ${stuk} blijft.`, code: 'model' }] }),
+            D.getal(L`Bij hoeveel ${stuks} is de gemiddelde kost $€\,${decTex(tk, 4)}$?`, X, { label: 'x =', code: 'vraagstuk' })],
         hints: ['Totale kost $=$ vaste kost $+$ kost per stuk $\\cdot\\ x$; gemiddelde kost $= \\frac{\\text{totale kost}}{x}$.', 'Schrijf $k(x) = \\frac{' + Fv + '}{x} + ' + decTex(vk) + '$: voor heel grote $x$ wordt $\\frac{' + Fv + '}{x}$ heel klein.'],
         stappen: [L`$K(x) = ${Fv} + ${decTex(vk)}x$ en $k(x) = \frac{${Fv} + ${decTex(vk)}x}{x} = \frac{${Fv}}{x} + ${decTex(vk)}$`, L`$k(${N}) = \frac{${Fv}}{${N}} + ${decTex(vk)} = ${decTex(vk + Fv / N, 4)}$ euro`, L`Voor heel grote $x$ wordt $\frac{${Fv}}{x}$ bijna $0$: $k(x)$ nadert $€\,${decTex(vk)}$ (H.A. $y = ${decTex(vk)}$)`, L`$\frac{${Fv}}{x} + ${decTex(vk)} = ${decTex(tk, 4)} \;\Leftrightarrow\; \frac{${Fv}}{x} = ${decTex(Fv / X, 4)} \;\Leftrightarrow\; x = ${X}$`, L`!$k(${N}) = €\,${decTex(vk + Fv / N, 4)}$; nadert $€\,${decTex(vk)}$; $x = ${X}$`],
     };
@@ -3417,7 +3447,7 @@ regGen({ id: 'h4_wortel', cat: 'h4', niveau: 1, titel: 'n-demachtswortels bereke
         () => { const n = r.pick([3, 5]), b = r.int(2, n === 3 ? 6 : 3), s = r.pick([1, -1]); return { tex: wTex(n, s * Math.pow(b, n)), w: s * b, st: L`$${wTex(n, s * Math.pow(b, n))} = ${s * b}$ want $(${s * b})^{${n}} = ${s * Math.pow(b, n)}$` }; },
         () => { const n = r.pick([2, 4, 6]), b = r.int(2, n === 2 ? 12 : n === 4 ? 4 : 2); return { tex: wTex(n, Math.pow(b, n)), w: b, st: L`$${wTex(n, Math.pow(b, n))} = ${b}$ want $${b}^{${n}} = ${Math.pow(b, n)}$ (de positieve wortel)` }; },
         () => { const b = r.int(2, 4); return { tex: '-' + wTex(4, Math.pow(b, 4)), w: -b, f: [{ w: b, msg: 'Het minteken staat vóór de wortel: eerst de wortel nemen, dan het teken.', code: 'teken' }], st: L`$-${wTex(4, Math.pow(b, 4))} = -${b}$` }; },
-        () => { const n = r.pick([2, 4, 6]), b = r.int(2, 100); return { tex: wTex(n, -b), w: null, st: L`$${wTex(n, -b)}$ bestaat niet: een even wortel uit een strikt negatief getal bestaat niet in $\mathbb{R}$.` }; },
+        () => { const n = r.pick([2, 4, 6]), b = r.int(2, 100); return { tex: wTex(n, -b), w: null, st: L`$${wTex(n, -b)}$ bestaat niet: een even wortel uit een strikt negatief getal bestaat niet in $\text{IR}$.` }; },
         () => { const n = r.int(3, 7), a = r.int(2, 40); return { tex: L`\left(${wTex(n, a)}\right)^{${n}}`, w: a, st: L`$\left(${wTex(n, a)}\right)^{${n}} = ${a}$ (wortel en macht heffen elkaar op)` }; },
         () => { const n = r.pick([2, 4, 6]), a = r.int(2, 12); return { tex: L`\left(${wTex(n, -a)}\right)^{${n}}`, w: null, f: [{ w: -a, msg: L`Opgelet: $${wTex(n, -a)}$ bestaat zelf al niet, dus de macht ook niet.`, code: 'wortel_even' }], st: L`$${wTex(n, -a)}$ bestaat niet, dus $\left(${wTex(n, -a)}\right)^{${n}}$ bestaat niet.` }; },
         () => { const n = r.pick([3, 5, 7]), a = r.int(2, 12); return { tex: L`\left(${wTex(n, -a)}\right)^{${n}}`, w: -a, st: L`$\left(${wTex(n, -a)}\right)^{${n}} = -${a}$ (een oneven wortel uit een negatief getal bestaat wel)` }; },
@@ -3428,7 +3458,7 @@ regGen({ id: 'h4_wortel', cat: 'h4', niveau: 1, titel: 'n-demachtswortels bereke
     ];
     const lijst = r.neemN(ITEMS, 4).map(f => f());
     return {
-        opgave: 'Bereken zonder ICT. Typ "bestaat niet" als het getal niet bestaat in $\\mathbb{R}$.',
+        opgave: 'Bereken zonder ICT. Typ "bestaat niet" als het getal niet bestaat in $\\text{IR}$.',
         delen: lijst.map(it => D.getal(L`$${it.tex}$`, it.w, { label: it.tex + ' =', kanNiet: true, punten: 0.5, fouten: it.f || [], code: 'wortel_even', welBestaanMsg: 'Dit bestaat wel. Een oneven machtswortel bestaat ook van een negatief getal (bv. $\\sqrt[3]{-8} = -2$), en wortel en macht heffen elkaar op.' })),
         hints: ['$\\sqrt[n]{a} = w$ betekent $w^n = a$ (bij even $n$ de positieve $w$).', 'Een even machtswortel van een strikt negatief getal bestaat niet; een oneven wel: $\\sqrt[3]{-27} = -3$.', 'Ken je machten: $2^5 = 32$, $3^4 = 81$, $4^3 = 64$, $5^3 = 125$, $6^3 = 216$.'],
         stappen: lijst.map(it => it.st),
@@ -3458,7 +3488,7 @@ regGen({ id: 'h4_vgl_transf', cat: 'h4', niveau: 2, titel: 'Vergelijkingen a(x +
     if (r.bool(0.3)) {
         const n = r.pick([3, 4]), p = r.pick([1, 2]), q = r.int(-3, 3), k = r.pick([6, 8, 27, 5, 16]);
         const m = F(1, k), even = n % 2 === 0;
-        const w = Math.pow(1 / k, 1 / n), xs = even ? [(-w - q) / p, (w - q) / p] : [(w - q) / p];
+        const w = Math.pow(1 / k, 1 / n), xs = even ? [(w - q) / p, (-w - q) / p] : [(w - q) / p];
         const basis = p === 1 ? xmr(-q) : Poly.van(p, q).tex(), basisT = p === 1 ? xmrTxt(-q) : Poly.van(p, q).txt();
         const wT = wTxt(n, `1/${k}`);
         const txt = even ? `(${wT} - ${q})/${p} ; (-${wT} - ${q})/${p}` : `(${wT} - ${q})/${p}`;
@@ -3483,7 +3513,7 @@ regGen({ id: 'h4_vgl_transf', cat: 'h4', niveau: 2, titel: 'Vergelijkingen a(x +
         const perfect = Math.abs(wv - Math.round(wv)) < 1e-9;
         let xs, txt, tex;
         if (even && m < 0) { xs = []; txt = 'geen'; tex = L`\text{geen oplossing}`; }
-        else if (even) { xs = [-wv - b, wv - b]; txt = perfect ? lijstTxt(xs.map(x => F(Math.round(x)))) : `${wTxt(n, m)} - ${b} ; -${wTxt(n, m)} - ${b}`; tex = perfect ? lijstTex(xs.map(x => F(Math.round(x)))) : L`${wTex(n, m)} ${-b < 0 ? '-' : '+'} ${Math.abs(b)} \;\vee\; -${wTex(n, m)} ${-b < 0 ? '-' : '+'} ${Math.abs(b)}`; }
+        else if (even) { xs = [wv - b, -wv - b]; txt = perfect ? lijstTxt(xs.map(x => F(Math.round(x)))) : `${wTxt(n, m)} - ${b} ; -${wTxt(n, m)} - ${b}`; tex = perfect ? lijstTex(xs.map(x => F(Math.round(x)))) : L`${wTex(n, m)} ${-b < 0 ? '-' : '+'} ${Math.abs(b)} \;\vee\; -${wTex(n, m)} ${-b < 0 ? '-' : '+'} ${Math.abs(b)}`; }
         else { xs = [wv - b]; txt = perfect ? String(Math.round(wv - b)) : `${wTxt(n, m)} - ${b}`; tex = perfect ? String(Math.round(wv - b)) : L`${wTex(n, m)} ${-b < 0 ? '-' : '+'} ${Math.abs(b)}`; }
         const lid = L`${a === 1 ? '' : a === -1 ? '-' : a}(${basis})^{${n}} ${c < 0 ? '-' : '+'} ${Math.abs(c)}`;
         return {
@@ -3516,9 +3546,9 @@ regGen({ id: 'h4_rat_exp', cat: 'h4', niveau: 1, titel: 'Machten met rationale e
         const eTex = decVorm ? decTex(e.v, 2) : machtTex(e);
         const bTex = inv ? L`\left(\frac{1}{${basisV}}\right)` : String(basisV);
         const res = inv ? F(1, t).macht(p) : F(t).macht(p);
-        const ws = inv ? L`\frac{1}{${t}}` : String(t);
+        const tw = Math.pow(t, q / e.d), ws = inv ? L`\frac{1}{${tw}}` : String(tw);   // wortel met de vereenvoudigde exponent
         lijst.push({ tex: `${bTex}^{${eTex}}`, res, f: p < 0 ? [{ w: (inv ? F(1, t) : F(t)).macht(-p).v, msg: L`Een negatieve exponent betekent het omgekeerde: $a^{-p} = \frac{1}{a^p}$.`, code: 'macht' }] : [],
-            st: L`$${bTex}^{${eTex}} = ${bTex}^{${machtTex(e)}} = \left(${wTex(q, inv ? L`\frac{1}{${basisV}}` : basisV)}\right)^{${p}} = ${inv ? L`\left(${ws}\right)` : ws}^{${p}} = ${res.tex()}$` });
+            st: L`$${bTex}^{${eTex}}${decVorm ? L` = ${bTex}^{${machtTex(e)}}` : ''} = ${e.n === 1 ? wTex(e.d, inv ? L`\frac{1}{${basisV}}` : basisV) : L`\left(${wTex(e.d, inv ? L`\frac{1}{${basisV}}` : basisV)}\right)^{${e.n}} = ${inv ? L`\left(${ws}\right)` : ws}^{${e.n}}`} = ${res.tex()}$` });
     }
     return {
         opgave: 'Bereken zonder ICT.',
@@ -3652,13 +3682,13 @@ regGen({ id: 'h4_kenmerken', cat: 'h4', niveau: 1, titel: 'Kenmerken van f(x) = 
         stappen: [L`$n = ${n}$ ${even ? 'even' : 'oneven'}, $a ${a.n > 0 ? '>' : '<'} 0$.`, L`dom $f = ${vzTex(leesVerz(dom))}$, ber $f = ${vzTex(leesVerz(ber))}$`, even ? 'Geen symmetrie (de grafiek ligt enkel rechts van de $y$-as).' : 'Symmetrisch t.o.v. de oorsprong.', L`!$f$ is ${a.n > 0 ? 'stijgend' : 'dalend'}`],
     };
 } });
-const W4_UITSPRAKEN = [['De functie is eerst toenemend stijgend en daarna afnemend stijgend.', 1], ['Geen enkele functiewaarde is groter dan nul.', 2], ['De grafiek is symmetrisch t.o.v. de oorsprong en de functiewaarde van $-1$ is groter dan nul.', 3], ['Voor de nulwaarde zijn de functiewaarden strikt negatief, erna strikt positief.', 1], ['Geen enkel strikt negatief reëel getal heeft een functiewaarde en de functie is dalend.', 2], ['De functie is enkel afnemend stijgend.', 0], ['Het bereik is $\\mathbb{R}^+$ en de functie is stijgend.', 0], ['De functie bereikt een absoluut maximum in $x = 0$.', 2], ['De functie is overal dalend en het domein is $\\mathbb{R}$.', 3], ['$f(-8)$ bestaat en is negatief.', 1], ['Voor $x \\to -\\infty$ gaat $f(x)$ naar $+\\infty$.', 3], ['De functie bereikt een absoluut minimum in $x = 0$.', 0]];
+const W4_UITSPRAKEN = [['De functie is eerst toenemend stijgend en daarna afnemend stijgend.', 1], ['Geen enkele functiewaarde is groter dan nul.', 2], ['De grafiek is symmetrisch t.o.v. de oorsprong en de functiewaarde van $-1$ is groter dan nul.', 3], ['Voor de nulwaarde zijn de functiewaarden strikt negatief, erna strikt positief.', 1], ['Geen enkel strikt negatief reëel getal heeft een functiewaarde en de functie is dalend.', 2], ['De functie is enkel afnemend stijgend.', 0], ['Het bereik is $\\text{IR}^+$ en de functie is stijgend.', 0], ['De functie bereikt een absoluut maximum in $x = 0$.', 2], ['De functie is overal dalend en het domein is $\\text{IR}$.', 3], ['$f(-8)$ bestaat en is negatief.', 1], ['Voor $x \\to -\\infty$ gaat $f(x)$ naar $+\\infty$.', 3], ['De functie bereikt een absoluut minimum in $x = 0$.', 0]];
 regGen({ id: 'h4_kenm_koppel', cat: 'h4', niveau: 1, titel: 'Kenmerken herkennen: teken van a, n even of oneven', par: '4.2 n-demachtswortelfuncties', maak(r) {
     const lijst = r.neemN(W4_UITSPRAKEN, 4);
     return {
-        opgave: L`Gegeven zijn kenmerken van functies met een voorschrift van de vorm $f(x) = a\sqrt[n]{x}$ met $a \in \mathbb{R}_0$ en $n \in \mathbb{N}_0$ ($n \geq 2$). Noteer telkens het teken van $a$ en of $n$ even of oneven is.`,
+        opgave: L`Gegeven zijn kenmerken van functies met een voorschrift van de vorm $f(x) = a\sqrt[n]{x}$ met $a \in \text{IR}_0$ en $n \in \text{IN}_0$ ($n \geq 2$). Noteer telkens het teken van $a$ en of $n$ even of oneven is.`,
         delen: [D.koppel('Kies bij elk kenmerk.', lijst.map(([t, j], i) => ({ kort: 'abcd'[i] + ')', label: 'abcd'[i] + ') ' + t, juist: j })), CAT4, { code: 'even_oneven' })],
-        hints: ['$n$ even: domein $\\mathbb{R}^+$, de grafiek begint in de oorsprong. $n$ oneven: domein $\\mathbb{R}$, symmetrisch t.o.v. de oorsprong.', '$a > 0$: stijgend; $a < 0$: dalend (gespiegeld om de $x$-as).'],
+        hints: ['$n$ even: domein $\\text{IR}^+$, de grafiek begint in de oorsprong. $n$ oneven: domein $\\text{IR}$, symmetrisch t.o.v. de oorsprong.', '$a > 0$: stijgend; $a < 0$: dalend (gespiegeld om de $x$-as).'],
         stappen: lijst.map(([t, j], i) => `${'abcd'[i]}) ${t} → <b>${CAT4[j]}</b>`),
     };
 } });
@@ -3670,7 +3700,7 @@ regGen({ id: 'h4_grafiek_koppel', cat: 'h4', niveau: 1, titel: 'Grafieken van a�
         return svgGrafiek({ xmin: -5, xmax: 5, ymin: -4, ymax: 4, b: 200, krommen: [{ f, N: 800 }] });
     });
     return {
-        opgave: L`We bekijken de familie van functies $f(x) = a\sqrt[n]{x}$ met $a \in \mathbb{R}_0$ en $n \in \mathbb{N}_0$. Welke grafiek hoort bij welk geval?`,
+        opgave: L`We bekijken de familie van functies $f(x) = a\sqrt[n]{x}$ met $a \in \text{IR}_0$ en $n \in \text{IN}_0$. Welke grafiek hoort bij welk geval?`,
         figuur: figRij(grafs.map((g, i) => ({ titel: 'Grafiek ' + (i + 1), svg: g }))),
         delen: [D.koppel('Kies bij elke grafiek.', volg.map((c, i) => ({ kort: 'grafiek ' + (i + 1), label: 'Grafiek ' + (i + 1), juist: c })), CAT4, { code: 'even_oneven' })],
         hints: ['Bestaat de grafiek enkel rechts van de $y$-as? Dan is $n$ even.', 'Stijgt de grafiek? Dan is $a > 0$.'],
@@ -3683,10 +3713,10 @@ regGen({ id: 'h4_dom_nulw', cat: 'h4', niveau: 1, titel: 'Domein en nulwaarde va
     const dom = even ? ivTxt(F(c), INF, true, false) : 'R';
     return {
         opgave: L`Noteer het domein en de nulwaarde van $f(x) = ${fTex}$.`,
-        delen: [D.verz('Het domein:', dom, { label: L`\text{dom } f =`, code: 'domein', fouten: even ? [{ txt: ivTxt(F(c), INF, false, false), msg: L`Voor $x = ${c}$ is $${wTex(n, 0)} = 0$: dat bestaat, dus $${c}$ hoort bij het domein.`, code: 'haakjes' }, { txt: 'R', msg: L`Bij een even wortel moet $${xmr(c)} \geq 0$.`, code: 'wortel_even' }] : [{ txt: ivTxt(F(c), INF, true, false), msg: 'Een oneven wortel bestaat ook van negatieve getallen: het domein is $\\mathbb{R}$.', code: 'wortel_even' }] }),
+        delen: [D.verz('Het domein:', dom, { label: L`\text{dom } f =`, code: 'domein', fouten: even ? [{ txt: ivTxt(F(c), INF, false, false), msg: L`Voor $x = ${c}$ is $${wTex(n, 0)} = 0$: dat bestaat, dus $${c}$ hoort bij het domein.`, code: 'haakjes' }, { txt: 'R', msg: L`Bij een even wortel moet $${xmr(c)} \geq 0$.`, code: 'wortel_even' }] : [{ txt: ivTxt(F(c), INF, true, false), msg: 'Een oneven wortel bestaat ook van negatieve getallen: het domein is $\\text{IR}$.', code: 'wortel_even' }] }),
             D.getallen('De nulwaarde:', [F(c)], { label: 'x =', code: 'rekenfout', wat: 'nulwaarden' })],
         hints: [even ? L`Even wortel: $${xmr(c)} \geq 0$.` : 'Oneven wortel: elk reëel getal mag onder het wortelteken.', L`Nulwaarde: $${fTex} = 0 \Leftrightarrow ${xmr(c)} = 0$.`],
-        stappen: [even ? L`$${xmr(c)} \geq 0 \Leftrightarrow x \geq ${c}$, dus dom $f = [${c}, +\infty[$` : 'Oneven wortel: dom $f = \\mathbb{R}$', L`!Nulwaarde: $x = ${c}$`],
+        stappen: [even ? L`$${xmr(c)} \geq 0 \Leftrightarrow x \geq ${c}$, dus dom $f = [${c}, +\infty[$` : 'Oneven wortel: dom $f = \\text{IR}$', L`!Nulwaarde: $x = ${c}$`],
     };
 } });
 regGen({ id: 'h4_nulw_d', cat: 'h4', niveau: 2, titel: 'Nulwaarde van a·ⁿ√(x − c) + d', par: '4.2 n-demachtswortelfuncties', maak(r) {
@@ -3701,8 +3731,8 @@ regGen({ id: 'h4_nulw_d', cat: 'h4', niveau: 2, titel: 'Nulwaarde van a·ⁿ√(
         opgave: L`Bepaal het domein en de nulwaarde van $f(x) = ${fTex}$.`,
         delen: [D.verz('Het domein:', even ? ivTxt(F(c), INF, true, false) : 'R', { label: L`\text{dom } f =`, code: 'domein' }),
             D.getallen('De nulwaarde (typ "geen" als er geen is):', geen ? [] : [F(x0)], { label: 'x =', punten: 1.5, code: 'rekenfout', wat: 'nulwaarden', geenMsg: 'Een even wortel is nooit negatief: er is geen nulwaarde.', fouten: [{ w: [c], msg: 'Door de $+ d$ is $c$ hier geen nulwaarde meer: los $f(x) = 0$ op.', code: 'rekenfout' }] })],
-        hints: [L`Los $f(x) = 0$ op: $${coefTex(a)}${wTex(n, xmr(c))} = ${-d}$.`, L`Deel door $${a}$ en verhef beide leden tot de macht $${n}$.`, even ? 'Een even wortel is altijd positief of nul.' : ''],
-        stappen: [L`$${fTex} = 0 \;\Leftrightarrow\; ${wTex(n, xmr(c))} = ${m}$`, geen ? 'Een even wortel is nooit negatief: geen nulwaarde.' : L`$\Leftrightarrow\; ${xmr(c)} = ${F(m).texH()}^{${n}} = ${Math.pow(m, n)} \;\Leftrightarrow\; x = ${x0}$`, L`!${geen ? 'Geen nulwaarde.' : `Nulwaarde: $x = ${x0}$`}`],
+        hints: [L`Los $f(x) = 0$ op: $${coefTex(a)}${wTex(n, xmr(c))} = ${-d}$.`, L`${a === 1 ? 'Verhef' : L`Deel door $${a}$ en verhef`} beide leden tot de macht $${n}$.`, even ? 'Een even wortel is altijd positief of nul.' : ''].filter(Boolean),
+        stappen: [even ? L`$${xmr(c)} \geq 0 \;\Leftrightarrow\; x \geq ${c}$, dus dom $f = \left[${c},\ +\infty\right[$` : L`Oneven wortel: dom $f = \text{IR}$`, L`$${fTex} = 0 \;\Leftrightarrow\; ${wTex(n, xmr(c))} = ${m}$`, geen ? 'Een even wortel is nooit negatief: geen nulwaarde.' : L`$\Leftrightarrow\; ${xmr(c)} = ${F(m).texH()}^{${n}} = ${Math.pow(m, n)} \;\Leftrightarrow\; x = ${x0}$`, L`!${geen ? 'Geen nulwaarde.' : `Nulwaarde: $x = ${x0}$`}`],
     };
 } });
 
@@ -3736,7 +3766,7 @@ regGen({ id: 'h4_transfo_vs', cat: 'h4', niveau: 2, titel: 'Voorschrift na trans
     const { B, keuze, res, std, st } = T;
     const fouten = T.verschilt ? [{ txt: transTxt(B, std.a, std.c, std.d), msg: 'Je voerde de transformaties niet in de gegeven volgorde uit. Bij een verschuiving vóór de spiegeling of uitrekking wordt ook de verticale verschuiving gespiegeld/uitgerekt!', code: 'volgorde' }] : [];
     return {
-        opgave: L`Gegeven is de functie $f(x) = ${B.naam}$. De grafiek van $g$ ontstaat door de grafiek van $f$ achtereenvolgens ${keuze.map(stapTekst).join(', daarna ')}. Noteer het voorschrift van $g$.`,
+        opgave: L`Gegeven is de functie $f(x) = ${B.naam}$. Op de grafiek van $f$ voer je na elkaar deze transformaties uit: ${keuze.map(stapTekst).join(', daarna ')}. Zo ontstaat de grafiek van $g$. Noteer het voorschrift van $g$.`,
         delen: [D.uitdr('Het voorschrift:', transTxt(B, res.a, res.c, res.d), transTex(B, res.a, res.c, res.d), { label: 'g(x) =', fouten, punten: 2, ph: 'bv. -5·⁵√(x - 4) of 3√(x + 2) - 1', code: 'volgorde' })],
         hints: ['Werk stap voor stap: $f_1(x)$, $f_2(x)$, … ', 'Spiegelen om de $x$-as: $-f(x)$; verticaal uitrekken met factor $k$: $k \\cdot f(x)$; verschuiven volgens $\\vec v(c, d)$: $f(x - c) + d$.'],
         stappen: [...st, L`!$g(x) = ${transTex(B, res.a, res.c, res.d)}$`],
@@ -3746,7 +3776,7 @@ regGen({ id: 'h4_transfo_vs', cat: 'h4', niveau: 2, titel: 'Voorschrift na trans
 // ===================== 4.2 VOORSCHRIFT OPSTELLEN =====================
 const CHW = {
     dom: c => ({ test: f => Number.isFinite(f(c)) && Number.isFinite(f(c + 3)) && !Number.isFinite(f(c - 0.5)), msg: L`Het domein van jouw functie is niet $[${c}, +\infty[$.`, code: 'domein' }),
-    overal: c => ({ test: f => [c - 9, c - 2, c + 2, c + 9].every(x => Number.isFinite(f(x))), msg: L`Jouw functie bestaat niet voor alle $x$, maar de tekentabel loopt over heel $\mathbb{R}$ (dus $n$ oneven).`, code: 'even_oneven' }),
+    overal: c => ({ test: f => [c - 9, c - 2, c + 2, c + 9].every(x => Number.isFinite(f(x))), msg: L`Jouw functie bestaat niet voor alle $x$, maar de tekentabel loopt over heel $\text{IR}$ (dus $n$ oneven).`, code: 'even_oneven' }),
     nul: c => ({ test: f => Math.abs(f(c)) < 1e-9, msg: L`$${c}$ is geen nulwaarde van jouw functie.`, code: 'voorwaarde' }),
     teken: (x, s) => ({ test: f => Number.isFinite(f(x)) && Math.sign(f(x)) === s, msg: L`Het teken van $f(${x})$ klopt niet met de tekentabel (kijk naar het teken van $a$).`, code: 'teken' }),
     niet: x => ({ test: f => !Number.isFinite(f(x)), msg: L`Volgens de tekentabel bestaat $f(${x})$ niet, maar bij jouw voorschrift wel (dus $n$ even).`, code: 'even_oneven' }),
@@ -3764,10 +3794,10 @@ regGen({ id: 'h4_vs_voorwaarde', cat: 'h4', niveau: 2, titel: 'Een voorschrift a
         };
     }
     const GEV = [
-        { tokens: ['+', '0', '-'], n: 3, a: -1, checks: [CHW.overal(c), CHW.nul(c), CHW.teken(c - 1, 1), CHW.teken(c + 1, -1)], uitleg: 'De tabel loopt over heel $\\mathbb{R}$: $n$ oneven. Eerst positief, dan negatief: $a < 0$.' },
+        { tokens: ['+', '0', '-'], n: 3, a: -1, checks: [CHW.overal(c), CHW.nul(c), CHW.teken(c - 1, 1), CHW.teken(c + 1, -1)], uitleg: 'De tabel loopt over heel $\\text{IR}$: $n$ oneven. Eerst positief, dan negatief: $a < 0$.' },
         { tokens: ['/', '0', '+'], n: 2, a: 3, checks: [CHW.niet(c - 1), CHW.nul(c), CHW.teken(c + 1, 1)], uitleg: 'Links van de nulwaarde bestaat $f$ niet: $n$ even. Rechts positief: $a > 0$.' },
         { tokens: ['/', '0', '-'], n: 4, a: -2, checks: [CHW.niet(c - 1), CHW.nul(c), CHW.teken(c + 1, -1)], uitleg: 'Links van de nulwaarde bestaat $f$ niet: $n$ even. Rechts negatief: $a < 0$.' },
-        { tokens: ['-', '0', '+'], n: 5, a: 2, checks: [CHW.overal(c), CHW.nul(c), CHW.teken(c - 1, -1), CHW.teken(c + 1, 1)], uitleg: 'De tabel loopt over heel $\\mathbb{R}$: $n$ oneven. Eerst negatief, dan positief: $a > 0$.' },
+        { tokens: ['-', '0', '+'], n: 5, a: 2, checks: [CHW.overal(c), CHW.nul(c), CHW.teken(c - 1, -1), CHW.teken(c + 1, 1)], uitleg: 'De tabel loopt over heel $\\text{IR}$: $n$ oneven. Eerst negatief, dan positief: $a > 0$.' },
     ];
     const G = GEV[v - 1];
     const tt = ttTex([String(c)], [{ label: 'f(x)', tokens: G.tokens }]);
@@ -3792,7 +3822,7 @@ regGen({ id: 'h4_grafiek_vs', cat: 'h4', niveau: 3, titel: 'Voorschrift a·ⁿ�
         figuur: svg,
         delen: [D.uitdr('Het voorschrift:', transTxt(B, F(a), F(c), F(d)), transTex(B, F(a), F(c), F(d)), { label: 'g(x) =', punten: 2, code: 'vector_c', fouten: [{ txt: transTxt(B, F(a), F(-c), F(d)), msg: L`Let op het teken van $c$: het ${n % 2 ? 'buigpunt' : 'beginpunt'} ligt bij $x = ${c}$, dus staat er $${xmr(c)}$ onder het wortelteken.`, code: 'vector_c' }] })],
         hints: [L`Het ${n % 2 ? 'symmetriepunt (buigpunt)' : 'beginpunt'} van de grafiek is $(c, d)$.`, L`Bepaal $a$ met het tweede punt: $g(${p[0]}) = ${p[1]}$.`],
-        stappen: [L`${n % 2 ? 'Symmetriepunt' : 'Beginpunt'} $(${c}, ${d})$: $c = ${c}$ en $d = ${d}$.`, L`$g(${p[0]}) = ${p[1]} \;\Leftrightarrow\; a \cdot ${wTex(n, Math.pow(t, n))} ${d < 0 ? '-' : '+'} ${Math.abs(d)} = ${p[1]} \;\Leftrightarrow\; ${t === 1 ? '' : t}a = ${p[1] - d} \;\Leftrightarrow\; a = ${a}$`, L`!$g(x) = ${transTex(B, F(a), F(c), F(d))}$`],
+        stappen: [L`${n % 2 ? 'Symmetriepunt' : 'Beginpunt'} $(${c}, ${d})$: $c = ${c}$ en $d = ${d}$.`, L`$g(${p[0]}) = ${p[1]} \;\Leftrightarrow\; a \cdot ${wTex(n, Math.pow(t, n))} ${d < 0 ? '-' : '+'} ${Math.abs(d)} = ${p[1]} \;\Leftrightarrow\; ${t === 1 ? '' : t === -1 ? '-' : t}a = ${p[1] - d}${t === 1 ? '' : L` \;\Leftrightarrow\; a = ${a}`}$`, L`!$g(x) = ${transTex(B, F(a), F(c), F(d))}$`],
     };
 } });
 
@@ -4075,8 +4105,8 @@ regGen({ id: 'h5_rentevoet', cat: 'h5', niveau: 2, titel: 'Groeifactor en percen
             const E = Math.round(B * Math.pow((100 + p) / 100, n)), A = Math.pow(E / B, 1 / n), R = (A - 1) * 100;
             return D.getal(L`Een gelimiteerde sneaker kostte $${B}$ euro. Na $${n}$ jaar wordt hij verkocht voor $${E}$ euro. Met hoeveel procent steeg de waarde gemiddeld per jaar (exponentieel)?`, R, { na: PCT, tex: decTex(R, 2), tol: 0.02, punten: 1.5, code: 'terugrekenen', uitw: L`$a_{${n}j} = \frac{${E}}{${B}} \approx ${f4(E / B)}$, $\;a_{1j} = (${f4(E / B)})^{\frac{1}{${n}}} \approx ${f4(A)}$: $${pctT(R)}$`,
                 fouten: [{ w: (E / B - 1) * 100 / n, msg: 'Je verdeelde de totale groei gelijk over de jaren. Bij exponentiële groei neem je de $n$-demachtswortel van de totale groeifactor.', code: 'omvormen' }, { w: A, msg: 'Dat is de groeifactor. Het percentage is $(a - 1) \\cdot 100$.', code: 'groeifactor' }, { w: A - 1, msg: 'Vermenigvuldig nog met 100.', code: 'groeifactor' }] }); },
-        () => { const [fac, woord] = r.pick([[2, 'verdubbelen'], [3, 'verdrievoudigen'], [1.5, 'met de helft laten toenemen']]), n = r.pick([6, 8, 9, 12, 16]), A = Math.pow(fac, 1 / n), R = (A - 1) * 100;
-            return D.getal(L`Welke jaarlijkse rentevoet (samengestelde intrest) heb je nodig om je kapitaal in $${n}$ jaar te ${woord}? (afronden op 2 decimalen)`, R, { na: PCT, tex: decTex(R, 2), dec: 2, tol: 0.011, punten: 1.5, code: 'terugrekenen', uitw: L`$a^{${n}} = ${decTex(fac, 1)} \;\Leftrightarrow\; a = \sqrt[${n}]{${decTex(fac, 1)}} \approx ${f4(A)}$: $${pctT(R)}$`,
+        () => { const [fac, woord] = r.pick([[2, 'te verdubbelen'], [3, 'te verdrievoudigen'], [1.5, 'met de helft te laten toenemen']]), n = r.pick([6, 8, 9, 12, 16]), A = Math.pow(fac, 1 / n), R = (A - 1) * 100;
+            return D.getal(L`Welke jaarlijkse rentevoet (samengestelde intrest) heb je nodig om je kapitaal in $${n}$ jaar ${woord}? (afronden op 2 decimalen)`, R, { na: PCT, tex: decTex(R, 2), dec: 2, tol: 0.011, punten: 1.5, code: 'terugrekenen', uitw: L`$a^{${n}} = ${decTex(fac, 1)} \;\Leftrightarrow\; a = \sqrt[${n}]{${decTex(fac, 1)}} \approx ${f4(A)}$: $${pctT(R)}$`,
                 fouten: [{ w: (fac - 1) * 100 / n, msg: L`Dat is alsof de intrest elk jaar op het beginbedrag komt. Bij samengestelde intrest geldt $a^{${n}} = ${decTex(fac, 1)}$.`, code: 'omvormen' }, { w: A, msg: 'Dat is de groeifactor. Het percentage is $(a - 1) \\cdot 100$.', code: 'groeifactor' }] }); },
         () => { const n = r.pick([6, 8, 12]), B = r.pick([3200, 5400, 9000]), A = Math.pow(3, 1 / (12 * n)), R = (A - 1) * 100;
             return D.getal(L`Een belegging van $${B}$ euro is na $${n}$ jaar drie keer zoveel waard. Bereken de procentuele toename per maand (afronden op 3 decimalen).`, R, { na: PCT, tex: decTex(R, 3), dec: 3, tol: 0.0011, punten: 1.5, code: 'omvormen', uitw: L`$a_{${12 * n}m} = 3 \;\Rightarrow\; a_{1m} = 3^{\frac{1}{${12 * n}}} \approx ${decTex(A, 5)}$: $${decTex(R, 3)}\,\%$ per maand`,
@@ -4151,8 +4181,8 @@ regGen({ id: 'h5_kenmerken', cat: 'h5', niveau: 1, titel: 'Kenmerken van f(x) = 
             D.getal('De horizontale asymptoot:', c, { label: 'y =', punten: 0.5, code: 'exp_grafiek', fouten: c !== b ? [{ w: b, msg: 'De H.A. van $b \\cdot a^x + c$ is $y = c$.', code: 'exp_grafiek' }] : [] }),
             D.keuze('Het verloop:', [{ t: 'stijgend', code: 'exp_grafiek' }, { t: 'dalend', code: 'exp_grafiek' }], stijgt ? 0 : 1, { janee: true, punten: 0.5, uitlegFout: 'Kijk naar $a$ (groter of kleiner dan 1) én naar het teken van $b$.' }),
             D.getal('Het snijpunt met de $y$-as heeft als $y$-coördinaat', b + c, { label: 'f(0) =', punten: 0.5, code: 'exp_grafiek', fouten: [{ w: b, msg: 'Vergeet $c$ niet: $f(0) = b \\cdot a^0 + c = b + c$.', code: 'exp_grafiek' }] })],
-        hints: ['Een exponentiële functie bestaat voor elke $x$: $\\text{dom } f = \\mathbb{R}$.', '$a^x$ is altijd strikt positief. Dus: H.A. $y = c$, en de grafiek ligt boven de H.A. als $b > 0$, eronder als $b < 0$.', 'Verloop: $a > 1$ en $b > 0$: stijgend; $0 < a < 1$ en $b > 0$: dalend. Een negatieve $b$ keert dat om.'],
-        stappen: [L`dom $f = \mathbb{R}$`, L`$a^x > 0$, dus $${b}\cdot a^x ${b > 0 ? '>' : '<'} 0$ en $f(x) ${b > 0 ? '>' : '<'} ${c}$: ber $f = ${vzTex(leesVerz(ber))}$`, L`H.A. $y = ${c}$`, L`$a = ${a.tex()} ${a.v > 1 ? '> 1' : '< 1'}$ en $b ${b > 0 ? '> 0' : '< 0'}$: $f$ is ${stijgt ? 'stijgend' : 'dalend'}`, L`$f(0) = ${b} \cdot 1 ${c < 0 ? '-' : '+'} ${Math.abs(c)} = ${b + c}$`,
+        hints: ['Een exponentiële functie bestaat voor elke $x$: $\\text{dom } f = \\text{IR}$.', '$a^x$ is altijd strikt positief. Dus: H.A. $y = c$, en de grafiek ligt boven de H.A. als $b > 0$, eronder als $b < 0$.', 'Verloop: $a > 1$ en $b > 0$: stijgend; $0 < a < 1$ en $b > 0$: dalend. Een negatieve $b$ keert dat om.'],
+        stappen: [L`dom $f = \text{IR}$`, L`$a^x > 0$, dus $${b}\cdot a^x ${b > 0 ? '>' : '<'} 0$ en $f(x) ${b > 0 ? '>' : '<'} ${c}$: ber $f = ${vzTex(leesVerz(ber))}$`, L`H.A. $y = ${c}$`, L`$a = ${a.tex()} ${a.v > 1 ? '> 1' : '< 1'}$ en $b ${b > 0 ? '> 0' : '< 0'}$: $f$ is ${stijgt ? 'stijgend' : 'dalend'}`, L`$f(0) = ${b} \cdot 1 ${c < 0 ? '-' : '+'} ${Math.abs(c)} = ${b + c}$`,
             'Zo ziet de grafiek eruit (H.A. in stippellijn):<div class="figuur">' + svgGrafiek({ xmin: -5, xmax: 5, ymin: -8, ymax: 8, b: 240, krommen: [{ f }], ha: [c] }) + '</div>'],
     };
 } });
@@ -4183,11 +4213,11 @@ regGen({ id: 'h5_vs_grafiek', cat: 'h5', niveau: 2, titel: 'Voorschrift b·aˣ u
         const ymax = Math.max(b, y1.v) + 3;
         const svg = svgGrafiek({ xmin: -4, xmax: 4, ymin: -1, ymax, b: 300, h: 260, gy: mooieStap(ymax, 8), krommen: [{ f: x => b * Math.pow(a.v, x) }], punten: [{ x: 0, y: b, label: `(0, ${b})`, kleur: '#1e293b' }, { x: x1, y: y1.v, label: `(${x1}, ${y1.n})`, kleur: '#1e293b' }] });
         return {
-            opgave: L`De grafiek hoort bij een functie met voorschrift $f(x) = b \cdot a^x$ (met $a \in \mathbb{R}^+_0 \setminus \{1\}$ en $b > 0$). Bepaal het voorschrift.`,
+            opgave: L`De grafiek hoort bij een functie met voorschrift $f(x) = b \cdot a^x$ (met $a \in \text{IR}^+_0 \setminus \{1\}$ en $b > 0$). Bepaal het voorschrift.`,
             figuur: svg,
             delen: [D.uitdr('Het voorschrift:', expTxt(b, a), expTex(b, a), { label: 'f(x) =', punten: 2, code: 'exp_grafiek', testx: [-2.3, -1.1, 0.4, 1.3, 2.2], fouten: [{ txt: expTxt(b, F(1).door(a)), msg: 'Je groeifactor is omgekeerd. Stijgt de grafiek, dan is $a > 1$; daalt ze, dan is $0 < a < 1$.', code: 'exp_grafiek' }, { txt: expTxt(y1.v, a), msg: 'De beginwaarde $b$ lees je af bij $x = 0$.', code: 'exp_grafiek' }] })],
             hints: ['Het snijpunt met de $y$-as is $(0, b)$, want $f(0) = b \\cdot a^0 = b$.', L`Vul het tweede punt in: $f(${x1}) = ${y1.n}$ en los op naar $a$ (met $a > 0$).`],
-            stappen: [L`$f(0) = ${b}$, dus $b = ${b}$`, L`$f(${x1}) = ${y1.n} \;\Leftrightarrow\; ${b} \cdot a^{${x1}} = ${y1.n} \;\Leftrightarrow\; a^{${x1}} = ${y1.door(b).tex()}$`, L`>$\Leftrightarrow\; a = ${a.tex()}$ (want $a > 0$)`, L`!$f(x) = ${expTex(b, a)}$`],
+            stappen: [L`$f(0) = ${b}$, dus $b = ${b}$`, L`$f(${x1}) = ${y1.n} \;\Leftrightarrow\; ${b === 1 ? '' : L`${b} \cdot `}${x1 === 1 ? 'a' : `a^{${x1}}`} = ${y1.n} \;\Leftrightarrow\; ${x1 === 1 ? 'a' : `a^{${x1}}`} = ${y1.door(b).tex()}$`, ...(x1 === 1 ? [] : [L`>$\Leftrightarrow\; a = ${a.tex()}$${x1 % 2 ? '' : ' (want $a > 0$)'}`]), L`!$f(x) = ${expTex(b, a)}$`],
         };
     }
 } });
@@ -4207,7 +4237,7 @@ regGen({ id: 'h5_vs_grafiek_c', cat: 'h5', niveau: 3, titel: 'Voorschrift b·aˣ
             figuur: svg,
             delen: [D.uitdr('Het voorschrift:', expTxt(b, a, c), expTex(b, a, c), { label: 'f(x) =', punten: 3, code: 'exp_grafiek', testx: [-2.3, -1.1, 0.4, 1.3, 2.2], fouten: [{ txt: expTxt(b, a, -c), msg: L`De H.A. is $y = c$: hier is $c = ${c}$.`, code: 'exp_grafiek' }, { txt: expTxt(b, F(1).door(a), c), msg: 'Je groeifactor is omgekeerd. Controleer met het punt $A$.', code: 'exp_grafiek' }, { txt: expTxt(b + c, a, c), msg: L`$f(0) = b + c$, dus $b = f(0) - c = ${b + c} - ${F(c).texH()}$.`, code: 'exp_grafiek' }] })],
             hints: [L`De H.A. $y = c$ lees je af: $c = ${c}$.`, L`Het snijpunt met de $y$-as is $(0, b + c)$: hier $f(0) = ${b + c}$, dus $b = ${b + c} - ${F(c).texH()}$.`, L`Vul het punt $A(${xA}, ${yA.n})$ in en los op naar $a$ (met $a > 0$).`],
-            stappen: [L`H.A. $y = ${c}$: $c = ${c}$`, L`$f(0) = b + c = ${b + c}$, dus $b = ${b}$`, L`$f(x) = ${b} \cdot a^x ${c < 0 ? '-' : '+'} ${Math.abs(c)}$`, L`$f(${xA}) = ${yA.n} \;\Leftrightarrow\; ${b}a^{${xA}} ${c < 0 ? '-' : '+'} ${Math.abs(c)} = ${yA.n} \;\Leftrightarrow\; a^{${xA}} = ${D2.tex()}$`, L`>$\Leftrightarrow\; a = ${a.tex()}$ (de negatieve oplossing valt weg, want $a > 0$)`, L`!$f(x) = ${expTex(b, a, c)}$`],
+            stappen: [L`H.A. $y = ${c}$: $c = ${c}$`, L`$f(0) = b + c = ${b + c}$, dus $b = ${b}$`, L`$f(x) = ${b === 1 ? '' : b === -1 ? '-' : L`${b} \cdot `}a^x ${c < 0 ? '-' : '+'} ${Math.abs(c)}$`, L`$f(${xA}) = ${yA.n} \;\Leftrightarrow\; ${coefTex(b)}${xA === 1 ? 'a' : `a^{${xA}}`} ${c < 0 ? '-' : '+'} ${Math.abs(c)} = ${yA.n} \;\Leftrightarrow\; ${xA === 1 ? 'a' : `a^{${xA}}`} = ${D2.tex()}$`, ...(xA === 1 ? [] : [L`>$\Leftrightarrow\; a = ${a.tex()}$${xA % 2 ? '' : ' (de negatieve oplossing valt weg, want $a > 0$)'}`]), L`!$f(x) = ${expTex(b, a, c)}$`],
         };
     }
 } });
@@ -4308,8 +4338,8 @@ regGen({ id: 'h5_vgl3', cat: 'h5', niveau: 3, titel: 'Exponentiële vergelijking
         return {
             opgave: L`Los op: $$\frac{1}{${B1}^{${E1}}} = ${B2}^{${E2}}$$`,
             delen: [D.getallen('De oplossing:', [x], { label: 'x =', punten: 2, code: 'exp_vgl', wat: 'oplossingen' })],
-            hints: [L`Schrijf $${B1} = ${g}^{${k1}}$ en $${B2} = ${g}^{${k2}}$.`, L`$\frac{1}{a^p} = a^{-p}$: het linkerlid wordt $${g}^{-${k1 === 1 ? '' : k1}${p1 === 1 ? 'x' : `\cdot ${p1}x`}}$.`, 'Stel de exponenten gelijk en los op.'],
-            stappen: [L`$${g}^{-${k1} \cdot ${p1}x} = ${g}^{${k2}(${E2})}$`, L`>$\Leftrightarrow\; ${-k1 * p1}x = ${Poly.van(k2 * p2, k2 * q2).tex()}$`, L`>$\Leftrightarrow\; ${noemer}x = ${-k2 * q2 === 0 ? 0 : k2 * q2} $`, L`!$x = ${x.tex()}$`],
+            hints: [L`Schrijf $${B1} = ${g}^{${k1}}$ en $${B2} = ${g}^{${k2}}$.`, L`$\frac{1}{a^p} = a^{-p}$: het linkerlid wordt $${g}^{-${k1 === 1 ? '' : k1}${p1 === 1 ? 'x' : (k1 === 1 ? '' : L` \cdot `) + `${p1}x`}}$.`, 'Stel de exponenten gelijk en los op.'],
+            stappen: [L`$${g}^{-${k1 === 1 ? '' : k1}${p1 === 1 ? 'x' : (k1 === 1 ? '' : L` \cdot `) + `${p1}x`}} = ${g}^{${k2}(${E2})}$`, L`>$\Leftrightarrow\; ${-k1 * p1}x = ${Poly.van(k2 * p2, k2 * q2).tex()}$`, L`>$\Leftrightarrow\; ${noemer}x = ${-k2 * q2 === 0 ? 0 : k2 * q2} $`, L`!$x = ${x.tex()}$`],
         };
     }
 } });
@@ -4332,8 +4362,8 @@ function bouwTheorie() {
                 + L`<ul><li>Voorschrift: $f: x \mapsto f(x)$, bv. $f(x) = -3x^2 + 5$.</li><li>Het <b>beeld</b> van $2$ is $f(2) = -3 \cdot 2^2 + 5 = -7$. Een <b>origineel</b> van $5$ is een $x$ met $f(x) = 5$ (hier $x = 0$).</li><li>Vul een negatief getal altijd tussen haakjes in: $f(-2) = -3 \cdot (-2)^2 + 5 = -7$.</li><li>Lineair verband: bij gelijke stappen in $x$ telkens hetzelfde verschil in $y$: $y = b + a x$.</li></ul>` },
             { titel: 'Domein en bereik', gens: ['h1_domber', 'h1_domein', 'h1_domein_wortel'], html:
                 L`<ul><li>Het <b>domein</b> $\text{dom } f$: alle $x$-waarden waarvoor $f(x)$ bestaat (projectie van de grafiek op de $x$-as).</li><li>Het <b>bereik</b> $\text{ber } f$: alle functiewaarden (projectie op de $y$-as).</li></ul>`
-                + KADER(L`Domein uit het voorschrift: <br>• veeltermfunctie: $\mathbb{R}$ <br>• breuk: de noemer mag niet $0$ zijn: $\mathbb{R} \setminus \{\text{nulwaarden noemer}\}$ <br>• even wortel: wat onder het wortelteken staat moet $\geq 0$ zijn; staat de wortel in de noemer: $> 0$ <br>• oneven wortel ($\sqrt[3]{\ }$): $\mathbb{R}$`)
-                + L`<p>Notatie: $[a, b]$ gesloten (grenzen erbij), $]a, b[$ open, $[a, +\infty[$. Bij $\infty$ altijd een open haakje. $\mathbb{R}^+ = [0, +\infty[$, $\mathbb{R}^-_0 = ]-\infty, 0[$, $\mathbb{R}_0 = \mathbb{R} \setminus \{0\}$. In de grafiek: vol bolletje = erbij, open bolletje = niet erbij.</p><p>Bij een vraagstuk is er ook een <b>praktisch domein</b>: de waarden die in de context zin hebben (bv. tijd $\geq 0$).</p>` },
+                + KADER(L`Domein uit het voorschrift: <br>• veeltermfunctie: $\text{IR}$ <br>• breuk: de noemer mag niet $0$ zijn: $\text{IR} \setminus \{\text{nulwaarden noemer}\}$ <br>• even wortel: wat onder het wortelteken staat moet $\geq 0$ zijn; staat de wortel in de noemer: $> 0$ <br>• oneven wortel ($\sqrt[3]{\ }$): $\text{IR}$`)
+                + L`<p>Notatie: $[a, b]$ gesloten (grenzen erbij), $]a, b[$ open, $[a, +\infty[$. Bij $\infty$ altijd een open haakje. $\text{IR}^+ = [0, +\infty[$, $\text{IR}^-_0 = ]-\infty, 0[$, $\text{IR}_0 = \text{IR} \setminus \{0\}$. In de grafiek: vol bolletje = erbij, open bolletje = niet erbij.</p><p>Bij een vraagstuk is er ook een <b>praktisch domein</b>: de waarden die in de context zin hebben (bv. tijd $\geq 0$).</p>` },
             { titel: 'Nulwaarden en tekentabel', gens: ['h1_tt_grafiek', 'h1_tt_lezen'], html:
                 L`<p>Een <b>nulwaarde</b> van $f$ is een $x$ met $f(x) = 0$: daar snijdt of raakt de grafiek de $x$-as.</p>`
                 + KADER(L`$$\begin{array}{c|ccccccc} x & & -3 & & -1 & & 2 & \\ \hline f(x) & + & 0 & - & 0 & + & 0 & + \end{array}$$ Boven de $x$-as: $+$, onder de $x$-as: $-$. Raakt de grafiek de $x$-as (zoals in $x = 2$), dan verandert het teken niet.`)
@@ -4384,19 +4414,19 @@ function bouwTheorie() {
         h3: [
             { titel: 'Rationale functies: domein, nulwaarden, tekentabel', gens: ['h3_dom_nulw', 'h3_dom_nulw_horner', 'h3_tekentabel', 'h3_koppel_grafiek'], html:
                 L`<p>Een <b>rationale functie</b> heeft een voorschrift $f(x) = \frac{t(x)}{n(x)}$ met $t$ en $n$ veeltermen ($n$ niet de nulveelterm).</p>`
-                + KADER(L`• $\text{dom } f = \mathbb{R} \setminus \{\text{nulwaarden van de noemer}\}$ <br>• De nulwaarden van $f$ zijn de nulwaarden van de teller. <br>• Tekentabel: rijen voor T en N; onder een nulwaarde van N een streep $|$ (daar bestaat $f$ niet).`)
-                + L`<p>Voorbeeld: $h(x) = \frac{5x - 10}{x + 3}$: $\text{dom } h = \mathbb{R} \setminus \{-3\}$; de teller is $0$ voor $x = 2$: nulwaarde $2$.</p>` },
+                + KADER(L`• $\text{dom } f = \text{IR} \setminus \{\text{nulwaarden van de noemer}\}$ <br>• De nulwaarden van $f$ zijn de nulwaarden van de teller. <br>• Tekentabel: rijen voor T en N; onder een nulwaarde van N een streep $|$ (daar bestaat $f$ niet).`)
+                + L`<p>Voorbeeld: $h(x) = \frac{5x - 10}{x + 3}$: $\text{dom } h = \text{IR} \setminus \{-3\}$; de teller is $0$ voor $x = 2$: nulwaarde $2$.</p>` },
             { titel: 'Homografische functies', gens: ['h3_is_homografisch', 'h3_homografisch', 'h3_homografisch2', 'h3_asym_koppel'], html:
                 L`<p>Een <b>homografische functie</b>: $f(x) = \frac{ax + b}{cx + d}$ met $c \neq 0$ en $ad - bc \neq 0$. De grafiek is een hyperbool.</p>`
-                + KADER(L`<table class="samenvatting-tabel"><tr><td>Domein</td><td>$\mathbb{R} \setminus \{-\frac{d}{c}\}$</td></tr><tr><td>V.A.</td><td>$x = -\frac{d}{c}$</td></tr><tr><td>Nulwaarde</td><td>$x = -\frac{b}{a}$</td></tr><tr><td>H.A.</td><td>$y = \frac{a}{c}$</td></tr><tr><td>Bereik</td><td>$\mathbb{R} \setminus \{\frac{a}{c}\}$</td></tr><tr><td>Symmetrie</td><td>t.o.v. het snijpunt $(-\frac{d}{c}, \frac{a}{c})$ van de asymptoten</td></tr></table>`)
-                + L`<p><b>Verloop:</b> een homografische functie is overal stijgend of overal dalend. Zijn de functiewaarden net vóór de V.A. positief (en erna negatief), dan is $f$ stijgend. Voorbeeld: $f(x) = \frac{-2x + 6}{x - 4}$: dom $\mathbb{R} \setminus \{4\}$, V.A. $x = 4$, nulwaarde $x = 3$, H.A. $y = -2$.</p>` },
+                + KADER(L`<table class="samenvatting-tabel"><tr><td>Domein</td><td>$\text{IR} \setminus \{-\frac{d}{c}\}$</td></tr><tr><td>V.A.</td><td>$x = -\frac{d}{c}$</td></tr><tr><td>Nulwaarde</td><td>$x = -\frac{b}{a}$</td></tr><tr><td>H.A.</td><td>$y = \frac{a}{c}$</td></tr><tr><td>Bereik</td><td>$\text{IR} \setminus \{\frac{a}{c}\}$</td></tr><tr><td>Symmetrie</td><td>t.o.v. het snijpunt $(-\frac{d}{c}, \frac{a}{c})$ van de asymptoten</td></tr></table>`)
+                + L`<p><b>Verloop:</b> een homografische functie is overal stijgend of overal dalend. Zijn de functiewaarden net vóór de V.A. positief (en erna negatief), dan is $f$ stijgend. Voorbeeld: $f(x) = \frac{-2x + 6}{x - 4}$: dom $\text{IR} \setminus \{4\}$, V.A. $x = 4$, nulwaarde $x = 3$, H.A. $y = -2$.</p>` },
             { titel: 'Voorschrift van een homografische functie opstellen', gens: ['h3_vs_asym', 'h3_vs_punt', 'h3_vs_tabel', 'h3_a_c'], html:
-                L`<p>Vertrek van $f(x) = \frac{ax + b}{cx + d}$ en vertaal elke voorwaarde in een vergelijking:</p>`
-                + KADER(L`• V.A. $x = p$: $\;cp + d = 0$ (bv. kies $c = 1$, $d = -p$) <br>• H.A. $y = q$: $\;\frac{a}{c} = q$ <br>• nulwaarde $n$: $\;an + b = 0$ <br>• door $P(x_0, y_0)$: $\;f(x_0) = y_0$ <br>• de $x$-as als asymptoot: $a = 0$; de $y$-as als asymptoot: $d = 0$`)
-                + L`<p>Voorbeeld: V.A. $x = 3$, H.A. $y = -1$, nulwaarde $5$: $\;f(x) = \frac{-(x - 5)}{x - 3} = \frac{-x + 5}{x - 3}$.</p>` },
+                L`<p><b>Kies $c = 1$</b>: $\;f(x) = \frac{ax + b}{x + d}$. Vul eerst de asymptoten in, schrijf het voorschrift opnieuw en gebruik dan pas de nulwaarde of het punt.</p>`
+                + KADER(L`• V.A. $x = p$: $\;d = -p$ <br>• H.A. $y = q$: $\;a = q$ <br>• nulwaarde $n$: $\;an + b = 0$ <br>• door $P(x_0, y_0)$: $\;f(x_0) = y_0$ <br>• de $x$-as als asymptoot: $a = 0$; de $y$-as als asymptoot: $d = 0$`)
+                + L`<p>Voorbeeld: V.A. $x = 3$, H.A. $y = -1$, nulwaarde $5$. Dan is $d = -3$ en $a = -1$: $\;f(x) = \frac{-x + b}{x - 3}$. Nulwaarde $5$: $\;-5 + b = 0 \;\Leftrightarrow\; b = 5$. Dus $f(x) = \frac{-x + 5}{x - 3}$.</p>` },
             { titel: 'Functies met voorschrift 1/xⁿ', gens: ['h3_xn'], html:
                 `<div class="figuur">${figRij([miniGraf(x => 1 / (x * x), '$n$ even: $\\frac{1}{x^2}$'), miniGraf(x => 1 / x, '$n$ oneven: $\\frac{1}{x}$')]).replace(/\$([^$]+)\$/g, (m, t) => kt(t))}</div>`
-                + `<table class="samenvatting-tabel"><tr><th></th><th>$n$ even</th><th>$n$ oneven</th></tr><tr><td>domein</td><td>$\\mathbb{R}_0$</td><td>$\\mathbb{R}_0$</td></tr><tr><td>bereik</td><td>$\\mathbb{R}^+_0$</td><td>$\\mathbb{R}_0$</td></tr><tr><td>asymptoten</td><td>V.A. $x = 0$, H.A. $y = 0$</td><td>V.A. $x = 0$, H.A. $y = 0$</td></tr><tr><td>symmetrie</td><td>t.o.v. de $y$-as</td><td>t.o.v. de oorsprong</td></tr><tr><td>tekentabel</td><td>$+ \\;|\\; +$</td><td>$- \\;|\\; +$</td></tr><tr><td>verloop</td><td>$\\nearrow \\;|\\; \\searrow$</td><td>$\\searrow \\;|\\; \\searrow$</td></tr></table>`
+                + `<table class="samenvatting-tabel"><tr><th></th><th>$n$ even</th><th>$n$ oneven</th></tr><tr><td>domein</td><td>$\\text{IR}_0$</td><td>$\\text{IR}_0$</td></tr><tr><td>bereik</td><td>$\\text{IR}^+_0$</td><td>$\\text{IR}_0$</td></tr><tr><td>asymptoten</td><td>V.A. $x = 0$, H.A. $y = 0$</td><td>V.A. $x = 0$, H.A. $y = 0$</td></tr><tr><td>symmetrie</td><td>t.o.v. de $y$-as</td><td>t.o.v. de oorsprong</td></tr><tr><td>tekentabel</td><td>$+ \\;|\\; +$</td><td>$- \\;|\\; +$</td></tr><tr><td>verloop</td><td>$\\nearrow \\;|\\; \\searrow$</td><td>$\\searrow \\;|\\; \\searrow$</td></tr></table>`
                 + L`<p>Bij $-\frac{1}{x^n}$ wordt de grafiek gespiegeld om de $x$-as. $\;g(x) = \frac{a}{(x - c)^n} + d$: uitrekking met factor $|a|$, spiegeling als $a < 0$, verschuiving volgens $\vec v(c, d)$.</p>` },
             { titel: 'Transformaties: herschrijven als d + k/(x − c)', gens: ['h3_transfo'], html:
                 KADER(L`$f(x) = \frac{2x - 4}{x + 1} = \frac{2(x + 1) - 6}{x + 1} = 2 - \frac{6}{x + 1} = -6 \cdot \frac{1}{x - (-1)} + 2$`)
@@ -4414,13 +4444,13 @@ function bouwTheorie() {
                 + L`<p>Voorbeelden: $8^{-\frac23} = \frac{1}{\left(\sqrt[3]{8}\right)^2} = \frac14$; $\;\frac{\sqrt[3]{x^2} \cdot \sqrt{x^7}}{\sqrt[3]{x^7}} = x^{\frac23 + \frac72 - \frac73} = x^{\frac{11}{6}} = \sqrt[6]{x^{11}}$.</p><p>Vergelijking: $x^{\frac45} = 1000$ (met $x > 0$): verhef beide leden tot de macht $\frac54$.</p>` },
             { titel: 'n-demachtswortelfuncties a·ⁿ√x', gens: ['h4_kenmerken', 'h4_kenm_koppel', 'h4_grafiek_koppel', 'h4_dom_nulw', 'h4_nulw_d'], html:
                 `<div class="figuur">${figRij([miniGraf(wf(1, 3), 'a > 0, n oneven'), miniGraf(wf(-1, 3), 'a < 0, n oneven'), miniGraf(wf(1, 2), 'a > 0, n even'), miniGraf(wf(-1, 2), 'a < 0, n even')])}</div>`
-                + KADER(L`• $n$ oneven: dom $f = \mathbb{R}$, ber $f = \mathbb{R}$, symmetrisch t.o.v. de oorsprong; $a > 0$: eerst toenemend dan afnemend stijgend; $a < 0$: dalend. <br>• $n$ even: dom $f = \mathbb{R}^+$; $a > 0$: ber $\mathbb{R}^+$, afnemend stijgend, absoluut minimum in $0$; $a < 0$: ber $\mathbb{R}^-$, dalend, absoluut maximum in $0$.`)
+                + KADER(L`• $n$ oneven: dom $f = \text{IR}$, ber $f = \text{IR}$, symmetrisch t.o.v. de oorsprong; $a > 0$: eerst toenemend dan afnemend stijgend; $a < 0$: dalend. <br>• $n$ even: dom $f = \text{IR}^+$; $a > 0$: ber $\text{IR}^+$, afnemend stijgend, absoluut minimum in $0$; $a < 0$: ber $\text{IR}^-$, dalend, absoluut maximum in $0$.`)
                 + L`<p>Is $n$ oneven, dan zijn de grafieken van $x^n$ en $\sqrt[n]{x}$ elkaars spiegelbeeld om de rechte $y = x$ (bij $n$ even enkel voor $x \geq 0$). Domein van $a\sqrt[n]{x - c}$: bij $n$ even $x - c \geq 0$.</p>` },
             { titel: 'Transformaties van ⁿ√x', gens: ['h4_transfo_besch', 'h4_transfo_factor', 'h4_transfo_vs'], html:
                 KADER(L`$g(x) = a \cdot \sqrt[n]{x - c} + d$: verticale uitrekking met factor $|a|$, spiegeling om de $x$-as als $a < 0$, verschuiving volgens $\vec v(c, d)$.`)
                 + L`<p>Staat er een factor bij $x$, breng die eerst buiten de wortel: $\sqrt[3]{64x - 128} + 5 = \sqrt[3]{64(x - 2)} + 5 = 4\sqrt[3]{x - 2} + 5$: uitrekking met factor $4$ en verschuiving volgens $\vec v(2, 5)$.</p>` },
             { titel: 'Voorschrift opstellen en vraagstukken', gens: ['h4_vs_voorwaarde', 'h4_grafiek_vs', 'h4_vraagstuk'], html:
-                L`<ul><li>Domein $[3, +\infty[$ en door $P(4, -7)$: $n$ even, $c = 3$: $f(x) = a\sqrt{x - 3}$ met $f(4) = -7$, dus $a = -7$.</li><li>Tekentabel $\begin{array}{c|ccc} x & & -8 & \\ \hline f(x) & + & 0 & - \end{array}$ over heel $\mathbb{R}$: $n$ oneven, $a < 0$, $c = -8$: bv. $f(x) = -\sqrt[3]{x + 8}$.</li><li>Uit een grafiek: het beginpunt (of het symmetriepunt bij $n$ oneven) is $(c, d)$; bepaal $a$ met een tweede punt.</li></ul><p>Vraagstuk: een ijspegel met lengte $L(t) = 4t^{\frac13}$; $L(t) = 12 \Leftrightarrow \sqrt[3]{t} = 3 \Leftrightarrow t = 27$; en omgekeerd $t = \left(\frac{L}{4}\right)^3$.</p>` },
+                L`<ul><li>Domein $[3, +\infty[$ en door $P(4, -7)$: $n$ even, $c = 3$: $f(x) = a\sqrt{x - 3}$ met $f(4) = -7$, dus $a = -7$.</li><li>Tekentabel $\begin{array}{c|ccc} x & & -8 & \\ \hline f(x) & + & 0 & - \end{array}$ over heel $\text{IR}$: $n$ oneven, $a < 0$, $c = -8$: bv. $f(x) = -\sqrt[3]{x + 8}$.</li><li>Uit een grafiek: het beginpunt (of het symmetriepunt bij $n$ oneven) is $(c, d)$; bepaal $a$ met een tweede punt.</li></ul><p>Vraagstuk: een ijspegel met lengte $L(t) = 4t^{\frac13}$; $L(t) = 12 \Leftrightarrow \sqrt[3]{t} = 3 \Leftrightarrow t = 27$; en omgekeerd $t = \left(\frac{L}{4}\right)^3$.</p>` },
         ],
         h5: [
             { titel: 'Lineaire versus exponentiële groei', gens: ['h5_tabel', 'h5_situatie'], html:
@@ -4428,7 +4458,7 @@ function bouwTheorie() {
                 + KADER(L`<b>Lineaire groei:</b> telkens <b>hetzelfde getal erbij</b> (constant verschil): $y = b + d \cdot t$, de grafiek is een rechte. <br><b>Exponentiële groei:</b> telkens <b>met hetzelfde getal vermenigvuldigen</b> (constant quotiënt): $y = b \cdot a^t$.`)
                 + L`<p>Herkennen in een tabel: bereken de verschillen en de quotiënten van opeenvolgende waarden. $4, 7, 10, 13$: telkens $+3$ (lineair, $y = 4 + 3t$). $81, 27, 9, 3$: telkens $\cdot \frac13$ (exponentieel, $y = 81 \cdot \left(\frac13\right)^t$). $2, 3, 6, 11$: geen van beide.</p>` },
             { titel: 'Exponentiële functies en groeifactoren', gens: ['h5_groeifactor', 'h5_formule_lezen', 'h5_context'], html:
-                KADER(L`Een <b>exponentiële functie</b> heeft een voorschrift $f(t) = b \cdot a^t$ met de <b>groeifactor</b> $a \in \mathbb{R}^+_0 \setminus \{1\}$ en de <b>beginwaarde</b> $b$ ($= f(0)$). <br>$a > 1$: exponentiële toename (positieve groei); $\;0 < a < 1$: exponentiële afname (negatieve groei).`)
+                KADER(L`Een <b>exponentiële functie</b> heeft een voorschrift $f(t) = b \cdot a^t$ met de <b>groeifactor</b> $a \in \text{IR}^+_0 \setminus \{1\}$ en de <b>beginwaarde</b> $b$ ($= f(0)$). <br>$a > 1$: exponentiële toename (positieve groei); $\;0 < a < 1$: exponentiële afname (negatieve groei).`)
                 + KADER(L`Toename van $p\,\%$ per tijdseenheid: $a = 1 + \frac{p}{100}$ $\qquad$ Afname van $p\,\%$: $a = 1 - \frac{p}{100}$`)
                 + L`<p>Voorbeelden: $+20\,\%$ geeft $a = 1{,}2$; $-5\,\%$ geeft $a = 0{,}95$; verdubbelen: $a = 2$; halveren: $a = 0{,}5$.<br>Voorschrift opstellen: zoek $b$ en $a$. Een abonnement van $15$ euro per maand dat elk jaar $5\,\%$ duurder wordt: $f(t) = 15 \cdot 1{,}05^t$, en na 4 jaar $f(4) = 15 \cdot 1{,}05^4 \approx 18{,}23$ euro.</p>` },
             { titel: 'Groeifactoren bij andere tijdseenheden', gens: ['h5_omvormen', 'h5_tijdseenheid'], html:
@@ -4438,12 +4468,12 @@ function bouwTheorie() {
                 `<ul><li><b>Terugrekenen:</b> ${wis(L`$b \cdot 1{,}03^4 = 5627{,}54 \Leftrightarrow b = \frac{5627{,}54}{1{,}03^4} \approx 5000$ euro.`)}</li><li><b>Inflatie:</b> ${wis(L`geld wordt elk jaar $2{,}5\,\%$ minder waard: $3000 \cdot 0{,}975^{8} \approx 2449{,}96$ euro.`)}</li><li><b>Groeifactor uit begin- en eindwaarde:</b> ${wis(L`van $2400$ naar $2950$ in 6 jaar: $a_{6j} = \frac{2950}{2400} \approx 1{,}2292$ en $a_{1j} = 1{,}2292^{\frac16} \approx 1{,}035$: $3{,}5\,\%$ per jaar. Verdrievoudigen in 15 jaar: $a^{15} = 3$, dus $a = \sqrt[15]{3} \approx 1{,}0760$ ($7{,}60\,\%$).`)}</li><li><b>Halveringstijd</b> $T$: ${wis(L`$a^T = \frac12$, dus $a = 0{,}5^{\frac1T}$ (cafeïne, $T = 5$ uur: $a \approx 0{,}871$). Na $2T$ is er nog $25\,\%$ over, na $3T$ nog $12{,}5\,\%$.`)}</li><li><b>Wanneer?</b> ${wis('Los $b \\cdot a^t = $ grens grafisch op met GeoGebra (snijpunt) of door te proberen.')}</li></ul>` },
             { titel: 'Grafieken van exponentiële functies', gens: ['h5_kenmerken', 'h5_koppel_grafiek', 'h5_vs_grafiek', 'h5_vs_grafiek_c'], html:
                 `<div class="figuur">${figRij([miniGraf(x => Math.pow(0.5, x), '0 < a < 1 (b > 0)', { ymin: -1, ymax: 7 }), miniGraf(x => Math.pow(2, x), 'a > 1 (b > 0)', { ymin: -1, ymax: 7 }), miniGraf(x => -2 * Math.pow(2, x) + 3, 'b < 0, c = 3', { ha: [3], ymin: -4, ymax: 6 })])}</div>`
-                + `<table class="samenvatting-tabel"><tr><th>$f(x) = b \\cdot a^x$, $b > 0$</th><th>$0 < a < 1$</th><th>$a > 1$</th></tr><tr><td>domein</td><td>$\\mathbb{R}$</td><td>$\\mathbb{R}$</td></tr><tr><td>bereik</td><td>$\\mathbb{R}^+_0$</td><td>$\\mathbb{R}^+_0$</td></tr><tr><td>verloop</td><td>dalend</td><td>stijgend</td></tr><tr><td>gedrag op oneindig</td><td>H.A. $y = 0$ voor $x \\to +\\infty$</td><td>H.A. $y = 0$ voor $x \\to -\\infty$</td></tr></table>`
+                + `<table class="samenvatting-tabel"><tr><th>$f(x) = b \\cdot a^x$, $b > 0$</th><th>$0 < a < 1$</th><th>$a > 1$</th></tr><tr><td>domein</td><td>$\\text{IR}$</td><td>$\\text{IR}$</td></tr><tr><td>bereik</td><td>$\\text{IR}^+_0$</td><td>$\\text{IR}^+_0$</td></tr><tr><td>verloop</td><td>dalend</td><td>stijgend</td></tr><tr><td>gedrag op oneindig</td><td>H.A. $y = 0$ voor $x \\to +\\infty$</td><td>H.A. $y = 0$ voor $x \\to -\\infty$</td></tr></table>`
                 + KADER(L`$f(x) = b \cdot a^x + c$: een negatieve $b$ spiegelt de grafiek om de H.A.; $c$ verschuift de grafiek verticaal: H.A. $y = c$, bereik $]c, +\infty[$ ($b > 0$) of $]-\infty, c[$ ($b < 0$), snijpunt met de $y$-as $(0, b + c)$.`)
                 + L`<p><b>Voorschrift uit een grafiek</b> (zoals op de toets): lees de H.A. af ($c$), het snijpunt met de $y$-as geeft $b + c$ en dus $b$, vul een tweede punt in om $a$ te vinden. Bv. H.A. $y = 5$, snijpunt $(0, 2)$ en punt $(-1, -1)$: $c = 5$, $b = 2 - 5 = -3$, $-3a^{-1} + 5 = -1 \Leftrightarrow a^{-1} = 2 \Leftrightarrow a = \frac12$: $f(x) = -3 \cdot \left(\frac12\right)^x + 5$.</p>` },
             { titel: 'Exponentiële vergelijkingen', gens: ['h5_vgl1', 'h5_vgl2', 'h5_vgl3'], html:
                 L`<p>Een <b>exponentiële vergelijking</b> is een vergelijking waarbij de onbekende $x$ in de exponent voorkomt. Meestal kan je ze terugbrengen tot machten met hetzelfde grondtal:</p>`
-                + KADER(L`$a^{f(x)} = a^{g(x)} \;\Leftrightarrow\; f(x) = g(x) \qquad (a \in \mathbb{R}^+_0 \setminus \{1\})$`)
+                + KADER(L`$a^{f(x)} = a^{g(x)} \;\Leftrightarrow\; f(x) = g(x) \qquad (a \in \text{IR}^+_0 \setminus \{1\})$`)
                 + L`<p>Voorbeelden: $4^{x + 1} = 8 \Leftrightarrow 2^{2(x + 1)} = 2^3 \Leftrightarrow 2x + 2 = 3 \Leftrightarrow x = \frac12$. $\quad 27 = 9^{x - 2} \Leftrightarrow 3^3 = 3^{2x - 4} \Leftrightarrow 3 = 2x - 4 \Leftrightarrow x = \frac72$. $\quad 5^{x + 2} = \sqrt5 = 5^{\frac12} \Leftrightarrow x + 2 = \frac12 \Leftrightarrow x = -\frac32$. $\quad 2^x + 2^{x + 2} = 40 \Leftrightarrow 2^x(1 + 4) = 40 \Leftrightarrow 2^x = 8 \Leftrightarrow x = 3$.</p><p>Kan je de leden niet als macht van hetzelfde grondtal schrijven, dan heb je logaritmen nodig: die komen later in de cursus.</p>` },
         ],
     };
@@ -4521,7 +4551,7 @@ const DOELEN = [
     { id: 'k10', deel: 1, t: 'Ik bepaal domein, V.A. en tekentabel van een rationale functie.', gens: ['h3_dom_nulw', 'h3_tekentabel', 'h3_dom_nulw_horner'] },
     { id: 'k11', deel: 1, t: 'Ik stel het voorschrift van een homografische functie op (uit tabel, asymptoten, punt) en geef het bereik.', gens: ['h3_vs_tabel', 'h3_vs_asym', 'h3_vs_punt', 'h3_a_c', 'h3_homografisch'] },
     { id: 'k12', deel: 1, t: 'Ik herschrijf een homografische functie als d + k/(x − c) en beschrijf de transformaties t.o.v. 1/x.', gens: ['h3_transfo', 'h1_transfo_besch'] },
-    { id: 'k13', deel: 1, t: 'Ik reken met n-demachtswortels en machten zonder rekenmachine.', gens: ['h4_wortel', 'h4_rat_exp', 'h4_macht_van'] },
+    { id: 'k13', deel: 1, t: 'Ik reken met n-demachtswortels en machten zonder GeoGebra.', gens: ['h4_wortel', 'h4_rat_exp', 'h4_macht_van'] },
     { id: 'k14', deel: 1, t: 'Ik vereenvoudig met rationale exponenten tot alleen natuurlijke exponenten.', gens: ['h4_vereenvoudig', 'h4_vereenvoudig2', 'h4_omzetten'] },
     { id: 'k15', deel: 1, t: 'Ik ken de kenmerken van 1/xⁿ voor n even en n oneven.', gens: ['h3_xn', 'h3_koppel_grafiek'] },
     { id: 'k16', deel: 1, t: 'Ik stel het voorschrift a·ⁿ√(x − c) + d op en voer transformaties in de juiste volgorde uit.', gens: ['h4_grafiek_vs', 'h4_vs_voorwaarde', 'h4_transfo_vs', 'h1_transfo_vs'] },
@@ -4626,19 +4656,19 @@ function labelsHtml(o, metPunten = true) {
     return `<div class="opgave-labels"><span class="opgave-titel">${esc(o.gen.titel)}</span><span class="label n${o.gen.niveau}">${NIVEAU[o.gen.niveau]}</span><span class="label">${esc(CAT[o.gen.cat].naam.split(' ')[0])} · ${esc(o.gen.par || '')}</span>${metPunten ? `<span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>` : ''}${GG_LABEL(o)}</div>`;
 }
 // label voor oefeningen waarbij GeoGebra nodig is (grafisch oplossen of rekenwerk dat niet uit het hoofd kan)
-const GG_LABEL = o => o.geogebra ? '<span class="label gg" title="Bij deze opgave gebruik je GeoGebra (een rekenmachine mag niet)">🖥 GeoGebra</span>' : '';
-function opgaveHtml(o, metPunten = true) {
-    return `<div class="opgave">${labelsHtml(o, metPunten)}<div class="opgave-tekst">${wis(o.opgave)}</div>${o.figuur ? `<div class="figuur">${o.figuur}</div>` : ''}</div>`;
+const GG_LABEL = o => o.geogebra ? '<span class="label gg" title="Bij deze opgave gebruik je GeoGebra ">🖥 GeoGebra</span>' : '';
+function opgaveHtml(o, metPunten = true, toets = false) {
+    return `<div class="opgave">${toets ? `<div class="opgave-labels"><span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>${GG_LABEL(o)}</div>` : labelsHtml(o, metPunten)}<div class="opgave-tekst">${wis(o.opgave)}</div>${o.figuur ? `<div class="figuur">${o.figuur}</div>` : ''}</div>`;
 }
 function stappenHtml(o) {
     return `<ol class="stappen">${o.stappen.map(s => { s = String(s); const k = s[0] === '!' ? 'kader' : s[0] === '>' ? 'sub' : ''; return `<li class="${k}">${wis(k ? s.slice(1) : s)}</li>`; }).join('')}</ol>`;
 }
-function juistHtml(d) { return d.juistTex ? kt(d.juistTex, true) : d.juistHtml; }
+function juistHtml(d) { return d.juistTex ? kt(poets(d.juistTex), true) : d.juistHtml; }
 const WB = {
     uitdr: [['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['^', '^'], ['/', '/'], ['(', '('], [')', ')']],
     getal: [['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['^', '^'], ['/', '/'], ['(', '('], [')', ')']],
     lijst: [[';', ' ; '], ['±', '±'], ['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['/', '/'], ['geen', 'geen']],
-    verz: [[']', ']'], ['[', '['], ['∞', 'inf'], ['∪', ' U '], ['ℝ', 'R'], ['\\', ' \\ '], ['{', '{'], ['}', '}'], [';', ' ; ']],
+    verz: [[']', ']'], ['[', '['], ['∞', 'inf'], ['∪', ' U '], ['IR', 'R'], ['\\', ' \\ '], ['{', '{'], ['}', '}'], [';', ' ; ']],
 };
 // ---------- tekentabel / verloopschema als invultabel ----------
 // De tabel bewaart haar inhoud in twee verborgen velden in dezelfde tekstvorm als vroeger
@@ -4753,7 +4783,7 @@ function typhulpHtml() {
         ${rij('voorschrift', ['(2x - 2)/(x + 4)', '-2(x-1)(x+3)'], L`\frac{2x-2}{x+4}`)}
         ${rij('nulwaarden', ['-2 ; 3', '±2', 'geen'], '')}
         ${rij('interval', [']-inf ; 2]', '[3 ; +inf[', ']1, 5['], L`]-\infty, 2],\ [3, +\infty[`)}
-        ${rij('unie, zonder', [']-inf ; -3[ U ]1 ; +inf[', 'R \\ {2 ; -2}', 'R+'], L`\cup,\ \mathbb{R} \setminus \{2; -2\},\ \mathbb{R}^+`)}
+        ${rij('unie, zonder', [']-inf ; -3[ U ]1 ; +inf[', 'R \\ {2 ; -2}', 'R+'], L`\cup \quad \text{IR} \setminus \{2,\ -2\} \quad \text{IR}^+`)}
         <tr><td>tekentabel, verloopschema</td><td colspan="2">vul de tabel in: x-waarden typen, op de vakjes klikken voor + − 0 | of ↗ ↘; met <b>+ kolom</b> en <b>− kolom</b> pas je het aantal x-waarden aan</td></tr>
         ${rij('bestaat niet', ['bestaat niet'], '')}
         </table><p class="klein grijs" style="margin-top:6px">Decimale getallen mag je met een komma of een punt typen. Gebruik een puntkomma ; tussen getallen. Onder elk invulvak zie je meteen hoe de app je antwoord leest. De knoppen onder het vak helpen je met speciale tekens.</p></div></details>`;
@@ -4834,7 +4864,7 @@ function renderMenu() {
         s += `<div class="instel"><h3>Toets: ${esc(ST.toetsCat === 'mix' ? mixNaam(ST.mixCats) : catNaam(ST.toetsCat))}</h3>${mixKeuze}
             <div class="keuze-rij">${[10, 20, 30].map(p => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">${p} punten<small>${p === 10 ? 'korte toets' : p === 20 ? 'volledige toets' : 'lange toets'}</small></button>`).join('')}</div>
             <div class="keuze-rij" style="margin-top:8px">${[0, 1, 2, 3].map(n => `<button class="keuze ${ST.toetsNiveau === n ? 'aan' : ''}" data-act="tniveau" data-n="${n}">${n ? NIVEAU[n] : 'gemengd niveau'}<small>${n ? 'niveau ' + n : 'van eenvoudig tot uitdagend'}</small></button>`).join('')}</div>
-            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Werk zoals op een echte toets: met pen en papier, zonder rekenmachine. Bij een vraag met het label <b>GeoGebra</b> mag (en moet) je GeoGebra gebruiken. Na het inleveren zie je je score, de feedback, de juiste antwoorden en de uitwerkingen, en kan je het rapport als PDF downloaden. Een echte examensimulatie vind je bij <b>🎯 Examentraining</b>.</p>
+            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Werk zoals op een echte toets: met pen en papier. Bij een vraag met het label <b>GeoGebra</b> mag (en moet) je GeoGebra gebruiken. Na het inleveren zie je je score, de feedback, de juiste antwoorden en de uitwerkingen, en kan je het rapport als PDF downloaden. Een echte examensimulatie vind je bij <b>🎯 Examentraining</b>.</p>
             <div class="knop-rij" style="margin-top:8px"><button class="knop knop-rood knop-groot" data-act="starttoets">Start de toets →</button></div></div>`;
     }
     if (ST.log.length) s += `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je hebt in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'} gemaakt. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>`;
@@ -5056,7 +5086,7 @@ function renderOefen() {
             ${st && st !== 'g' && !doelKlaar ? '<button class="knop knop-groen" data-act="tweeling">🔁 Tweeling-oefening</button>' : ''}
             ${doelKlaar ? '' : '<button class="knop knop-donker" data-act="volgende">Volgende oefening →</button>'}</div>`;
         if (o.hints) s += `<div class="hulp"><h3>Hints</h3><ol>${inst.hints.slice(0, o.hints).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
-        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}<div class="klein grijs" style="margin-top:8px">Juiste antwoord${inst.delen.length > 1 ? 'en' : ''}:</div>${inst.delen.map(d => `<div>${d.letter ? `<b>${d.letter})</b> ` : ''}${juistHtml(d)}</div>`).join('')}</div>`;
+        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}</div>`;
         if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
         s += typhulpHtml() + sessieHtml();
     }
@@ -5102,7 +5132,7 @@ function kiesToets1(cats, totaal, niveau, seed) {
 }
 function kiesToets(cats, totaal, niveau, seed) {
     let best = null;
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < 60; i++) {
         const t = kiesToets1(cats, totaal, niveau, (seed + i * 7919) >>> 0);
         if (!best || t.rest < best.rest) best = t;
         if (best.rest < 1e-9) break;
@@ -5143,7 +5173,7 @@ function renderToets() {
     const t = ST.toets, i = t.huidig, v = t.vragen[i], n = t.vragen.length;
     let s = `<div class="kaart"><div class="balk toets"><button class="terug" data-act="stoptoets">✕ Stoppen</button><h2>Toets · ${esc(toetsNaam(t))} · op ${fmtPt(t.totaal)}</h2><span class="teller">Vraag ${i + 1} van ${n}</span></div>
         <div class="voortgang"><div style="width:${Math.round((i + 1) / n * 100)}%"></div></div><div class="kaart-binnen">`;
-    s += opgaveHtml(v);
+    s += opgaveHtml(v, true, true);
     v.delen.forEach((d, di) => { s += deelHtml(d, di, { waarden: t.waarden[i][di] }); });
     s += `<div class="actie-rij"><button class="knop knop-licht" data-act="vorige" ${i === 0 ? 'disabled' : ''}>← Vorige</button><button class="knop knop-donker" data-act="volgendevraag" ${i === n - 1 ? 'disabled' : ''}>Volgende →</button><button class="knop knop-rood" data-act="inleveren">Inleveren</button></div>`;
     s += `<div class="toets-nav">${t.vragen.map((q, qi) => `<button data-act="gaNaar" data-i="${qi}" class="${qi === i ? 'huidig' : ''} ${t.waarden[qi].some(w => !isLeeg(w)) ? 'ingevuld' : ''}" title="vraag ${qi + 1}">${qi + 1}</button>`).join('')}</div>`;
