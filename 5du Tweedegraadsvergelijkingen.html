@@ -1144,7 +1144,7 @@
             }
 
             // Slimme verwerking van input met komma's, spaties, 'en', 'of', accolades en "V =" / "x ="
-            let s = inputStr.replace(/v\s*=/g, ' ').replace(/x\s*=/g, ' ').replace(/,/g, ' ').replace(/;/g, ' ').replace(/\ben\b/g, ' ').replace(/\bof\b/g, ' ').replace(/\{/g, ' ').replace(/\}/g, ' ');
+            let s = gewoneInvoer(inputStr).replace(/v\s*=/g, ' ').replace(/x\s*=/g, ' ').replace(/,/g, ' ').replace(/;/g, ' ').replace(/\ben\b/g, ' ').replace(/\bof\b/g, ' ').replace(/\{/g, ' ').replace(/\}/g, ' ');
             let parts = s.split(/\s+/).filter(p => p.length > 0);
 
             let studentRoots = [];
@@ -1155,7 +1155,7 @@
             if (isLeegAntwoord(inputStr) || (parts.length === 1 && (parts[0] === "/" || parts[0] === "-" || parts[0] === "v"))) {
                 isLeeg = true;
             } else {
-                for (let p of parts) {
+                for (let p of parts.flatMap(p => p.startsWith('±') ? [p.slice(1), '-' + p.slice(1)] : [p])) {
                     if (p.includes('/')) {
                         let numDen = p.split('/');
                         if(numDen.length === 2 && !isNaN(parseFloat(numDen[0])) && !isNaN(parseFloat(numDen[1]))) {
@@ -1182,6 +1182,9 @@
             } else if (currentD === 0) {
                 expectedRoots = [ -currentB / (2 * currentA) ];
             }
+
+            // Eén oplossing met een decimale komma, bv. {0,5}
+            if (expectedRoots.length === 1 && studentRoots.length === 2) { const k = alsDecimaal(inputStr); if (k !== null) studentRoots = [k]; }
 
             // Controleren ongeacht volgorde
             let isCorrect = false;
@@ -1210,9 +1213,9 @@
                     if (expectedRoots.length === 0) {
                         correctStr = "Er waren <strong>geen oplossingen</strong> omdat $D < 0$.";
                     } else if (expectedRoots.length === 1) {
-                        correctStr = `De juiste nulwaarde was: $\\frac{${-currentB}}{2 \\cdot ${currentA}} = ${expectedRoots[0].toFixed(2).replace(/\.00$/,'')}$.`;
+                        correctStr = `De juiste nulwaarde was: $\\frac{${-currentB}}{2 \\cdot ${currentA}} = ${ratTex(rat(-currentB, 2 * currentA))}$.`;
                     } else {
-                        correctStr = `De juiste nulwaarden waren: $\\frac{${-currentB} \\pm \\sqrt{${currentD}}}{2 \\cdot ${currentA}}$. Dit geeft als resultaat ${expectedRoots[0].toFixed(2).replace(/\.00$/,'')} en ${expectedRoots[1].toFixed(2).replace(/\.00$/,'')}.`;
+                        correctStr = `De juiste nulwaarden waren: $\\frac{${-currentB} \\pm \\sqrt{${currentD}}}{2 \\cdot ${currentA}}$.`;
                     }
                     feedback.innerHTML = `Helaas, 2 foutieve pogingen.<br>${correctStr}<br>De juiste oplossingsverzameling is $V = ${verzamelingTex(currentA, currentB, currentD)}$.` + noot;
                     rondOefeningAf(false);
@@ -1594,7 +1597,7 @@
             } else if (D === 0) {
                 h += stap('Stap 3 – Aantal nulwaarden bepalen', '<p>Omdat \\(D = 0\\), heeft de vergelijking <strong>precies één (dubbele) nulwaarde</strong>.</p>');
             } else {
-                h += stap('Stap 3 – Aantal nulwaarden bepalen', `<p>Omdat \\(D = ${D} &lt; 0\\), bestaat \\(\\sqrt{D}\\) niet in \\(\\mathbb{R}\\). De vergelijking heeft dus <strong>geen oplossingen</strong> en we hoeven de formule niet meer toe te passen.</p>`);
+                h += stap('Stap 3 – Aantal nulwaarden bepalen', `<p>Omdat \\(D = ${D} &lt; 0\\), bestaat \\(\\sqrt{D}\\) niet in \\(\\text{IR}\\). De vergelijking heeft dus <strong>geen oplossingen</strong> en we hoeven de formule niet meer toe te passen.</p>`);
             }
 
             if (D >= 0) {
@@ -1940,7 +1943,7 @@
             fb.className = 'feedback partial';
             return null;
         }
-        const res = evaluateAnswer(it, ruw.replace(/\s+/g, '').toLowerCase());
+        const res = evaluateAnswer(it, gewoneInvoer(ruw).replace(/\s+/g, '').toLowerCase());
         // dashboard: enkel de eerste poging van elke oefening telt
         if (it && !it.portaalGelogd) { it.portaalGelogd = true; portaalLogOpgave(res === 'correct', 'onvolledig_type' + it.type, res === 'correct' ? null : (res === 'partial' ? 'een_oplossing_vergeten' : 'fout_antwoord'), res === 'correct' ? { opg: it.eqStr } : { opg: it.eqStr, ant: String(ruw).slice(0, 80), jst: it.correctAnswerText || it.vTekst, ...(() => { try { const a = leesMixAntwoord(ruw); const c = a.ongeldig ? 'O_ANDERS' : classifyOnv(it, a.waarden, a.leeg); return FOUTEN_ONV[c] ? { fs: FOUTEN_ONV[c].titel, fb: FOUTEN_ONV[c].uitleg } : {}; } catch (e) { return {}; } })() }); }
         return { fb: fb, res: res };
@@ -2398,11 +2401,24 @@
         }
     }
 
+    // Lang minteken → -, "+/-" → ±, en een decimale komma → punt als duidelijk is dat de komma geen scheiding is:
+    // bij ";" als scheiding, of als er nog een andere scheiding staat ("0,5 of 3", "{0,5, 3}")
+    function gewoneInvoer(val) {
+        let s = String(val).replace(/[−–]/g, '-').replace(/\+\s*\/\s*-|\+\s*-/g, '±').replace(/±\s+/g, '±');
+        if (/;|\d\s*(of|en)\s*|,\s+\S/.test(s)) s = s.replace(/(\d),(?=\d)/g, '$1.');
+        return s;
+    }
+    // "{0,5}" of "x = -2,5" gelezen als één kommagetal; null als het geen kommagetal kan zijn
+    function alsDecimaal(val) {
+        const m = String(val).replace(/[−–]/g, '-').replace(/\s+/g, '').match(/^(?:v=)?\{?(?:x=)?(-?\d+),(\d+)\}?$/i);
+        return m ? parseFloat(m[1] + '.' + m[2]) : null;
+    }
     function parseUserParts(val) {
+        val = gewoneInvoer(val);
         // "V = {0, 2}", "{0; 2}", "x = 0 of x = 2" en "0, 2" worden allemaal gelezen
         let cleaned = val.replace(/v\s*=\s*/g, '').replace(/x\s*=\s*/g, '').replace(/[{}]/g, ',');
         let parts = cleaned.split(/of|,|en|;/).map(p => p.trim()).filter(p => p.length > 0);
-        return parts;
+        return parts.flatMap(p => p.startsWith('±') ? [p.slice(1), '-' + p.slice(1)] : [p]);
     }
 
     // Getal met een vierkantswortel: √3, -√3, √(3), 2√3, √3/2, √(3/4), sqrt3 (Tom, 3/12/2026)
@@ -2509,7 +2525,7 @@
     function submitTestAnswer() {
         if (isSubmitting) return;
 
-        const rawVal = document.getElementById('test-input').value.replace(/\s+/g, '').toLowerCase();
+        const rawVal = gewoneInvoer(document.getElementById('test-input').value).replace(/\s+/g, '').toLowerCase();
         const current = testList[testIndex];
         const fb = document.getElementById('test-fb');
 
@@ -2842,7 +2858,7 @@
         return NaN;
     }
     function leesMixAntwoord(invoer) {
-        let s = invoer.toLowerCase().replace(/−/g, '-').trim();
+        let s = gewoneInvoer(invoer.toLowerCase()).trim();
         if (/leeg|geen|∅|ø|\{\s*\}/.test(s) || /^(\/|-|v)$/.test(s)) return { leeg: true, waarden: [] };
         s = s.replace(/sqrt|wortel/g, '√')
              .replace(/√\s*\(([^()]*)\)/g, (m, e) => '√‹' + e.replace(/\s+/g, '') + '›')
@@ -3008,6 +3024,7 @@
         }
 
         const verwacht = nulwaardenRat(it.a, it.b, it.D).map(ratVal);
+        if (!ant.leeg && verwacht.length === 1 && ant.waarden.length === 2) { const k = alsDecimaal(ruw); if (k !== null) ant.waarden = [k]; }
         const juist = ant.leeg
             ? verwacht.length === 0
             : (verwacht.length > 0 && ant.waarden.length === verwacht.length && zelfdeVerzameling(ant.waarden, verwacht));
@@ -3056,6 +3073,7 @@
         }
 
         const verwacht = onvVerwacht(it).map(ratVal);
+        if (!ant.leeg && verwacht.length === 1 && ant.waarden.length === 2) { const k = alsDecimaal(ruw); if (k !== null) ant.waarden = [k]; }
         const juist = ant.leeg
             ? verwacht.length === 0
             : (verwacht.length > 0 && ant.waarden.length === verwacht.length && zelfdeVerzameling(ant.waarden, verwacht));
@@ -3433,7 +3451,7 @@
         h += stap(`Stap ${n++} – Type herkennen`, `<p>${typeZin}: dit is een onvolledige vergelijking van ${ONV_TYPENAAM[it.type]}, \\(${ONV_VORM[it.type]}\\).</p>`);
 
         if (it.type === '1') {
-            if (a !== 1) h += stap(`Stap ${n++} – Beide leden delen door ${a}`, `\\[ ${aS}x^2 = 0 \\quad\\Longrightarrow\\quad x^2 = 0 \\]`);
+            if (a !== 1) h += stap(`Stap ${n++} – Beide leden delen door ${a}`, `\\[ ${aS}x^2 = 0 \\quad\\Longleftrightarrow\\quad x^2 = 0 \\]`);
             h += stap(`Stap ${n++} – Oplossing`, '<p>Het enige getal waarvan het kwadraat 0 is, is 0 zelf.</p>\\[ x = 0 \\]');
         } else if (it.type === '2') {
             const b = it.b, B = -b;
@@ -3443,7 +3461,7 @@
             h += stap(`Stap ${n++} – Elke factor gelijkstellen aan 0`, `<p>Een product is 0 als minstens één factor 0 is:</p>\\[ x = 0 \\quad\\text{of}\\quad ${factor} = 0 \\]`);
             const opl = a === 1
                 ? `\\[ x = ${B} \\]`
-                : `\\[ ${aS}x = ${B} \\quad\\Longrightarrow\\quad x = ${zonderDubbels([`\\frac{${B}}{${a}}`, ratTex(rat(B, a))]).join(' = ')} \\]`;
+                : `\\[ ${aS}x = ${B} \\quad\\Longleftrightarrow\\quad x = ${zonderDubbels([`\\frac{${B}}{${a}}`, ratTex(rat(B, a))]).join(' = ')} \\]`;
             h += stap(`Stap ${n++} – De tweede vergelijking oplossen`, opl);
         } else if (it.type === '3') {
             const rechts = -it.c;
