@@ -21,7 +21,7 @@ REM_REGISTREER({
         { type: 'verz', label: 'Voor welke $x$ is $f(x)=0$?', ok: ['0', '2'], check: { vgl: 'x^2-2x=0', bereik: [-10, 10] } }
       ],
       tip: 'Vul een negatief getal altijd in **tussen haakjes**: $(-1)^2-2\\cdot(-1)$.',
-      uitwerking: '$f(-1)=(-1)^2-2\\cdot(-1)=1+2=3$\n$f(4)=4^2-2\\cdot 4=16-8=8$\n$x^2-2x=0 \\iff x(x-2)=0 \\iff x=0$ of $x=2$\n$V=\\{0\\,;\\,2\\}$' },
+      uitwerking: '$f(-1)=(-1)^2-2\\cdot(-1)=1+2=3$\n$f(4)=4^2-2\\cdot 4=16-8=8$\n$x^2-2x=0 \\iff x(x-2)=0 \\iff x=0$ of $x=2$\n$V=\\{0,\\,2\\}$' },
     { id: 'q4', onderwerp: 'Tekentabel uit een grafiek', pt: 3, opgave: 'Stel de tekentabel op van $f$.',
       fig: { x: [-5, 3], y: [-3, 5], krommen: [{ f: '-0.5(x+3)(x-1)' }] },
       velden: [
