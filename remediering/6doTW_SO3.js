@@ -14,7 +14,7 @@ REM_REGISTREER({
         { type: 'getal', label: '$\\displaystyle\\lim_{x\\to +\\infty} f(x)=$', ok: '0', check: { lim: { f: '(2-ln(x))/x', a: 'inf' } } }
       ],
       tip: 'Voor $x\\underset{>}{\\to} 0$: schrijf als product $(2-\\ln x)\\cdot\\frac{1}{x}$. Voor $x\\to+\\infty$: l\'Hôpital.',
-      uitwerking: '$\\displaystyle\\lim_{x\\underset{>}{\\to} 0}(2-\\ln x)\\cdot\\frac{1}{x}=(+\\infty)\\cdot(+\\infty)=+\\infty$: V.A. $x=0$\n$\\displaystyle\\lim_{x\\to+\\infty}\\frac{2-\\ln x}{x}$ ($\\frac{-\\infty}{\\infty}$), H: $\\displaystyle\\lim\\frac{-1/x}{1}=0$: H.A. $y=0$' },
+      uitwerking: '$\\displaystyle\\lim_{x\\underset{>}{\\to} 0}(2-\\ln x)\\cdot\\frac{1}{x}=(+\\infty)\\cdot(+\\infty)=+\\infty$: V.A. $x=0$\n$\\displaystyle\\lim_{x\\to+\\infty}\\frac{2-\\ln x}{x}$ ($\\frac{-\\infty}{\\infty}$), H: $\\displaystyle\\lim_{x\\to+\\infty}\\dfrac{-\\frac{1}{x}}{1}=0$: H.A. $y=0$' },
     { id: 'q3', onderwerp: 'Extremum', pt: 3, opgave: 'Nog steeds $f(x)=\\dfrac{2-\\ln x}{x}$. Bepaal het extremum (exact).',
       velden: [
         { type: 'getal', label: '$x=$', ok: 'e^3', check: { waarde: 'e^3' } },
