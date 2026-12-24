@@ -75,6 +75,10 @@
   .pen { font-family:'Patrick Hand', 'Comic Sans MS', cursive; color: var(--pen); font-size:1.25rem; line-height:1.3; }
   .uitleg { margin-top:8px; color:#334155; }
   .uitleg .opl { color: var(--opl); }
+  .rapportkop { font-weight:700; margin:12px 0 6px; }
+  .rapportvraag .optie, .rapportvraag .cel, .rapportvraag .kaartje { cursor:default; }
+  .antwveld { display:inline-block; min-width:2.6em; padding:2px 8px; border:2px solid #cbd5e1; border-radius:8px; text-align:center; line-height:1.4; max-width:100%; }
+  .antwveld.goed { border-color:#22c55e; background:#f0fdf4; } .antwveld.fout { border-color:#f87171; background:#fef2f2; }
   .acties { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
   /* sorteren en koppelen */
   .pool { display:flex; flex-wrap:wrap; gap:8px; min-height:56px; padding:10px; border:2px dashed #cbd5e1; border-radius:12px; margin-bottom:12px; background:#f8fafc; }
@@ -139,6 +143,8 @@
   body { padding-bottom: 40px; overflow-x: hidden; }
   @media (max-width: 640px) { body { padding:10px 10px 40px; } .match { grid-template-columns: 1fr 1fr; gap:8px; } h1 { font-size:1.45rem; } .kaart { padding:14px; }
     .mitem { font-size:.8rem; padding:6px 4px; overflow-x:auto; } .mitem svg { width:100%; height:auto; }
+    .regel select.veld { max-width:100%; } .regel [style*=nowrap] input.veld { width:3.3em; padding:5px 3px; } .regel [style*=nowrap] select.veld { padding:5px 1px; } .regel [style*=nowrap] .infknop { padding:1px 3px; margin:0; }
+    table.schema.veel td { min-width:0; padding:2px 1px; } table.schema.veel td.kop { min-width:28px; font-size:.85rem; } table.schema.veel .cel { min-width:25px; padding:0; } table.schema.veel input.veld { width:2em; padding:3px 0; } table.schema.veel select.veld { appearance:none; -webkit-appearance:none; font-size:.68rem; padding:4px 1px; width:2.9rem; text-align:center; margin:0 -8px; }
     table.schema td { min-width:28px; padding:2px 3px; } .cel { min-width:30px; } table.schema input.veld { width:2.8em; } .vraag { font-size:1rem; } }
 </style>
 </head>
@@ -202,7 +208,9 @@ const kies = arr => arr[Math.floor(Math.random() * arr.length)];
 const schud = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const rndNZ = (a, b) => { let x; do { x = rnd(a, b); } while (x === 0); return x; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function M(t) { try { return katex.renderToString(t, { throwOnError: false }); } catch (e) { return esc(t); } }
+// overbodige coëfficiënt 1 weglaten: 1x → x, −1(x + 2)² → −(x + 2)², −1·4² → −4²
+function net(t) { return String(t).replace(/(^|[=+\-(]\s*|\s)1\\cdot\s*(?=[(\dx])/g, '$1').replace(/(^|[=+\-(]\s*|\s)1(?=x|\()/g, '$1'); }
+function M(t) { t = net(t); try { return katex.renderToString(t, { throwOnError: false }); } catch (e) { return esc(t); } }
 function MD(t) { try { return katex.renderToString(t, { throwOnError: false, displayMode: true }); } catch (e) { return esc(t); } }
 const nul = x => Math.abs(x) < 1e-9 ? 0 : x;
 
@@ -363,7 +371,7 @@ function leerkaart(id) {
     d_stijging: () => `<p>Kijk of de grafiek <b>steeds steiler</b> wordt (<b>toenemend</b>) of <b>steeds minder steil</b> (<b>afnemend</b>).</p>
       <div class="rij" style="justify-content:center;gap:18px">${['toenemend stijgen', 'afnemend stijgen', 'toenemend dalen', 'afnemend dalen'].map((t, i) => `<div style="text-align:center">${stijgSchets(i)}<div><small>${t}</small></div></div>`).join('')}</div>
       ${vb(`Een kop koffie koelt eerst snel af, daarna steeds trager: <b>afnemend dalen</b>.`)}`,
-    d_symm: () => `<p>Een <b>symmetrieas</b> is een verticale lijn: noteer ${M('s\\colon x = \\ldots')}. Een <b>symmetriemiddelpunt</b> is een punt: noteer de coördinaat ${M('(\\ldots, \\ldots)')}.</p>
+    d_symm: () => `<p>Een <b>symmetrieas</b> is een verticale lijn: noteer ${M('s\\colon x = \\ldots')}. Een <b>symmetriemiddelpunt</b> is een punt: noteer de coördinaten ${M('(\\ldots, \\ldots)')}.</p>
       <div class="rij" style="justify-content:center;gap:20px">${grafiek({ xmin: -2, xmax: 5, ymin: -1, ymax: 4, w: 180, krommen: [{ f: x => 0.6 * (x - 1.5) * (x - 1.5) }], lijnen: [{ x1: 1.5, y1: -1, x2: 1.5, y2: 4, stippel: true }] })}
       ${grafiek({ xmin: -1, xmax: 5, ymin: -2, ymax: 4, w: 180, krommen: [{ f: x => 0.5 * Math.pow(x - 2, 3) - 1.5 * (x - 2) + 1 }] })}</div>
       ${vb(`Links: ${M('s\\colon x = 1{,}5')}. Rechts: symmetriemiddelpunt ${M('(2, 1)')}.`)}`,
@@ -412,7 +420,7 @@ function leerkaart(id) {
       <div class="rij" style="justify-content:center;gap:14px">${[[1, -1.2, '2 nulwaarden'], [1, 0, '1 nulwaarde'], [1, 1, 'geen'], [-1, 1.2, '2 nulwaarden'], [-1, 0, '1 nulwaarde'], [-1, -1, 'geen']].map(c => `<div style="text-align:center">${schetsParabool(c[0], c[1], 90)}<div><small>${c[0] > 0 ? 'dal' : 'berg'}: ${c[2]}</small></div></div>`).join('')}</div>
       ${vb(`${M('f(x) = 2(x - 1)^2 - 3')}: dalparabool, top ${M('(1, -3)')} ligt <b>onder</b> de ${M('x')}-as, dus <b>2 nulwaarden</b>.`)}`,
     d_snijpunt: () => `<p><b>Met de ${M('x')}-as</b>: los ${M('f(x) = 0')} op. Noteer ${M('S_{x1}(x_1, 0)')} en ${M('S_{x2}(x_2, 0)')}.<br><b>Met de ${M('y')}-as</b>: ${M('f(0) = c')}, dus ${M('S_y(0, c)')}.</p>
-      ${vb(`${M('f(x) = x^2 - 2x - 8')}: <span class="opl">${M('D = 36')}, ${M('x_1 = 4')}, ${M('x_2 = -2')}</span>, dus <span class="opl">${M('S_{x1}(-2, 0)')}, ${M('S_{x2}(4, 0)')}, ${M('S_y(0, -8)')}</span>.`)}`,
+      ${vb(`${M('f(x) = x^2 - 2x - 8')}: <span class="opl">${M('D = 36')}, ${M('x_1 = 4')}, ${M('x_2 = -2')}</span>, dus <span class="opl">${M('S_{x1}(4, 0)')}, ${M('S_{x2}(-2, 0)')}, ${M('S_y(0, -8)')}</span>.`)}`,
     d_tabellen: () => `<p><b>Tekentabel</b>: zoek eerst de nulwaarden. Een dalparabool is ${M('+')} buiten de nulwaarden en ${M('-')} ertussen; een bergparabool omgekeerd.</p>
       <p><b>Verloopschema</b>: de top is het enige extremum: ${M('x_T = \\frac{-b}{2a}')}, ${M('y_T = f(x_T)')}. Dalparabool: ${M('\\searrow')} MIN ${M('\\nearrow')}; bergparabool: ${M('\\nearrow')} MAX ${M('\\searrow')}.</p>
       ${vb(`${M('f(x) = x^2 - 2x - 8')}, nulwaarden ${M('-2')} en ${M('4')}, top ${M('(1, -9)')}:<div class="rij" style="justify-content:center;gap:20px">${statTeken(['-2', '4'], ['+', '0', '−', '0', '+'])}
@@ -535,7 +543,7 @@ gen('db_prak', 'Praktisch domein en bereik', () => {
     tekst = `Een batterij staat op ${s} % en laadt ${r} % per uur op tot ze vol is (100 %): ${M('B(t) = ' + s + ' + ' + r + 't')}.`;
     dom = [0, T]; ber = [s, 100]; opts = ['de mogelijke laadtoestanden van de batterij (in %)', 'hoe lang het opladen duurt (in uur)', 'hoeveel procent er per uur bijkomt']; }
   return { vorm: 'invul', werkvorm: 'Context vertalen', sleutel: c, vraag: tekst + '<br>Noteer het praktische domein en bereik, en kies wat het bereik betekent.',
-    regels: [`praktisch domein: {0}`, `praktisch bereik: {1}`, `Het praktische bereik zijn {2}`],
+    regels: [`praktisch domein: {0}`, `praktisch bereik: {1}`, `Het praktische bereik is {2}`],
     velden: [{ soort: 'interval', antw: { l: '[', a: dom[0], b: dom[1], r: ']' } }, { soort: 'interval', antw: { l: '[', a: ber[0], b: ber[1], r: ']' } },
       { soort: 'keuze', opties: opts, antw: 0, fout: { 1: { code: 'domein_bereik', tip: 'Dat is het domein (de tijd). Het bereik gaat over de y-waarden.' } } }],
     hint: 'Domein: van welke tijd tot welke tijd heeft het zin? Bereik: welke waarden neemt de grootheid aan, van klein naar groot?',
@@ -610,7 +618,7 @@ gen('vs_absrel', 'Absoluut of relatief?', () => {
     const goed = kies(ext);
     const fouten = ext.filter(e => e !== goed).map(e => ({ h: zin(e, !e.abs), tip: e.abs ? 'Dit is het hoogste/laagste punt van de hele grafiek: absoluut.' : 'Ergens anders op de grafiek (ook aan de rand!) ligt een hoger/lager punt: relatief.', code: 'absoluut_relatief' }));
     fouten.push({ h: zin(goed, !goed.abs), tip: 'Vergelijk met de hele grafiek, ook met de eindpunten.', code: 'absoluut_relatief' });
-    return { vorm: 'mc', werkvorm: 'Redeneren', vraag: 'Welke uitspraak klopt?',
+    return { vorm: 'mc', werkvorm: 'Redeneren', vraag: 'Welke uitspraak klopt het best?',
       figuur: grafiek({ xmin: -6, xmax: 7, ymin: -4, ymax: 5, w: 330, krommen: [{ f: knoopFunctie(kn), van: kn[0][0], tot: kn[kn.length - 1][0], kleur: '#38873c' }] }),
       opties: [{ h: zin(goed, goed.abs), ok: true }, ...fouten.slice(0, 3)],
       uitleg: 'Absoluut = het hoogste (of laagste) punt van de hele grafiek, ook als je de eindpunten meetelt. Relatief = alleen het hoogste (of laagste) in de buurt.' };
@@ -782,7 +790,7 @@ gen('sk_punten', 'Punten voor een schets', () => {
       { soort: 'getal', antw: f0, fouten: [{ w: a * p + k, code: 'kwadraat', tip: 'Vergeet het kwadraat niet: (0 − p)².' }, { w: -a * p * p + k, code: 'kwadraat', tip: `Een kwadraat is altijd positief: (0 ${p > 0 ? '−' : '+'} ${Math.abs(p)})² = ${p * p}.` }] },
       { soort: 'getal', antw: 2 * p, fouten: [{ w: -p, code: 'spiegelen', tip: 'Spiegel over de lijn x = p, niet over de y-as.' }] }, { soort: 'getal', antw: f0 }],
     hint: 'Het gespiegelde punt ligt even ver van de as, maar aan de andere kant. De y-waarde blijft hetzelfde.',
-    uitleg: `${M('f(0) = ' + F(a) + '(0 ' + (p > 0 ? '- ' : '+ ') + Math.abs(p) + ')^2 ' + (k < 0 ? '- ' : '+ ') + Math.abs(k) + ' = ' + G(f0))}. Het punt ${M('(0, ' + G(f0) + ')')} ligt ${Math.abs(p)} links of rechts van de as; het gespiegelde punt is ${M('(' + G(2 * p) + ',\\ ' + G(f0) + ')')}.` +
+    uitleg: `${M('f(0) = ' + F(a) + '(0 ' + (p > 0 ? '- ' : '+ ') + Math.abs(p) + ')^2 ' + (k ? (k < 0 ? '- ' : '+ ') + Math.abs(k) : '') + ' = ' + G(f0))}. Het punt ${M('(0, ' + G(f0) + ')')} ligt ${Math.abs(p)} links of rechts van de as; het gespiegelde punt is ${M('(' + G(2 * p) + ',\\ ' + G(f0) + ')')}.` +
       `<div class="figuur">${grafiek({ xmin: -7, xmax: 7, ymin: -6, ymax: 7, w: 240, krommen: [{ f: x => a * (x - p) * (x - p) + k }], lijnen: [{ x1: p, y1: -6, x2: p, y2: 7, stippel: true }] })}</div>` };
 });
 gen('sk_kies', 'Welke schets klopt?', () => {
@@ -841,7 +849,7 @@ gen('tp_bereken', 'Top uit de standaardvorm', () => {
     regels: [`${M('s\\colon x = \\dfrac{-b}{2a} =')} {0}`, `${M('y_T = f(x_T) =')} {1}`, `Opl: ${M('T(')}{2} , {3}${M(')')}`],
     velden: [{ soort: 'getal', antw: t.p, fouten: [{ w: -t.p, code: 'min_b', tip: '−b: neem het tegengestelde van b. Gebruik haakjes: −(…).' }, { w: -t.b / t.a, code: 'twee_a', tip: 'Deel door 2a, niet door a.' }, { w: -2 * t.p, code: 'twee_a', tip: 'Deel door 2a.' }] },
       { soort: 'getal', antw: t.k }, { soort: 'getal', antw: t.p }, { soort: 'getal', antw: t.k }],
-    hint: `Eerst de formule, dan invullen met haakjes: ${'−(b) / (2·a)'}. Vul daarna x_T in het voorschrift in.`,
+    hint: `Eerst de formule, dan invullen met haakjes: ${M('\\frac{-(b)}{2\\cdot a}')}. Vul daarna x_T in het voorschrift in.`,
     uitleg: `<span class="opl">${M('s\\colon x = \\dfrac{-' + haak(t.b) + '}{2\\cdot ' + haak(t.a) + '} = ' + G(t.p))}</span><br><span class="opl">${M('f(' + G(t.p) + ') = ' + G(t.a) + '\\cdot ' + haak(t.p) + '^2 ' + (t.b < 0 ? '-' : '+') + ' ' + Math.abs(t.b) + '\\cdot ' + haak(t.p) + ' ' + (t.c < 0 ? '-' : '+') + ' ' + Math.abs(t.c) + ' = ' + G(t.k))}</span><br><span class="opl">Opl: ${M('T(' + G(t.p) + ',\\ ' + G(t.k) + ')')}</span>` };
 });
 gen('tp_fout', 'Zoek de fout bij de top', () => {
@@ -859,10 +867,11 @@ gen('tp_fout', 'Zoek de fout bij de top', () => {
 }, { max: 1 });
 
 /* ---------- H2: voorschrift opstellen ---------- */
-function topEnPunt() { for (;;) { const a = kies([-3, -2, -1, -0.5, 0.5, 1, 2, 3]), p = rnd(-3, 3), k = rnd(-4, 4); const d = (Math.abs(a) === 0.5) ? kies([-2, 2]) : kies([-2, -1, 1, 2]); const xP = p + d, yP = a * d * d + k;
-  if (!Number.isInteger(yP) || Math.abs(yP) > 12 || (p === 0 && k === 0) || verboden(a, -2 * a * p, a * p * p + k)) continue; return { a, p, k, d, xP, yP }; } }
+// uitgewerkt: getallen waarbij elke stap in de uitwerking echt verschilt van de vorige
+function topEnPunt(uitgewerkt) { for (;;) { const a = kies([-3, -2, -1, -0.5, 0.5, 1, 2, 3]), p = rnd(-3, 3), k = rnd(-4, 4); const d = (Math.abs(a) === 0.5) ? kies([-2, 2]) : kies([-2, -1, 1, 2]); const xP = p + d, yP = a * d * d + k;
+  if (!Number.isInteger(yP) || Math.abs(yP) > 12 || (uitgewerkt ? p === 0 || k === 0 || d * d === 1 : p === 0 && k === 0) || verboden(a, -2 * a * p, a * p * p + k)) continue; return { a, p, k, d, xP, yP }; } }
 gen('vk_voorschrift', 'Kijk en verklaar: voorschrift opstellen', () => {
-  const t = topEnPunt();
+  const t = topEnPunt(true);
   const st = [
     { h: `${M('*\\ T(' + G(t.p) + ',\\ ' + G(t.k) + ')\\colon\\ f(x) = a' + xmin(t.p) + '^2 ' + (t.k < 0 ? '- ' + Math.abs(t.k) : '+ ' + t.k))}`, v: 'Waarom mag je hier meteen getallen invullen?',
       o: [{ h: `In de p-k-vorm ${M('a(x - p)^2 + k')} is de top ${M('T(p, k)')}.`, ok: true }, { h: 'Omdat het punt P op de grafiek ligt.', tip: 'Dat gebruik je pas in de volgende stap.' }, { h: 'Omdat a altijd 1 is.', tip: 'a ken je nog niet: die zoek je.' }] },
@@ -870,7 +879,7 @@ gen('vk_voorschrift', 'Kijk en verklaar: voorschrift opstellen', () => {
       o: [{ h: `Het punt ligt op de grafiek: ${M('x = ' + G(t.xP))} invullen geeft ${M('y = ' + G(t.yP))}.`, ok: true }, { h: 'Dat is de top.', tip: 'Nee, P is een ander punt van de grafiek.' }, { h: 'Omdat f(x) altijd gelijk is aan y.', tip: 'Dat klopt wel, maar waarom precies deze getallen?' }] },
     { h: `${M('\\Leftrightarrow a\\cdot(' + G(t.xP) + (t.p > 0 ? ' - ' + t.p : t.p < 0 ? ' + ' + (-t.p) : ' - 0') + ')^2 ' + (t.k < 0 ? '- ' + Math.abs(t.k) : '+ ' + t.k) + ' = ' + G(t.yP))}` },
     { h: `${M('\\Leftrightarrow ' + (t.d * t.d === 1 ? '' : t.d * t.d) + 'a ' + (t.k < 0 ? '- ' + Math.abs(t.k) : '+ ' + t.k) + ' = ' + G(t.yP))}`, v: 'Wat is er gebeurd?',
-      o: [{ h: `${M('(' + G(t.xP) + (t.p > 0 ? ' - ' + t.p : t.p < 0 ? ' + ' + (-t.p) : ' - 0') + ')^2 = ' + G(t.d) + '^2 = ' + t.d * t.d)}: eerst tussen de haakjes, dan kwadrateren.`, ok: true }, { h: 'De haakjes zijn weggelaten.', tip: 'Haakjes weglaten mag niet: reken eerst uit wat ertussen staat.' }, { h: `${M('a')} is gekwadrateerd.`, tip: 'Alleen wat tussen de haakjes staat wordt gekwadrateerd.' }] },
+      o: [{ h: `${M('(' + G(t.xP) + (t.p > 0 ? ' - ' + t.p : t.p < 0 ? ' + ' + (-t.p) : ' - 0') + ')^2 = ' + haak(t.d) + '^2 = ' + t.d * t.d)}: eerst tussen de haakjes, dan kwadrateren.`, ok: true }, { h: 'De haakjes zijn weggelaten.', tip: 'Haakjes weglaten mag niet: reken eerst uit wat ertussen staat.' }, { h: `${M('a')} is gekwadrateerd.`, tip: 'Alleen wat tussen de haakjes staat wordt gekwadrateerd.' }] },
     { h: `${M('\\Leftrightarrow ' + (t.d * t.d === 1 ? '' : t.d * t.d) + 'a = ' + G(t.yP - t.k))}`, v: 'Wat is er hier gebeurd?',
       o: [{ h: `Aan beide kanten ${M(t.k < 0 ? '+ ' + Math.abs(t.k) : '- ' + t.k)}: ${M('k')} naar het rechterlid.`, ok: true }, { h: 'Beide kanten gedeeld door k.', tip: 'Er wordt opgeteld of afgetrokken, niet gedeeld.' }, { h: 'De a is weggedeeld.', tip: 'a staat er nog.' }] },
     { h: `${M('\\Leftrightarrow a = ' + F(t.a))}` },
@@ -883,7 +892,7 @@ gen('vk_voorschrift', 'Kijk en verklaar: voorschrift opstellen', () => {
 gen('vo_stappen', 'Voorschrift met top en punt', () => {
   const t = topEnPunt();
   return { vorm: 'invul', werkvorm: 'Stappen invullen', vraag: `Stel het voorschrift op van de parabool met top ${M('T(' + G(t.p) + ',\\ ' + G(t.k) + ')')} door ${M('P(' + G(t.xP) + ',\\ ' + G(t.yP) + ')')}.`,
-    regels: [`${M('*\\ f(x) = a(x - ')}{0}${M(')^2 +')} {1} &nbsp; <small>(vul p en k in)</small>`, `${M('*\\ f(' + G(t.xP) + ') = ' + G(t.yP) + '\\ \\Leftrightarrow\\ a\\cdot')} {2} ${M((t.k < 0 ? '- ' + Math.abs(t.k) : '+ ' + t.k) + ' = ' + G(t.yP))}`, `${M('\\Leftrightarrow a =')} {3}`],
+    regels: [`${M('*\\ f(x) = a(x - ')}{0}${M(')^2 +')} {1} &nbsp; <small>(vul p en k in)</small>`, `${M('*\\ f(' + G(t.xP) + ') = ' + G(t.yP) + '\\ \\Leftrightarrow\\ a\\cdot')} {2} ${M((t.k < 0 ? '- ' + Math.abs(t.k) : t.k ? '+ ' + t.k : '') + ' = ' + G(t.yP))}`, `${M('\\Leftrightarrow a =')} {3}`],
     velden: [{ soort: 'getal', antw: t.p, fouten: [{ w: -t.p, code: 'teken_p', tip: 'Je vult p in, de x van de top. Het minteken staat er al.' }] }, { soort: 'getal', antw: t.k },
       { soort: 'getal', antw: t.d * t.d, fouten: [{ w: t.d, code: 'kwadraat', tip: 'Vergeet het kwadraat niet.' }, { w: Math.pow(t.xP + t.p, 2), code: 'teken_p', tip: 'Let op het teken: (x − p) met p ingevuld.' }] },
       { soort: 'getal', antw: t.a, fouten: [{ w: (t.yP + t.k) / (t.d * t.d), code: 'overbrengen', tip: 'k naar het rechterlid: het teken verandert.' }] }],
@@ -891,7 +900,7 @@ gen('vo_stappen', 'Voorschrift met top en punt', () => {
     uitleg: `${M('a = ' + F(t.a))}, dus <span class="opl">Opl: ${M('f(x) = ' + pk(t.a, t.p, t.k))}</span>.` };
 });
 gen('vo_orden', 'Stappen voorschrift ordenen', () => {
-  const t = topEnPunt();
+  const t = topEnPunt(true);
   const r = [`*\\ T(${G(t.p)},\\ ${G(t.k)})\\colon\\ f(x) = a${xmin(t.p)}^2 ${t.k < 0 ? '- ' + Math.abs(t.k) : '+ ' + t.k}`,
     `*\\ P(${G(t.xP)},\\ ${G(t.yP)})\\colon\\ f(${G(t.xP)}) = ${G(t.yP)}`,
     `\\Leftrightarrow ${t.d * t.d === 1 ? '' : t.d * t.d}a ${t.k < 0 ? '- ' + Math.abs(t.k) : '+ ' + t.k} = ${G(t.yP)}`,
@@ -955,7 +964,7 @@ gen('ov_type2', 'Los op: ax² + c = 0', () => {
     else { const q = kies([2, 3, 5, 6, 7]); c = -a * q; opl = [-Math.sqrt(q), Math.sqrt(q)]; }
     if (!verboden(a, 0, c)) break; }
   const rhs = -c / a;
-  uit = `<span class="opl">${M(G(a) + 'x^2 = ' + G(-c))}</span><br><span class="opl">${M('x^2 = ' + G(rhs))}</span><br><span class="opl">${M(opl.length ? 'x = \\pm' + (Number.isInteger(Math.sqrt(rhs)) ? Math.sqrt(rhs) : '\\sqrt{' + rhs + '}') + ',\\ V = \\{' + (Number.isInteger(Math.sqrt(rhs)) ? -Math.sqrt(rhs) + ',\\ ' + Math.sqrt(rhs) : '-\\sqrt{' + rhs + '},\\ \\sqrt{' + rhs + '}') + '\\}' : '\\text{geen oplossingen},\\ V = \\varnothing')}</span>`;
+  uit = `${a === 1 ? '' : `<span class="opl">${M(G(a) + 'x^2 = ' + G(-c))}</span><br>`}<span class="opl">${M('x^2 = ' + G(rhs))}</span><br><span class="opl">${M(opl.length ? 'x = \\pm' + (Number.isInteger(Math.sqrt(rhs)) ? Math.sqrt(rhs) : '\\sqrt{' + rhs + '}') + ',\\ V = \\{' + (Number.isInteger(Math.sqrt(rhs)) ? -Math.sqrt(rhs) + ',\\ ' + Math.sqrt(rhs) : '-\\sqrt{' + rhs + '},\\ \\sqrt{' + rhs + '}') + '\\}' : '\\text{geen oplossingen},\\ V = \\varnothing')}</span>`;
   return { vorm: 'invul', werkvorm: 'Oplossen', vraag: `Los op met de meest aangewezen methode: ${M(pol(a, 0, c) + ' = 0')}` + (opl.length && !Number.isInteger(opl[1]) ? '<br><small>Een wortel typ je zo: √3 (of v3).</small>' : ''),
     regels: ['{0}'], velden: [{ soort: 'opl', antw: opl, extra: { metWortel: true, r: Math.sqrt(Math.abs(c)) } }],
     hint: 'Breng c naar rechts, deel door a. Is het rechterlid positief: x = ± de wortel. Negatief: geen oplossingen.', uitleg: uit };
@@ -981,15 +990,15 @@ gen('ov_type4', 'Los op: a(x − p)² + k = 0', () => {
       : `<span class="opl">${M(xmin(p) + '^2 = ' + G(rhs))}</span>: een kwadraat kan niet negatief zijn, <span class="opl">${M(oplTeX([]))}</span>` };
 });
 gen('ov_fout', 'Zoek de fout (onvolledig)', () => {
-  const s = rnd(0, 4); let vgl, r, lijn, reden;
+  const s = rnd(0, 4); let vgl, r, lijn, reden, goed;
   const R = ['De oplossing x = 0 is vergeten (splitsen in twee gevallen).', 'De negatieve oplossing is vergeten.', 'Een kwadraat kan niet negatief zijn: er zijn geen oplossingen.', 'Bij het overbrengen van p klopt het teken niet.', 'Er is niet eerst door a gedeeld voor de wortel.'];
-  if (s === 0) { const a = rnd(2, 5), m = rnd(1, 6) * a; vgl = `${a}x^2 - ${m}x = 0`; r = [`x(${a}x - ${m}) = 0`, `${a}x - ${m} = 0`, `x = ${m / a}`, `V = \\{${m / a}\\}`]; lijn = 1; reden = 0; }
-  else if (s === 1) { const a = rnd(2, 4), q = rnd(2, 6); vgl = `${a}x^2 - ${a * q * q} = 0`; r = [`${a}x^2 = ${a * q * q}`, `x^2 = ${q * q}`, `x = ${q}`, `V = \\{${q}\\}`]; lijn = 2; reden = 1; }
-  else if (s === 2) { const a = rnd(2, 4), q = rnd(2, 5); vgl = `${a}x^2 + ${a * q * q} = 0`; r = [`${a}x^2 = -${a * q * q}`, `x^2 = -${q * q}`, `x = \\pm ${q}`, `V = \\{-${q},\\ ${q}\\}`]; lijn = 2; reden = 2; }
-  else if (s === 3) { const p = rnd(1, 5), q = rnd(1, 4), a = rnd(2, 3); vgl = `${a}(x + ${p})^2 - ${a * q * q} = 0`; r = [`${a}(x + ${p})^2 = ${a * q * q}`, `(x + ${p})^2 = ${q * q}`, `x + ${p} = -${q}\\ \\text{ of }\\ x + ${p} = ${q}`, `x = ${p - q}\\ \\text{ of }\\ x = ${p + q}`, `V = \\{${Math.min(p - q, p + q)},\\ ${Math.max(p - q, p + q)}\\}`]; lijn = 3; reden = 3; }
-  else { const a = rnd(2, 3), q = rnd(2, 4); vgl = `${a}x^2 - ${a * q * q} = 0`; r = [`${a}x^2 = ${a * q * q}`, `x = \\pm\\sqrt{${a * q * q}}`, `V = \\{-\\sqrt{${a * q * q}},\\ \\sqrt{${a * q * q}}\\}`]; lijn = 1; reden = 4; }
+  if (s === 0) { const a = rnd(2, 5), m = rnd(1, 6) * a; vgl = `${a}x^2 - ${m}x = 0`; r = [`x(${a}x - ${m}) = 0`, `${a}x - ${m} = 0`, `x = ${m / a}`, `V = \\{${m / a}\\}`]; lijn = 1; reden = 0; goed = [r[0], `x = 0\\ \\text{ of }\\ ${a}x - ${m} = 0`, `x = 0\\ \\text{ of }\\ x = ${m / a}`, `V = \\{0,\\ ${m / a}\\}`]; }
+  else if (s === 1) { const a = rnd(2, 4), q = rnd(2, 6); vgl = `${a}x^2 - ${a * q * q} = 0`; r = [`${a}x^2 = ${a * q * q}`, `x^2 = ${q * q}`, `x = ${q}`, `V = \\{${q}\\}`]; lijn = 2; reden = 1; goed = [r[0], r[1], `x = -${q}\\ \\text{ of }\\ x = ${q}`, `V = \\{-${q},\\ ${q}\\}`]; }
+  else if (s === 2) { const a = rnd(2, 4), q = rnd(2, 5); vgl = `${a}x^2 + ${a * q * q} = 0`; r = [`${a}x^2 = -${a * q * q}`, `x^2 = -${q * q}`, `x = \\pm ${q}`, `V = \\{-${q},\\ ${q}\\}`]; lijn = 2; reden = 2; goed = [r[0], r[1], `\\text{geen oplossingen}`, `V = \\varnothing`]; }
+  else if (s === 3) { const p = rnd(1, 5), q = rnd(1, 4), a = rnd(2, 3); vgl = `${a}(x + ${p})^2 - ${a * q * q} = 0`; r = [`${a}(x + ${p})^2 = ${a * q * q}`, `(x + ${p})^2 = ${q * q}`, `x + ${p} = -${q}\\ \\text{ of }\\ x + ${p} = ${q}`, `x = ${p - q}\\ \\text{ of }\\ x = ${p + q}`, `V = \\{${Math.min(p - q, p + q)},\\ ${Math.max(p - q, p + q)}\\}`]; lijn = 3; reden = 3; goed = [r[0], r[1], r[2], `x = ${-q - p}\\ \\text{ of }\\ x = ${q - p}`, `V = \\{${-q - p},\\ ${q - p}\\}`]; }
+  else { const a = rnd(2, 3), q = rnd(2, 4); vgl = `${a}x^2 - ${a * q * q} = 0`; r = [`${a}x^2 = ${a * q * q}`, `x = \\pm\\sqrt{${a * q * q}}`, `V = \\{-\\sqrt{${a * q * q}},\\ \\sqrt{${a * q * q}}\\}`]; lijn = 1; reden = 4; goed = [r[0], `x^2 = ${q * q}`, `x = -${q}\\ \\text{ of }\\ x = ${q}`, `V = \\{-${q},\\ ${q}\\}`]; }
   return { vorm: 'fout', werkvorm: 'Fout zoeken', sleutel: s, vraag: `Een leerling loste ${M(vgl)} op. Tik de regel met de <b>eerste</b> fout aan en kies wat er misloopt.`,
-    regels: r.map(x => M(x)), foutRegel: lijn, redenen: R, juisteReden: reden, uitleg: R[reden] };
+    regels: r.map(x => M(x)), foutRegel: lijn, redenen: R, juisteReden: reden, uitleg: R[reden] + '<br>Juist is:<br>' + goed.map(x => `<span class="opl">${M(x)}</span>`).join('<br>') };
 }, { max: 1 });
 
 /* ---------- H3: discriminant ---------- */
@@ -1090,7 +1099,7 @@ gen('tb_verloop', 'Verloopschema van een parabool', () => {
   const t = stdMetTop();
   return { vorm: 'tabel', werkvorm: 'Tabel invullen', sleutel: t.a > 0, vraag: `Stel het verloopschema op van ${M('f(x) = ' + pol(t.a, t.b, t.c))}. Bereken de top op papier.`,
     soort: 'verloop', kolommen: [{ t: 'i', pijl: t.a > 0 ? '↘' : '↗' }, { t: 'p', x: t.p, y: t.k, lab: t.a > 0 ? 'MIN' : 'MAX', xInvul: true }, { t: 'i', pijl: t.a > 0 ? '↗' : '↘' }],
-    hint: 'x_T = −b/(2a), y_T = f(x_T). Dalparabool: eerst dalen, dan stijgen (MIN).',
+    hint: M('x_T = \\frac{-b}{2a}') + ', ' + M('y_T = f(x_T)') + '. Dalparabool: eerst dalen, dan stijgen (MIN).',
     uitleg: `${M('x_T = \\frac{-' + haak(t.b) + '}{2\\cdot ' + haak(t.a) + '} = ' + G(t.p))}, ${M('y_T = ' + G(t.k))}, ${t.a > 0 ? 'dalparabool: ↘ MIN ↗' : 'bergparabool: ↗ MAX ↘'}.` };
 });
 
@@ -1098,7 +1107,7 @@ gen('tb_verloop', 'Verloopschema van een parabool', () => {
 const VERTAAL = [
   ['Hoe hoog is de bal bij de start?', 'f(0) berekenen'],
   ['Wat is de grootste hoogte?', 'de y-coördinaat van de top'],
-  ['Op welke afstand is de bal het hoogst?', 'de x-coördinaat van de top: −b/(2a)'],
+  ['Op welke afstand is de bal het hoogst?', 'de x-coördinaat van de top: ' + M('\\dfrac{-b}{2a}')],
   ['Waar raakt de bal de grond?', 'f(x) = 0 oplossen'],
   ['Wanneer is de bal 2 m hoog?', 'f(x) = 2 oplossen'],
   ['Welke x-waarden hebben zin?', 'het praktische domein'],
@@ -1111,23 +1120,23 @@ gen('vr_vertaal', 'Vertaal de vraag', () => {
 gen('vr_context', 'Vraagstuk met een parabool', () => {
   const s = kies(['straal', 'boog']);
   if (s === 'straal') {
-    let r1, r2, a; for (;;) { a = kies([-1, -0.5]); r1 = -rnd(1, 4); r2 = rnd(4, 9); if ((r1 + r2) % 2 !== 0) continue; const h = (r2 - r1) / 2; if (a === -0.5 && h % 2 !== 0) continue; if (verboden(a, -a * (r1 + r2), a * r1 * r2)) continue; break; }
-    const b = -a * (r1 + r2), c = a * r1 * r2, xT = (r1 + r2) / 2, yT = a * (xT - r1) * (xT - r2);
+    let r1, r2, a; for (;;) { [a, r1, r2] = kies([[-0.25, -1, 7], [-0.25, -2, 6], [-0.5, -1, 3], [-0.25, -1, 5], [-0.2, -1, 9], [-0.2, -2, 8], [-0.25, -1, 3]]); if (verboden(a, -a * (r1 + r2), a * r1 * r2)) continue; break; }
+    const af = x => Math.round(x * 1e6) / 1e6, b = af(-a * (r1 + r2)), c = af(a * r1 * r2), xT = (r1 + r2) / 2, yT = af(a * (xT - r1) * (xT - r2));
     return { vorm: 'invul', werkvorm: 'Vraagstuk', sleutel: 'straal', vraag: `Een waterstraal van een sproeier in een houtzagerij volgt de baan ${M('h(x) = ' + pol(a, b, c))} (${M('x')} = horizontale afstand in m, ${M('h')} = hoogte in m).`,
       figuur: grafiek({ xmin: -1, xmax: r2 + 1, ymin: -1, ymax: Math.ceil(yT) + 1, w: 300, krommen: [{ f: x => a * (x - r1) * (x - r2), van: 0, tot: r2 }] }),
       regels: [`Op welke hoogte vertrekt de straal? {0} m`, `Hoe ver van de sproeier is de straal het hoogst? {1} m`, `Wat is de grootste hoogte? {2} m`, `Op welke afstand komt de straal op de grond? {3} m`, `praktisch domein: {4}`],
       velden: [{ soort: 'getal', antw: c }, { soort: 'getal', antw: xT, fouten: [{ w: -xT, code: 'min_b', tip: '−b: het tegengestelde van b.' }] }, { soort: 'getal', antw: yT }, { soort: 'getal', antw: r2, fouten: [{ w: r1, code: 'praktisch', tip: 'Die nulwaarde ligt achter de sproeier: die heeft geen zin.' }] }, { soort: 'interval', antw: { l: '[', a: 0, b: r2, r: ']' } }],
-      hint: 'Start: h(0). Hoogste punt: de top (x_T = −b/(2a), y_T = h(x_T)). Grond: h(x) = 0 oplossen (alleen de positieve oplossing heeft zin).',
+      hint: 'Start: h(0). Hoogste punt: de top (' + M('x_T = \\frac{-b}{2a}') + ', ' + M('y_T = h(x_T)') + '). Grond: h(x) = 0 oplossen (alleen de positieve oplossing heeft zin).',
       uitleg: `Start: ${M('h(0) = ' + G(c))} m. Top: ${M('x_T = ' + G(xT))} m, ${M('y_T = ' + G(yT))} m. Grond: ${M('h(x) = 0')} geeft ${M('x = ' + r1)} (geen zin) of ${M('x = ' + r2)}: na ${r2} m. Praktisch domein ${M('[0,\\ ' + r2 + ']')}.` };
   }
-  let w, a; for (;;) { w = kies([4, 6, 8]); a = kies([-0.5, -1, -0.25]); const yT = -a * (w / 2) * (w / 2); if (!Number.isInteger(yT) || yT > 9 || yT < 2) continue; if (verboden(a, a * -w, 0)) continue; break; }
-  const b = -a * w, xT = w / 2, yT = a * xT * (xT - w), x1 = 1, y1 = a * x1 * (x1 - w);
-  return { vorm: 'invul', werkvorm: 'Vraagstuk', sleutel: 'boog', vraag: `Een schrijnwerker maakt een houten boog voor een poort. De boog volgt ${M('h(x) = ' + pol(a, b, 0))} (${M('x')} en ${M('h')} in dm). De boog staat met beide voeten op de grond.`,
+  let w, a; for (;;) { [w, a] = kies([[4, -1], [4, -0.5], [4, -0.75], [8, -0.25], [6, -0.5], [10, -0.2]]); if (verboden(a, a * -w, 0)) continue; break; }
+  const af = x => Math.round(x * 1e6) / 1e6, b = af(-a * w), xT = w / 2, yT = af(a * xT * (xT - w)), x1 = 1, y1 = af(a * x1 * (x1 - w));
+  return { vorm: 'invul', werkvorm: 'Vraagstuk', sleutel: 'boog', vraag: `Een schrijnwerker maakt een houten boog voor een grote poort. De boog volgt ${M('h(x) = ' + pol(a, b, 0))} (${M('x')} en ${M('h')} in m). De boog staat met beide voeten op de grond.`,
     figuur: grafiek({ xmin: -1, xmax: w + 1, ymin: -1, ymax: yT + 1, w: 280, krommen: [{ f: x => a * x * (x - w), van: 0, tot: w, kleur: '#92400e' }] }),
-    regels: [`Hoe breed is de boog? {0} dm`, `Hoe hoog is de boog in het midden? {1} dm`, `Hoe hoog is de boog op 1 dm van de linkervoet? {2} dm`, `praktisch bereik: {3}`],
+    regels: [`Hoe breed is de boog? {0} m`, `Hoe hoog is de boog in het midden? {1} m`, `Hoe hoog is de boog op 1 m van de linkervoet? {2} m`, `praktisch bereik: {3}`],
     velden: [{ soort: 'getal', antw: w }, { soort: 'getal', antw: yT }, { soort: 'getal', antw: y1 }, { soort: 'interval', antw: { l: '[', a: 0, b: yT, r: ']' } }],
-    hint: 'Breedte = afstand tussen de nulwaarden (los h(x) = 0 op: x buiten haakjes!). Het midden is de top. Op 1 dm: bereken h(1).',
-    uitleg: `${M('h(x) = 0')}: ${M('x = 0')} of ${M('x = ' + w)}, breedte ${w} dm. Top in ${M('x = ' + xT)}: ${M('h(' + xT + ') = ' + G(yT))} dm. ${M('h(1) = ' + G(y1))} dm. Praktisch bereik ${M('[0,\\ ' + G(yT) + ']')}.` };
+    hint: 'Breedte = afstand tussen de nulwaarden (los h(x) = 0 op: x buiten haakjes!). Het midden is de top. Op 1 m: bereken h(1).',
+    uitleg: `${M('h(x) = 0')}: ${M('x = 0')} of ${M('x = ' + w)}, breedte ${w} m. Top in ${M('x = ' + xT)}: ${M('h(' + xT + ') = ' + G(yT))} m. ${M('h(1) = ' + G(y1))} m. Praktisch bereik ${M('[0,\\ ' + G(yT) + ']')}.` };
 });
 
 /* =====================================================================
@@ -1159,7 +1168,7 @@ function toonStart() {
   let h = `<h1>Reële functies</h1><p class="sub">Leerstof voor het kerstexamen. Lees per leerdoel de leerkaart en oefen met telkens andere werkvormen. Groene bolletjes = meteen juist.</p>`;
   h += `<div class="kaart ex"><div class="rij" style="justify-content:space-between"><div><h2 style="margin:0">Examentraining</h2><div class="sub" style="margin:4px 0 0">12 vragen door elkaar uit alle hoofdstukken, zoals op het examen. Met een rapport als pdf.</div></div>
     <div class="rij"><button class="knop rood" onclick="startSessie('examen')">Start examentraining</button>${aantalFout ? `<button class="knop licht" onclick="startSessie('fouten')">Herhaal mijn fouten (${aantalFout})</button>` : ''}</div></div>
-    ${zwak ? `<div class="advies" style="margin-top:12px">💡 <b>Volgende stap:</b> ${esc(zwak.naam)}. <button class="knop klein" onclick="toonLeerkaart('${zwak.id}')">Begin hier</button></div>` : '<div class="advies" style="margin-top:12px">🎉 Je beheerst alle leerdoelen. Doe nog een examentraining!</div>'}</div>`;
+    ${zwak ? `<div class="advies" style="margin-top:12px">💡 <b>Volgende stap:</b> ${esc(zwak.naam)}${/[?!.]$/.test(zwak.naam) ? '' : '.'} <button class="knop klein" onclick="toonLeerkaart('${zwak.id}')">Begin hier</button></div>` : '<div class="advies" style="margin-top:12px">🎉 Je beheerst alle leerdoelen. Doe nog een examentraining!</div>'}</div>`;
   h += '<div class="start-grid">';
   HOOFDSTUKKEN.forEach(hs => {
     h += `<div class="kaart ${hs.kleur}"><div class="rij" style="justify-content:space-between"><span class="badge ${hs.kleur}">Hoofdstuk ${hs.nr}</span><button class="knop klein licht" onclick="startSessie('hoofdstuk','${hs.id}')">Gemengd oefenen</button></div><h2 style="margin-top:8px">${hs.naam}</h2>`;
@@ -1181,6 +1190,28 @@ function toonLeerkaart(id) {
     <div class="kaart ${hs.kleur} leerkaart"><h2>Leerkaart: ${esc(d.naam)}</h2><p class="sub">${esc(d.kan)}</p>${leerkaart(id)}
     <div class="acties"><button class="knop" onclick="startSessie('doel','${id}')">Oefen dit leerdoel</button><button class="knop licht" onclick="toonStart()">Terug</button></div></div>`;
   window.scrollTo(0, 0);
+}
+
+/* ---------------- rapport examentraining: opgave, antwoord en oplossing ---------------- */
+// maakt een vaste kopie van het werkveld zoals het er nu uitziet (ingevulde waarden en keuzes als tekst)
+function momentopname(enkelJuist) {
+  const bron = document.getElementById('werk'); if (!bron) return '';
+  const kopie = bron.cloneNode(true), velden = e => [...e.querySelectorAll('input, select')], echt = velden(bron);
+  velden(kopie).forEach((e, i) => { const b = echt[i];
+    const t = b.tagName === 'SELECT' ? (b.selectedIndex >= 0 ? b.options[b.selectedIndex].textContent : '') : b.type === 'range' ? '' : b.value;
+    const s = document.createElement('span'); s.className = 'antwveld' + (b.classList.contains('goed') ? ' goed' : b.classList.contains('fout') ? ' fout' : ''); s.textContent = String(t).replace(/^-/, '−') || ' '; if (b.type === 'range') s.remove(); e.replaceWith(s); });
+  if (enkelJuist) kopie.querySelectorAll('.fout, .gekozen').forEach(e => { if (!e.classList.contains('goed')) e.classList.remove('fout', 'gekozen'); });
+  kopie.querySelectorAll('.infknop, .pk').forEach(e => e.remove());
+  kopie.querySelectorAll('.sub').forEach(e => { if (/^(Breuk:|Klik in een vakje|Wat loopt er mis|\(kies eerst)/.test(e.textContent.trim())) e.remove(); });
+  kopie.querySelectorAll('button').forEach(b => { const d = document.createElement('div'); d.className = b.className; d.innerHTML = b.innerHTML; b.replaceWith(d); });
+  kopie.querySelectorAll('[id]').forEach(e => { if (!e.closest('svg')) e.removeAttribute('id'); });
+  return kopie.innerHTML;
+}
+function rapportVraag(x, i) {
+  return `<div class="kaart ${x.eersteOk ? 'h1' : 'ex'} rapportvraag"><div class="rij" style="justify-content:space-between"><b>Vraag ${i + 1}</b><b style="color:var(--${x.eersteOk ? 'goed' : 'fout'})">${x.eersteOk ? '✔ juist' : '✘ fout'}</b></div>
+    <div class="vraag">${x.vraag}</div>${x.figuur ? `<div class="figuur">${x.figuur}</div>` : ''}
+    <div class="rapportkop">Jouw antwoord</div>${x.fotoAntw || ''}
+    ${x.fotoOpl ? `<div class="rapportkop">Juiste oplossing</div>${x.fotoOpl}` : ''}${x.uitleg ? `<div class="uitleg">${x.uitleg}</div>` : ''}</div>`;
 }
 
 /* ---------------- sessies ---------------- */
@@ -1241,12 +1272,14 @@ function controleerItem() {
   const res = it.r.controleer(); if (res.leeg) { fb('info', 'Vul eerst alles in (of maak alle keuzes).'); return; }
   it.pog++; if (it.eersteOk === null) { it.eersteOk = res.ok; it.code = res.ok ? null : (res.code || 'fout'); if (!res.ok) { try { it.f1 = { fb: [...new Set((res.tips || []).filter(Boolean))].join(' ') || undefined, ant: [...document.querySelectorAll('#werk input, #werk select, #werk textarea')].filter(e => !['button', 'hidden', 'submit'].includes(e.type)).map(e => (e.type === 'radio' || e.type === 'checkbox') ? (e.checked ? (e.closest('label') ? e.closest('label').textContent.trim() : (e.value || 'aangevinkt')) : null) : e.value).filter(v => v).join(' ; ') }; } catch (e) { it.f1 = {}; } } }
   const tips = (res.tips || []).filter(Boolean);
+  if (s.modus === 'examen') it.fotoAntw = momentopname();
   if (res.ok) { fb('ok', `<b>✔ Juist!</b>${it.uitleg ? `<div class="uitleg">${it.uitleg}</div>` : ''}`); return rondAf(); }
   if (s.modus !== 'examen' && it.pog < 2) {
     fb('nok', `<b>Nog niet helemaal.</b> ${['invul', 'tabel'].includes(it.vorm) ? 'De rode vakjes kloppen niet. ' : ''}Probeer nog eens.${tips.length ? `<div class="pen" style="margin-top:6px">${[...new Set(tips)].join('<br>')}</div>` : ''}${it.hint ? `<div class="uitleg">💡 ${it.hint}</div>` : ''}`);
     return;
   }
   it.r.oplossing && it.r.oplossing();
+  if (s.modus === 'examen') it.fotoOpl = momentopname(true);
   fb('nok', `<b>Dit is de juiste oplossing.</b>${tips.length ? `<div class="pen" style="margin-top:6px">${[...new Set(tips)].join('<br>')}</div>` : ''}${it.uitleg ? `<div class="uitleg">${it.uitleg}</div>` : ''}`);
   rondAf();
 }
@@ -1274,16 +1307,27 @@ function toonEinde() {
     ${gedaan.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(GEN[x.gen].titel)}</td><td>${esc(doelVan(x.doel).naam)}</td><td>${x.eersteOk ? '<b style="color:var(--goed)">✔ juist</b>' : '<b style="color:var(--fout)">✘ fout</b>'}</td></tr>`).join('')}</table>
     ${zwak.length ? `<div class="advies" style="margin-top:14px"><b>Herhaal deze leerdoelen:</b><ul>${zwak.map(d => `<li>${esc(doelVan(d).naam)}</li>`).join('')}</ul></div>` : '<div class="advies" style="margin-top:14px">🎉 Alles meteen juist. Knap!</div>'}
     <div class="naam-rapport" style="text-align:right;color:#94a3b8;font-size:11px;margin-top:8px">© T. Gaerdelen</div></div>
-    <div class="acties" data-html2canvas-ignore>${s.modus === 'examen' ? '<button class="knop" onclick="maakPdf()">Download rapport (pdf)</button>' : ''}${zwak.length ? `<button class="knop licht" onclick="toonLeerkaart('${zwak[0]}')">Leerkaart: ${esc(doelVan(zwak[0]).naam)}</button>` : ''}<button class="knop licht" onclick="toonStart()">Naar het overzicht</button></div>`;
+    <div class="acties" data-html2canvas-ignore>${s.modus === 'examen' ? '<button class="knop" id="pdfknop" onclick="maakPdf()">Download rapport (pdf)</button>' : ''}${zwak.length ? `<button class="knop licht" onclick="toonLeerkaart('${zwak[0]}')">Leerkaart: ${esc(doelVan(zwak[0]).naam)}</button>` : ''}<button class="knop licht" onclick="toonStart()">Naar het overzicht</button></div>`;
+  if (s.modus === 'examen') h += `<div id="rapportvragen"><h2 style="margin-top:20px">Opgaven en oplossingen</h2>${gedaan.map(rapportVraag).join('')}</div>`;
   scherm().innerHTML = h; window.scrollTo(0, 0);
 }
 async function maakPdf() {
   const el = document.getElementById('rapport'); if (!window.html2canvas || !window.jspdf) { alert('De pdf kan nu niet gemaakt worden. Probeer het opnieuw.'); return; }
-  const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 });
-  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }); const w = 190, h = canvas.height * w / canvas.width;
-  pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', 10, 10, w, Math.min(h, 277));
-  const code = (typeof leerlingCode === 'function' && leerlingCode()) || 'zonder-code';
-  pdf.save(`Examentraining reele functies ${code}.pdf`);
+  const kn = document.getElementById('pdfknop'); if (kn) { kn.disabled = true; kn.textContent = 'Even geduld…'; }
+  const code = (typeof leerlingCode === 'function' && leerlingCode()) || '';
+  try {
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }); const W = 190, H = 277; let y = 10, eerste = true;
+    for (const deel of [el, ...document.querySelectorAll('.rapportvraag')]) {
+      const canvas = await html2canvas(deel, { scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 });
+      let w = W, h = canvas.height * W / canvas.width; if (h > H) { w = W * H / h; h = H; }
+      if (!eerste && y + h > 287) { pdf.addPage(); y = 10; }
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.85), 'JPEG', 10, y, w, h); y += h + 4; eerste = false;
+    }
+    const n = pdf.getNumberOfPages();
+    for (let p = 1; p <= n; p++) { pdf.setPage(p); pdf.setFontSize(8); pdf.setTextColor(140); pdf.text('Examentraining' + (code ? ' · ' + code : '') + ' · pagina ' + p + '/' + n, 10, 292); pdf.text('© T. Gaerdelen', 200, 292, { align: 'right' }); }
+    pdf.save(`Examentraining reele functies ${code || 'zonder-code'}.pdf`);
+  } catch (e) { alert('De pdf kon niet gemaakt worden: ' + e.message); }
+  if (kn) { kn.disabled = false; kn.textContent = 'Download rapport (pdf)'; }
 }
 
 /* =====================================================================
@@ -1355,7 +1399,7 @@ RENDER.invul = (it, el) => {
             if (A.length === 0 && x.n > 0) { tips.push('Een kwadraat kan nooit negatief zijn: dan zijn er geen oplossingen.'); code = code || 'geen_oplossingen'; }
             else if (x.n > 0 && x.n < A.length && X.every(y => A.some(a => gelijk(a, y)))) { tips.push(e.type3 && !X.some(y => gelijk(y, 0)) ? 'x = 0 is ook een oplossing! Splits in twee gevallen.' : 'Er ontbreekt een oplossing. Vergeet de negatieve oplossing niet.'); code = code || 'oplossing_vergeten'; }
             else if (x.n === A.length && X.every(y => A.some(a => gelijk(a, -y))) && !X.every(y => gelijk(y, 0))) { tips.push(e.type4 ? 'Let op het teken van p bij het overbrengen.' : 'Kijk naar de tekens van je oplossingen.'); code = code || 'teken'; }
-            else if (e.type3 && x.n === 2 && X.some(y => gelijk(y, 0)) && X.some(y => gelijk(y, -e.a / e.b))) { tips.push('De breuk is omgekeerd: ax + b = 0 geeft x = −b/a.'); code = code || 'breuk_omgekeerd'; }
+            else if (e.type3 && x.n === 2 && X.some(y => gelijk(y, 0)) && X.some(y => gelijk(y, -e.a / e.b))) { tips.push('De breuk is omgekeerd: ' + M('ax + b = 0') + ' geeft ' + M('x = \\frac{-b}{a}') + '.'); code = code || 'breuk_omgekeerd'; }
             else if (x.n === 0 && A.length > 0) { tips.push('Er zijn wel oplossingen. Kijk naar het teken van het rechterlid.'); code = code || 'geen_oplossingen'; }
             else if (e.metWortel && X.some(y => gelijk(Math.abs(y), e.r))) { tips.push('Deel eerst door a voor je de wortel neemt.'); code = code || 'delen_door_a'; } } }
         if (!ok && v.fouten) { const f = v.fouten.find(f => typeof x === 'number' && gelijk(x, f.w)); if (f) { tips.push(f.tip); code = code || f.code; } }
@@ -1449,7 +1493,7 @@ RENDER.fout = (it, el) => {
 // ---- tabel (tekentabel of verloopschema)
 RENDER.tabel = (it, el) => {
   const CYCLUS = it.soort === 'teken' ? ['', '+', '−', '0'] : ['', '↗', '↘'];
-  let html = '<table class="schema">';
+  let html = `<table class="schema${it.soort === 'verloop' && it.kolommen.length > 5 ? ' veel' : it.soort === 'teken' && !it.nulKeuze && it.xs.length > 2 ? ' veel' : ''}">`;
   if (it.soort === 'teken') {
     const n = it.nulKeuze ? -1 : it.xs.length, cellen = 2 * n + 1;
     if (it.nulKeuze) html = `<div class="regel">Aantal nulwaarden: <select class="veld" id="nulN"><option value="">…</option><option>0</option><option>1</option><option>2</option></select> <span class="sub">(kies eerst, dan verschijnt de tabel)</span></div>` + html;
@@ -1490,7 +1534,7 @@ RENDER.tabel = (it, el) => {
       }
       const xs = [...el.querySelectorAll('[data-x]')], ys = [...el.querySelectorAll('[data-y]')], cel = [...el.querySelectorAll('.cel')], lab = [...el.querySelectorAll('[data-lab]')];
       if (xs.some(e => isNaN(leesGetal(e.value))) || ys.some(e => isNaN(leesGetal(e.value))) || cel.some(b => b.textContent === '') || lab.some(s => s.value === '')) return { leeg: true };
-      xs.forEach(e => { const k = it.kolommen[+e.dataset.x], ok = gelijk(leesGetal(e.value), k.x); zet(e, ok); if (!ok) { alles = false; tips.push('Controleer de x-waarde van de top: x = −b/(2a).'); } });
+      xs.forEach(e => { const k = it.kolommen[+e.dataset.x], ok = gelijk(leesGetal(e.value), k.x); zet(e, ok); if (!ok) { alles = false; tips.push('Controleer de x-waarde van de top: ' + M('x = \\frac{-b}{2a}') + '.'); } });
       ys.forEach(e => { const k = it.kolommen[+e.dataset.y], ok = gelijk(leesGetal(e.value), k.y); zet(e, ok); if (!ok) alles = false; });
       cel.forEach(b => { const k = it.kolommen[+b.dataset.c], ok = b.textContent === k.pijl; zet(b, ok); if (!ok) alles = false; });
       lab.forEach(s => { const k = it.kolommen[+s.dataset.lab], ok = s.value === k.lab; zet(s, ok); if (!ok) { alles = false; tips.push('Eerst stijgen, dan dalen: MAX. Eerst dalen, dan stijgen: MIN.'); } });
