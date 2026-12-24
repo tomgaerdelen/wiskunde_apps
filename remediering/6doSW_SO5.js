@@ -20,11 +20,11 @@ REM_REGISTREER({
         { type: 'expr', label: '$f\'(x)=$', ok: 'ln(2x+5)+2x/(2x+5)', dom: [-2, 3], check: { afgVan: 'x*ln(2x+5)' } }
       ],
       uitwerking: '$1\\cdot\\ln(2x+5)+x\\cdot\\dfrac{2}{2x+5}=\\ln(2x+5)+\\dfrac{2x}{2x+5}$' },
-    { id: 'q12', onderwerp: 'Quotiëntregel met een e-macht', pt: 2, opgave: 'Bereken en vereenvoudig: $D\\left(\\dfrac{e^{2x}}{x+3}\\right)$',
+    { id: 'q12', onderwerp: 'Quotiëntregel met een exp. functie', pt: 2, opgave: 'Bereken en vereenvoudig: $D\\left(\\dfrac{e^{2x}}{x+3}\\right)$',
       velden: [
         { type: 'expr', label: '$f\'(x)=$', ok: 'e^(2x)(2x+5)/(x+3)^2', dom: [-2.5, 2], check: { afgVan: 'e^(2x)/(x+3)' } }
       ],
-      tip: 'Zet in de teller de e-macht voorop.',
+      tip: 'Zet in de teller $e^{2x}$ voorop.',
       uitwerking: '$\\dfrac{2e^{2x}\\cdot(x+3)-e^{2x}\\cdot 1}{(x+3)^2}=\\dfrac{e^{2x}(2x+6-1)}{(x+3)^2}=\\dfrac{e^{2x}(2x+5)}{(x+3)^2}$' },
     { id: 'q7', onderwerp: 'Macht van een logaritme', pt: 2, opgave: 'Bereken: $D\\ln^3(x^2+1)$',
       velden: [
