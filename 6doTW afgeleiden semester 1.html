@@ -411,6 +411,17 @@ function zeker(voorwaarde, msg) { if (!voorwaarde) throw new Error('Controle mis
 // ---------- LaTeX ----------
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 let KATEX_STRIKT = false;     // tijdens de zelftest: fouten in LaTeX melden
+// kleine opkuis van formules in opgaven en uitwerkingen: 1x → x, "+ −3" → "− 3", "= 0 = 0" → "= 0", "x = 6 ⇔ x = 6" → "x = 6"
+function poets(t) {
+    t = String(t).replace(/(?<!\^)\+ ?-(?=[\d\\a-zA-Z(])/g, '- ').replace(/(?<![\d}_^.,a-zA-Z\\])(?<![_^]\{)1 ?(?=[xykat](?![a-zA-Z])|\\pi)/g, '').replace(/([xyk]) [+-] 0$/, '$1').replace(/(?<![a-z\\])e\^\{1\}/g, 'e');
+    if (/\\begin|&/.test(t)) return t;
+    const zelfde = (a, b) => a.trim().replace(/\\[dt]frac/g, '\\frac') === b.trim().replace(/\\[dt]frac/g, '\\frac');
+    const pijl = t.includes('\\iff') ? ' \\iff ' : ' \\;\\Leftrightarrow\\; ', g = t.split(/\s*(?:\\;)?\s*\\(?:Leftrightarrow|iff)(?![a-z])\s*(?:\\;)?\s*/);
+    const h = g.filter((x, i) => i === 0 || !x.trim() || !zelfde(x, g[i - 1]));
+    if (h.length < g.length) t = h.join(pijl);
+    const e = t.split(' = ').map(q => /x/.test(q) ? q.replace(/ [+-] 0$/, '') : q);
+    return e.filter((x, i) => i < 2 || !zelfde(x, e[i - 1])).join(' = ');
+}
 function kt(tex, disp = false) {
     if (window.katex) {
         try { return katex.renderToString(tex, { displayMode: disp, throwOnError: KATEX_STRIKT, strict: 'ignore' }); }
@@ -432,7 +443,7 @@ function wis(s, ds = false) {
         const w = disp ? 2 : 1;
         const k = s.indexOf(disp ? '$$' : '$', j + w);
         if (k < 0) { out += s.slice(j); break; }
-        out += kt((ds && !disp ? L`\displaystyle ` : '') + s.slice(j + w, k), disp);
+        out += kt((ds && !disp ? L`\displaystyle ` : '') + poets(s.slice(j + w, k)), disp);
         i = k + w;
     }
     return out;
@@ -835,7 +846,7 @@ function leesPunten(str) {
     if (!g.length) throw new LeesFout('Schrijf elk punt tussen haakjes, bijvoorbeeld (1 ; 2), (3 ; -4).');
     return g.map(splitsCoord);
 }
-const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}\\,;\\; ${y}\\right)`;
+const puntTex = (naam, x, y) => `${naam || ''}\\left(${x}${/\{,\}/.test(x + y) ? '\\,;' : ','}\\; ${y}\\right)`;
 // ---------- rechten: y = mx + q, x = a, ax + by + c = 0 ----------
 const RTEST = [[0.37, -1.21], [2.3, 0.8], [-1.7, 2.9], [3.1, -2.2]];
 function leesRechte(str) {
@@ -907,8 +918,9 @@ function normaliseer(iv) {
     return out;
 }
 function verzTex(iv) {
-    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\mathbb{R}`;
-    return iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex},\; ${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `);
+    if (iv.length === 1 && iv[0].a.v === -Infinity && iv[0].b.v === Infinity) return L`\text{IR}`;
+    const sch = iv.some(I => /,/.test(I.a.tex + I.b.tex)) ? L`\ ;\ ` : L`,\ `;   // puntkomma enkel bij kommagetallen
+    return iv.map(I => `${I.la ? L`\left[` : L`\left]`}${I.a.v === -Infinity ? L`-\infty` : I.a.tex}${sch}${I.b.v === Infinity ? L`+\infty` : I.b.tex}${I.lb ? L`\right]` : L`\right[`}`).join(L` \cup `);
 }
 function verzVergelijk(S1, S2) {
     const z = (a, b) => (a === b) || dicht(a, b, 1e-9);
@@ -1330,7 +1342,7 @@ regGen({ id: 'el_inverse', cat: 'explog', niveau: 1, titel: 'Afgeleide van een i
 
 regGen({ id: 'el_inverse_punt', cat: 'explog', niveau: 2, titel: 'Afgeleide van de inverse in een punt', maak(r) {
     const v = r.int(0, 3);
-    let f, df, x0, motivering, xdom = L`$x \in \mathbb{R}$`;
+    let f, df, x0, motivering, xdom = L`$x \in \text{IR}$`;
     if (v === 0) { const p = r.int(1, 5), q = r.int(-4, 4); x0 = r.pick([1, 2, -1]); f = S.som(['x^3', S.cf(p, 'x'), String(q)]); df = `3x^2 + ${p}`; }
     else if (v === 1) { const p = r.int(1, 4), q = r.int(-4, 4); x0 = r.pick([1, -1]); f = S.som(['x^5', S.cf(p, 'x'), String(q)]); df = `5x^4 + ${p}`; }
     else if (v === 2) { const p = r.int(1, 3); x0 = 0; f = `e^x + ${S.cf(p, 'x')}`; df = `e^x + ${p}`; }
@@ -1600,7 +1612,7 @@ regGen({ id: 'el_functiemacht', cat: 'explog', niveau: 3, titel: 'Functie tot ee
     const t = r.int(0, 6);
     let f, d, dom = [0.4, 4], u, v, exp, dexp;
     if (t === 0) { const k = r.pick([1, 3]); u = 'x'; v = S.cf(k, 'ln(x)'); f = `x^(${v})`; exp = `${S.cf(k, 'ln(x)^2')}`; dexp = `${2 * k}ln(x)/x`; d = `${2 * k}x^(${v}) ln(x)/x`; }
-    else if (t === 1) { const p = r.pick([1, 2, 3]), q = r.int(-2, 3); u = 'x'; v = S.lin(p, q); f = `x^(${v})`; exp = `(${v})ln(x)`; dexp = `${p}ln(x) + (${v})/x`; d = `x^(${v})(${p}ln(x) + (${v})/x)`; }
+    else if (t === 1) { const p = r.pick([1, 2, 3]), q = r.int(-2, 3); u = 'x'; v = S.lin(p, q); f = `x^(${v})`; exp = `(${v})ln(x)`; dexp = `${S.cf(p, 'ln(x)')} + (${v})/x`; d = `x^(${v})(${S.cf(p, 'ln(x)')} + (${v})/x)`; }
     else if (t === 2) { u = 'x'; v = 'x'; f = 'x^x'; exp = 'x ln(x)'; dexp = 'ln(x) + 1'; d = 'x^x(ln(x) + 1)'; }
     else if (t === 3) { const a = r.int(1, 3), n = r.pick([2, 3]); u = `x^2 + ${a}`; v = `x^${n}`; f = `(${u})^(x^${n})`; exp = `x^${n} ln(${u})`; dexp = `${n}${n === 2 ? "x" : "x^" + (n - 1)} ln(${u}) + 2x^${n + 1}/(${u})`; d = `(${u})^(x^${n})(${dexp})`; dom = [-1.5, 1.5]; }
     else if (t === 4) { u = 'ln(x)'; v = 'x'; f = 'ln(x)^x'; exp = 'x ln(ln(x))'; dexp = 'ln(ln(x)) + 1/ln(x)'; d = 'ln(x)^x(ln(ln(x)) + 1/ln(x))'; dom = [1.3, 5]; }
@@ -1668,7 +1680,7 @@ regGen({ id: 'el_rekenregels', cat: 'explog', niveau: 1, titel: 'Rekenregels voo
     ];
     const gekozen = r.kies(items, 3).map(g => g());
     return {
-        opgave: 'Vereenvoudig zonder rekenmachine. Geef een exacte waarde.',
+        opgave: 'Vereenvoudig zonder GeoGebra. Geef een exacte waarde.',
         delen: gekozen.map(g => D.getal('Vereenvoudig.', g.w, { label: g.t + ' =', soort: 'logregel', fouten: g.f || [] })),
         hints: [L`$e^{\ln a} = a$ en $\ln e^a = a$.`, L`$n \ln a = \ln a^n$, $\ln a + \ln b = \ln(ab)$ en $\ln a - \ln b = \ln\frac ab$.`, L`$\sqrt[n]{a^m} = a^{\frac mn}$ en $\frac{1}{a^n} = a^{-n}$.`],
         stappen: gekozen.map((g, i) => `${'abc'[i]}) ${g.st}`),
@@ -1684,7 +1696,7 @@ regGen({ id: 'el_vgl1', cat: 'explog', niveau: 1, titel: 'Exponentiële en logar
     else if (v === 3) { const p = r.int(2, 5), q = r.int(1, 7); vgl = L`\ln(${p}x - ${q}) = 0`; opl = F(q + 1, p).txt(); bv = L`B.V.: $${p}x - ${q} > 0 \Leftrightarrow x > ${F(q, p).tex()}$`; st = [bv, L`$${p}x - ${q} = e^0 = 1$`, L`$x = ${F(q + 1, p).tex()}$`]; f = [{ w: F(q, p).txt(), soort: 'logregel', msg: L`$\ln u = 0 \Leftrightarrow u = 1$, niet $u = 0$.` }]; }
     else { const a = r.pick([2, 3, 5]), b = r.pick([5, 6, 7, 10, 12].filter(x => x !== a * a && x !== a)); vgl = L`${a}^x = ${b}`; opl = `ln(${b})/ln(${a})`; st = [L`$x = \log_{${a}} ${b} = \dfrac{\ln ${b}}{\ln ${a}}$`]; f = [{ w: `ln(${a})/ln(${b})`, soort: 'omgekeerd', msg: L`$\log_a b = \frac{\ln b}{\ln a}$.` }]; }
     return {
-        opgave: L`Los op in $\mathbb{R}$: $$${vgl}$$`,
+        opgave: L`Los op in $\text{IR}$: $$${vgl}$$`,
         delen: [D.getal('Geef de oplossing (exact).', opl, { label: 'x =', fouten: f, soort: 'logregel' })],
         hints: [L`Neem van beide leden $\ln$ (bij een $e$-macht) of de $e$-macht (bij een $\ln$).`, L`$\ln e^u = u$ en $e^{\ln u} = u$.`, bv || L`$\log_a b = \frac{\ln b}{\ln a}$.`].filter(Boolean),
         stappen: [...st, L`!$x = [[${opl}]]$`],
@@ -1696,7 +1708,7 @@ regGen({ id: 'el_vgl2', cat: 'explog', niveau: 2, titel: 'Vergelijkingen met exp
         const [m, n] = r.kies([1, 2, 3, 4, 5, 6], 2).sort((a, b) => a - b);
         const opl = [m, n].map(k => k === 1 ? '0' : `ln(${k})`);
         return {
-            opgave: L`Los op in $\mathbb{R}$: $$e^{2x} - ${m + n}e^x + ${m * n} = 0$$`,
+            opgave: L`Los op in $\text{IR}$: $$e^{2x} - ${m + n}e^x + ${m * n} = 0$$`,
             delen: [D.getallen('Geef alle oplossingen (gescheiden door ;).', opl, { label: 'x =', tip: 'Stel $t = e^x$: dan is $e^{2x} = t^2$.' })],
             hints: ['Stel $t = e^x$ (met $t > 0$). Dan is $e^{2x} = (e^x)^2 = t^2$.', L`$t^2 - ${m + n}t + ${m * n} = 0$: som $${m + n}$, product $${m * n}$.`],
             stappen: [L`Stel $t = e^x > 0$: $t^2 - ${m + n}t + ${m * n} = 0 \Leftrightarrow (t - ${m})(t - ${n}) = 0$`, L`$e^x = ${m} \vee e^x = ${n}$`, L`!$x = [[${opl[0]}]] \;\vee\; x = [[${opl[1]}]]$`],
@@ -1706,7 +1718,7 @@ regGen({ id: 'el_vgl2', cat: 'explog', niveau: 2, titel: 'Vergelijkingen met exp
     const c = -(r1 + r2), dd = -r1 * r2;
     const cT = c >= 0 ? `+ ${c}` : `- ${-c}`;
     return {
-        opgave: L`Los op in $\mathbb{R}$: $$\ln x + \ln(x ${cT}) = \ln ${dd}$$`,
+        opgave: L`Los op in $\text{IR}$: $$\ln x + \ln(x ${cT}) = \ln ${dd}$$`,
         delen: [D.getallen('Geef alle oplossingen (gescheiden door ;).', [r1], { label: 'x =', fouten: [{ w: [r1, r2], soort: 'bv', msg: L`$x = ${r2}$ voldoet niet aan de bestaansvoorwaarde $x > 0$.` }], teveelSoort: 'bv' })],
         hints: [L`B.V.: $x > 0$ en $x ${cT} > 0$.`, L`$\ln a + \ln b = \ln(ab)$, dus $x(x ${cT}) = ${dd}$.`],
         stappen: [L`B.V.: $x > 0$ en $x ${cT} > 0$`, L`$\ln\left(x(x ${cT})\right) = \ln ${dd} \Leftrightarrow x^2 ${cT}x - ${dd} = 0 \Leftrightarrow (x - ${r1})(x + ${-r2}) = 0$`.replace('+ 0x', '').replace('1x', 'x'), L`$x = ${r1}$ of $x = ${r2}$; enkel $x = ${r1}$ voldoet aan de B.V.`, L`!$x = ${r1}$`],
@@ -1716,20 +1728,20 @@ regGen({ id: 'el_vgl2', cat: 'explog', niveau: 2, titel: 'Vergelijkingen met exp
 // ---------- extra oefeningen (zoals in de les) ----------
 regGen({ id: 'el_extra', cat: 'explog', niveau: 3, titel: 'Extra: kettingregel met exp en log', maak(r) {
     const t = r.int(0, 7);
-    let f, d, dom, h;
-    if (t === 0) { const a = r.pick([2, 3, 5]); f = `x/${a}^(x^2)`; d = `(1 - 2x^2 ln(${a}))/${a}^(x^2)`; dom = [-1.5, 1.5]; h = L`Quotiëntregel; $D\left(${a}^{x^2}\right) = ${a}^{x^2} \ln ${a} \cdot 2x$. Deel teller en noemer door $${a}^{x^2}$.`; }
-    else if (t === 1) { const a = r.pick([2, 3]); f = `${a}^x sqrt(x^2 - 6)/ln(2)`; d = `${a}^x(ln(${a})(x^2 - 6) + x)/(ln(2)sqrt(x^2 - 6))`; dom = [2.6, 5]; h = L`$\ln 2$ is een constante. Productregel voor $${a}^x \cdot \sqrt{x^2 - 6}$.`; }
-    else if (t === 2) { const p = r.pick([2, 3, 4]); f = `(${p}x + 1)sqrt(x^2 + x - 1)`; d = `(${S.poly([4 * p, 3 * p + 2, 1 - 2 * p])})/(2sqrt(x^2 + x - 1))`; dom = [0.7, 4]; h = 'Productregel; zet daarna alles op één breuk met $2\\sqrt{x^2 + x - 1}$ in de noemer.'; }
-    else if (t === 3) { f = 'sqrt(1 - x^4)/(3 - 7x)'; d = '(7x^4 - 6x^3 + 7)/(sqrt(1 - x^4)(3 - 7x)^2)'; dom = [-0.9, 0.35]; h = 'Quotiëntregel; $D\\sqrt{1 - x^4} = \\frac{-4x^3}{2\\sqrt{1 - x^4}}$. Vermenigvuldig teller en noemer met de wortel.'; }
-    else if (t === 4) { const a = r.int(1, 3); f = `(x + ${a})^(x^3 - 1)`; d = `(x + ${a})^(x^3 - 1)(3x^2 ln(x + ${a}) + (x^3 - 1)/(x + ${a}))`; dom = [-0.5, 1.5]; h = L`Schrijf $f(x) = e^{(x^3 - 1)\ln(x + ${a})}$.`; }
-    else if (t === 5) { f = 'x ln(x)/3^(x^2)'; d = '(ln(x) + 1 - 2ln(3)x^2 ln(x))/3^(x^2)'; dom = [0.3, 2]; h = 'Quotiëntregel met $u = x\\ln x$ (productregel) en $v = 3^{x^2}$.'; }
-    else if (t === 6) { f = 'sqrt(3x^2 + x)/ln(x)'; d = '((6x + 1)ln(x) - 2(3x + 1))/(2sqrt(3x^2 + x)ln(x)^2)'; dom = [1.3, 5]; h = 'Quotiëntregel; maak één breuk door teller en noemer te vermenigvuldigen met $2\\sqrt{3x^2 + x}$ (en met $x$).'; }
-    else { f = 'log_2(sqrt(3^(x^2) - 1))'; d = 'x 3^(x^2) ln(3)/((3^(x^2) - 1)ln(2))'; dom = [0.3, 1.8]; h = L`$\log_2\sqrt u = \frac12 \log_2 u$ en $D(\log_2 u) = \frac{u'}{u \ln 2}$.`; }
+    let f, d, dom, h, s;
+    if (t === 0) { const a = r.pick([2, 3, 5]); f = `x/${a}^(x^2)`; d = `(1 - 2x^2 ln(${a}))/${a}^(x^2)`; dom = [-1.5, 1.5]; h = L`Quotiëntregel; $D\left(${a}^{x^2}\right) = ${a}^{x^2} \ln ${a} \cdot 2x$. Deel teller en noemer door $${a}^{x^2}$.`; s = L`\dfrac{1\cdot ${a}^{x^2} - x\cdot ${a}^{x^2}\ln ${a}\cdot 2x}{\left(${a}^{x^2}\right)^2}`; }
+    else if (t === 1) { const a = r.pick([2, 3]); f = `${a}^x sqrt(x^2 - 6)/ln(2)`; d = `${a}^x(ln(${a})(x^2 - 6) + x)/(ln(2)sqrt(x^2 - 6))`; dom = [2.6, 5]; h = L`$\ln 2$ is een constante. Productregel voor $${a}^x \cdot \sqrt{x^2 - 6}$.`; s = L`\dfrac{1}{\ln 2}\left(${a}^x\ln ${a}\cdot \sqrt{x^2 - 6} + ${a}^x\cdot \dfrac{2x}{2\sqrt{x^2 - 6}}\right)`; }
+    else if (t === 2) { const p = r.pick([2, 3, 4]); f = `(${p}x + 1)sqrt(x^2 + x - 1)`; d = `(${S.poly([4 * p, 3 * p + 2, 1 - 2 * p])})/(2sqrt(x^2 + x - 1))`; dom = [0.7, 4]; h = 'Productregel; zet daarna alles op één breuk met $2\\sqrt{x^2 + x - 1}$ in de noemer.'; s = L`${p}\sqrt{x^2 + x - 1} + (${p}x + 1)\cdot \dfrac{2x + 1}{2\sqrt{x^2 + x - 1}} = \dfrac{${2 * p}(x^2 + x - 1) + (${p}x + 1)(2x + 1)}{2\sqrt{x^2 + x - 1}}`; }
+    else if (t === 3) { f = 'sqrt(1 - x^4)/(3 - 7x)'; d = '(7x^4 - 6x^3 + 7)/(sqrt(1 - x^4)(3 - 7x)^2)'; dom = [-0.9, 0.35]; h = 'Quotiëntregel; $D\\sqrt{1 - x^4} = \\frac{-4x^3}{2\\sqrt{1 - x^4}}$. Vermenigvuldig teller en noemer met de wortel.'; s = L`\dfrac{\frac{-4x^3}{2\sqrt{1 - x^4}}\cdot (3 - 7x) - \sqrt{1 - x^4}\cdot (-7)}{(3 - 7x)^2} = \dfrac{-2x^3(3 - 7x) + 7(1 - x^4)}{\sqrt{1 - x^4}\,(3 - 7x)^2}`; }
+    else if (t === 4) { const a = r.int(1, 3); f = `(x + ${a})^(x^3 - 1)`; d = `(x + ${a})^(x^3 - 1)(3x^2 ln(x + ${a}) + (x^3 - 1)/(x + ${a}))`; dom = [-0.5, 1.5]; h = L`Schrijf $f(x) = e^{(x^3 - 1)\ln(x + ${a})}$.`; s = L`e^{(x^3 - 1)\ln(x + ${a})}\cdot \left(3x^2\cdot \ln(x + ${a}) + (x^3 - 1)\cdot \dfrac{1}{x + ${a}}\right)`; }
+    else if (t === 5) { f = 'x ln(x)/3^(x^2)'; d = '(ln(x) + 1 - 2ln(3)x^2 ln(x))/3^(x^2)'; dom = [0.3, 2]; h = 'Quotiëntregel met $u = x\\ln x$ (productregel) en $v = 3^{x^2}$.'; s = L`\dfrac{(\ln x + 1)\cdot 3^{x^2} - x\ln x\cdot 3^{x^2}\ln 3\cdot 2x}{\left(3^{x^2}\right)^2}`; }
+    else if (t === 6) { f = 'sqrt(3x^2 + x)/ln(x)'; d = '((6x + 1)ln(x) - 2(3x + 1))/(2sqrt(3x^2 + x)ln(x)^2)'; dom = [1.3, 5]; h = 'Quotiëntregel; maak één breuk door teller en noemer te vermenigvuldigen met $2\\sqrt{3x^2 + x}$ (en met $x$).'; s = L`\dfrac{\frac{6x + 1}{2\sqrt{3x^2 + x}}\cdot \ln x - \sqrt{3x^2 + x}\cdot \frac{1}{x}}{\ln^2 x}`; }
+    else { f = 'log_2(sqrt(3^(x^2) - 1))'; d = 'x 3^(x^2) ln(3)/((3^(x^2) - 1)ln(2))'; dom = [0.3, 1.8]; h = L`$\log_2\sqrt u = \frac12 \log_2 u$ en $D(\log_2 u) = \frac{u'}{u \ln 2}$.`; s = L`\dfrac12\cdot \dfrac{3^{x^2}\ln 3\cdot 2x}{\left(3^{x^2} - 1\right)\ln 2}`; }
     return {
         opgave: L`Bereken de afgeleide en vereenvoudig zo goed mogelijk. ${fOpg(f)}`,
         delen: [D.afg(afgVraag(), f, d, dom, { punten: 2 })],
         hints: [h, 'Werk rustig stap voor stap: schrijf eerst de algemene regel op, dan de afgeleiden van de delen.'],
-        stappen: [h, L`!$f'(x) = [[${d}]]$`],
+        stappen: [h, L`$f'(x) = ${s}$`, L`!$f'(x) = [[${d}]]$`],
     };
 } });
 </script>
@@ -1907,7 +1919,7 @@ regGen({ id: 'hop_verschil', cat: 'hopital', niveau: 2, titel: "l'Hôpital bij �
     } else if (t === 4) {
         const p = r.pick([1, 2, 3]), px = S.cf(p, 'x');
         f = `1/(e^(${px}) - 1) - 1/(${px})`; Lw = '-1/2';
-        st = [L`$= ${limT(0)} \dfrac{${tx(px)} - e^{${tx(px)}} + 1}{${tx(px)}\left(e^{${tx(px)}} - 1\right)} ${H00} \ldots ${H00} ${limT(0)} \dfrac{-${p === 1 ? '' : p}e^{${tx(px)}}}{2${p === 1 ? '' : p}e^{${tx(px)}} + ${p * p === 1 ? '' : p * p}x e^{${tx(px)}}} = -\dfrac12$`];
+        st = [L`$= ${limT(0)} \dfrac{${tx(px)} - e^{${tx(px)}} + 1}{${tx(px)}\left(e^{${tx(px)}} - 1\right)} ${H00} \ldots ${H00} ${limT(0)} \dfrac{-${p === 1 ? '' : p}e^{${tx(px)}}}{${2 * p}e^{${tx(px)}} + ${p * p === 1 ? '' : p * p}x e^{${tx(px)}}} = -\dfrac12$`];
     } else {
         const p = r.pick([1, 2, 3, -1]); a = Infinity; aTex = OO;
         f = `x e^(${p}/x) - x`; Lw = String(p);
@@ -2104,7 +2116,8 @@ function kiesDelen(r, kand, n) {
     const kies = new Set(r.kies(opt, Math.max(0, Math.min(opt.length, n - vast))));
     return kand.filter((k, i) => k.vast || kies.has(i)).map(k => k.d);
 }
-const MAXMIN = (r, juistMax, extra = '') => D.keuze(`Is dat extremum een maximum of een minimum?${extra}`, [{ t: 'maximum', uitleg: "Kijk naar de tekentabel van $f'$: van $-$ naar $+$ geeft een minimum.", soort: 'extremum' }, { t: 'minimum', uitleg: "Kijk naar de tekentabel van $f'$: van $+$ naar $-$ geeft een maximum.", soort: 'extremum' }], juistMax ? 0 : 1, { janee: true });
+const MM_UITLEG = ["Kijk naar de tekentabel van $f'$: van $-$ naar $+$ geeft een minimum.", "Kijk naar de tekentabel van $f'$: van $+$ naar $-$ geeft een maximum."];
+const MAXMIN = (r, juistMax, extra = '') => D.keuze(`Is dat extremum een maximum of een minimum?${extra}`, [{ t: 'maximum', uitleg: MM_UITLEG[+juistMax], soort: 'extremum' }, { t: 'minimum', uitleg: MM_UITLEG[+juistMax], soort: 'extremum' }], juistMax ? 0 : 1, { janee: true });
 
 regGen({ id: 've_lnquot', cat: 'verloopexp', niveau: 2, titel: 'Verloop van (p + ln u)/u', maak(r) {
     let p, c; do { p = r.pick([0, 1, -1, 2]); c = r.pick([-2, -1, 0, 1, 2]); } while (p === 1 && c === -1); // niet de SO 3-functie
@@ -2126,7 +2139,7 @@ regGen({ id: 've_lnquot', cat: 'verloopexp', niveau: 2, titel: 'Verloop van (p +
         { d: D.rechte('Geef de vergelijking van de verticale asymptoot.', `x = ${c}`, { soort: 'asymptoot', tip: L`Bereken $${limT(c, '+')} f(x)$.` }) },
         { d: D.rechte('Geef de vergelijking van de horizontale asymptoot (voor $x \\to +\\infty$).', 'y = 0', { soort: 'asymptoot' }) },
         { d: D.afg("Bereken $f'(x)$ en vereenvoudig.", f, df, [c + 0.3, c + 6]) },
-        { d: D.punt('Bepaal de coördinaat van het extremum.', 'M', [xm, ym], { soort: 'extremum' }) },
+        { d: D.punt('Bepaal de coördinaten van het extremum.', 'M', [xm, ym], { soort: 'extremum' }) },
         { d: D.getal('Bepaal de $x$-coördinaat van het buigpunt.', xb, { label: 'x =', soort: 'buigpunt' }) },
     ];
     return {
@@ -2160,7 +2173,7 @@ regGen({ id: 've_expquot', cat: 'verloopexp', niveau: 2, titel: 'Verloop van een
         { d: D.rechte('Geef de vergelijking van de horizontale asymptoot.', 'y = 0', { soort: 'asymptoot', tip: L`Bereken $${limT(L`-\infty`)} f(x)$: $e^{${tx(ax)}} \to 0$.` }) },
         { d: D.keuze('Heeft de grafiek een schuine asymptoot voor $x \\to +\\infty$?', [{ t: L`Ja, want $${limT(OO)} \frac{f(x)}{x}$ is een reëel getal.`, uitleg: L`$${limT(OO)} \frac{f(x)}{x} = ${limT(OO)} \frac{e^{${tx(ax)}}}{x(${tx(u)})} = +\infty$ (l'Hôpital): geen reëel getal.`, soort: 'asymptoot' }, { t: L`Nee, want $${limT(OO)} \frac{f(x)}{x} = +\infty$.` }], 1, { janee: true }) },
         { d: D.afg("Bereken $f'(x)$ en vereenvoudig.", f, df, [c + 0.3, c + 4]) },
-        { d: D.punt('Bepaal de coördinaat van het extremum.', 'M', [xm.txt(), ym], { soort: 'extremum' }) },
+        { d: D.punt('Bepaal de coördinaten van het extremum.', 'M', [xm.txt(), ym], { soort: 'extremum' }) },
         { d: MAXMIN(r, false) },
     ];
     return {
@@ -2173,12 +2186,12 @@ regGen({ id: 've_expquot', cat: 'verloopexp', niveau: 2, titel: 'Verloop van een
             L`H.A.: $${limT(L`-\infty`)} e^{${tx(ax)}} \cdot \dfrac{1}{[[${u}]]} = 0 \cdot 0 = 0$: H.A. $y = 0$ voor $x \to -\infty$. Voor $x \to +\infty$: $${limT(OO)} f(x) ${HOO} ${limT(OO)} [[${S.cf(a, `e^(${ax})`)}]] = +\infty$, geen H.A.`,
             L`S.A. voor $x \to +\infty$? $a = ${limT(OO)} \dfrac{f(x)}{x} = +\infty$ (l'Hôpital): geen S.A.`,
             L`$f'(x) = \dfrac{[[${S.cf(a, `e^(${ax})`)}]] \cdot ${c === 0 ? 'x' : L`(${tx(u)})`} - e^{${tx(ax)}} \cdot 1}{${c === 0 ? 'x' : L`(${tx(u)})`}^2} = [[${df}]]$`,
-            L`$f'(x) = 0 \Leftrightarrow [[${tel}]] = 0 \Leftrightarrow x = ${xm.tex()}$; $f'$ wisselt van $-$ naar $+$: minimum $f(${xm.tex()}) = [[${ym}]]$.`,
-            L`!dom $f = ${verzTex(leesVerzameling(dom))}$, V.A. $x = ${c}$, H.A. $y = 0$ (voor $-\infty$), min. $\left(${xm.tex()}, [[${ym}]]\right)$`],
+            L`$f'(x) = 0 \Leftrightarrow [[${tel}]] = 0 \Leftrightarrow x = ${xm.tex()}$; $f'$ wisselt van $-$ naar $+$: relatief minimum $f(${xm.tex()}) = [[${ym}]]$.`,
+            L`!dom $f = ${verzTex(leesVerzameling(dom))}$, V.A. $x = ${c}$, H.A. $y = 0$ (voor $x \to -\infty$), rel. min. $\left(${xm.tex()}, [[${ym}]]\right)$`],
     };
 } });
 
-regGen({ id: 've_xexp', cat: 'verloopexp', niveau: 2, titel: 'Verloop van een product met een e-macht', maak(r) {
+regGen({ id: 've_xexp', cat: 'verloopexp', niveau: 2, titel: 'Verloop van een product met een exp. functie', maak(r) {
     const v = r.int(0, 2);
     if (v === 0) {
         const p = r.int(-2, 2);
@@ -2188,9 +2201,9 @@ regGen({ id: 've_xexp', cat: 'verloopexp', niveau: 2, titel: 'Verloop van een pr
             { d: D.punt('Bepaal het snijpunt met de $x$-as.', 'S_x', [-p, 0]) },
             { d: D.rechte('Geef de vergelijking van de horizontale asymptoot.', 'y = 0', { soort: 'asymptoot', tip: L`Bereken $${limT(L`-\infty`)} f(x)$ met l'Hôpital ($0 \cdot \infty$).` }) },
             { d: D.afg("Bereken $f'(x)$.", f, `(${S.plus('x', p + 1)})e^x`, [-2, 2]) },
-            { vast: true, d: D.punt('Bepaal de coördinaat van het extremum.', 'M', [xm, S.mE(-1, -p - 1)], { soort: 'extremum' }) },
+            { vast: true, d: D.punt('Bepaal de coördinaten van het extremum.', 'M', [xm, S.mE(-1, -p - 1)], { soort: 'extremum' }) },
             { d: MAXMIN(r, false) },
-            { d: D.punt('Bepaal de coördinaat van het buigpunt.', 'B', [xb, S.mE(-2, -p - 2)], { soort: 'buigpunt' }) },
+            { d: D.punt('Bepaal de coördinaten van het buigpunt.', 'B', [xb, S.mE(-2, -p - 2)], { soort: 'buigpunt' }) },
         ];
         return {
             opgave: L`Gegeven is de functie $f$ met voorschrift ${fOpg(f)}`,
@@ -2207,9 +2220,9 @@ regGen({ id: 've_xexp', cat: 'verloopexp', niveau: 2, titel: 'Verloop van een pr
         const kand = [
             { d: D.rechte('Geef de vergelijking van de horizontale asymptoot.', 'y = 0', { soort: 'asymptoot' }) },
             { d: D.afg("Bereken $f'(x)$.", f, `(1 - ${ax})e^(-${ax})`, [-1, 2]) },
-            { vast: true, d: D.punt('Bepaal de coördinaat van het extremum.', 'M', [`1/${a}`, S.mE(F(1, a), -1)], { soort: 'extremum' }) },
+            { vast: true, d: D.punt('Bepaal de coördinaten van het extremum.', 'M', [`1/${a}`, S.mE(F(1, a), -1)], { soort: 'extremum' }) },
             { d: MAXMIN(r, true) },
-            { d: D.punt('Bepaal de coördinaat van het buigpunt.', 'B', [F(2, a).txt(), S.mE(F(2, a), -2)], { soort: 'buigpunt' }) },
+            { d: D.punt('Bepaal de coördinaten van het buigpunt.', 'B', [F(2, a).txt(), S.mE(F(2, a), -2)], { soort: 'buigpunt' }) },
             { d: D.interval('Op welk interval is $f$ stijgend?', `]-inf ; ${F(1, a).txt()}]`, { vrijeGrenzen: true, soort: 'extremum' }) },
         ];
         return {
@@ -2243,7 +2256,7 @@ regGen({ id: 've_xexp', cat: 'verloopexp', niveau: 2, titel: 'Verloop van een pr
 
 regGen({ id: 've_buigpar', cat: 'verloopexp', niveau: 3, titel: 'Parameter bepalen voor een buigpunt', maak(r) {
     if (r.bool(0.6)) {
-        let a, w, x0, c; do { [a, w] = r.pick([[F(2), 2], [F(1, 2), 1], [F(8), 4]]); x0 = r.pick([F(1), F(-1), F(2), F(1, 2)]); c = r.int(-3, 3); } while (w === 2 && x0.gelijk(1) && c === -2); // niet de SO 3-functie
+        let a, w, x0, c; do { [a, w] = r.pick([[F(2), 2], [F(1, 2), 1], [F(8), 4]]); x0 = r.pick([F(1), F(-1), F(2), F(1, 2)]); c = r.int(-3, 3); } while (w === 2 && x0.abs().gelijk(1) && c === -2); // niet de SO 3-functie
         const k1 = a.maal(2).maal(x0).min(w), k2 = a.maal(2).maal(x0).plus(w);
         const expo = S.som([S.cf(a.neg(), 'x^2'), 'kx', String(c)]);
         return {
@@ -2259,7 +2272,7 @@ regGen({ id: 've_buigpar', cat: 'verloopexp', niveau: 3, titel: 'Parameter bepal
     const m = r.pick([1, 2, -1]);
     const mx = S.cf(m, 'x'), grens = F(2, m * m), hr = F(1, m * m);
     return {
-        opgave: L`Gegeven is de functie met voorschrift $$f(x) = (x^2 + a)e^{${tx(mx)}} \quad (a \in \mathbb{R})$$`,
+        opgave: L`Gegeven is de functie met voorschrift $$f(x) = (x^2 + a)e^{${tx(mx)}} \quad (a \in \text{IR})$$`,
         delen: [D.interval('Voor welke waarden van $a$ heeft de grafiek van $f$ buigpunten?', `]-inf ; ${grens.txt()}[`, { label: 'a \\in', soort: 'buigpunt' }),
             D.getal('Bereken $a$ zodat de grafiek een buigpunt met een horizontale raaklijn heeft.', hr.txt(), { label: 'a =', soort: 'buigpunt', punten: 2 })],
         hints: [L`$f'(x) = e^{${tx(mx)}}(${tx(S.poly([m, 2, 0]))} ${m < 0 ? '-' : '+'} ${Math.abs(m) === 1 ? '' : Math.abs(m)}a)$ en $f''(x) = e^{${tx(mx)}}(${tx(S.poly([m * m, 4 * m, 0]))} + ${m * m === 1 ? '' : m * m}a + 2)$.`, L`Buigpunten: de tweedegraadsvergelijking in $f''$ moet twee oplossingen hebben ($D > 0$).`, L`Horizontale raaklijn in het buigpunt: $f'$ heeft een dubbele nulwaarde ($f'$ wisselt dan niet van teken).`],
@@ -2275,7 +2288,7 @@ regGen({ id: 've_ln_eax', cat: 'verloopexp', niveau: 3, titel: 'Asymptoten met p
     const ratio = s.deel(F(a).min(s));
     const x0 = ratio.gelijk(1) ? F(q, a).txt() : `(${q} + ln(${ratio.txt()}))/${a}`;
     const y0 = `${q} + ln(${F(a).deel(F(a).min(s)).txt()})`;
-    const rl = `y = ${S.cf(s, 'x')} - ${S.cf(s, `(${x0})`)} + ${y0}`;
+    const sa = s.deel(F(a)), rl = 'y = ' + S.som([S.cf(s, 'x'), F(q).maal(F(1).min(sa)).txt(), `ln(${F(a).deel(F(a).min(s)).txt()})`, ratio.gelijk(1) ? '' : S.cf(sa.neg(), `ln(${ratio.txt()})`)]);
     const b = q === 1 ? 'e' : `e^(${q})`;
     const fT = L`\ln\left(e^{${a === 1 ? '' : a}x} + ${tx(b)}\right)`;
     return {
@@ -2288,7 +2301,7 @@ regGen({ id: 've_ln_eax', cat: 'verloopexp', niveau: 3, titel: 'Asymptoten met p
             L`$${limT(L`-\infty`)} \ln(e^{ax} + b) = \ln b = ${q}$, dus $b = [[${b}]]$.`,
             L`$f(x) = ${fT}$ en $f'(x) = \dfrac{${a}e^{${a}x}}{e^{${a}x} + ${tx(b)}} = ${s.tex()}$`.replace(/e\^\{1x\}/g, 'e^{x}').replace('{1e', '{e').replace('{e^{1x', '{e^{x'),
             L`$\Leftrightarrow e^{${a}x}\left(${a} - ${s.tex()}\right) = ${s.tex()}\,${tx(b)} \Leftrightarrow e^{${a}x} = ${ratio.tex()}\,${tx(b)} \Leftrightarrow x = [[${x0}]]$`.replace(/e\^\{1x\}/g, 'e^{x}').replace('= 1\\,', '= '),
-            L`$f([[${x0}]]) = [[${y0}]]$ en de raaklijn: $${raakVgl(y0, s.txt(), x0)}$`, L`!$a = ${a}$, $b = [[${b}]]$, $C\left([[${x0}]], [[${y0}]]\right)$`],
+            L`$f([[${x0}]]) = [[${y0}]]$ en de raaklijn: $${raakVgl(y0, s.txt(), x0)} \Leftrightarrow ${leesRechte(rl).tex}$`, L`!$a = ${a}$, $b = [[${b}]]$, $C\left([[${x0}]], [[${y0}]]\right)$, raaklijn $${leesRechte(rl).tex}$`],
     };
 } });
 
@@ -2296,13 +2309,13 @@ regGen({ id: 've_3ln', cat: 'verloopexp', niveau: 2, titel: 'Schuine asymptoten 
     const [p, q] = r.pick([[3, 2], [2, 1], [3, 1], [4, 3], [5, 2]]);
     const f = `${p}ln(e^x + 1) - ${S.cf(q, 'x')}`;
     const x0 = q === p - q ? '0' : `ln(${F(q, p - q).txt()})`;
-    const y0 = q === p - q ? `${p}ln(2)` : `${p}ln(${F(p, p - q).txt()}) - ${q}ln(${F(q, p - q).txt()})`;
+    const y0 = q === p - q ? `${p}ln(2)` : `${p}ln(${F(p, p - q).txt()}) - ${S.cf(q, `ln(${F(q, p - q).txt()})`)}`;
     const kand = [
         { d: D.punt('Bepaal het snijpunt met de $y$-as.', 'S_y', [0, `${p}ln(2)`]) },
         { vast: true, d: D.rechte('Geef de schuine asymptoot voor $x \\to +\\infty$.', `y = ${S.cf(p - q, 'x')}`, { soort: 'asymptoot', tip: L`$a = \lim \frac{f(x)}{x}$, $b = \lim (f(x) - ax)$; gebruik $\ln(e^x + 1) - x = \ln\frac{e^x + 1}{e^x}$.` }) },
         { d: D.rechte('Geef de schuine asymptoot voor $x \\to -\\infty$.', `y = ${S.cf(-q, 'x')}`, { soort: 'asymptoot', tip: L`Voor $x \to -\infty$ gaat $e^x \to 0$, dus $\ln(e^x + 1) \to 0$.` }) },
         { d: D.afg("Bereken $f'(x)$ en schrijf als één breuk.", f, `(${S.cf(p - q, 'e^x')} - ${q})/(e^x + 1)`, [-2, 2]) },
-        { d: D.punt('Bepaal de coördinaat van het minimum.', 'M', [x0, y0], { soort: 'extremum' }) },
+        { d: D.punt('Bepaal de coördinaten van het minimum.', 'M', [x0, y0], { soort: 'extremum' }) },
     ];
     return {
         opgave: L`Gegeven is de functie $f$ met voorschrift ${fOpg(f)}`,
@@ -2311,7 +2324,7 @@ regGen({ id: 've_3ln', cat: 'verloopexp', niveau: 2, titel: 'Schuine asymptoten 
         stappen: [L`$f(0) = ${p}\ln 2$`, L`$+\infty$: $a = ${limT(OO)} \dfrac{${p}\ln(e^x + 1)}{x} - ${q} ${HOO} ${limT(OO)} \dfrac{${p}e^x}{e^x + 1} - ${q} = ${p} - ${q} = ${p - q}$`,
             L`$b = ${limT(OO)} \left(${p}\ln(e^x + 1) - ${p}x\right) = ${p} \cdot ${limT(OO)} \ln\dfrac{e^x + 1}{e^x} = ${p}\ln 1 = 0$: S.A. $y = ${tx(S.cf(p - q, 'x'))}$`,
             L`$-\infty$: $\ln(e^x + 1) \to \ln 1 = 0$, dus $a = -${q}$ en $b = 0$: S.A. $y = ${tx(S.cf(-q, 'x'))}$`,
-            L`$f'(x) = \dfrac{${p}e^x - ${q}(e^x + 1)}{e^x + 1} = [[${`(${S.cf(p - q, 'e^x')} - ${q})/(e^x + 1)`}]]$; nulwaarde $e^x = ${F(q, p - q).tex()} \Leftrightarrow x = [[${x0}]]$, van $-$ naar $+$.`,
+            L`$f'(x) = \dfrac{${p}e^x - ${q === 1 ? '' : q}(e^x + 1)}{e^x + 1} = [[${`(${S.cf(p - q, 'e^x')} - ${q})/(e^x + 1)`}]]$; nulwaarde $e^x = ${F(q, p - q).tex()} \Leftrightarrow x = [[${x0}]]$, van $-$ naar $+$.`,
             L`!min. $\left([[${x0}]], [[${y0}]]\right)$`],
     };
 } });
@@ -2319,8 +2332,8 @@ regGen({ id: 've_3ln', cat: 'verloopexp', niveau: 2, titel: 'Schuine asymptoten 
 regGen({ id: 've_lnx2', cat: 'verloopexp', niveau: 2, titel: 'Buigpunten van een logaritmische functie', maak(r) {
     if (r.bool()) {
         const a = r.pick([1, 2, 3, 4]);
-        const [x1, y1] = r.pick([[0, `ln(${a})`], [1, `ln(${1 + a})`], [2, `ln(${4 + a})`]]);
-        const w = a === 1 ? '1' : `sqrt(${a})`;
+        const [x1, y1] = r.pick([[0, a === 1 ? '0' : `ln(${a})`], [1, `ln(${1 + a})`], [2, `ln(${4 + a})`]]);
+        const w = a === 1 ? '1' : a === 4 ? '2' : `sqrt(${a})`;
         return {
             opgave: L`De grafiek van $f(x) = \ln(x^2 + a)$ gaat door het punt $\left(${x1}, [[${y1}]]\right)$.`,
             delen: [D.getal('Bepaal $a$.', a, { label: 'a =' }), D.uitdr("Bereken $f''(x)$ (met de gevonden $a$).", "f''(x) =", `(${2 * a} - 2x^2)/(x^2 + ${a})^2`, { dom: [-2, 2] }),
@@ -2353,13 +2366,13 @@ regGen({ id: 've_e1x', cat: 'verloopexp', niveau: 2, titel: 'Verloop van e^(1/x)
         delen: [D.interval('Bepaal het domein van $f$.', 'R0', { label: L`\text{dom}\, f =` }),
             D.rechte('Geef de vergelijking van de verticale asymptoot.', 'x = 0', { soort: 'asymptoot', tip: L`Bereken de linker- en rechterlimiet voor $x \to 0$.` }),
             D.rechte('Geef de vergelijking van de schuine asymptoot.', `y = ${S.cf(m, 'x')} + 1`, { soort: 'asymptoot' }),
-            D.keuzeR(r, 'Waarom is $f$ overal dalend?', { t: L`$f'(x) = -\dfrac{e^{\frac1x}}{x^2} ${m === -1 ? '- 1' : `- ${-m}`} < 0$ voor elke $x \in \text{dom}\, f$.` }, [
+            D.keuzeR(r, 'Waarom is $f$ dalend op elk interval van het domein?', { t: L`$f'(x) = -\dfrac{e^{\frac1x}}{x^2} ${m === -1 ? '- 1' : `- ${-m}`} < 0$ voor elke $x \in \text{dom}\, f$.` }, [
                 { t: 'Omdat de grafiek een schuine asymptoot heeft met negatieve rico.', uitleg: 'Een asymptoot zegt enkel iets over het gedrag op oneindig.', soort: 'inzicht' },
                 { t: 'Omdat $e^{\\frac1x}$ altijd positief is.', uitleg: "Je moet het teken van $f'(x)$ onderzoeken.", soort: 'inzicht' }])],
-        hints: [L`$${limT(0, '-')} e^{\frac1x} = e^{-\infty} = 0$ en $${limT(0, '+')} e^{\frac1x} = +\infty$.`, L`S.A.: $a = \lim \frac{f(x)}{x} = ${m}$, $b = \lim (f(x) ${m < 0 ? "+" : "-"} ${Math.abs(m) === 1 ? "" : Math.abs(m)}x) = \lim e^{\frac1x} = 1$.`],
-        stappen: [L`$\text{dom}\, f = \mathbb{R}_0$`, L`$${limT(0, '-')} f(x) = 0 - 0 = 0$ (geperforeerd punt $(0, 0)$) en $${limT(0, '+')} f(x) = +\infty$: V.A. $x = 0$.`,
+        hints: [L`$${limT(0, '-')} e^{\frac1x} = 0$ (want $\frac1x \to -\infty$) en $${limT(0, '+')} e^{\frac1x} = +\infty$.`, L`S.A.: $a = \lim \frac{f(x)}{x} = ${m}$, $b = \lim (f(x) ${m < 0 ? "+" : "-"} ${Math.abs(m) === 1 ? "" : Math.abs(m)}x) = \lim e^{\frac1x} = 1$.`],
+        stappen: [L`$\text{dom}\, f = \text{IR}_0$`, L`$${limT(0, '-')} f(x) = 0 - 0 = 0$ (geperforeerd punt $(0, 0)$) en $${limT(0, '+')} f(x) = +\infty$: V.A. $x = 0$.`,
             L`$a = ${limT(L`\pm\infty`)} \dfrac{e^{\frac1x}}{x} ${m === -1 ? '- 1' : `- ${-m}`} = 0 - ${-m} = ${m}$ en $b = ${limT(L`\pm\infty`)} e^{\frac1x} = e^0 = 1$: S.A. $y = ${tx(S.cf(m, 'x'))} + 1$.`,
-            L`$f'(x) = e^{\frac1x} \cdot \left(-\dfrac{1}{x^2}\right) ${m === -1 ? '- 1' : `- ${-m}`} < 0$ want $e^{\frac1x} > 0$ en $x^2 > 0$: $f$ is dalend.`, L`!V.A. $x = 0$, S.A. $y = ${tx(S.cf(m, 'x'))} + 1$, $f$ is overal dalend`],
+            L`$f'(x) = e^{\frac1x} \cdot \left(-\dfrac{1}{x^2}\right) ${m === -1 ? '- 1' : `- ${-m}`} < 0$ want $e^{\frac1x} > 0$ en $x^2 > 0$: $f$ is dalend op $\left]-\infty, 0\right[$ en op $\left]0, +\infty\right[$.`, L`!V.A. $x = 0$, S.A. $y = ${tx(S.cf(m, 'x'))} + 1$, $f$ is dalend op elk interval van het domein`],
     };
 } });
 
@@ -2385,15 +2398,15 @@ regGen({ id: 've_basis', cat: 'verloopexp', niveau: 1, titel: 'Extremum en stijg
         { f: 'x e^x', df: '(x + 1)e^x', dom: [-2, 2], M: ['-1', '-1/e'], max: false, stijg: '[-1 ; +inf[' },
         { f: 'ln(x)/x', df: '(1 - ln(x))/x^2', dom: [0.3, 5], M: ['e', '1/e'], max: true, stijg: ']0 ; e]' },
         { f: 'x e^(-x/2)', df: '(1 - x/2)e^(-x/2)', dom: [-2, 4], M: ['2', '2/e'], max: true, stijg: ']-inf ; 2]' },
-        { f: 'e^x/x', df: 'e^x(x - 1)/x^2', dom: [0.3, 3], M: ['1', 'e'], max: false, stijg: '[1 ; +inf[' },
+        { f: 'e^x/x', df: 'e^x(x - 1)/x^2', dom: [0.3, 3], M: ['1', 'e'], max: false, stijg: '[1 ; +inf[', rel: true },
     ];
     const o = r.pick(L0);
     return {
         opgave: L`Gegeven is de functie $f$ met voorschrift ${fOpg(o.f)}`,
-        delen: [D.afg("Bereken $f'(x)$.", o.f, o.df, o.dom), D.punt('Bepaal de coördinaat van het extremum.', 'M', o.M, { soort: 'extremum' }), MAXMIN(r, o.max),
+        delen: [D.afg("Bereken $f'(x)$.", o.f, o.df, o.dom), D.punt('Bepaal de coördinaten van het extremum.', 'M', o.M, { soort: 'extremum' }), MAXMIN(r, o.max),
             D.interval('Op welk interval is $f$ stijgend?', o.stijg, { vrijeGrenzen: true, soort: 'extremum', tip: "Stijgend waar $f'(x) \\geq 0$; let op het domein." })],
         hints: ["Bereken $f'(x)$ met de product- of quotiëntregel.", "Zoek de nulwaarden van $f'$ en maak een tekentabel.", 'Bereken de functiewaarde in de nulwaarde van $f\'$.'],
-        stappen: [L`$f'(x) = [[${o.df}]]$`, L`$f'(x) = 0 \Leftrightarrow x = [[${o.M[0]}]]$; tekenwissel van $${o.max ? '+' : '-'}$ naar $${o.max ? '-' : '+'}$.`, L`$f([[${o.M[0]}]]) = [[${o.M[1]}]]$`, L`!${o.max ? 'maximum' : 'minimum'} $\left([[${o.M[0]}]], [[${o.M[1]}]]\right)$; $f$ stijgt op $${verzTex(leesVerzameling(o.stijg))}$`],
+        stappen: [L`$f'(x) = [[${o.df}]]$`, L`$f'(x) = 0 \Leftrightarrow x = [[${o.M[0]}]]$; tekenwissel van $${o.max ? '+' : '-'}$ naar $${o.max ? '-' : '+'}$.`, L`$f([[${o.M[0]}]]) = [[${o.M[1]}]]$`, L`!${o.rel ? 'relatief ' : ''}${o.max ? 'maximum' : 'minimum'} $\left([[${o.M[0]}]], [[${o.M[1]}]]\right)$; $f$ stijgt op $${verzTex(leesVerzameling(o.stijg))}$`],
     };
 } });
 </script>
@@ -2478,55 +2491,55 @@ regGen({ id: 'go_insluiting', cat: 'gonio', niveau: 2, titel: 'Insluitingsstelli
 } });
 
 const GO1 = [
-    r => { const a = r.int(2, 5), b = r.int(1, 4); return { f: `${a}sin(x) - ${b}tan(x)`, d: `${a}cos(x) - ${b}/cos(x)^2`, dom: [-1.2, 1.2], h: L`$D(\sin x) = \cos x$ en $D(\tan x) = \frac{1}{\cos^2 x}$.`, fouten: [{ w: `${a}cos(x) - ${b}/sin(x)^2`, soort: 'onbekend', msg: L`$D(\tan x) = \frac{1}{\cos^2 x}$, niet $\frac{1}{\sin^2 x}$.` }] }; },
-    r => { const n = r.pick([2, 3, 4]); return { f: `cos(x)^${n}`, d: `-${n}sin(x)cos(x)^${n - 1}`.replace('^1', ''), dom: [-2, 2], h: L`$\cos^{${n}} x = (\cos x)^{${n}}$: kettingregel met $u = \cos x$, $u' = -\sin x$.`, fouten: [{ w: `${n}sin(x)cos(x)^${n - 1}`.replace('^1', ''), soort: 'teken', msg: L`$D(\cos x) = -\sin x$: let op het minteken.` }, { w: `${n}cos(x)^${n - 1}`.replace('^1', ''), soort: 'ketting', msg: L`Vermenigvuldig nog met $D(\cos x) = -\sin x$.` }] }; },
-    r => { const a = r.int(2, 5); return { f: `${a}x cos(x)`, d: `${a}cos(x) - ${a}x sin(x)`, dom: [-2, 2], h: 'Productregel: $(uv)\' = u\'v + uv\'$.', fouten: [{ w: `-${a}sin(x)`, soort: 'product', msg: 'Gebruik de productregel.' }] }; },
-    r => { const p = r.pick([2, 3, 5, -2]), q = r.int(-3, 3); const u = S.lin(p, q); return { f: `sin(${u})`, d: S.cf(p, `cos(${u})`), dom: [-2, 2], h: L`Kettingregel: $D(\sin u) = \cos u \cdot u'$ met $u = [[${u}]]$.`, fouten: [{ w: `cos(${u})`, soort: 'ketting', msg: L`Vermenigvuldig nog met $u' = ${p}$.` }] }; },
-    r => { const a = r.int(2, 4), b = r.int(1, 3); return { f: `${a}cos(${S.cf(b, 'x^2')})`, d: `-${2 * a * b}x sin(${S.cf(b, 'x^2')})`, dom: [-1.5, 1.5], h: L`Kettingregel: $D(\cos u) = -\sin u \cdot u'$ met $u = ${tx(S.cf(b, 'x^2'))}$.`, fouten: [{ w: `${2 * a * b}x sin(${S.cf(b, 'x^2')})`, soort: 'teken', msg: L`$D(\cos u) = -\sin u \cdot u'$.` }] }; },
-    r => { const p = r.pick([2, 3, 4]); return { f: `tan(${p}x)`, d: `${p}/cos(${p}x)^2`, dom: [-0.3, 0.3], h: L`$D(\tan u) = \dfrac{u'}{\cos^2 u}$.`, fouten: [{ w: `1/cos(${p}x)^2`, soort: 'ketting', msg: L`Vermenigvuldig nog met $u' = ${p}$.` }] }; },
-    r => { const p = r.pick([2, 3, 4]); return { f: `cot(${p}x)`, d: `-${p}/sin(${p}x)^2`, dom: [0.1, 0.7], h: L`$D(\cot u) = \dfrac{-u'}{\sin^2 u}$.`, fouten: [{ w: `${p}/sin(${p}x)^2`, soort: 'teken', msg: L`$D(\cot x) = -\frac{1}{\sin^2 x}$: let op het minteken.` }] }; },
-    r => { const a = r.int(2, 4); return { f: `cos(${a}/x)`, d: `${a}sin(${a}/x)/x^2`, dom: [0.5, 4], h: L`Kettingregel met $u = \frac{${a}}{x} = ${a}x^{-1}$, $u' = -\frac{${a}}{x^2}$.`, fouten: [{ w: `-${a}sin(${a}/x)/x^2`, soort: 'teken', msg: L`$-\sin u \cdot u' = -\sin\frac{${a}}{x} \cdot \left(-\frac{${a}}{x^2}\right)$: min maal min is plus.` }] }; },
-    r => { const p = r.pick([2, 3, 4]); return { f: `e^x cos(${p}x)`, d: `e^x(cos(${p}x) - ${p}sin(${p}x))`, dom: [-1.5, 1.5], h: 'Productregel; $D(\\cos ' + p + 'x) = -' + p + '\\sin ' + p + 'x$.', fouten: [{ w: `e^x(cos(${p}x) + ${p}sin(${p}x))`, soort: 'teken', msg: L`$D(\cos u) = -\sin u \cdot u'$.` }] }; },
-    r => { const p = r.pick([1, 2, 3]); const px = S.cf(p, 'x'); return { f: `e^(sin(${px}))`, d: `${S.cf(p, `cos(${px})`)}e^(sin(${px}))`, dom: [-2, 2], h: L`$D(e^u) = e^u \cdot u'$ met $u = \sin(${tx(px)})$.`, fouten: [{ w: `e^(sin(${px}))`, soort: 'ketting', msg: 'Vermenigvuldig met de afgeleide van de exponent.' }] }; },
-    () => ({ f: 'sin(e^x)', d: 'e^x cos(e^x)', dom: [-1.5, 1.5], h: L`Kettingregel met $u = e^x$.`, fouten: [{ w: 'cos(e^x)', soort: 'ketting', msg: L`Vermenigvuldig nog met $D(e^x) = e^x$.` }] }),
-    () => ({ f: 'ln(cos(x))', d: '-tan(x)', dom: [-1.2, 1.2], h: L`$D(\ln u) = \frac{u'}{u}$ met $u = \cos x$.`, fouten: [{ w: 'tan(x)', soort: 'teken', msg: L`$D(\cos x) = -\sin x$, dus $\frac{-\sin x}{\cos x} = -\tan x$.` }, { w: '1/cos(x)', soort: 'ketting', msg: L`Vermenigvuldig nog met $D(\cos x) = -\sin x$.` }] }),
+    r => { const a = r.int(2, 5), b = r.int(1, 4); return { f: `${a}sin(x) - ${b}tan(x)`, d: `${a}cos(x) - ${b}/cos(x)^2`, dom: [-1.2, 1.2], s: L`${a}\cdot \cos x - ${b === 1 ? '' : b + L`\cdot `}\dfrac{1}{\cos^2 x}`, h: L`$D(\sin x) = \cos x$ en $D(\tan x) = \frac{1}{\cos^2 x}$.`, fouten: [{ w: `${a}cos(x) - ${b}/sin(x)^2`, soort: 'onbekend', msg: L`$D(\tan x) = \frac{1}{\cos^2 x}$, niet $\frac{1}{\sin^2 x}$.` }] }; },
+    r => { const n = r.pick([2, 3, 4]); return { f: `cos(x)^${n}`, d: `-${n}sin(x)cos(x)^${n - 1}`.replace('^1', ''), dom: [-2, 2], s: L`${n}(\cos x)${n === 2 ? '' : `^{${n - 1}}`}\cdot (-\sin x)`, h: L`$\cos^{${n}} x = (\cos x)^{${n}}$: kettingregel met $u = \cos x$, $u' = -\sin x$.`, fouten: [{ w: `${n}sin(x)cos(x)^${n - 1}`.replace('^1', ''), soort: 'teken', msg: L`$D(\cos x) = -\sin x$: let op het minteken.` }, { w: `${n}cos(x)^${n - 1}`.replace('^1', ''), soort: 'ketting', msg: L`Vermenigvuldig nog met $D(\cos x) = -\sin x$.` }] }; },
+    r => { const a = r.int(2, 5); return { f: `${a}x cos(x)`, d: `${a}cos(x) - ${a}x sin(x)`, dom: [-2, 2], s: L`${a}\cdot \cos x + ${a}x\cdot (-\sin x)`, h: 'Productregel: $(uv)\' = u\'v + uv\'$.', fouten: [{ w: `-${a}sin(x)`, soort: 'product', msg: 'Gebruik de productregel.' }] }; },
+    r => { const p = r.pick([2, 3, 5, -2]), q = r.int(-3, 3); const u = S.lin(p, q); return { f: `sin(${u})`, d: S.cf(p, `cos(${u})`), dom: [-2, 2], s: L`\cos([[${u}]])\cdot ${p < 0 ? `(${p})` : p}`, h: L`Kettingregel: $D(\sin u) = \cos u \cdot u'$ met $u = [[${u}]]$.`, fouten: [{ w: `cos(${u})`, soort: 'ketting', msg: L`Vermenigvuldig nog met $u' = ${p}$.` }] }; },
+    r => { const a = r.int(2, 4), b = r.int(1, 3); return { f: `${a}cos(${S.cf(b, 'x^2')})`, d: `-${2 * a * b}x sin(${S.cf(b, 'x^2')})`, dom: [-1.5, 1.5], s: L`${a}\cdot \left(-\sin(${tx(S.cf(b, 'x^2'))})\right)\cdot ${2 * b}x`, h: L`Kettingregel: $D(\cos u) = -\sin u \cdot u'$ met $u = ${tx(S.cf(b, 'x^2'))}$.`, fouten: [{ w: `${2 * a * b}x sin(${S.cf(b, 'x^2')})`, soort: 'teken', msg: L`$D(\cos u) = -\sin u \cdot u'$.` }] }; },
+    r => { const p = r.pick([2, 3, 4]); return { f: `tan(${p}x)`, d: `${p}/cos(${p}x)^2`, dom: [-0.3, 0.3], s: L`\dfrac{1}{\cos^2(${p}x)}\cdot ${p}`, h: L`$D(\tan u) = \dfrac{u'}{\cos^2 u}$.`, fouten: [{ w: `1/cos(${p}x)^2`, soort: 'ketting', msg: L`Vermenigvuldig nog met $u' = ${p}$.` }] }; },
+    r => { const p = r.pick([2, 3, 4]); return { f: `cot(${p}x)`, d: `-${p}/sin(${p}x)^2`, dom: [0.1, 0.7], s: L`-\dfrac{1}{\sin^2(${p}x)}\cdot ${p}`, h: L`$D(\cot u) = \dfrac{-u'}{\sin^2 u}$.`, fouten: [{ w: `${p}/sin(${p}x)^2`, soort: 'teken', msg: L`$D(\cot x) = -\frac{1}{\sin^2 x}$: let op het minteken.` }] }; },
+    r => { const a = r.int(2, 4); return { f: `cos(${a}/x)`, d: `${a}sin(${a}/x)/x^2`, dom: [0.5, 4], s: L`-\sin\dfrac{${a}}{x}\cdot \left(-\dfrac{${a}}{x^2}\right)`, h: L`Kettingregel met $u = \frac{${a}}{x} = ${a}x^{-1}$, $u' = -\frac{${a}}{x^2}$.`, fouten: [{ w: `-${a}sin(${a}/x)/x^2`, soort: 'teken', msg: L`$-\sin u \cdot u' = -\sin\frac{${a}}{x} \cdot \left(-\frac{${a}}{x^2}\right)$: min maal min is plus.` }] }; },
+    r => { const p = r.pick([2, 3, 4]); return { f: `e^x cos(${p}x)`, d: `e^x(cos(${p}x) - ${p}sin(${p}x))`, dom: [-1.5, 1.5], s: L`e^x\cdot \cos(${p}x) + e^x\cdot (-\sin(${p}x))\cdot ${p}`, h: 'Productregel; $D(\\cos ' + p + 'x) = -' + p + '\\sin ' + p + 'x$.', fouten: [{ w: `e^x(cos(${p}x) + ${p}sin(${p}x))`, soort: 'teken', msg: L`$D(\cos u) = -\sin u \cdot u'$.` }] }; },
+    r => { const p = r.pick([1, 2, 3]); const px = S.cf(p, 'x'); return { f: `e^(sin(${px}))`, d: `${S.cf(p, `cos(${px})`)}e^(sin(${px}))`, dom: [-2, 2], s: L`e^{\sin(${tx(px)})}\cdot \cos(${tx(px)})${p === 1 ? '' : L`\cdot ` + p}`, h: L`$D(e^u) = e^u \cdot u'$ met $u = \sin(${tx(px)})$.`, fouten: [{ w: `e^(sin(${px}))`, soort: 'ketting', msg: 'Vermenigvuldig met de afgeleide van de exponent.' }] }; },
+    () => ({ f: 'sin(e^x)', d: 'e^x cos(e^x)', dom: [-1.5, 1.5], s: L`\cos(e^x)\cdot e^x`, h: L`Kettingregel met $u = e^x$.`, fouten: [{ w: 'cos(e^x)', soort: 'ketting', msg: L`Vermenigvuldig nog met $D(e^x) = e^x$.` }] }),
+    () => ({ f: 'ln(cos(x))', d: '-tan(x)', dom: [-1.2, 1.2], s: L`\dfrac{1}{\cos x}\cdot (-\sin x)`, h: L`$D(\ln u) = \frac{u'}{u}$ met $u = \cos x$.`, fouten: [{ w: 'tan(x)', soort: 'teken', msg: L`$D(\cos x) = -\sin x$, dus $\frac{-\sin x}{\cos x} = -\tan x$.` }, { w: '1/cos(x)', soort: 'ketting', msg: L`Vermenigvuldig nog met $D(\cos x) = -\sin x$.` }] }),
 ];
 regGen({ id: 'go_afg1', cat: 'gonio', niveau: 1, titel: 'Afgeleiden van goniometrische functies', maak(r) {
     const o = r.pick(GO1)(r);
     return { opgave: L`Bereken de afgeleide van ${fOpg(o.f)}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { fouten: o.fouten })],
-        hints: [L`$D(\sin x) = \cos x$, $D(\cos x) = -\sin x$, $D(\tan x) = \frac{1}{\cos^2 x}$, $D(\cot x) = -\frac{1}{\sin^2 x}$.`, o.h], stappen: [o.h, L`!$f'(x) = [[${o.d}]]$`] };
+        hints: [L`$D(\sin x) = \cos x$, $D(\cos x) = -\sin x$, $D(\tan x) = \frac{1}{\cos^2 x}$, $D(\cot x) = -\frac{1}{\sin^2 x}$.`, o.h], stappen: [o.h, ...(o.s ? [L`$f'(x) = ${o.s}$`] : []), L`!$f'(x) = [[${o.d}]]$`] };
 } });
 
 const GO2 = [
-    () => ({ f: '(1 - sin(x))/(1 + sin(x))', d: '-2cos(x)/(1 + sin(x))^2', dom: [-1, 1.2], h: 'Quotiëntregel: $\\frac{-\\cos x(1 + \\sin x) - (1 - \\sin x)\\cos x}{(1 + \\sin x)^2}$.' }),
+    () => ({ f: '(1 - sin(x))/(1 + sin(x))', d: '-2cos(x)/(1 + sin(x))^2', dom: [-1, 1.2], s: L`\dfrac{-\cos x - \sin x\cos x - \cos x + \sin x\cos x}{(1 + \sin x)^2}`, h: 'Quotiëntregel: $\\frac{-\\cos x(1 + \\sin x) - (1 - \\sin x)\\cos x}{(1 + \\sin x)^2}$.' }),
     r => { const p = r.pick([2, 3, 4]); return { f: `cot(${p}x)^2`, d: `-${2 * p}cot(${p}x)/sin(${p}x)^2`, dom: [0.15, 0.6], h: L`$\cot^2(${p}x) = (\cot ${p}x)^2$: $2\cot(${p}x) \cdot \frac{-1}{\sin^2(${p}x)} \cdot ${p}$.` }; },
     () => ({ f: 'tan(x^2 + 1)^3', d: '6x tan(x^2 + 1)^2/cos(x^2 + 1)^2', dom: [-0.5, 0.5], h: L`Kettingregel (driemaal): $3\tan^2(x^2 + 1) \cdot \frac{1}{\cos^2(x^2 + 1)} \cdot 2x$.` }),
-    r => { const p = r.pick([2, 3, 4]); return { f: `sqrt(sin(${p}x))`, d: `${p}cos(${p}x)/(2sqrt(sin(${p}x)))`, dom: [0.1, 0.7], h: L`$D\sqrt u = \frac{u'}{2\sqrt u}$ met $u = \sin(${p}x)$, $u' = ${p}\cos(${p}x)$.` }; },
+    r => { const p = r.pick([2, 3, 4]); return { f: `sqrt(sin(${p}x))`, d: `${p}cos(${p}x)/(2sqrt(sin(${p}x)))`, dom: [0.1, 0.7], s: L`\dfrac{1}{2\sqrt{\sin(${p}x)}}\cdot \cos(${p}x)\cdot ${p}`, h: L`$D\sqrt u = \frac{u'}{2\sqrt u}$ met $u = \sin(${p}x)$, $u' = ${p}\cos(${p}x)$.` }; },
     r => { const p = r.pick([2, 3]); return { f: `cos(tan(${p}x))`, d: `-${p}sin(tan(${p}x))/cos(${p}x)^2`, dom: [-0.4, 0.4], h: L`$-\sin(\tan ${p}x) \cdot \frac{1}{\cos^2 ${p}x} \cdot ${p}$.` }; },
-    r => { const a = r.pick([2, 3, 5]); return { f: `${a}^(cos(x))`, d: `-sin(x) ${a}^(cos(x)) ln(${a})`, dom: [-2, 2], h: L`$D(a^u) = a^u \ln a \cdot u'$ met $u = \cos x$.` }; },
-    r => { const p = r.pick([2, 3, 4]); return { f: `-2x cos(x/${p})`, d: `-2cos(x/${p}) + 2x sin(x/${p})/${p}`, dom: [-3, 3], h: L`Productregel; $D\left(\cos\frac{x}{${p}}\right) = -\frac{1}{${p}}\sin\frac{x}{${p}}$.` }; },
-    () => ({ f: 'x sin(2^x)', d: 'sin(2^x) + x cos(2^x) 2^x ln(2)', dom: [-1.5, 1.5], h: L`Productregel; $D\left(\sin 2^x\right) = \cos(2^x) \cdot 2^x \ln 2$.` }),
-    r => { const a = r.int(1, 5); return { f: `(sin(x)^2 + ${a})/sin(x)^2`, d: `-${2 * a}cos(x)/sin(x)^3`, dom: [0.3, 2.8], h: L`Splits de breuk: $1 + \frac{${a}}{\sin^2 x} = 1 + ${a}(\sin x)^{-2}$.` }; },
+    r => { const a = r.pick([2, 3, 5]); return { f: `${a}^(cos(x))`, d: `-sin(x) ${a}^(cos(x)) ln(${a})`, dom: [-2, 2], s: L`${a}^{\cos x}\cdot \ln ${a}\cdot (-\sin x)`, h: L`$D(a^u) = a^u \ln a \cdot u'$ met $u = \cos x$.` }; },
+    r => { const p = r.pick([2, 3, 4]); return { f: `-2x cos(x/${p})`, d: `-2cos(x/${p}) + ${p === 2 ? 'x sin(x/2)' : p === 4 ? 'x sin(x/4)/2' : '2x sin(x/3)/3'}`, dom: [-3, 3], s: L`-2\cdot \cos\dfrac{x}{${p}} - 2x\cdot \left(-\dfrac{1}{${p}}\sin\dfrac{x}{${p}}\right)`, h: L`Productregel; $D\left(\cos\frac{x}{${p}}\right) = -\frac{1}{${p}}\sin\frac{x}{${p}}$.` }; },
+    () => ({ f: 'x sin(2^x)', d: 'sin(2^x) + x cos(2^x) 2^x ln(2)', dom: [-1.5, 1.5], s: L`1\cdot \sin(2^x) + x\cdot \cos(2^x)\cdot 2^x\ln 2`, h: L`Productregel; $D\left(\sin 2^x\right) = \cos(2^x) \cdot 2^x \ln 2$.` }),
+    r => { const a = r.int(1, 5); return { f: `(sin(x)^2 + ${a})/sin(x)^2`, d: `-${2 * a}cos(x)/sin(x)^3`, dom: [0.3, 2.8], s: L`${a === 1 ? '' : a + L`\cdot `}(-2)(\sin x)^{-3}\cdot \cos x`, h: L`Splits de breuk: $1 + \frac{${a}}{\sin^2 x} = 1 + ${a}(\sin x)^{-2}$.` }; },
     () => ({ f: 'cos(cos(x))', d: 'sin(x)sin(cos(x))', dom: [-2, 2], h: L`$-\sin(\cos x) \cdot (-\sin x)$.` }),
-    r => { const p = r.pick([2, 4]); return { f: `x cos(${p}x)^2/(3e^x)`, d: `((1 - x)cos(${p}x)^2 - ${p}x sin(${2 * p}x))/(3e^x)`, dom: [-1.5, 1.5], h: L`Quotiëntregel; $D\left(x\cos^2 ${p}x\right) = \cos^2 ${p}x + x \cdot 2\cos(${p}x)(-\sin ${p}x) \cdot ${p}$ en $2\sin\alpha\cos\alpha = \sin 2\alpha$.` }; },
+    r => { const p = r.pick([2, 4]); return { f: `x cos(${p}x)^2/(3e^x)`, d: `((1 - x)cos(${p}x)^2 - ${p}x sin(${2 * p}x))/(3e^x)`, dom: [-1.5, 1.5], s: L`\dfrac{\left(\cos^2(${p}x) - ${2 * p}x\sin(${p}x)\cos(${p}x)\right)\cdot 3e^x - x\cos^2(${p}x)\cdot 3e^x}{(3e^x)^2} = \dfrac{\cos^2(${p}x) - ${p}x\sin(${2 * p}x) - x\cos^2(${p}x)}{3e^x}`, h: L`Quotiëntregel; $D\left(x\cos^2 ${p}x\right) = \cos^2 ${p}x + x \cdot 2\cos(${p}x)(-\sin ${p}x) \cdot ${p}$ en $2\sin\alpha\cos\alpha = \sin 2\alpha$.` }; },
 ];
 regGen({ id: 'go_afg2', cat: 'gonio', niveau: 2, titel: 'Goniometrische afgeleiden met ketting-, product- en quotiëntregel', maak(r) {
     const o = r.pick(GO2)(r);
     return { opgave: L`Bereken de afgeleide en vereenvoudig. ${fOpg(o.f)}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { punten: 2 })],
-        hints: [L`$D(\sin u) = \cos u \cdot u'$, $D(\cos u) = -\sin u \cdot u'$, $D(\tan u) = \frac{u'}{\cos^2 u}$, $D(\cot u) = \frac{-u'}{\sin^2 u}$.`, o.h], stappen: [o.h, L`!$f'(x) = [[${o.d}]]$`] };
+        hints: [L`$D(\sin u) = \cos u \cdot u'$, $D(\cos u) = -\sin u \cdot u'$, $D(\tan u) = \frac{u'}{\cos^2 u}$, $D(\cot u) = \frac{-u'}{\sin^2 u}$.`, o.h], stappen: [o.h, ...(o.s ? [L`$f'(x) = ${o.s}$`] : []), L`!$f'(x) = [[${o.d}]]$`] };
 } });
 
 const GO3 = [
-    () => ({ f: 'x^(sin(x))', d: 'x^(sin(x))(cos(x)ln(x) + sin(x)/x)', dom: [0.3, 3], h: L`$x^{\sin x} = e^{\sin x \ln x}$; leid de exponent af met de productregel.` }),
-    () => ({ f: 'sin(x)/(cos(x) - sin(x))', d: '1/(1 - sin(2x))', dom: [-1, 0.6], h: L`Quotiëntregel; in de teller krijg je $\cos^2 x + \sin^2 x = 1$, in de noemer $\cos^2 x - 2\sin x\cos x + \sin^2 x = 1 - \sin 2x$.` }),
+    () => ({ f: 'x^(sin(x))', d: 'x^(sin(x))(cos(x)ln(x) + sin(x)/x)', dom: [0.3, 3], s: L`e^{\sin x\ln x}\cdot \left(\cos x\cdot \ln x + \sin x\cdot \dfrac{1}{x}\right)`, h: L`$x^{\sin x} = e^{\sin x \ln x}$; leid de exponent af met de productregel.` }),
+    () => ({ f: 'sin(x)/(cos(x) - sin(x))', d: '1/(1 - sin(2x))', dom: [-1, 0.6], s: L`\dfrac{\cos x\,(\cos x - \sin x) - \sin x\,(-\sin x - \cos x)}{(\cos x - \sin x)^2} = \dfrac{\cos^2 x + \sin^2 x}{\cos^2 x - 2\sin x\cos x + \sin^2 x}`, h: L`Quotiëntregel; in de teller krijg je $\cos^2 x + \sin^2 x = 1$, in de noemer $\cos^2 x - 2\sin x\cos x + \sin^2 x = 1 - \sin 2x$.` }),
     r => { const p = r.pick([2, 3, 5]); return { f: `sin(cot(${p}x))`, d: `-${p}cos(cot(${p}x))/sin(${p}x)^2`, dom: [0.1, 0.5], h: L`$\cos(\cot ${p}x) \cdot \frac{-1}{\sin^2 ${p}x} \cdot ${p}$.` }; },
     () => ({ f: 'cos(sqrt(1 + sqrt(x)))', d: '-sin(sqrt(1 + sqrt(x)))/(4sqrt(x)sqrt(1 + sqrt(x)))', dom: [0.2, 4], h: L`Drie keer de kettingregel: $-\sin\sqrt{1 + \sqrt x} \cdot \frac{1}{2\sqrt{1 + \sqrt x}} \cdot \frac{1}{2\sqrt x}$.` }),
-    () => ({ f: '(sin(x^2) + 1)/(cos(x^2) - sin(x^2))', d: '2x(1 + sin(x^2) + cos(x^2))/(cos(x^2) - sin(x^2))^2', dom: [-0.8, 0.8], h: L`Quotiëntregel met $u' = 2x\cos(x^2)$ en $v' = -2x\sin(x^2) - 2x\cos(x^2)$; gebruik $\sin^2 + \cos^2 = 1$.` }),
-    () => ({ f: 'sin(x)^x', d: 'sin(x)^x(ln(sin(x)) + x cos(x)/sin(x))', dom: [0.3, 2.5], h: L`$(\sin x)^x = e^{x \ln(\sin x)}$.` }),
+    () => ({ f: '(sin(x^2) + 1)/(cos(x^2) - sin(x^2))', d: '2x(1 + sin(x^2) + cos(x^2))/(cos(x^2) - sin(x^2))^2', dom: [-0.8, 0.8], s: L`\dfrac{2x\cos(x^2)\left(\cos(x^2) - \sin(x^2)\right) - \left(\sin(x^2) + 1\right)\left(-2x\sin(x^2) - 2x\cos(x^2)\right)}{\left(\cos(x^2) - \sin(x^2)\right)^2}`, h: L`Quotiëntregel met $u' = 2x\cos(x^2)$ en $v' = -2x\sin(x^2) - 2x\cos(x^2)$; gebruik $\sin^2 + \cos^2 = 1$.` }),
+    () => ({ f: 'sin(x)^x', d: 'sin(x)^x(ln(sin(x)) + x cos(x)/sin(x))', dom: [0.3, 2.5], s: L`e^{x\ln(\sin x)}\cdot \left(1\cdot \ln(\sin x) + x\cdot \dfrac{\cos x}{\sin x}\right)`, h: L`$(\sin x)^x = e^{x \ln(\sin x)}$.` }),
 ];
 regGen({ id: 'go_afg3', cat: 'gonio', niveau: 3, titel: 'Moeilijke goniometrische afgeleiden', maak(r) {
     const o = r.pick(GO3)(r);
-    return { opgave: L`Bereken de afgeleide en vereenvoudig zo goed mogelijk. ${fOpg(o.f)}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { punten: 2 })], hints: [o.h], stappen: [o.h, L`!$f'(x) = [[${o.d}]]$`] };
+    return { opgave: L`Bereken de afgeleide en vereenvoudig zo goed mogelijk. ${fOpg(o.f)}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { punten: 2 })], hints: [o.h], stappen: [o.h, ...(o.s ? [L`$f'(x) = ${o.s}$`] : []), L`!$f'(x) = [[${o.d}]]$`] };
 } });
 
 regGen({ id: 'go_periode', cat: 'gonio', niveau: 1, titel: 'Periode, domein en onderzoeksinterval', maak(r) {
@@ -2542,10 +2555,10 @@ regGen({ id: 'go_periode', cat: 'gonio', niveau: 1, titel: 'Periode, domein en o
     const delen = [D.getal('Bepaal de periode van $f$.', piS(p), { label: 'p =', soort: 'periode', fouten: [{ w: piS(p1), soort: 'periode', msg: 'Dat is enkel de periode van de eerste term. Neem het kgv van beide perioden.' }, { w: piS(p2), soort: 'periode', msg: 'Dat is enkel de periode van de tweede term. Neem het kgv van beide perioden.' }] })];
     if (metTan) {
         const g = F(1).deel(k1).maal(F(1, 2)), s = F(1).deel(k1);
-        delen.push(D.keuzeR(r, 'Bepaal het domein van $f$.', { t: L`$\mathbb{R} \setminus \left\{ [[${piS(g)}]] + k \cdot [[${piS(s)}]] \mid k \in \mathbb{Z} \right\}$` }, [
-            { t: L`$\mathbb{R} \setminus \left\{ k \cdot [[${piS(s)}]] \mid k \in \mathbb{Z} \right\}$`, uitleg: L`$\tan u$ bestaat niet als $u = \frac{\pi}{2} + k\pi$ (niet als $u = k\pi$).`, soort: 'domein' },
-            { t: L`$\mathbb{R} \setminus \left\{ \frac{\pi}{2} + k\pi \mid k \in \mathbb{Z} \right\}$`, uitleg: L`Hier staat $\tan(${tx(kx(k1))})$: los $${tx(kx(k1))} \neq \frac{\pi}{2} + k\pi$ op naar $x$.`, soort: 'domein' },
-            { t: '$\\mathbb{R}$', uitleg: 'De tangens bestaat niet overal.', soort: 'domein' }]));
+        delen.push(D.keuzeR(r, 'Bepaal het domein van $f$.', { t: L`$\text{IR} \setminus \left\{ [[${piS(g)}]] + k \cdot [[${piS(s)}]] \mid k \in \mathbb{Z} \right\}$` }, [
+            { t: L`$\text{IR} \setminus \left\{ k \cdot [[${piS(s)}]] \mid k \in \mathbb{Z} \right\}$`, uitleg: L`$\tan u$ bestaat niet als $u = \frac{\pi}{2} + k\pi$ (niet als $u = k\pi$).`, soort: 'domein' },
+            { t: L`$\text{IR} \setminus \left\{ \frac{\pi}{2} + k\pi \mid k \in \mathbb{Z} \right\}$`, uitleg: L`Hier staat $\tan(${tx(kx(k1))})$: los $${tx(kx(k1))} \neq \frac{\pi}{2} + k\pi$ op naar $x$.`, soort: 'domein' },
+            { t: '$\\text{IR}$', uitleg: 'De tangens bestaat niet overal.', soort: 'domein' }]));
     }
     delen.push(D.keuzeR(r, 'Welk onderzoeksinterval is geschikt?', { t: L`$\left[0, [[${piS(p)}]]\right]$` }, [
         { t: L`$\left[0, [[${piS(p.maal(F(1, 2)))}]]\right]$`, uitleg: 'Het onderzoeksinterval moet precies één periode lang zijn.', soort: 'periode' },
@@ -2592,8 +2605,8 @@ regGen({ id: 'go_extrema', cat: 'gonio', niveau: 3, titel: 'Extrema en buigpunte
         const df = S.som([S.cf(a, 'sin(2x)'), S.cf(b, 'cos(x)')]);
         return {
             opgave: L`Gegeven is de functie $f$ met voorschrift ${fOpg(f)} De periode is $2\pi$; neem als onderzoeksinterval $[0, 2\pi]$.`,
-            delen: [D.afg("Bereken $f'(x)$.", f, df, [0, 6.2]), D.punten('Bepaal het minimum (de coördinaat).', [minP], { soort: 'extremum' }), D.punten('Bepaal het maximum.', [maxP], { soort: 'extremum' }), D.punten('Bepaal de buigpunten.', bp, { soort: 'buigpunt', punten: 2 })],
-            hints: [L`$f'(x) = 2${a === 1 ? '' : a === -1 ? '(-1)' : a}\sin x\cos x ${b < 0 ? '-' : '+'} ${Math.abs(b)}\cos x = ${2 * a}\cos x\,(\sin x ${sg === 1 ? '-' : '+'} 1)$`.replace('2(-1)', '-2'), L`$f''(x) = ${2 * a}\cos 2x ${b < 0 ? '+' : '-'} ${Math.abs(b)}\sin x$; gebruik $\cos 2x = 1 - 2\sin^2 x$.`, L`$f''(x) = 0$ is een vierkantsvergelijking in $\sin x$.`],
+            delen: [D.afg("Bereken $f'(x)$.", f, df, [0, 6.2]), D.punten('Bepaal het minimum (de coördinaten).', [minP], { soort: 'extremum' }), D.punten('Bepaal het maximum.', [maxP], { soort: 'extremum' }), D.punten('Bepaal de buigpunten.', bp, { soort: 'buigpunt', punten: 2 })],
+            hints: [L`$f'(x) = ${2 * a}\sin x\cos x ${b < 0 ? '-' : '+'} ${Math.abs(b)}\cos x = ${2 * a}\cos x\,(\sin x ${sg === 1 ? '-' : '+'} 1)$`, L`$f''(x) = ${2 * a}\cos 2x ${b < 0 ? '+' : '-'} ${Math.abs(b)}\sin x$; gebruik $\cos 2x = 1 - 2\sin^2 x$.`, L`$f''(x) = 0$ is een vierkantsvergelijking in $\sin x$.`],
             stappen: [L`$f'(x) = ${2 * a}\sin x\cos x ${b < 0 ? '-' : '+'} ${Math.abs(b)}\cos x = ${2 * a}\cos x\,(\sin x ${sg === 1 ? '-' : '+'} 1)$`,
                 L`$f'(x) = 0 \Leftrightarrow \cos x = 0 \vee \sin x = ${sg}$: in $[0, 2\pi]$ is dat $x = \frac{\pi}{2}$ of $x = \frac{3\pi}{2}$.`,
                 L`$f\left(\frac{\pi}{2}\right) = ${fv(1).tex()}$ en $f\left(\frac{3\pi}{2}\right) = ${fv(F(-1)).tex()}$: minimum $\left([[${minP[0]}]], ${leesGetal(minP[1], false).tex}\right)$, maximum $\left([[${maxP[0]}]], ${leesGetal(maxP[1], false).tex}\right)$.`,
@@ -2692,7 +2705,7 @@ regGen({ id: 'cy_waarden', cat: 'cyclo', niveau: 1, titel: 'Waarden van cyclomet
     const items = fns.map(fn => { const [x, v] = r.pick(T[fn]); return { fn, x, v }; });
     if (r.bool(0.4)) items[2] = r.pick([{ e: 'cos(bgsin(3/5))', v: '4/5' }, { e: 'tan(bgcos(3/5))', v: '4/3' }, { e: 'sin(bgtan(3/4))', v: '3/5' }, { e: 'bgsin(sin(5pi/6))', v: 'pi/6' }, { e: 'bgcos(cos(7pi/6))', v: '5pi/6' }, { e: 'bgtan(tan(3pi/4))', v: '-pi/4' }]);
     return {
-        opgave: 'Bereken zonder rekenmachine (exacte waarde).',
+        opgave: 'Bereken zonder GeoGebra (exacte waarde).',
         delen: items.map(o => {
             const e = o.e || `${o.fn}(${o.x})`;
             const fouten = o.fn ? ALT[o.fn](o.v).map(w => ({ w, soort: 'cyclobereik', msg: `Die hoek heeft de juiste goniometrische waarde, maar ligt niet in het bereik van ${o.fn.replace('bg', 'Bg')}.` })) : [];
@@ -2706,6 +2719,7 @@ regGen({ id: 'cy_waarden', cat: 'cyclo', niveau: 1, titel: 'Waarden van cyclomet
 regGen({ id: 'cy_domein', cat: 'cyclo', niveau: 2, titel: 'Domein van een cyclometrische functie', maak(r) {
     const t = r.int(0, 3);
     let f, iv, st;
+    const w = n => Number.isInteger(Math.sqrt(n)) ? String(Math.sqrt(n)) : `sqrt(${n})`;
     if (t === 0) {
         const p = r.pick([2, 3, -2, -3]), q = r.int(-2, 2);
         const u = S.som([String(q), S.cf(p, 'x')]);
@@ -2715,7 +2729,7 @@ regGen({ id: 'cy_domein', cat: 'cyclo', niveau: 2, titel: 'Domein van een cyclom
     } else if (t === 1) {
         const [c, ivc] = r.pick([[1, '[-sqrt(2) ; sqrt(2)]'], [2, '[-sqrt(3) ; -1] U [1 ; sqrt(3)]'], [5, '[-sqrt(6) ; -2] U [2 ; sqrt(6)]'], [8, '[-3 ; -sqrt(7)] U [sqrt(7) ; 3]'], [10, '[-sqrt(11) ; -3] U [3 ; sqrt(11)]']]);
         f = `bgcos(x^2 - ${c})`; iv = ivc;
-        st = [L`$-1 \leq x^2 - ${c} \leq 1 \Leftrightarrow ${c - 1} \leq x^2 \leq ${c + 1}$`, c === 1 ? L`$x^2 \geq 0$ is altijd waar en $x^2 \leq 2 \Leftrightarrow -\sqrt2 \leq x \leq \sqrt2$` : L`$x^2 \geq ${c - 1} \Leftrightarrow x \leq -[[sqrt(${c - 1})]] \vee x \geq [[sqrt(${c - 1})]]$ en $x^2 \leq ${c + 1} \Leftrightarrow -[[sqrt(${c + 1})]] \leq x \leq [[sqrt(${c + 1})]]$`];
+        st = [L`$-1 \leq x^2 - ${c} \leq 1 \Leftrightarrow ${c - 1} \leq x^2 \leq ${c + 1}$`, c === 1 ? L`$x^2 \geq 0$ is altijd waar en $x^2 \leq 2 \Leftrightarrow -\sqrt2 \leq x \leq \sqrt2$` : L`$x^2 \geq ${c - 1} \Leftrightarrow x \leq -[[${w(c - 1)}]] \vee x \geq [[${w(c - 1)}]]$ en $x^2 \leq ${c + 1} \Leftrightarrow -[[${w(c + 1)}]] \leq x \leq [[${w(c + 1)}]]$`];
     } else {
         const o = r.pick([
             { q: '2x^2 - 7x + 4', a: '2x^2 - 7x + 5 = (2x - 5)(x - 1)', b: '2x^2 - 7x + 3 = (2x - 1)(x - 3)', iv: '[1/2 ; 1] U [5/2 ; 3]', ivx: '[1/2 ; 1] U [5/2 ; 3]' },
@@ -2725,58 +2739,58 @@ regGen({ id: 'cy_domein', cat: 'cyclo', niveau: 2, titel: 'Domein van een cyclom
             { q: '2x^2 - 1', a: '2x^2 \\geq 0', b: '2x^2 - 2 = 2(x - 1)(x + 1)', iv: '[-1 ; 1]', ivx: '[-1 ; 0[ U ]0 ; 1]' }]);
         const deel = t === 3;
         f = deel ? `bgsin(${o.q})/x` : `bgsin(${o.q})`; iv = deel ? o.ivx : o.iv;
-        st = [L`$-1 \leq [[${o.q}]] \leq 1$`, L`$[[${o.q}]] \geq -1 \Leftrightarrow ${o.a.replace(/ = .*/, '')} \geq 0$ met $${o.a}$`.replace('\\geq 0 \\geq 0$ met $2x^2 \\geq 0', '\\geq 0$ (altijd waar'), L`$[[${o.q}]] \leq 1 \Leftrightarrow ${o.b.replace(/ = .*/, '')} \leq 0$ met $${o.b}$`, L`Tekentabellen: $[[${o.q}]] \in [-1, 1]$ voor $x \in ${verzTex(leesVerzameling(o.iv))}$`, ...(deel ? [L`Bovendien $x \neq 0$ (noemer).`] : [])];
+        st = [L`$-1 \leq [[${o.q}]] \leq 1$`, L`$[[${o.q}]] \geq -1 \Leftrightarrow ${o.a.replace(/ = .*/, '')} \geq 0$ met $${o.a}$`.replace('\\geq 0 \\geq 0$ met $2x^2 \\geq 0$', '\\geq 0$ (altijd waar)'), L`$[[${o.q}]] \leq 1 \Leftrightarrow ${o.b.replace(/ = .*/, '')} \leq 0$ met $${o.b}$`, L`Tekentabellen: $[[${o.q}]] \in [-1, 1]$ voor $x \in ${verzTex(leesVerzameling(o.iv))}$`, ...(deel ? [L`Bovendien $x \neq 0$ (noemer).`] : [])];
     }
     return {
         opgave: L`Bepaal het domein van de functie met voorschrift ${fOpg(f)}`,
         delen: [D.interval('Geef het domein.', iv, { label: L`\text{dom}\, f =`, punten: t >= 2 ? 2 : 1, tip: L`Het argument van $\operatorname{Bgsin}$ en $\operatorname{Bgcos}$ moet tussen $-1$ en $1$ liggen.` })],
-        hints: [L`$\text{dom}\operatorname{Bgsin} = \text{dom}\operatorname{Bgcos} = [-1, 1]$, $\text{dom}\operatorname{Bgtan} = \text{dom}\operatorname{Bgcot} = \mathbb{R}$.`, 'Los de dubbele ongelijkheid op als twee ongelijkheden en neem de doorsnede.', ...(t === 3 ? ['Vergeet de noemer niet: $x \\neq 0$.'] : [])],
+        hints: [L`$\text{dom}\operatorname{Bgsin} = \text{dom}\operatorname{Bgcos} = [-1, 1]$, $\text{dom}\operatorname{Bgtan} = \text{dom}\operatorname{Bgcot} = \text{IR}$.`, 'Los de dubbele ongelijkheid op als twee ongelijkheden en neem de doorsnede.', ...(t === 3 ? ['Vergeet de noemer niet: $x \\neq 0$.'] : [])],
         stappen: [...st, L`!$\text{dom}\, f = ${verzTex(leesVerzameling(iv))}$`],
     };
 } });
 
 const CY1 = [
-    r => { const p = r.pick([2, 3, 5]), q = r.int(-2, 2); const u = S.lin(p, q); return { f: `bgsin(${u})`, d: `${p}/sqrt(1 - (${u})^2)`, dom: [(-0.9 - q) / p, (0.9 - q) / p], h: L`$D\operatorname{Bgsin} u = \dfrac{u'}{\sqrt{1 - u^2}}$ met $u = [[${u}]]$.` }; },
-    () => ({ f: 'bgcos(x^2)', d: '-2x/sqrt(1 - x^4)', dom: [-0.9, 0.9], h: L`$D\operatorname{Bgcos} u = \dfrac{-u'}{\sqrt{1 - u^2}}$ met $u = x^2$.`, fouten: [{ w: '2x/sqrt(1 - x^4)', soort: 'cycloafg', msg: L`$D\operatorname{Bgcos} u = \frac{-u'}{\sqrt{1 - u^2}}$: er staat een minteken.` }] }),
-    r => { const p = r.pick([2, 3, -8, 5]), q = r.int(1, 7); const u = S.som([String(q), S.cf(p, 'x')]); return { f: `bgtan(${u})`, d: `${p}/(1 + (${u})^2)`, dom: [-2, 2], h: L`$D\operatorname{Bgtan} u = \dfrac{u'}{1 + u^2}$ met $u = [[${u}]]$.`, fouten: [{ w: `1/(1 + (${u})^2)`, soort: 'ketting', msg: L`Vermenigvuldig nog met $u' = ${p}$.` }] }; },
+    r => { const p = r.pick([2, 3, 5]), q = r.int(-2, 2); const u = S.lin(p, q); return { f: `bgsin(${u})`, d: `${p}/sqrt(1 - (${u})^2)`, dom: [(-0.9 - q) / p, (0.9 - q) / p], s: L`\dfrac{1}{\sqrt{1 - ([[${u}]])^2}}\cdot ${p}`, h: L`$D\operatorname{Bgsin} u = \dfrac{u'}{\sqrt{1 - u^2}}$ met $u = [[${u}]]$.` }; },
+    () => ({ f: 'bgcos(x^2)', d: '-2x/sqrt(1 - x^4)', dom: [-0.9, 0.9], s: L`\dfrac{-1}{\sqrt{1 - (x^2)^2}}\cdot 2x`, h: L`$D\operatorname{Bgcos} u = \dfrac{-u'}{\sqrt{1 - u^2}}$ met $u = x^2$.`, fouten: [{ w: '2x/sqrt(1 - x^4)', soort: 'cycloafg', msg: L`$D\operatorname{Bgcos} u = \frac{-u'}{\sqrt{1 - u^2}}$: er staat een minteken.` }] }),
+    r => { const p = r.pick([2, 3, -8, 5]), q = r.int(1, 7); const u = S.som([String(q), S.cf(p, 'x')]); return { f: `bgtan(${u})`, d: `${p}/(1 + (${u})^2)`, dom: [-2, 2], s: L`\dfrac{1}{1 + ([[${u}]])^2}\cdot ${p < 0 ? `(${p})` : p}`, h: L`$D\operatorname{Bgtan} u = \dfrac{u'}{1 + u^2}$ met $u = [[${u}]]$.`, fouten: [{ w: `1/(1 + (${u})^2)`, soort: 'ketting', msg: L`Vermenigvuldig nog met $u' = ${p}$.` }] }; },
     r => { const a = r.int(2, 5); return { f: `bgtan(${a}/x)`, d: `-${a}/(x^2 + ${a * a})`, dom: [0.3, 4], h: L`$\dfrac{1}{1 + \frac{${a * a}}{x^2}} \cdot \left(-\dfrac{${a}}{x^2}\right)$; vermenigvuldig teller en noemer met $x^2$.` }; },
-    r => { const n = r.pick([2, 3]); return { f: `bgcos(x)^${n}`, d: `-${n}bgcos(x)^${n - 1}/sqrt(1 - x^2)`.replace('^1/', '/'), dom: [-0.9, 0.9], h: L`$(\operatorname{Bgcos} x)^{${n}}$: kettingregel met $u = \operatorname{Bgcos} x$, $u' = \frac{-1}{\sqrt{1 - x^2}}$.` }; },
+    r => { const n = r.pick([2, 3]); return { f: `bgcos(x)^${n}`, d: `-${n}bgcos(x)^${n - 1}/sqrt(1 - x^2)`.replace('^1/', '/'), dom: [-0.9, 0.9], s: L`${n}(\operatorname{Bgcos} x)${n === 2 ? '' : '^2'}\cdot \dfrac{-1}{\sqrt{1 - x^2}}`, h: L`$(\operatorname{Bgcos} x)^{${n}}$: kettingregel met $u = \operatorname{Bgcos} x$, $u' = \frac{-1}{\sqrt{1 - x^2}}$.` }; },
     r => { const a = r.int(2, 5); return { f: `bgsin(x/${a})`, d: `1/sqrt(${a * a} - x^2)`, dom: [-a + 0.3, a - 0.3], h: L`$\dfrac{1}{\sqrt{1 - \frac{x^2}{${a * a}}}} \cdot \dfrac{1}{${a}} = \dfrac{1}{\sqrt{${a * a} - x^2}}$.` }; },
-    () => ({ f: 'x^2 bgtan(x)', d: '2x bgtan(x) + x^2/(1 + x^2)', dom: [-2, 2], h: 'Productregel met $D\\operatorname{Bgtan} x = \\frac{1}{1 + x^2}$.' }),
+    () => ({ f: 'x^2 bgtan(x)', d: '2x bgtan(x) + x^2/(1 + x^2)', dom: [-2, 2], s: L`2x\cdot \operatorname{Bgtan} x + x^2\cdot \dfrac{1}{1 + x^2}`, h: 'Productregel met $D\\operatorname{Bgtan} x = \\frac{1}{1 + x^2}$.' }),
     () => ({ f: 'bgtan(e^x)', d: 'e^x/(1 + e^(2x))', dom: [-2, 2], h: L`$\dfrac{1}{1 + (e^x)^2} \cdot e^x$.` }),
-    r => { const p = r.pick([2, 3]); return { f: `bgcot(${p}x)`, d: `-${p}/(1 + ${p * p}x^2)`, dom: [-2, 2], h: L`$D\operatorname{Bgcot} u = \dfrac{-u'}{1 + u^2}$.` }; },
+    r => { const p = r.pick([2, 3]); return { f: `bgcot(${p}x)`, d: `-${p}/(1 + ${p * p}x^2)`, dom: [-2, 2], s: L`\dfrac{-1}{1 + (${p}x)^2}\cdot ${p}`, h: L`$D\operatorname{Bgcot} u = \dfrac{-u'}{1 + u^2}$.` }; },
 ];
 regGen({ id: 'cy_afg1', cat: 'cyclo', niveau: 1, titel: 'Afgeleiden van cyclometrische functies', maak(r) {
     const o = r.pick(CY1)(r);
     return { opgave: L`Bereken de afgeleide van ${fOpg(o.f)}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { fouten: o.fouten || [], soort: 'cycloafg' })],
-        hints: [L`$D\operatorname{Bgsin} x = \frac{1}{\sqrt{1 - x^2}}$, $D\operatorname{Bgcos} x = \frac{-1}{\sqrt{1 - x^2}}$, $D\operatorname{Bgtan} x = \frac{1}{1 + x^2}$, $D\operatorname{Bgcot} x = \frac{-1}{1 + x^2}$.`, o.h], stappen: [o.h, L`!$f'(x) = [[${o.d}]]$`] };
+        hints: [L`$D\operatorname{Bgsin} x = \frac{1}{\sqrt{1 - x^2}}$, $D\operatorname{Bgcos} x = \frac{-1}{\sqrt{1 - x^2}}$, $D\operatorname{Bgtan} x = \frac{1}{1 + x^2}$, $D\operatorname{Bgcot} x = \frac{-1}{1 + x^2}$.`, o.h], stappen: [o.h, ...(o.s ? [L`$f'(x) = ${o.s}$`] : []), L`!$f'(x) = [[${o.d}]]$`] };
 } });
 
 const CY2 = [
-    r => { const p = r.pick([2, 3]), q = r.int(1, 4); const u = S.lin(p, q); return { f: `bgcot(sqrt(${u}))`, d: `-${p}/(2(${S.lin(p, q + 1)})sqrt(${u}))`, dom: [0.2, 4], h: L`$\dfrac{-1}{1 + (\sqrt{${tx(u)}})^2} \cdot \dfrac{${p}}{2\sqrt{${tx(u)}}}$ en $1 + (${tx(u)}) = ${tx(S.lin(p, q + 1))}$.` }; },
+    r => { const p = r.pick([2, 3]), q = r.int(1, 4); const u = S.lin(p, q); return { f: `bgcot(sqrt(${u}))`, d: p === 2 ? `-1/((${S.lin(p, q + 1)})sqrt(${u}))` : `-${p}/(2(${S.lin(p, q + 1)})sqrt(${u}))`, dom: [0.2, 4], h: L`$\dfrac{-1}{1 + (\sqrt{${tx(u)}})^2} \cdot \dfrac{${p}}{2\sqrt{${tx(u)}}}$ en $1 + (${tx(u)}) = ${tx(S.lin(p, q + 1))}$.` }; },
     () => ({ f: 'bgtan(sqrt(x^2 + 1))', d: 'x/((x^2 + 2)sqrt(x^2 + 1))', dom: [-2, 2], h: L`$\dfrac{1}{1 + x^2 + 1} \cdot \dfrac{2x}{2\sqrt{x^2 + 1}}$.` }),
     () => ({ f: 'bgcos((x + 1)/sqrt(2))', d: '-1/sqrt(1 - 2x - x^2)', dom: [-2, 0.3], h: L`$\dfrac{-1}{\sqrt{1 - \frac{(x + 1)^2}{2}}} \cdot \dfrac{1}{\sqrt2} = \dfrac{-1}{\sqrt{2 - (x + 1)^2}}$.` }),
-    () => ({ f: 'x bgsin(x) + sqrt(1 - x^2)', d: 'bgsin(x)', dom: [-0.9, 0.9], h: L`Productregel: $\operatorname{Bgsin} x + \frac{x}{\sqrt{1 - x^2}}$ en $D\sqrt{1 - x^2} = \frac{-x}{\sqrt{1 - x^2}}$.` }),
+    () => ({ f: 'x bgsin(x) + sqrt(1 - x^2)', d: 'bgsin(x)', dom: [-0.9, 0.9], s: L`\operatorname{Bgsin} x + \dfrac{x}{\sqrt{1 - x^2}} - \dfrac{x}{\sqrt{1 - x^2}}`, h: L`Productregel: $\operatorname{Bgsin} x + \frac{x}{\sqrt{1 - x^2}}$ en $D\sqrt{1 - x^2} = \frac{-x}{\sqrt{1 - x^2}}$.` }),
     () => ({ f: 'bgsin(sqrt(x))', d: '1/(2sqrt(x)sqrt(1 - x))', dom: [0.1, 0.9], h: L`$\dfrac{1}{\sqrt{1 - x}} \cdot \dfrac{1}{2\sqrt x}$.` }),
-    r => { const n = r.pick([2, 3]); return { f: `bgsin(x)^${n}`, d: `${n}bgsin(x)^${n - 1}/sqrt(1 - x^2)`.replace('^1/', '/'), dom: [-0.9, 0.9], h: L`Kettingregel met $u = \operatorname{Bgsin} x$.` }; },
+    r => { const n = r.pick([2, 3]); return { f: `bgsin(x)^${n}`, d: `${n}bgsin(x)^${n - 1}/sqrt(1 - x^2)`.replace('^1/', '/'), dom: [-0.9, 0.9], s: L`${n}(\operatorname{Bgsin} x)${n === 2 ? '' : '^2'}\cdot \dfrac{1}{\sqrt{1 - x^2}}`, h: L`Kettingregel met $u = \operatorname{Bgsin} x$.` }; },
     () => ({ f: 'bgtan(sqrt(x^2 - 1))', d: '1/(x sqrt(x^2 - 1))', dom: [1.2, 4], h: L`$\dfrac{1}{1 + x^2 - 1} \cdot \dfrac{2x}{2\sqrt{x^2 - 1}}$.` }),
     () => ({ f: 'bgcos(2 - x)', d: '1/sqrt(1 - (2 - x)^2)', dom: [1.1, 2.9], h: L`$\dfrac{-1}{\sqrt{1 - (2 - x)^2}} \cdot (-1)$.` }),
 ];
 regGen({ id: 'cy_afg2', cat: 'cyclo', niveau: 2, titel: 'Cyclometrische afgeleiden met kettingregel', maak(r) {
     const o = r.pick(CY2)(r);
     return { opgave: L`Bereken de afgeleide en vereenvoudig. ${fOpg(o.f)}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { soort: 'cycloafg', punten: 2 })],
-        hints: [L`$D\operatorname{Bgsin} u = \frac{u'}{\sqrt{1-u^2}}$, $D\operatorname{Bgcos} u = \frac{-u'}{\sqrt{1-u^2}}$, $D\operatorname{Bgtan} u = \frac{u'}{1+u^2}$, $D\operatorname{Bgcot} u = \frac{-u'}{1+u^2}$.`, o.h], stappen: [o.h, L`!$f'(x) = [[${o.d}]]$`] };
+        hints: [L`$D\operatorname{Bgsin} u = \frac{u'}{\sqrt{1-u^2}}$, $D\operatorname{Bgcos} u = \frac{-u'}{\sqrt{1-u^2}}$, $D\operatorname{Bgtan} u = \frac{u'}{1+u^2}$, $D\operatorname{Bgcot} u = \frac{-u'}{1+u^2}$.`, o.h], stappen: [o.h, ...(o.s ? [L`$f'(x) = ${o.s}$`] : []), L`!$f'(x) = [[${o.d}]]$`] };
 } });
 
 regGen({ id: 'cy_afg3', cat: 'cyclo', niveau: 3, titel: 'Cyclometrische afgeleiden die verrassend eenvoudig worden', maak(r) {
     const o = r.pick([
-        { f: 'bgtan(4x/(1 - 4x^2))', d: '4/(1 + 4x^2)', dom: [-0.45, 0.45], h: L`$\dfrac{1}{1 + \frac{16x^2}{(1 - 4x^2)^2}} \cdot \dfrac{4(1 - 4x^2) + 32x^2}{(1 - 4x^2)^2}$; de noemer wordt $(1 + 4x^2)^2$.` },
-        { f: 'bgsin(x/sqrt(1 + x^2))', d: '1/(1 + x^2)', dom: [-2, 2], h: L`$1 - \frac{x^2}{1 + x^2} = \frac{1}{1 + x^2}$ en $D\frac{x}{\sqrt{1 + x^2}} = \frac{1}{(1 + x^2)\sqrt{1 + x^2}}$.` },
+        { f: 'bgtan(4x/(1 - 4x^2))', d: '4/(1 + 4x^2)', dom: [-0.45, 0.45], s: L`\dfrac{(1 - 4x^2)^2}{(1 + 4x^2)^2}\cdot \dfrac{4 + 16x^2}{(1 - 4x^2)^2} = \dfrac{4(1 + 4x^2)}{(1 + 4x^2)^2}`, h: L`$\dfrac{1}{1 + \frac{16x^2}{(1 - 4x^2)^2}} \cdot \dfrac{4(1 - 4x^2) + 32x^2}{(1 - 4x^2)^2}$; de noemer wordt $(1 + 4x^2)^2$.` },
+        { f: 'bgsin(x/sqrt(1 + x^2))', d: '1/(1 + x^2)', dom: [-2, 2], s: L`\dfrac{1}{\sqrt{\frac{1}{1 + x^2}}}\cdot \dfrac{1}{(1 + x^2)\sqrt{1 + x^2}} = \dfrac{\sqrt{1 + x^2}}{(1 + x^2)\sqrt{1 + x^2}}`, h: L`$1 - \frac{x^2}{1 + x^2} = \frac{1}{1 + x^2}$ en $D\frac{x}{\sqrt{1 + x^2}} = \frac{1}{(1 + x^2)\sqrt{1 + x^2}}$.` },
         { f: 'x^2 bgtan(x) + bgtan(x) + x', d: '2x bgtan(x) + 2', dom: [-2, 2], h: L`$2x\operatorname{Bgtan} x + \frac{x^2}{1 + x^2} + \frac{1}{1 + x^2} + 1$ en $\frac{x^2 + 1}{1 + x^2} = 1$.` },
         { f: 'bgsin(sin(x))', d: '1', dom: [-1.4, 1.4], label: "f'(x) =", h: L`$\dfrac{\cos x}{\sqrt{1 - \sin^2 x}} = \dfrac{\cos x}{|\cos x|} = 1$ voor $x \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$.` },
         { f: 'bgtan(x) + bgtan(1/x)', d: '0', dom: [0.3, 4], h: L`$\frac{1}{1 + x^2} + \frac{1}{1 + \frac{1}{x^2}} \cdot \frac{-1}{x^2} = \frac{1}{1 + x^2} - \frac{1}{x^2 + 1} = 0$ (de functie is constant: $\frac{\pi}{2}$ voor $x > 0$).` },
     ]);
-    return { opgave: L`Bereken de afgeleide en vereenvoudig zo ver mogelijk. ${fOpg(o.f)}${o.f === 'bgsin(sin(x))' ? L` voor $x \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$` : ''}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { soort: 'cycloafg', punten: 2 })], hints: [o.h], stappen: [o.h, L`!$f'(x) = [[${o.d}]]$`] };
+    return { opgave: L`Bereken de afgeleide en vereenvoudig zo ver mogelijk. ${fOpg(o.f)}${o.f === 'bgsin(sin(x))' ? L` voor $x \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$` : ''}`, delen: [D.afg(afgVraag(), o.f, o.d, o.dom, { soort: 'cycloafg', punten: 2 })], hints: [o.h], stappen: [o.h, ...(o.s ? [L`$f'(x) = ${o.s}$`] : []), L`!$f'(x) = [[${o.d}]]$`] };
 } });
 
 regGen({ id: 'cy_raaklijn', cat: 'cyclo', niveau: 2, titel: 'Raaklijn aan een cyclometrische grafiek', maak(r) {
@@ -2790,14 +2804,14 @@ regGen({ id: 'cy_raaklijn', cat: 'cyclo', niveau: 2, titel: 'Raaklijn aan een cy
         const A = r.pick([1, 2, 3, -1]), B = r.pick([2, 4, -2, -4]);
         const [x0, bg, n] = r.pick([['0', '0', 1], ['1', 'pi/4', 2], ['-1', '-pi/4', 2], ['sqrt(3)', 'pi/3', 4]]);
         f = `${S.cf(A, 'x')} + ${S.cf(B, 'bgtan(x)')}`.replace('+ -', '- '); df = `${A} + ${B}/(1 + x^2)`;
-        a = x0; const m = F(A).plus(F(B, n)); dfa = m.txt(); fa = x0 === '0' ? '0' : `${S.cf(A, x0 === '-1' ? '(-1)' : x0)} + ${B}*(${bg})`;
-        rl = x0 === '0' ? `y = ${S.cf(m, 'x')}` : `y = ${m.txt()}(x - ${x0 === '-1' ? '(-1)' : x0}) + ${fa}`;
+        a = x0; const m = F(A).plus(F(B, n)); dfa = m.txt(); const pB = piS(F(B, n === 1 ? 1 : n === 4 ? 3 : 4).maal(x0 === '-1' ? -1 : 1)); fa = x0 === '0' ? '0' : S.som([x0 === 'sqrt(3)' ? S.cf(A, x0) : String(A * +x0), pB]);
+        rl = x0 === '0' ? `y = ${S.cf(m, 'x')}` : 'y = ' + S.som([S.cf(m, 'x'), x0 === 'sqrt(3)' ? S.cf(F(-B, n), x0) : F(-B * +x0, n).txt(), pB]);
         if (m.nul) rl = `y = ${fa}`;
     } else if (t === 2) {
         const c = r.pick([2, 4, 6]);
-        f = `bgsin(x/${c})`; df = `1/sqrt(${c * c} - x^2)`; a = String(c / 2); fa = 'pi/6'; dfa = `2/(${c}sqrt(3))`; rl = `y = 2/(${c}sqrt(3)) (x - ${c / 2}) + pi/6`;
+        f = `bgsin(x/${c})`; df = `1/sqrt(${c * c} - x^2)`; a = String(c / 2); fa = 'pi/6'; dfa = c === 2 ? '1/sqrt(3)' : `1/(${c / 2}sqrt(3))`; rl = `y = ${c === 2 ? 'x/sqrt(3)' : `x/(${c / 2}sqrt(3))`} - 1/sqrt(3) + pi/6`;
     } else {
-        f = 'x bgtan(x)'; df = 'bgtan(x) + x/(1 + x^2)'; a = '1'; fa = 'pi/4'; dfa = 'pi/4 + 1/2'; rl = 'y = (pi/4 + 1/2)(x - 1) + pi/4';
+        f = 'x bgtan(x)'; df = 'bgtan(x) + x/(1 + x^2)'; a = '1'; fa = 'pi/4'; dfa = 'pi/4 + 1/2'; rl = 'y = (pi/4 + 1/2)x - 1/2';
     }
     const aT = tx(a), av = leesGetal(a, false).v;
     return {
@@ -2837,12 +2851,12 @@ regGen({ id: 'cy_verloop', cat: 'cyclo', niveau: 3, titel: 'Verloop van cyclomet
             delen: kiesDelen(r, [
                 { vast: true, d: D.rechte('Geef de schuine asymptoot voor $x \\to +\\infty$.', `y = ${S.cf(a, 'x')} - ${halfB}`, { soort: 'asymptoot' }) },
                 { d: D.rechte('Geef de schuine asymptoot voor $x \\to -\\infty$.', `y = ${S.cf(a, 'x')} + ${halfB}`, { soort: 'asymptoot' }) },
-                { d: D.punt('Bepaal het maximum.', 'M', ['-' + x0, maxY], { soort: 'extremum' }) },
-                { d: D.punt('Bepaal het minimum.', 'm', [x0, minY], { soort: 'extremum' }) },
+                { d: D.punt('Bepaal het relatieve maximum.', 'M', ['-' + x0, maxY], { soort: 'extremum' }) },
+                { d: D.punt('Bepaal het relatieve minimum.', 'm', [x0, minY], { soort: 'extremum' }) },
                 { d: D.rechte('Geef de vergelijking van de buigraaklijn.', `y = ${S.cf(a - b, 'x')}`, { raak: [0, 0], raakF: { f, a: 0 } }) }], 4),
             hints: [L`$a = \lim \frac{f(x)}{x} = ${a}$; $b = \lim (f(x) - ${a === 1 ? '' : a}x) = -${b}\lim\operatorname{Bgtan} x$ met $\lim\limits_{x \to \pm\infty}\operatorname{Bgtan} x = \pm\frac{\pi}{2}$.`, L`$f'(x) = ${a} - \dfrac{${b}}{1 + x^2}$`, L`$f''(x) = \dfrac{${2 * b}x}{(1 + x^2)^2}$: buigpunt in $(0, 0)$.`],
             stappen: [L`$+\infty$: $a = ${a}$, $b = -${b} \cdot \frac{\pi}{2} = -[[${halfB}]]$; $-\infty$: $b = -${b} \cdot \left(-\frac{\pi}{2}\right) = [[${halfB}]]$`,
-                L`$f'(x) = ${a} - \dfrac{${b}}{1 + x^2} = \dfrac{${a}x^2 - ${b - a}}{1 + x^2} = 0 \Leftrightarrow x = \pm[[${x0}]]$`.replace('{1x^2', '{x^2'), L`Tekentabel: $+$, $0$, $-$, $0$, $+$: max. in $-[[${x0}]]$, min. in $[[${x0}]]$; $f(\pm[[${x0}]]) = \pm\left([[${x0 === "1" ? String(a) : S.cf(a, x0)}]] - ${b}\cdot[[${bg}]]\right)$`,
+                L`$f'(x) = ${a} - \dfrac{${b}}{1 + x^2} = \dfrac{${a}x^2 - ${b - a}}{1 + x^2} = 0 \Leftrightarrow x = \pm[[${x0}]]$`.replace('{1x^2', '{x^2'), L`Tekentabel: $+$, $0$, $-$, $0$, $+$: rel. max. in $-[[${x0}]]$, rel. min. in $[[${x0}]]$; $f(\pm[[${x0}]]) = \pm\left([[${x0 === "1" ? String(a) : S.cf(a, x0)}]] - ${b}\cdot[[${bg}]]\right)$`,
                 L`$f''(x) = \dfrac{${2 * b}x}{(1 + x^2)^2}$: B.P. $(0, 0)$ met $f'(0) = ${a - b}$`, L`!S.A. $y = ${tx(S.cf(a, 'x'))} \mp [[${halfB}]]$, buigraaklijn $y = ${tx(S.cf(a - b, 'x'))}$`],
         };
     }
@@ -3087,15 +3101,17 @@ regGen({ id: 'im_HR', cat: 'impl', niveau: 3, titel: 'Horizontale raaklijnen aan
     };
 } });
 
+// breuk n·t/(d·u), vereenvoudigd
+const brk = (n, d, t, u) => { const q = F(n, d); return `${S.cf(q.n, t)}/(${S.cf(q.d, u)})`; };
 const PARAM = [
-    r => { const a = r.int(2, 5), b = r.int(2, 5); return { x: `${a}cos(t)`, y: `${b}sin(t)`, dx: `-${a}sin(t)`, dy: `${b}cos(t)`, d: `-${b}cos(t)/(${a}sin(t))` }; },
-    r => { let a, b; do { a = r.int(2, 4); b = r.int(2, 5); } while (a === 3 && b === 4); return { x: `${a}cos(t)`, y: `${b}sin(2t)`, dx: `-${a}sin(t)`, dy: `${2 * b}cos(2t)`, d: `-${2 * b}cos(2t)/(${a}sin(t))` }; },
+    r => { const a = r.int(2, 5), b = r.int(2, 5); return { x: `${a}cos(t)`, y: `${b}sin(t)`, dx: `-${a}sin(t)`, dy: `${b}cos(t)`, d: brk(-b, a, 'cos(t)', 'sin(t)') }; },
+    r => { let a, b; do { a = r.int(2, 4); b = r.int(2, 5); } while (a === 3 && b === 4); return { x: `${a}cos(t)`, y: `${b}sin(2t)`, dx: `-${a}sin(t)`, dy: `${2 * b}cos(2t)`, d: brk(-2 * b, a, 'cos(2t)', 'sin(t)') }; },
     r => { const c = r.int(1, 5); return { x: 't^2', y: S.som(['t^3', S.cf(-c, 't')]), dx: '2t', dy: `3t^2 - ${c}`, d: `(3t^2 - ${c})/(2t)` }; },
     () => ({ x: 'e^t', y: 'e^(2t) - t', dx: 'e^t', dy: '2e^(2t) - 1', d: '(2e^(2t) - 1)/e^t' }),
     () => ({ x: 't sin(t)', y: 't cos(t)', dx: 'sin(t) + t cos(t)', dy: 'cos(t) - t sin(t)', d: '(cos(t) - t sin(t))/(sin(t) + t cos(t))' }),
-    r => { const [a, b] = r.kies([1, 2, 3, 4], 2); return { x: `sin(${S.cf(a, 't')})`, y: `sin(${S.cf(b, 't')})`, dx: S.cf(a, `cos(${S.cf(a, 't')})`), dy: S.cf(b, `cos(${S.cf(b, 't')})`), d: `${b}cos(${S.cf(b, 't')})/(${a}cos(${S.cf(a, 't')}))` }; },
-    r => { let p, q, s; do { p = r.int(1, 3); q = r.int(1, 3); s = r.int(2, 4); } while (p === 2 && q === 2 && s === 3); return { x: `${p} + ${q}sin(t/2)`, y: `${s}sin(2t)`, dx: `${q}/2 cos(t/2)`, dy: `${2 * s}cos(2t)`, d: `${4 * s}cos(2t)/(${q}cos(t/2))` }; },
-    () => ({ x: 'cos(2t) + 2sin(t)', y: 'cos(t)', dx: '-2sin(2t) + 2cos(t)', dy: '-sin(t)', d: '-sin(t)/(-2sin(2t) + 2cos(t))' }),
+    r => { const [a, b] = r.kies([1, 2, 3, 4], 2); return { x: `sin(${S.cf(a, 't')})`, y: `sin(${S.cf(b, 't')})`, dx: S.cf(a, `cos(${S.cf(a, 't')})`), dy: S.cf(b, `cos(${S.cf(b, 't')})`), d: brk(b, a, `cos(${S.cf(b, 't')})`, `cos(${S.cf(a, 't')})`) }; },
+    r => { let p, q, s; do { p = r.int(1, 3); q = r.int(1, 3); s = r.int(2, 4); } while (p === 2 && q === 2 && s === 3); return { x: `${p} + ${S.cf(q, 'sin(t/2)')}`, y: `${s}sin(2t)`, dx: S.cf(F(q, 2), 'cos(t/2)'), dy: `${2 * s}cos(2t)`, d: brk(4 * s, q, 'cos(2t)', 'cos(t/2)') }; },
+    () => ({ x: 'cos(2t) + 2sin(t)', y: 'cos(t)', dx: '-2sin(2t) + 2cos(t)', dy: '-sin(t)', d: 'sin(t)/(2sin(2t) - 2cos(t))' }),
 ];
 const PARAM_HINT = L`$\dfrac{dy}{dx} = \dfrac{\;\frac{dy}{dt}\;}{\frac{dx}{dt}}$ (als $\frac{dx}{dt} \neq 0$).`;
 regGen({ id: 'pa_afgeleide', cat: 'impl', niveau: 1, titel: 'Afgeleide van een parameterkromme', maak(r) {
@@ -3106,7 +3122,7 @@ regGen({ id: 'pa_afgeleide', cat: 'impl', niveau: 1, titel: 'Afgeleide van een p
         delen: [D.uitdr('Bereken $\\frac{dx}{dt}$.', L`\dfrac{dx}{dt} =`, o.dx, { ...opt, f: o.x }), D.uitdr('Bereken $\\frac{dy}{dt}$.', L`\dfrac{dy}{dt} =`, o.dy, { ...opt, f: o.y }),
             D.uitdr('Bereken $\\frac{dy}{dx}$ in functie van $t$.', L`\dfrac{dy}{dx} =`, o.d, { ...opt, soort: 'param', fouten: [{ w: `(${o.dx})/(${o.dy})`, soort: 'param', msg: 'Je deelde $\\frac{dx}{dt}$ door $\\frac{dy}{dt}$; het is omgekeerd.' }] })],
         hints: [PARAM_HINT, 'Leid $x(t)$ en $y(t)$ elk af naar $t$ (kettingregel!).'],
-        stappen: [L`$\dfrac{dx}{dt} = [[${o.dx}]]$ en $\dfrac{dy}{dt} = [[${o.dy}]]$`, L`!$\dfrac{dy}{dx} = [[${o.d}]]$`],
+        stappen: [L`$\dfrac{dx}{dt} = [[${o.dx}]]$ en $\dfrac{dy}{dt} = [[${o.dy}]]$`, L`$\dfrac{dy}{dx} = \dfrac{[[${o.dy}]]}{[[${o.dx}]]}$`, L`!$\dfrac{dy}{dx} = [[${o.d}]]$`],
     };
 } });
 
@@ -3169,7 +3185,7 @@ regGen({ id: 'pa_HRVR', cat: 'impl', niveau: 2, titel: 'Horizontale en verticale
     if (t === 1) {
         const k = r.pick([1, 2]), c = 3 * k * k;
         return {
-            opgave: L`Gegeven is de kromme ${kromT('t^2', S.som(['t^3', S.cf(-c, 't')]), L`\mathbb{R}`)}`,
+            opgave: L`Gegeven is de kromme ${kromT('t^2', S.som(['t^3', S.cf(-c, 't')]), L`\text{IR}`)}`,
             delen: [D.punten('Bepaal de punten met een horizontale raaklijn.', [[k * k, -2 * k ** 3], [k * k, 2 * k ** 3]], { punten: 2, soort: 'param' }), D.punten('Bepaal de punten met een verticale raaklijn.', [[0, 0]], { soort: 'param' })],
             hints: [L`$\frac{dy}{dt} = 3t^2 - ${c} = 0$.`, L`$\frac{dx}{dt} = 2t = 0$.`],
             stappen: [L`$3t^2 - ${c} = 0 \Leftrightarrow t = \pm ${k}$: $(${k * k}, ${-2 * k ** 3})$ en $(${k * k}, ${2 * k ** 3})$`, L`$2t = 0 \Leftrightarrow t = 0$: $(0, 0)$`, L`!H.R. in $(${k * k}, \pm ${2 * k ** 3})$, V.R. in $(0, 0)$`],
@@ -3195,35 +3211,36 @@ regGen({ id: 'pa_HRVR', cat: 'impl', niveau: 2, titel: 'Horizontale en verticale
 regGen({ id: 'pa_expliciet', cat: 'impl', niveau: 3, titel: 'Parameter elimineren: expliciet voorschrift', maak(r) {
     const c = r.int(-2, 3);
     const o = r.pick([
-        { x: 'cos(t)', y: S.plus('cos(2t)', c), f: S.plus('2x^2 - 1', c), dom: [-0.9, 0.9], h: L`$\cos 2t = 2\cos^2 t - 1$` },
-        { x: 'cos(t)', y: 'cos(4t) - 1', f: '8x^4 - 8x^2', dom: [-0.9, 0.9], h: L`$\cos 4t = 2\cos^2 2t - 1$ en $\cos 2t = 2\cos^2 t - 1$` },
+        { x: 'cos(t)', y: S.plus('cos(2t)', c), f: S.plus('2x^2', c - 1), dom: [-0.9, 0.9], h: L`$\cos 2t = 2\cos^2 t - 1$`, s: L`2\cos^2 t - 1${c === 0 ? '' : c > 0 ? ' + ' + c : ' - ' + -c} = 2x^2 - 1${c === 0 ? '' : c > 0 ? ' + ' + c : ' - ' + -c}` },
+        { x: 'cos(t)', y: 'cos(4t) - 1', f: '8x^4 - 8x^2', dom: [-0.9, 0.9], h: L`$\cos 4t = 2\cos^2 2t - 1$ en $\cos 2t = 2\cos^2 t - 1$`, s: L`2\cos^2 2t - 2 = 2\left(2x^2 - 1\right)^2 - 2` },
         { x: 'sin(t)', y: 'cos(2t)', f: '1 - 2x^2', dom: [-0.9, 0.9], h: L`$\cos 2t = 1 - 2\sin^2 t$` },
-        { x: 'e^t', y: S.plus('e^(2t)', c), f: S.plus('x^2', c), dom: [0.3, 3], h: L`$e^{2t} = (e^t)^2$` },
+        { x: 'e^t', y: S.plus('e^(2t)', c), f: S.plus('x^2', c), dom: [0.3, 3], h: L`$e^{2t} = (e^t)^2$`, s: L`(e^t)^2${c === 0 ? '' : c > 0 ? ' + ' + c : ' - ' + -c}` },
         { x: S.plus('t', c), y: 't^2 + 1', f: `(${S.xm(c)})^2 + 1`, dom: [-2, 3], h: L`$t = [[${S.xm(c)}]]$` },
-        { x: 'ln(t)', y: 't^2', f: 'e^(2x)', dom: [-1, 1.5], h: L`$t = e^x$` },
+        { x: 'ln(t)', y: 't^2', f: 'e^(2x)', dom: [-1, 1.5], h: L`$t = e^x$`, s: L`(e^x)^2` },
         { x: 'cos(t)', y: 'cos(3t)', f: '4x^3 - 3x', dom: [-0.9, 0.9], h: L`$\cos 3t = 4\cos^3 t - 3\cos t$` },
     ]);
     return {
         opgave: L`Een punt beweegt in het vlak op de kromme $$k \leftrightarrow \left\{\begin{array}{l} x = [[${o.x}]] \\ y = [[${o.y}]] \end{array}\right.$$ Het lijkt alsof het punt op de grafiek van een functie $y = f(x)$ beweegt. Bepaal dat voorschrift.`,
         delen: [D.uitdr('Geef $f(x)$.', 'f(x) =', o.f, { dom: o.dom, soort: 'param' })],
         hints: ['Druk $y$ uit in functie van $x$: gebruik een formule die $y(t)$ schrijft met $x(t)$.', o.h],
-        stappen: [o.h, L`!$y = [[${o.f}]]$`],
+        stappen: [o.h, ...(o.s ? [L`$y = ${o.s}$`] : []), L`!$y = [[${o.f}]]$`],
     };
 } });
 
 regGen({ id: 'im_snelheden', cat: 'impl', niveau: 2, titel: 'Verwante snelheden', maak(r) {
     const t = r.int(0, 5);
+    const pb = (n, d) => { const q = F(n, d); return `${q.n}/${q.d === 1 ? 'pi' : `(${q.d}pi)`}`; };   // n/(d·pi) vereenvoudigd
     let opg, vr, juist, st, h, lab, minDec = 2, exact = null;
-    if (t === 0) { const q = r.pick([20, 50, 100]), r0 = r.pick([5, 10, 20]); opg = L`Een bolvormige ballon wordt opgeblazen: het volume neemt toe met $${q}$ cm³/s.`; vr = L`Met welke snelheid (in cm/s) neemt de straal toe op het moment dat $r = ${r0}$ cm?`; juist = `${q}/(${4 * r0 * r0}pi)`; lab = L`\frac{dr}{dt} =`; minDec = 4;
+    if (t === 0) { const q = r.pick([20, 50, 100]), r0 = r.pick([5, 10, 20]); opg = L`Een bolvormige ballon wordt opgeblazen: het volume neemt toe met $${q}$ cm³/s.`; vr = L`Met welke snelheid (in cm/s) neemt de straal toe op het moment dat $r = ${r0}$ cm?`; juist = pb(q, 4 * r0 * r0); lab = L`\frac{dr}{dt} =`; minDec = 4;
         h = [L`$V = \frac43\pi r^3$; leid af naar $t$.`, L`$\frac{dV}{dt} = 4\pi r^2\frac{dr}{dt}$`]; st = [L`$\dfrac{dV}{dt} = 4\pi r^2 \dfrac{dr}{dt} \Rightarrow \dfrac{dr}{dt} = \dfrac{${q}}{4\pi \cdot ${r0 * r0}}$`]; }
-    else if (t === 1) { const H = 4, R = 2, q = r.pick([2, 3, 1]), h0 = r.pick([1, 2, 3]); opg = L`Een waterreservoir heeft de vorm van een omgekeerde kegel met hoogte $${H}$ m en straal $${R}$ m bovenaan. Het wordt gevuld met $${q}$ m³/min.`; vr = L`Met welke snelheid (in m/min) stijgt het water wanneer het $${h0}$ m hoog staat?`; juist = `${4 * q}/(${h0 * h0}pi)`; lab = L`\frac{dh}{dt} =`;
+    else if (t === 1) { const H = 4, R = 2, q = r.pick([2, 3, 1]), h0 = r.pick([1, 2, 3]); opg = L`Een waterreservoir heeft de vorm van een omgekeerde kegel met hoogte $${H}$ m en straal $${R}$ m bovenaan. Het wordt gevuld met $${q}$ m³/min.`; vr = L`Met welke snelheid (in m/min) stijgt het water wanneer het $${h0}$ m hoog staat?`; juist = pb(4 * q, h0 * h0); lab = L`\frac{dh}{dt} =`;
         h = [L`$V = \frac13\pi r^2 h$ met $r = \frac h2$ (gelijkvormige driehoeken), dus $V = \frac{\pi}{12}h^3$.`, L`$\frac{dV}{dt} = \frac{\pi}{4}h^2\frac{dh}{dt}$`]; st = [L`$V = \dfrac{\pi}{12}h^3 \Rightarrow \dfrac{dV}{dt} = \dfrac{\pi}{4}h^2\dfrac{dh}{dt} \Rightarrow \dfrac{dh}{dt} = \dfrac{4 \cdot ${q}}{\pi \cdot ${h0 * h0}}$`]; }
     else if (t === 2) { const V0 = r.pick([400, 600, 900]), p0 = r.pick([100, 150, 200]), s = r.pick([10, 20, 30]); opg = L`Voor een gas bij constante temperatuur geldt $p \cdot V = c$ (wet van Boyle). Op een bepaald moment is $V = ${V0}$ cm³, $p = ${p0}$ kPa en neemt de druk toe met $${s}$ kPa/min.`; vr = L`Bereken $\frac{dV}{dt}$ (in cm³/min) op dat moment.`; juist = F(-V0 * s, p0).txt(); lab = L`\frac{dV}{dt} =`; exact = true;
         h = [L`Leid $pV = c$ af naar $t$ met de productregel.`, L`$\frac{dp}{dt}V + p\frac{dV}{dt} = 0$`]; st = [L`$\dfrac{dp}{dt}V + p\dfrac{dV}{dt} = 0 \Rightarrow \dfrac{dV}{dt} = -\dfrac{V}{p}\dfrac{dp}{dt} = -\dfrac{${V0} \cdot ${s}}{${p0}}$`, 'Het volume neemt dus af (negatieve snelheid).']; }
     else if (t === 3) { const [Ll, x0, y0] = r.pick([[5, 3, 4], [10, 6, 8], [13, 5, 12]]), v = r.pick([1, 2, 0.5]); opg = L`Een ladder van $${Ll}$ m staat tegen een muur. De onderkant schuift weg van de muur met $${String(v).replace('.', '{,}')}$ m/s.`; vr = L`Met welke snelheid (in m/s) zakt de bovenkant op het moment dat de onderkant $${x0}$ m van de muur staat? (Geef $\frac{dy}{dt}$, dus negatief.)`; juist = String(-x0 * v / y0); lab = L`\frac{dy}{dt} =`; exact = true;
         h = [L`$x^2 + y^2 = ${Ll * Ll}$; leid af naar $t$.`, L`$2x\frac{dx}{dt} + 2y\frac{dy}{dt} = 0$ en $y = ${y0}$ als $x = ${x0}$.`]; st = [L`$\dfrac{dy}{dt} = -\dfrac{x}{y}\dfrac{dx}{dt} = -\dfrac{${x0}}{${y0}} \cdot ${String(v).replace('.', '{,}')}$`]; }
-    else if (t === 4) { const [hh, s] = r.pick([[6, 10], [5, 13], [8, 10], [10, 12]]), v = r.pick([600, 800, 900]); opg = L`Een vliegtuig vliegt horizontaal op $${hh}$ km hoogte met $${v}$ km/h. Op een moment is het $${s}$ km van een radarstation op de grond.`; vr = 'Met welke snelheid (in km/h) verwijdert het vliegtuig zich op dat moment van het radarstation?'; juist = `${v}sqrt(${s * s - hh * hh})/${s}`; lab = L`\frac{ds}{dt} =`;
-        h = [L`$s^2 = x^2 + ${hh * hh}$; leid af naar $t$.`, L`$x = \sqrt{${s * s} - ${hh * hh}}$ op dat moment.`]; st = [L`$2s\dfrac{ds}{dt} = 2x\dfrac{dx}{dt} \Rightarrow \dfrac{ds}{dt} = \dfrac{x}{s} \cdot ${v} = \dfrac{\sqrt{${s * s - hh * hh}}}{${s}} \cdot ${v}$`]; }
+    else if (t === 4) { const [hh, s] = r.pick([[6, 10], [5, 13], [8, 10], [10, 12]]), v = r.pick([600, 800, 900]); opg = L`Een vliegtuig vliegt horizontaal op $${hh}$ km hoogte met $${v}$ km/h. Op een moment is het $${s}$ km van een radarstation op de grond.`; vr = 'Met welke snelheid (in km/h) verwijdert het vliegtuig zich op dat moment van het radarstation?'; const w = s * s - hh * hh, wq = Math.sqrt(w); juist = Number.isInteger(wq) ? F(v * wq, s).txt() : `${v * 2 / s}sqrt(${w / 4})`; lab = L`\frac{ds}{dt} =`;
+        h = [L`$s^2 = x^2 + ${hh * hh}$; leid af naar $t$.`, L`$x = \sqrt{${s * s} - ${hh * hh}}$ op dat moment.`]; st = [L`$2s\dfrac{ds}{dt} = 2x\dfrac{dx}{dt} \Rightarrow \dfrac{ds}{dt} = \dfrac{x}{s} \cdot ${v} = \dfrac{\sqrt{${s * s - hh * hh}}}{${s}} \cdot ${v}${Number.isInteger(wq) ? L` = \dfrac{${wq}}{${s}} \cdot ${v}` : ''}$`]; }
     else { const R1 = r.pick([40, 30, 60]), R2 = r.pick([60, 20, 30].filter(x => x !== R1)), d1 = r.pick([0.5, 1, 0.2]), d2 = r.pick([-0.8, -0.5, 0.4]); const R = R1 * R2 / (R1 + R2); const val = R * R * (d1 / (R1 * R1) + d2 / (R2 * R2)); opg = L`Twee weerstanden $R_1$ en $R_2$ staan parallel: $\frac1R = \frac{1}{R_1} + \frac{1}{R_2}$. $R_1$ verandert met $${String(d1).replace('.', '{,}')}\ \Omega$/min en $R_2$ met $${String(d2).replace('.', '{,}')}\ \Omega$/min.`; vr = L`Met welke snelheid (in $\Omega$/min) verandert $R$ op het moment dat $R_1 = ${R1}\ \Omega$ en $R_2 = ${R2}\ \Omega$?`; juist = val.toFixed(6); lab = L`\frac{dR}{dt} \approx`; minDec = 3;
         h = [L`Leid af naar $t$: $-\frac{1}{R^2}\frac{dR}{dt} = -\frac{1}{R_1^2}\frac{dR_1}{dt} - \frac{1}{R_2^2}\frac{dR_2}{dt}$.`, L`Bereken eerst $R$: $\frac1R = \frac{1}{${R1}} + \frac{1}{${R2}}$.`]; st = [L`$R = ${String(+R.toFixed(4)).replace('.', '{,}')}\ \Omega$ en $\dfrac{dR}{dt} = R^2\left(\dfrac{1}{R_1^2}\dfrac{dR_1}{dt} + \dfrac{1}{R_2^2}\dfrac{dR_2}{dt}\right)$`]; }
     const opts = exact ? {} : { benadering: true, minDec };
@@ -3231,7 +3248,7 @@ regGen({ id: 'im_snelheden', cat: 'impl', niveau: 2, titel: 'Verwante snelheden'
         opgave: opg,
         delen: [D.getal(vr, juist, { label: lab, soort: 'impliciet', punten: 2, ...opts, fouten: [{ w: `-(${juist})`, soort: 'teken', msg: 'Let op het teken: een afname is een negatieve snelheid (en omgekeerd).' }] })],
         hints: [...h, 'Vul pas op het einde de getallen van dat moment in.'],
-        stappen: [...st, L`!$${lab} [[${juist}]]${exact ? '' : L` \approx ${String(+leesGetal(juist, false).v.toFixed(minDec)).replace('.', '{,}')}`}$`],
+        stappen: [...st, L`!$${lab} [[${juist}]]${exact || Number.isInteger(leesGetal(juist, false).v) ? '' : L` \approx ${String(+leesGetal(juist, false).v.toFixed(minDec)).replace('.', '{,}')}`}$`],
     };
 } });
 </script>
@@ -3253,12 +3270,13 @@ regGen({ id: 'dv_groei', cat: 'dv', niveau: 1, titel: "Groei en verval: f' = k·
             { d: D.getal(L`Hoeveel mg is er nog over na ${t1} ${eenh}? (op 2 decimalen)`, `${m0}e^(-${k * t1})`, { label: L`m(${t1}) \approx`, benadering: true, soort: 'dv' }) },
             { d: D.getal(L`Bereken de vervalsnelheid $m'(${t1})$ (in mg per ${eenh.replace(/en$/, '')}, op 2 decimalen).`, `-${k}*${m0}e^(-${k * t1})`, { label: L`m'(${t1}) \approx`, benadering: true, soort: 'dv' }) },
         ];
+        const delen = kiesDelen(r, kand, 3), vr = i => delen.includes(kand[i].d);   // enkel de gevraagde stappen
         return {
             opgave: L`Het verval van ${naam} verloopt volgens de differentiaalvergelijking $$\frac{dm}{dt} = -${String(k).replace('.', '{,}')}\,m$$ met $t$ de tijd in ${eenh} en $m$ de massa in mg.`,
-            delen: kiesDelen(r, kand, 3),
+            delen,
             hints: [L`Stelling: $f'(t) = k \cdot f(t) \Rightarrow f(t) = b \cdot e^{kt}$ met $b = f(0)$.`, L`Halveringstijd: $e^{-${String(k).replace('.', '{,}')}T} = \frac12 \Leftrightarrow T = \frac{\ln 2}{${String(k).replace('.', '{,}')}}$.`, L`Nog $p\%$ over: $e^{-kt} = \frac{p}{100}$.`],
-            stappen: [L`$m(t) = ${m0}\,e^{-${String(k).replace('.', '{,}')}t}$`, L`$T = \dfrac{\ln 2}{${String(k).replace('.', '{,}')}} \approx ${fmtD(Math.log(2) / k)}$ ${eenh}`, L`$e^{-${String(k).replace('.', '{,}')}t} = ${p / 100}$`.replace('.', '{,}') + L` $\Leftrightarrow t = \dfrac{\ln ${100 / p}}{${String(k).replace('.', '{,}')}} \approx ${fmtD(Math.log(100 / p) / k)}$ ${eenh}`,
-                L`$m(${t1}) \approx ${fmtD(m0 * Math.exp(-k * t1))}$ mg en $m'(${t1}) = -${String(k).replace('.', '{,}')} \cdot m(${t1}) \approx ${fmtD(-k * m0 * Math.exp(-k * t1))}$`, L`!$m(t) = ${m0}\,e^{-${String(k).replace('.', '{,}')}t}$`],
+            stappen: [L`$m(t) = ${m0}\,e^{-${String(k).replace('.', '{,}')}t}$`, ...(vr(1) ? [L`$T = \dfrac{\ln 2}{${String(k).replace('.', '{,}')}} \approx ${fmtD(Math.log(2) / k)}$ ${eenh}`] : []), ...(vr(2) ? [L`$e^{-${String(k).replace('.', '{,}')}t} = ${p / 100}$`.replace('.', '{,}') + L` $\Leftrightarrow t = \dfrac{\ln ${100 / p}}{${String(k).replace('.', '{,}')}} \approx ${fmtD(Math.log(100 / p) / k)}$ ${eenh}`] : []),
+                ...(vr(3) || vr(4) ? [L`$m(${t1}) \approx ${fmtD(m0 * Math.exp(-k * t1))}$ mg`] : []), ...(vr(4) ? [L`$m'(${t1}) = -${String(k).replace('.', '{,}')} \cdot m(${t1}) \approx ${fmtD(-k * m0 * Math.exp(-k * t1))}$ mg per ${eenh.replace(/en$/, '')}`] : []), L`!$m(t) = ${m0}\,e^{-${String(k).replace('.', '{,}')}t}$`],
         };
     }
     if (r.bool()) {
@@ -3342,7 +3360,7 @@ regGen({ id: 'dv_oplossing', cat: 'dv', niveau: 2, titel: 'Oplossingen van diffe
         };
     }
     if (r.bool()) return {
-        opgave: L`Bepaal $a, b \in \mathbb{R}$ zodat $y = \ln(\ln x)$ een oplossing is van $$y'' + a\,(y')^2 + \frac{b\,y'}{x} = 0$$`,
+        opgave: L`Bepaal $a, b \in \text{IR}$ zodat $y = \ln(\ln x)$ een oplossing is van $$y'' + a\,(y')^2 + \frac{b\,y'}{x} = 0$$`,
         delen: [D.getal('Bepaal $a$.', 1, { label: 'a =', soort: 'dv' }), D.getal('Bepaal $b$.', 1, { label: 'b =', soort: 'dv' })],
         hints: [L`$y' = \dfrac{1}{x\ln x}$ en $y'' = \dfrac{-\ln x - 1}{x^2\ln^2 x}$.`, L`Zet alles op de noemer $x^2\ln^2 x$; de teller $(b - 1)\ln x + (a - 1)$ moet voor elke $x$ nul zijn.`],
         stappen: [L`$y' = \dfrac{1}{x\ln x}$, $y'' = \dfrac{-(\ln x + 1)}{x^2\ln^2 x}$`, L`$\dfrac{-\ln x - 1 + a + b\ln x}{x^2\ln^2 x} = 0 \Leftrightarrow (b - 1)\ln x + (a - 1) = 0$ voor elke $x$`, L`!$a = 1$ en $b = 1$`],
@@ -3417,7 +3435,7 @@ const THEORIE = {
             + KADER(L`$Df^{-1}(x) = \dfrac{1}{Df\left(f^{-1}(x)\right)}$`)
             + L`<p>Voorbeeld: $f(x) = x^3$, $f^{-1}(x) = \sqrt[3]{x}$: $Df^{-1}(x) = \frac{1}{3\left(\sqrt[3]{x}\right)^2} = \frac{1}{3\sqrt[3]{x^2}}$. Dat klopt met $D\,x^{\frac13} = \frac13 x^{-\frac23}$.</p><p>Opgelet: is $f'(a) = 0$ (horizontale raaklijn), dan heeft $f^{-1}$ in $f(a)$ een verticale raaklijn en is $f^{-1}$ daar niet afleidbaar.</p>` },
         { titel: 'Herhaling: exponentiële functies en logaritmen', gens: ['el_rekenregels', 'el_vgl1', 'el_vgl2'], html:
-            L`<p>Voor $a \in \mathbb{R}_0^+ \setminus \{1\}$ is $f(x) = a^x$ de exponentiële functie met grondtal $a$ (stijgend als $a > 1$, dalend als $0 < a < 1$) en $f(x) = \log_a x$ de logaritmische functie: de inverse functie.</p>`
+            L`<p>Voor $a \in \text{IR}_0^+ \setminus \{1\}$ is $f(x) = a^x$ de exponentiële functie met grondtal $a$ (stijgend als $a > 1$, dalend als $0 < a < 1$) en $f(x) = \log_a x$ de logaritmische functie: de inverse functie.</p>`
             + KADER(L`$\log_a x = y \Leftrightarrow x = a^y \qquad \log_a a^y = y \qquad a^{\log_a x} = x$`)
             + L`<table class="th-tabel"><tr><td>$\log_a(x_1 x_2) = \log_a x_1 + \log_a x_2$</td><td>$\log_a \frac{x_1}{x_2} = \log_a x_1 - \log_a x_2$</td></tr><tr><td>$\log_a x^n = n \log_a x$</td><td>$\log_b x = \dfrac{\log_a x}{\log_a b}$ en $\log_b a = \dfrac{1}{\log_a b}$</td></tr></table>`
             + L`<p>Het getal $e = \lim\limits_{h \to 0}(1 + h)^{\frac1h} \approx 2{,}718281828$ is het enige grondtal waarvoor de afgeleide van $a^x$ de functie zelf is. De natuurlijke logaritme is $\ln x = \log_e x$: $e^{\ln x} = x$ en $\ln e^y = y$.</p>` },
@@ -3448,9 +3466,9 @@ const THEORIE = {
     ],
     verloopexp: [
         { titel: 'Stappenplan van een functieonderzoek', gens: ['ve_basis', 've_lnquot', 've_expquot'], html:
-            L`<ol><li><b>Domein</b>: noemer $\neq 0$, argument van $\ln > 0$, onder een wortel $\geq 0$.</li><li><b>Tekenverloop</b> en <b>snijpunten met de assen</b>: nulwaarden van teller ($T$) en noemer ($N$) in een tekentabel.</li><li><b>V.A.</b> $x = a$ als $\lim\limits_{x \to a} f(x) = \pm\infty$ (bereken linker- en rechterlimiet).</li><li><b>H.A.</b> $y = b$ als $\lim\limits_{x \to \pm\infty} f(x) = b$.</li><li><b>S.A.</b> $y = ax + b$ met $a = \lim\limits_{x \to \pm\infty} \frac{f(x)}{x} \in \mathbb{R}_0$ en $b = \lim\limits_{x \to \pm\infty}\left(f(x) - ax\right)$.</li><li><b>$f'$</b>: tekentabel, stijgen/dalen, extrema (bereken de functiewaarde).</li><li><b>$f''$</b>: hol ($\cup$, $f'' > 0$) en bol ($\cap$, $f'' < 0$), buigpunten waar $f''$ van teken wisselt, buigraaklijn $y - f(a) = f'(a)(x - a)$.</li></ol>` },
+            L`<ol><li><b>Domein</b>: noemer $\neq 0$, argument van $\ln > 0$, onder een wortel $\geq 0$.</li><li><b>Tekenverloop</b> en <b>snijpunten met de assen</b>: nulwaarden van teller ($T$) en noemer ($N$) in een tekentabel.</li><li><b>V.A.</b> $x = a$ als $\lim\limits_{x \to a} f(x) = \pm\infty$ (bereken linker- en rechterlimiet).</li><li><b>H.A.</b> $y = b$ als $\lim\limits_{x \to \pm\infty} f(x) = b$.</li><li><b>S.A.</b> $y = ax + b$ met $a = \lim\limits_{x \to \pm\infty} \frac{f(x)}{x} \in \text{IR}_0$ en $b = \lim\limits_{x \to \pm\infty}\left(f(x) - ax\right)$.</li><li><b>$f'$</b>: tekentabel, stijgen/dalen, extrema (bereken de functiewaarde).</li><li><b>$f''$</b>: hol ($\cup$, $f'' > 0$) en bol ($\cap$, $f'' < 0$), buigpunten waar $f''$ van teken wisselt, buigraaklijn $y - f(a) = f'(a)(x - a)$.</li></ol>` },
         { titel: 'Limieten en asymptoten bij exp en log', gens: ['ve_3ln', 've_e1x', 've_ln_eax'], html:
-            L`<ul><li>$e^{-\infty} = \frac{1}{e^{+\infty}} = 0$, $e^{+\infty} = +\infty$, $\ln(0^+) = -\infty$, $\ln(+\infty) = +\infty$.</li><li>Schrijf een limiet als het product van twee limieten als dat helpt: $\lim\limits_{x \underset{>}{\to} -1} \frac{1 + \ln(1 + x)}{x + 1} = \lim\left(1 + \ln(1 + x)\right) \cdot \lim \frac{1}{x + 1} = (-\infty)(+\infty) = -\infty$.</li><li>Bij $\infty \cdot 0$ of $\frac{\infty}{\infty}$: gebruik l'Hôpital.</li><li>$\ln(e^x + 1) - x = \ln\frac{e^x + 1}{e^x} \to \ln 1 = 0$ voor $x \to +\infty$.</li><li>Geperforeerd punt: een linker- of rechterlimiet die eindig is in een punt dat niet tot het domein behoort.</li></ul>` },
+            L`<ul><li>$\lim\limits_{x \to -\infty} e^x = 0$, $\lim\limits_{x \to +\infty} e^x = +\infty$, $\lim\limits_{x \underset{>}{\to} 0} \ln x = -\infty$, $\lim\limits_{x \to +\infty} \ln x = +\infty$.</li><li>Schrijf een limiet als het product van twee limieten als dat helpt: $\lim\limits_{x \underset{>}{\to} -1} \frac{1 + \ln(1 + x)}{x + 1} = \lim\left(1 + \ln(1 + x)\right) \cdot \lim \frac{1}{x + 1} = (-\infty)(+\infty) = -\infty$.</li><li>Bij $\infty \cdot 0$ of $\frac{\infty}{\infty}$: gebruik l'Hôpital.</li><li>$\ln(e^x + 1) - x = \ln\frac{e^x + 1}{e^x} \to \ln 1 = 0$ voor $x \to +\infty$.</li><li>Geperforeerd punt: een linker- of rechterlimiet die eindig is in een punt dat niet tot het domein behoort.</li></ul>` },
         { titel: 'Extrema en buigpunten', gens: ['ve_xexp', 've_lnx2'], html:
             L`<p>Extremum: $f'$ wisselt van teken ($+ \to -$: maximum, $- \to +$: minimum). Buigpunt: $f''$ wisselt van teken. Een nulwaarde van $f'$ waar $f'$ niet van teken wisselt, is een buigpunt met horizontale raaklijn.</p><p>Voorbeeld: $f(x) = \frac{\ln x}{x}$: $f'(x) = \frac{1 - \ln x}{x^2}$ (maximum $\left(e, \frac1e\right)$) en $f''(x) = \frac{2\ln x - 3}{x^3}$ (buigpunt in $x = \sqrt{e^3}$).</p>` },
         { titel: 'Parameters bepalen', gens: ['ve_buigpar', 've_parasym'], html:
@@ -3475,7 +3493,7 @@ const THEORIE = {
     ],
     cyclo: [
         { titel: 'Definities van de cyclometrische functies', gens: ['cy_waarden'], html:
-            L`<table class="th-tabel"><tr><th>functie</th><th>definitie</th><th>domein</th><th>bereik</th></tr><tr><td>$\operatorname{Bgsin}$</td><td>$y = \operatorname{Bgsin} x \Leftrightarrow x = \sin y$</td><td>$[-1, 1]$</td><td>$\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$</td></tr><tr><td>$\operatorname{Bgcos}$</td><td>$y = \operatorname{Bgcos} x \Leftrightarrow x = \cos y$</td><td>$[-1, 1]$</td><td>$[0, \pi]$</td></tr><tr><td>$\operatorname{Bgtan}$</td><td>$y = \operatorname{Bgtan} x \Leftrightarrow x = \tan y$</td><td>$\mathbb{R}$</td><td>$\left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$</td></tr><tr><td>$\operatorname{Bgcot}$</td><td>$y = \operatorname{Bgcot} x \Leftrightarrow x = \cot y$</td><td>$\mathbb{R}$</td><td>$]0, \pi[$</td></tr></table>`
+            L`<table class="th-tabel"><tr><th>functie</th><th>definitie</th><th>domein</th><th>bereik</th></tr><tr><td>$\operatorname{Bgsin}$</td><td>$y = \operatorname{Bgsin} x \Leftrightarrow x = \sin y$</td><td>$[-1, 1]$</td><td>$\left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$</td></tr><tr><td>$\operatorname{Bgcos}$</td><td>$y = \operatorname{Bgcos} x \Leftrightarrow x = \cos y$</td><td>$[-1, 1]$</td><td>$[0, \pi]$</td></tr><tr><td>$\operatorname{Bgtan}$</td><td>$y = \operatorname{Bgtan} x \Leftrightarrow x = \tan y$</td><td>$\text{IR}$</td><td>$\left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$</td></tr><tr><td>$\operatorname{Bgcot}$</td><td>$y = \operatorname{Bgcot} x \Leftrightarrow x = \cot y$</td><td>$\text{IR}$</td><td>$]0, \pi[$</td></tr></table>`
             + L`<p>Voorbeelden: $\operatorname{Bgsin}\left(-\frac12\right) = -\frac{\pi}{6}$, $\operatorname{Bgcos}\left(-\frac12\right) = \frac{2\pi}{3}$, $\operatorname{Bgtan}(-1) = -\frac{\pi}{4}$, $\operatorname{Bgcot}(-1) = \frac{3\pi}{4}$. In GeoGebra (waar Bgcot niet bestaat): $\operatorname{Bgcot} x = \frac{\pi}{2} - \operatorname{Bgtan} x$.</p><p>Opgelet: $\sin(\operatorname{Bgsin} x) = x$, maar $\operatorname{Bgsin}(\sin x) = x$ enkel als $x \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$; bv. $\operatorname{Bgsin}\left(\sin\frac{5\pi}{6}\right) = \frac{\pi}{6}$.</p>` },
         { titel: 'Afgeleiden van cyclometrische functies', gens: ['cy_afg1', 'cy_afg2', 'cy_afg3'], html:
             KADER(L`$D\operatorname{Bgsin} x = \dfrac{1}{\sqrt{1 - x^2}} \qquad D\operatorname{Bgcos} x = \dfrac{-1}{\sqrt{1 - x^2}} \qquad D\operatorname{Bgtan} x = \dfrac{1}{1 + x^2} \qquad D\operatorname{Bgcot} x = \dfrac{-1}{1 + x^2}$`)
@@ -3562,18 +3580,19 @@ const catNaam = c => c === 'mix' ? 'Gemengd (alle hoofdstukken)' : CAT[c].naam;
 const vandaag = () => new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // ===================== bouwstenen voor het scherm =====================
-// GeoGebra-label: 'grafisch' = grafisch oplossen, 'rekenwerk' = te zwaar om uit het hoofd te rekenen (geen rekenmachine toegelaten)
-const GG_UITLEG = { grafisch: 'los dit grafisch op met GeoGebra', rekenwerk: 'reken dit uit met GeoGebra (geen rekenmachine)' };
+// GeoGebra-label: 'grafisch' = grafisch oplossen, 'rekenwerk' = te zwaar om uit het hoofd te rekenen
+const GG_UITLEG = { grafisch: 'los dit grafisch op met GeoGebra', rekenwerk: 'reken dit uit met GeoGebra' };
 const ggLabel = gg => gg ? `<span class="label gg" title="${esc(GG_UITLEG[gg] || GG_UITLEG.rekenwerk)}">🖩 GeoGebra · ${gg === 'grafisch' ? 'grafisch' : 'rekenwerk'}</span>` : '';
-function labelsHtml(o, metPunten = true) {
+function labelsHtml(o, metPunten = true, toets = false) {
+    if (toets) return `<div class="opgave-labels"><span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>${o.delen.some(d => d.gg) ? '<span class="label gg" title="Minstens één deelvraag los je op met GeoGebra">🖩 GeoGebra nodig</span>' : ''}</div>`;   // toets = enkel de vraag: geen titel, niveau of onderdeel
     const c = CAT[o.gen.cat];
     return `<div class="opgave-labels"><span class="opgave-titel">${esc(o.gen.titel)}</span><span class="label n${o.gen.niveau}">${NIVEAU[o.gen.niveau]}</span><span class="label">${esc(c.so)} · ${esc(c.naam)}</span>${o.delen.some(d => d.gg) ? '<span class="label gg" title="Minstens één deelvraag los je op met GeoGebra">🖩 GeoGebra nodig</span>' : ''}${metPunten ? `<span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>` : ''}</div>`;
 }
-function opgaveHtml(o, metPunten = true) { return `<div class="opgave">${labelsHtml(o, metPunten)}<div class="opgave-tekst">${wis(o.opgave)}</div></div>`; }
+function opgaveHtml(o, metPunten = true, toets = false) { return `<div class="opgave">${labelsHtml(o, metPunten, toets)}<div class="opgave-tekst">${wis(o.opgave)}</div></div>`; }
 function stappenHtml(o) {
     return `<ol class="stappen">${o.stappen.map(s => { s = String(s); const k = s[0] === '!' ? 'kader' : s[0] === '>' ? 'sub' : ''; return `<li class="${k}">${wis(k ? s.slice(1) : s, true)}</li>`; }).join('')}</ol>`;
 }
-function juistHtml(d) { return d.juistTex ? kt(d.juistTex, true) : d.juistHtml; }
+function juistHtml(d) { return d.juistTex ? kt(poets(d.juistTex), true) : d.juistHtml; }
 function antwoordHtml(d, w) {
     if (isLeeg(w)) return '<em class="grijs">niet beantwoord</em>';
     try { const t = TYPES[d.type].toon(d, w); return t ? kt(t, true) : TYPES[d.type].toonHtml(d, w); }
@@ -3761,7 +3780,7 @@ function renderMenu() {
         s += `<div class="instel"><h3>Toets: ${esc(catNaam(ST.toetsCat))}</h3>
             <div class="keuze-rij">${ptn.map(p => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">${p} punten<small>${p === 10 ? 'korte toets' : p === 20 ? 'zoals een SO' : 'examenoefening'}</small></button>`).join('')}</div>
             <div class="keuze-rij" style="margin-top:8px">${[0, 1, 2, 3].map(n => `<button class="keuze ${ST.toetsNiveau === n ? 'aan' : ''}" data-act="tniveau" data-n="${n}">${n ? NIVEAU[n] : 'gemengd niveau'}<small>${n ? 'niveau ' + n : 'van eenvoudig tot uitdagend'}</small></button>`).join('')}</div>
-            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Een rekenmachine mag je niet gebruiken: deelvragen met het label <span class="label gg">🖩 GeoGebra</span> los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback, en kan je het rapport als PDF downloaden.</p>
+            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Je werkt zonder hulpmiddel, behalve bij deelvragen met het label <span class="label gg">🖩 GeoGebra</span>: die los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback, en kan je het rapport als PDF downloaden.</p>
             <div class="knop-rij" style="margin-top:8px"><button class="knop knop-rood knop-groot" data-act="starttoets">Start de toets →</button></div></div>`;
     }
     if (ST.log.length) s += `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je hebt in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'} gemaakt. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>`;
@@ -3883,7 +3902,7 @@ function renderOefen() {
             <button class="knop knop-licht" data-act="uitleg">📖 Uitleg</button>
             <button class="knop knop-donker" data-act="volgende">Volgende oefening →</button></div>`;
         if (o.hints) s += `<div class="hulp"><h3>Hints</h3><ol>${inst.hints.slice(0, o.hints).map(h => `<li>${wis(h, true)}</li>`).join('')}</ol></div>`;
-        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}<div class="klein grijs" style="margin-top:8px">Juiste antwoord${inst.delen.length > 1 ? 'en' : ''}:</div>${inst.delen.map(d => `<div style="margin:4px 0">${d.letter ? `<b>${d.letter})</b> ` : ''}${d.juistTex ? kt(L`\displaystyle ` + d.juistTex) : d.juistHtml}</div>`).join('')}</div>`;
+        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}</div>`;
         if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
         if (o.uitlegOpen) {
             const blok = (THEORIE[inst.gen.cat] || []).find(b => b.gens.includes(inst.gen.id)) || (THEORIE[inst.gen.cat] || [])[0];
@@ -3903,7 +3922,16 @@ function gewogenKeuze(r, lijst, gewicht) {
     for (let i = 0; i < lijst.length; i++) { x -= w[i]; if (x <= 0) return lijst[i]; }
     return lijst[lijst.length - 1];
 }
+// enkele keren trekken en de toets nemen waarvan het puntentotaal het dichtst bij de keuze ligt
 function kiesToets(cats, totaal, niveau, seed) {
+    let beste = [], verschil = Infinity;
+    for (let k = 0; k < 40 && verschil > 0; k++) {
+        const v = trekToets(cats, totaal, niveau, (seed + k * 7919) % 2147483646 + 1), d = Math.abs(v.reduce((s, x) => s + x.punten, 0) - totaal);
+        if (d < verschil) { beste = v; verschil = d; }
+    }
+    return beste;
+}
+function trekToets(cats, totaal, niveau, seed) {
     const r = new Rnd(seed);
     const vragen = [], gebruikt = new Set(), perCat = {};
     let rest = totaal;
@@ -3940,7 +3968,7 @@ function renderToets() {
     const t = ST.toets, i = t.huidig, v = t.vragen[i], n = t.vragen.length;
     let s = `<div class="kaart"><div class="balk toets"><button class="terug" data-act="stoptoets">✕ Stoppen</button><h2>Toets · ${esc(catNaam(t.cat))} · op ${t.totaal}</h2><span class="teller">Vraag ${i + 1} van ${n}</span></div>
         <div class="voortgang"><div style="width:${Math.round((i + 1) / n * 100)}%"></div></div><div class="kaart-binnen">`;
-    s += opgaveHtml(v);
+    s += opgaveHtml(v, true, true);
     v.delen.forEach((d, di) => { s += deelHtml(d, di, { waarden: t.waarden[i][di] }); });
     s += `<div class="actie-rij"><button class="knop knop-licht" data-act="vorige" ${i === 0 ? 'disabled' : ''}>← Vorige</button><button class="knop knop-donker" data-act="volgendevraag" ${i === n - 1 ? 'disabled' : ''}>Volgende →</button><button class="knop knop-rood" data-act="inleveren">Inleveren</button></div>`;
     s += `<div class="toets-nav">${t.vragen.map((q, qi) => `<button data-act="gaNaar" data-i="${qi}" class="${qi === i ? 'huidig' : ''} ${t.waarden[qi].some(w => !isLeeg(w)) ? 'ingevuld' : ''}" title="vraag ${qi + 1}">${qi + 1}</button>`).join('')}</div>`;
