@@ -28,8 +28,8 @@ REM_REGISTREER({
       velden: [
         { type: 'expr', label: '$f(x)=$', ok: '(-3x+3)/(x-2)' }
       ],
-      tip: 'Start met $f(x)=\\dfrac{a(x-\\text{nulwaarde})}{x-\\ldots}$. Welke $a$ geeft de H.A. $y=-3$?',
-      uitwerking: 'V.A. $x=2$ → noemer $x-2$. Nulwaarde 1 → teller $a(x-1)$.\nH.A. $y=\\dfrac{a}{1}=-3$, dus $a=-3$.\n$f(x)=\\dfrac{-3(x-1)}{x-2}=\\dfrac{-3x+3}{x-2}$' },
+      tip: 'Kies $c=1$: $f(x)=\\dfrac{ax+b}{x+d}$. De V.A. geeft $d$, de H.A. geeft $a$ en de nulwaarde geeft $b$.',
+      uitwerking: 'Kies $c=1$: $f(x)=\\dfrac{ax+b}{x+d}$\nV.A. $x=2$: $d=-2$\nH.A. $y=-3$: $a=-3$, dus $f(x)=\\dfrac{-3x+b}{x-2}$\nNulwaarde 1: $-3\\cdot 1+b=0\\iff b=3$\n$f(x)=\\dfrac{-3x+3}{x-2}$' },
     { id: 'q9', onderwerp: 'Transformaties', pt: 2, opgave: 'Hoe ontstaat de grafiek van $g(x)=\\dfrac{3}{(x-1)^2}+4$ uit die van $f(x)=\\dfrac{1}{x^2}$?',
       velden: [
         { type: 'mc', ok: 2, opties: ['verticale uitrekking met factor $\\frac{1}{3}$ en verschuiving volgens $\\vec{v}(1\\,;\\,4)$', 'verticale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(-1\\,;\\,4)$', 'verticale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(1\\,;\\,4)$', 'horizontale uitrekking met factor 3 en verschuiving volgens $\\vec{v}(1\\,;\\,4)$'], waarom: ['De teller 3 vermenigvuldigt alle functiewaarden met 3: factor 3.', '$(x-1)^2$ betekent 1 naar **rechts**.', '', 'Een factor vóór de functie is een **verticale** uitrekking.'] }
