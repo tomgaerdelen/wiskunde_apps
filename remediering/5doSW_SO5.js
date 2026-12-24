@@ -2,14 +2,14 @@ REM_REGISTREER({
   klas: '5doSW', id: 'SO5', titel: 'SO 5 Machten en wortelfuncties',
   leerstof: 'H4: rekenen met machten met rationale exponenten en wortels, vereenvoudigen, de functies $a\\cdot\\sqrt[n]{x}$ (grafiek, voorschrift) en een vraagstuk.',
   vragen: [
-    { id: 'q1', onderwerp: 'Rekenen met machten (1)', pt: 2, opgave: 'Bereken zonder rekenmachine.',
+    { id: 'q1', onderwerp: 'Rekenen met machten (1)', pt: 2, opgave: 'Bereken zonder GeoGebra.',
       velden: [
         { type: 'getal', label: '$16^{-\\frac{3}{4}}=$', ok: '1/8', check: { waarde: '16^(-3/4)' } },
         { type: 'getal', label: '$\\dfrac{\\sqrt[3]{54}\\cdot\\sqrt[3]{4}}{\\sqrt[3]{27}}=$', ok: '2', check: { waarde: '(54*4)^(1/3)/3' } }
       ],
       tip: '$a^{-\\frac{m}{n}}=\\dfrac{1}{\\left(\\sqrt[n]{a}\\right)^m}$. Wortels met dezelfde wortelexponent mag je samennemen.',
       uitwerking: '$16^{-\\frac{3}{4}}=\\dfrac{1}{\\left(\\sqrt[4]{16}\\right)^3}=\\dfrac{1}{2^3}=\\dfrac{1}{8}$\n$\\dfrac{\\sqrt[3]{54\\cdot 4}}{3}=\\dfrac{\\sqrt[3]{216}}{3}=\\dfrac{6}{3}=2$' },
-    { id: 'q2', onderwerp: 'Rekenen met machten (2)', pt: 2, opgave: 'Bereken zonder rekenmachine.',
+    { id: 'q2', onderwerp: 'Rekenen met machten (2)', pt: 2, opgave: 'Bereken zonder GeoGebra.',
       velden: [
         { type: 'getal', label: '$\\left(\\sqrt{8}\\right)^{\\frac{4}{3}}=$', ok: '4', check: { waarde: 'sqrt(8)^(4/3)' } },
         { type: 'getal', label: '$\\sqrt[5]{\\left(4^5\\right)^3}=$', ok: '64', check: { waarde: '(4^15)^(1/5)' } }
