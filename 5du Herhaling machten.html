@@ -1084,8 +1084,8 @@ function toonToetsResultaat(juist, duur) {
   T0.vragen.forEach((q, i) => {
     let jouw; try { jouw = q.ant.trim() ? MQ(q.ant) : '<i>niet ingevuld</i>'; } catch (e) { jouw = esc(q.ant); }
     h += `<div class="kaart ${q.ok ? 'h1' : 'ex'}"><div class="rij" style="justify-content:space-between"><b>Vraag ${i + 1}</b><span class="badge ${q.ok ? 'h1' : 'ex'}">${q.ok ? '✓ juist' : '✗ niet juist'}</span></div>
-      <div class="opgave">${M(T(q.q), true)}</div><div>Jouw antwoord: ${jouw}</div>${q.ok ? '' : `<div class="sub">${esc(q.res.msg || 'Niet ingevuld.')}</div>`}
-      <details ${q.ok ? '' : 'open'}><summary>Uitwerking</summary>${uitwerkingHtml(q.q, q.st, q.a)}</details></div>`;
+      <div class="opgave">${M(T(q.q), true)}</div><div>Jouw antwoord: ${jouw}</div>${q.ok || !q.ant.trim() ? '' : `<div class="sub">${esc(q.res.msg || '')}</div>`}
+      <details ${q.ok ? '' : 'open'}><summary>Uitwerking</summary>${uitwerkingHtml(q.q, q.st, q.a).replace('<div class="uwkop">Uitwerking</div>', '')}</details></div>`;
   });
   scherm().innerHTML = h + '</div>';
 }
