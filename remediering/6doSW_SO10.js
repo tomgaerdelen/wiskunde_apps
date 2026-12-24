@@ -15,7 +15,7 @@ REM_REGISTREER({
       ],
       tip: 'Neem voor $u$ de functie tussen de haakjes.',
       uitwerking: 'Stel $u=x^2+x$, $\\mathrm{d}u=(2x+1)\\,\\mathrm{d}x$: $\\displaystyle\\int u^3\\,\\mathrm{d}u=\\dfrac{u^4}{4}+c=\\dfrac{(x^2+x)^4}{4}+c,\\;c\\in\\text{IR}$' },
-    { id: 'q11', onderwerp: 'Substitutie met een e-macht', pt: 2, opgave: 'Bereken: $\\displaystyle\\int x^2\\,e^{x^3+2}\\,\\mathrm{d}x$',
+    { id: 'q11', onderwerp: 'Substitutie met een exp. functie', pt: 2, opgave: 'Bereken: $\\displaystyle\\int x^2\\,e^{x^3+2}\\,\\mathrm{d}x$',
       velden: [
         { type: 'expr', label: '', ok: 'e^(x^3+2)/3', plusC: true, dom: [-1.3, 1.2], check: { primVan: 'x^2*e^(x^3+2)' }, toon: '$\\dfrac{e^{x^3+2}}{3}+c$' }
       ],
