@@ -39,7 +39,7 @@ REM_REGISTREER({
       ],
       uitwerking: 'H.A. $y=2$, dus $c=2$\nVan de H.A. naar $S_y(0\\,;\\,1)$: $b=1-2=-1$\n$f(x)=-a^x+2$\n$B(2\\,;\\,-7)$: $-a^2+2=-7 \\iff a^2=9 \\iff a=3$ of $a=-3$ ($-3$ schrappen, want $a\\in\\text{IR}^+_0\\setminus\\{1\\}$)\nOpl: $f(x)=-3^x+2$',
       les: 'Ligt de grafiek onder de asymptoot, dan is $b$ negatief.' },
-    { id: 'q11', onderwerp: 'Logaritmen berekenen', pt: 4, opgave: 'Bereken zonder rekenmachine.',
+    { id: 'q11', onderwerp: 'Logaritmen berekenen', pt: 4, opgave: 'Bereken zonder GeoGebra.',
       velden: [
         { type: 'getal', label: '$\\log_5 \\dfrac{1}{25}=$', ok: '-2', check: { waarde: 'ln(1/25)/ln(5)' } },
         { type: 'getal', label: '$\\log 0{,}000001=$', ok: '-6' },
