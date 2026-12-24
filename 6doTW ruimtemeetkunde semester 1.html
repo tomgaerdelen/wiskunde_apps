@@ -600,11 +600,11 @@ const TX = {
     stelsel: rijen => L`\left\{\begin{array}{l} ${rijen.join(L` \\ `)} \end{array}\right.`,
     rechteParam(naam, P, R, par = 'k') {
         const r = XYZ.map((c, i) => `${c} = ${linCF(P[i], [[R[i], par]])}`);
-        return L`${naam} \leftrightarrow ${TX.stelsel(r)} \quad ${par} \in \mathbb{R}`;
+        return L`${naam} \leftrightarrow ${TX.stelsel(r)} \quad ${par} \in \text{IR}`;
     },
     vlakParam(naam, P, R, S, pars = ['k', 'm']) {
         const r = XYZ.map((c, i) => `${c} = ${linCF(P[i], [[R[i], pars[0]], [S[i], pars[1]]])}`);
-        return L`${naam} \leftrightarrow ${TX.stelsel(r)} \quad ${pars[0]}, ${pars[1]} \in \mathbb{R}`;
+        return L`${naam} \leftrightarrow ${TX.stelsel(r)} \quad ${pars[0]}, ${pars[1]} \in \text{IR}`;
     },
     // cartesiaanse vergelijking(en) van een rechte; R best primitief en geheel
     cartDelen(P, R) {
@@ -647,6 +647,17 @@ const TXT = {
 // HTML met $...$ (inline) en $$...$$ (display) omzetten naar KaTeX
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 let KATEX_STRIKT = false;     // tijdens de zelftest: fouten in LaTeX melden
+// kleine opkuis van formules in opgaven en uitwerkingen: 1x → x, "+ −3" → "− 3", "= 0 = 0" → "= 0", "x = 6 ⇔ x = 6" → "x = 6"
+function poets(t) {
+    t = String(t).replace(/(?<!\^)\+ ?-(?=[\d\\a-zA-Z(])/g, '- ').replace(/(?<![\d}_^.,a-zA-Z\\])(?<![_^]\{)1 ?(?=[xykat](?![a-zA-Z])|\\pi)/g, '').replace(/([xyk]) [+-] 0$/, '$1').replace(/(?<![a-z\\])e\^\{1\}/g, 'e');
+    if (/\\begin|&/.test(t)) return t;
+    const zelfde = (a, b) => a.trim().replace(/\\[dt]frac/g, '\\frac') === b.trim().replace(/\\[dt]frac/g, '\\frac');
+    const pijl = t.includes('\\iff') ? ' \\iff ' : ' \\;\\Leftrightarrow\\; ', g = t.split(/\s*(?:\\;)?\s*\\(?:Leftrightarrow|iff)(?![a-z])\s*(?:\\;)?\s*/);
+    const h = g.filter((x, i) => i === 0 || !x.trim() || !zelfde(x, g[i - 1]));
+    if (h.length < g.length) t = h.join(pijl);
+    const e = t.split(' = ').map(q => /x/.test(q) ? q.replace(/ [+-] 0$/, '') : q);
+    return e.filter((x, i) => i < 2 || !zelfde(x, e[i - 1])).join(' = ');
+}
 function kt(tex, disp = false) {
     if (window.katex) {
         try { return katex.renderToString(tex, { displayMode: disp, throwOnError: KATEX_STRIKT, strict: 'ignore' }); }
@@ -692,7 +703,7 @@ function wis(s) {
         const w = disp ? 2 : 1;
         const k = s.indexOf(disp ? '$$' : '$', j + w);
         if (k < 0) { out += s.slice(j); break; }
-        out += disp ? ktDisplay(s.slice(j + w, k)) : kt(s.slice(j + w, k));
+        out += disp ? ktDisplay(poets(s.slice(j + w, k))) : kt(poets(s.slice(j + w, k)));
         i = k + w;
     }
     return out;
@@ -946,7 +957,7 @@ TYPES.punt = {
         const st = g.map((x, i) => getalOK(x, d.juist[i]));
         if (st.every(Boolean)) return OK(st.includes('afgerond') ? `Juist (afgerond). Exacte waarde: $${d.juistTex}$` : 'Juist!');
         for (const f of d.fouten || []) if (f.w.every((x, i) => bijna(v[i], num(x)))) return NOK(f.msg);
-        if (d.type === 'vector' && !nNul(v) && nPar(v, d.juist)) return NOK('Je vector is wel evenwijdig met de juiste vector, maar hier wordt de coördinaat van precies deze vector gevraagd (geen veelvoud).');
+        if (d.type === 'vector' && !nNul(v) && nPar(v, d.juist)) return NOK('Je vector is wel evenwijdig met de juiste vector, maar hier worden de coördinaten van precies deze vector gevraagd (geen veelvoud).');
         if (v.every((x, i) => bijna(x, -d.juist[i])) && !nNul(v)) return NOK('Alle tekens zijn omgekeerd. ' + (d.tegenMsg || 'Controleer de volgorde: eindpunt min beginpunt.'));
         const fouteCo = [0, 1, 2].filter(i => !st[i]).map(i => XYZ[i]);
         return NOK(`Niet juist: controleer de ${fouteCo.join(' en de ')}-coördinaat.` + (d.tip ? ' ' + d.tip : ''));
@@ -1155,7 +1166,7 @@ function rechteMeldingen(P, R, d) {
 }
 TYPES.rechteParam = {
     velden: d => XYZ.map(c => ({ soort: 'tekst', key: c, label: `${c} =`, ph: c === 'x' ? 'bv. 1 + 2k' : '', vgl: true, smalLabel: true, stelsel: true, geenPreview: true })),
-    notitie: () => 'Gebruik één parameter, bv. $k$ (met $k \\in \\mathbb{R}$).',
+    notitie: () => 'Gebruik één parameter, bv. $k$ (met $k \\in \\text{IR}$).',
     controleer(d, w) {
         const p = leesParam(w, 1);
         if (p.nietLineair) return NOK('Een parametervergelijking van een rechte is van de eerste graad in de parameter.');
@@ -1170,7 +1181,7 @@ TYPES.rechteParam = {
 };
 TYPES.vlakParam = {
     velden: d => XYZ.map(c => ({ soort: 'tekst', key: c, label: `${c} =`, ph: c === 'x' ? 'bv. 2 + k - 3m' : '', vgl: true, smalLabel: true, stelsel: true, geenPreview: true })),
-    notitie: () => 'Gebruik twee parameters, bv. $k$ en $m$ (met $k, m \\in \\mathbb{R}$).',
+    notitie: () => 'Gebruik twee parameters, bv. $k$ en $m$ (met $k, m \\in \\text{IR}$).',
     controleer(d, w) {
         const p = leesParam(w, 2);
         if (p.nietLineair) return NOK('Een parametervergelijking van een vlak is van de eerste graad in de parameters.');
@@ -1402,6 +1413,7 @@ function uitlegFactor(oud, nieuw) {
     const f = oud[i].door(nieuw[i]);
     if (f.gelijk(1)) return '';
     if (f.gelijk(-1)) return ' (beide leden maal $-1$)';
+    if (f.d !== 1) return L` (beide leden maal $${F(1).door(f).tex()}$)`;
     return L` (beide leden gedeeld door $${f.tex()}$)`;
 }
 function coefVec(k, vt) { k = Fr.of(k); if (k.gelijk(1)) return vt; if (k.gelijk(-1)) return '-' + vt; return k.tex() + vt; }
@@ -1472,14 +1484,14 @@ const UW = {
     // snijpunt van rechte (P + par·R) met vlak vl
     snij(P, R, vl, par, label, vlakNaam) {
         const NR = vdot(vl.n, R), c = vdot(vl.n, P).plus(vl.t);
-        const st = [L`Vul de parametervergelijking in in de vergelijking van $${vlakNaam}$:`,
+        const st = [L`Vul de parametervergelijking in de vergelijking van $${vlakNaam}$ in:`,
             L`>$${substTex(vl.n, P, R, par, vl.t)} = 0$`,
             L`>$\Leftrightarrow\; ${lin([NR], [par], c)} = 0$`];
         if (NR.nul) return { st, k: null, vals: !c.nul };
         const k = c.neg().door(NR);
         const S = vplus(P, vmaal(R, k));
         st.push(L`>$\Leftrightarrow\; ${par} = ${k.tex()}$`);
-        st.push(L`Vul $${par} = ${k.tex()}$ in in de parametervergelijking: $${label}${TX.co(S)}$`);
+        st.push(L`Vul $${par} = ${k.tex()}$ in de parametervergelijking in: $${label}${TX.co(S)}$`);
         zeker(opVlak(S, vl), 'snijpunt ligt niet in vlak');
         return { st, k, S };
     },
@@ -1625,7 +1637,7 @@ regGen({ id: 'vec_midden', cat: 'vec', niveau: 1, titel: 'Midden van een lijnstu
     let A, B; do { A = r.vec(-6, 6); B = r.vec(-6, 6); } while (vgelijk(A, B));
     const M = vdoor(vplus(A, B), 2);
     return {
-        opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B)}$. Bepaal de coördinaat van het midden $M$ van $[AB]$.`,
+        opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B)}$. Bepaal de coördinaten van het midden $M$ van $[AB]$.`,
         delen: [D.punt('Het midden $M$:', 'M', M, { fouten: [
             { w: vdoor(vmin(B, A), 2), msg: L`Je berekende $\frac{\vec B - \vec A}{2}$: dat is de helft van de vector $\overrightarrow{AB}$, niet het midden. Gebruik $\vec M = \frac{\vec A + \vec B}{2}$.` },
             { w: vplus(A, B), msg: L`Vergeet niet te delen door 2: $\vec M = \frac{\vec A + \vec B}{2}$.` }] })],
@@ -1641,7 +1653,7 @@ regGen({ id: 'vec_midden_omg', cat: 'vec', niveau: 2, titel: 'Eindpunt uit het m
     let A, B; do { A = r.vec(-6, 6); B = r.vec(-6, 6); } while (vgelijk(A, B));
     const M = vdoor(vplus(A, B), 2);
     return {
-        opgave: L`Het punt $${TX.pt('M', M)}$ is het midden van het lijnstuk $[AB]$ met $${TX.pt('A', A)}$. Bepaal de coördinaat van $B$.`,
+        opgave: L`Het punt $${TX.pt('M', M)}$ is het midden van het lijnstuk $[AB]$ met $${TX.pt('A', A)}$. Bepaal de coördinaten van $B$.`,
         delen: [D.punt('Het punt $B$:', 'B', B, { fouten: [{ w: vdoor(vplus(A, M), 2), msg: 'Je berekende het midden van $[AM]$. Hier is $M$ gegeven en zoek je $B$.' }, { w: vmin(M, A), msg: L`Je berekende $\overrightarrow{AM}$. Werk de formule van het midden om: $\vec B = 2\vec M - \vec A$.` }] })],
         hints: [L`Vertrek van $\vec M = \frac{\vec A + \vec B}{2}$.`, L`Werk om naar $\vec B$: $\vec B = 2\vec M - \vec A$.`],
         stappen: [L`$\vec M = \frac{\vec A + \vec B}{2} \;\Leftrightarrow\; 2\vec M = \vec A + \vec B \;\Leftrightarrow\; \vec B = 2\vec M - \vec A$`,
@@ -1655,7 +1667,7 @@ regGen({ id: 'vec_zwaartepunt', cat: 'vec', niveau: 1, titel: 'Zwaartepunt van e
     const Z = vdoor(vplus(vplus(A, B), C), 3);
     const som = i => `${A[i].tex()} + ${B[i].n < 0 ? haak(B[i].tex()) : B[i].tex()} + ${C[i].n < 0 ? haak(C[i].tex()) : C[i].tex()}`;
     return {
-        opgave: L`Gegeven: de driehoek $ABC$ met $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. Bepaal de coördinaat van het zwaartepunt $Z$.`,
+        opgave: L`Gegeven: de driehoek $ABC$ met $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. Bepaal de coördinaten van het zwaartepunt $Z$.`,
         delen: [D.punt('Het zwaartepunt $Z$:', 'Z', Z, { fouten: [{ w: vplus(vplus(A, B), C), msg: 'Vergeet niet te delen door 3.' }, { w: vdoor(vplus(vplus(A, B), C), 2), msg: 'Je deelt door 2; bij het zwaartepunt van een driehoek deel je door 3.' }] })],
         hints: [L`Het zwaartepunt verdeelt elke zwaartelijn in stukken die zich verhouden als $2:1$; daaruit volgt $\vec Z = \frac{\vec A + \vec B + \vec C}{3}$.`,
             L`$Z\left(\frac{x_1 + x_2 + x_3}{3},\, \frac{y_1 + y_2 + y_3}{3},\, \frac{z_1 + z_2 + z_3}{3}\right)$`],
@@ -1669,7 +1681,7 @@ regGen({ id: 'vec_zwaartepunt_omg', cat: 'vec', niveau: 2, titel: 'Hoekpunt uit 
     let A, B, C; do { A = r.vec(-6, 6); B = r.vec(-6, 6); C = r.vec(-6, 6); } while (visNul(vcross(vmin(B, A), vmin(C, A))));
     const Z = vdoor(vplus(vplus(A, B), C), 3);
     return {
-        opgave: L`Van de driehoek $ABC$ kennen we $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en het zwaartepunt $${TX.pt('Z', Z)}$. Bepaal de coördinaat van $C$.`,
+        opgave: L`Van de driehoek $ABC$ kennen we $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en het zwaartepunt $${TX.pt('Z', Z)}$. Bepaal de coördinaten van $C$.`,
         delen: [D.punt('Het hoekpunt $C$:', 'C', C, { fouten: [{ w: vdoor(vplus(vplus(A, B), Z), 3), msg: 'Je berekende het zwaartepunt van $A$, $B$ en $Z$. Werk de formule om naar $\\vec C$.' }] })],
         hints: [L`Vertrek van $\vec Z = \frac{\vec A + \vec B + \vec C}{3}$.`, L`Werk om: $\vec C = 3\vec Z - \vec A - \vec B$.`],
         stappen: [L`$\vec Z = \frac{\vec A + \vec B + \vec C}{3} \;\Leftrightarrow\; \vec C = 3\vec Z - \vec A - \vec B$`,
@@ -1709,7 +1721,7 @@ regGen({ id: 'vec_parallellogram', cat: 'vec', niveau: 2, titel: 'Vierde hoekpun
     if (r.bool(0.65)) {
         const Dp = vplus(vmin(A, B), C);
         return {
-            opgave: L`Gegeven: $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. Bepaal de coördinaat van het punt $D$ zodat $ABCD$ een parallellogram is.`,
+            opgave: L`Gegeven: $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. Bepaal de coördinaten van het punt $D$ zodat $ABCD$ een parallellogram is.`,
             delen: [D.punt('Het punt $D$:', 'D', Dp, { fouten: [
                 { w: vplus(vmin(B, A), C), msg: L`Let op de volgorde van de hoekpunten: in het parallellogram $ABCD$ geldt $\overrightarrow{AB} = \overrightarrow{DC}$ (niet $\overrightarrow{CD}$).` },
                 { w: vmin(vplus(A, B), C), msg: L`Dan is $ABDC$ (of $ACBD$) een parallellogram. Teken de punten in volgorde $A \to B \to C \to D$: $\overrightarrow{AB} = \overrightarrow{DC}$.` }] })],
@@ -1722,7 +1734,7 @@ regGen({ id: 'vec_parallellogram', cat: 'vec', niveau: 2, titel: 'Vierde hoekpun
     }
     const Dp = vplus(vmin(B, A), C);
     return {
-        opgave: L`Gegeven: $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. De vectoren $\overrightarrow{AB}$ en $\overrightarrow{CD}$ zijn gelijk. Bepaal de coördinaat van $D$.`,
+        opgave: L`Gegeven: $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. De vectoren $\overrightarrow{AB}$ en $\overrightarrow{CD}$ zijn gelijk. Bepaal de coördinaten van $D$.`,
         delen: [D.punt('Het punt $D$:', 'D', Dp, { fouten: [{ w: vplus(vmin(A, B), C), msg: L`Opgelet: $\overrightarrow{CD} = \vec D - \vec C$ (eindpunt min beginpunt).` }] })],
         hints: [L`$\overrightarrow{AB} = \overrightarrow{CD} \;\Leftrightarrow\; \vec B - \vec A = \vec D - \vec C$.`, L`Dus $\vec D = -\vec A + \vec B + \vec C$.`],
         stappen: [L`$\overrightarrow{AB} = \overrightarrow{CD} \;\Leftrightarrow\; \vec B - \vec A = \vec D - \vec C \;\Leftrightarrow\; \vec D = -\vec A + \vec B + \vec C$`,
@@ -1741,7 +1753,7 @@ regGen({ id: 'vec_deelpunt', cat: 'vec', niveau: 2, titel: 'Punt dat aan een vec
             const A = vplus(P, vmaal(vmin(B, P), k));
             if (vgelijk(A, B) || A.some(x => Math.abs(x.n) > 15)) continue;
             return {
-                opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B)}$. Bepaal de coördinaat van het punt $P$ waarvoor $\overrightarrow{PA} = ${coefVec(k, L`\overrightarrow{PB}`)}$.`,
+                opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B)}$. Bepaal de coördinaten van het punt $P$ waarvoor $\overrightarrow{PA} = ${coefVec(k, L`\overrightarrow{PB}`)}$.`,
                 delen: [D.punt('Het punt $P$:', 'P', P)],
                 hints: [L`Schrijf elke vector als verschil van plaatsvectoren: $\overrightarrow{PA} = \vec A - \vec P$ en $\overrightarrow{PB} = \vec B - \vec P$.`, L`$\vec A - \vec P = ${k}(\vec B - \vec P)$. Breng alle termen met $\vec P$ naar één kant.`, L`$${coefVec(k - 1, L`\vec P`)} = ${coefVec(k, L`\vec B`)} - \vec A$`],
                 stappen: [L`$\overrightarrow{PA} = ${coefVec(k, L`\overrightarrow{PB}`)} \;\Leftrightarrow\; \vec A - \vec P = ${k}\left(\vec B - \vec P\right)$`,
@@ -1756,7 +1768,7 @@ regGen({ id: 'vec_deelpunt', cat: 'vec', niveau: 2, titel: 'Punt dat aan een vec
             const A = vmin(vmaal(P, 1 + k), vmaal(B, k));
             if (vgelijk(A, B) || A.some(x => Math.abs(x.n) > 15)) continue;
             return {
-                opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B)}$. Bepaal de coördinaat van het punt $P$ waarvoor $\overrightarrow{PA} = ${coefVec(k, L`\overrightarrow{BP}`)}$.`,
+                opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B)}$. Bepaal de coördinaten van het punt $P$ waarvoor $\overrightarrow{PA} = ${coefVec(k, L`\overrightarrow{BP}`)}$.`,
                 delen: [D.punt('Het punt $P$:', 'P', P)],
                 hints: [L`$\overrightarrow{PA} = \vec A - \vec P$ en $\overrightarrow{BP} = \vec P - \vec B$ (eindpunt min beginpunt).`, L`$\vec A - \vec P = ${k}(\vec P - \vec B)$. Zet alle termen met $\vec P$ aan één kant.`, L`$${coefVec(1 + k, L`\vec P`)} = \vec A ${k < 0 ? '-' : '+'} ${coefVec(Math.abs(k), L`\vec B`)}$`],
                 stappen: [L`$\overrightarrow{PA} = ${coefVec(k, L`\overrightarrow{BP}`)} \;\Leftrightarrow\; \vec A - \vec P = ${k}\left(\vec P - \vec B\right)$`,
@@ -1775,7 +1787,7 @@ regGen({ id: 'vec_deelpunt', cat: 'vec', niveau: 2, titel: 'Punt dat aan een vec
         const c = F(p, q);
         const P2 = vplus(A, vmaal(AB, c));
         return {
-            opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B2)}$. Bepaal de coördinaat van het punt $P$ waarvoor $\overrightarrow{AP} = ${coefVec(c, L`\overrightarrow{AB}`)}$.`,
+            opgave: L`Gegeven: $${TX.pt('A', A)}$ en $${TX.pt('B', B2)}$. Bepaal de coördinaten van het punt $P$ waarvoor $\overrightarrow{AP} = ${coefVec(c, L`\overrightarrow{AB}`)}$.`,
             delen: [D.punt('Het punt $P$:', 'P', P2, { fouten: [{ w: vmaal(AB, c), msg: L`Je berekende $\overrightarrow{AP}$. Het punt $P$ zelf is $\vec P = \vec A + \overrightarrow{AP}$.` }] })],
             hints: [L`$\overrightarrow{AP} = \vec P - \vec A$, dus $\vec P = \vec A + ${coefVec(c, L`\overrightarrow{AB}`)}$.`, L`Bereken eerst $co(\overrightarrow{AB}) = ${TX.co(AB)}$.`],
             stappen: [L`$\overrightarrow{AP} = ${coefVec(c, L`\overrightarrow{AB}`)} \;\Leftrightarrow\; \vec P - \vec A = ${coefVec(c, L`\overrightarrow{AB}`)} \;\Leftrightarrow\; \vec P = \vec A + ${coefVec(c, L`\overrightarrow{AB}`)}$`,
@@ -1798,7 +1810,7 @@ regGen({ id: 'vec_deelpunt3', cat: 'vec', niveau: 3, titel: 'Vectorbetrekking me
         const rel = L`\overrightarrow{PA} ${b < 0 ? '-' : '+'} ${coefVec(Math.abs(b), L`\overrightarrow{PB}`)} = ${coefVec(c, L`\overrightarrow{PC}`)}`;
         const lin1 = L`\vec A ${b < 0 ? '-' : '+'} ${coefVec(Math.abs(b), L`\vec B`)} ${c > 0 ? '-' : '+'} ${coefVec(Math.abs(c), L`\vec C`)}`;
         return {
-            opgave: L`Gegeven: $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. Bepaal de coördinaat van het punt $P$ waarvoor $${rel}$.`,
+            opgave: L`Gegeven: $${TX.pt('A', A)}$, $${TX.pt('B', B)}$ en $${TX.pt('C', C)}$. Bepaal de coördinaten van het punt $P$ waarvoor $${rel}$.`,
             delen: [D.punt('Het punt $P$:', 'P', P)],
             hints: [L`Schrijf elke vector als verschil van plaatsvectoren: $\overrightarrow{PA} = \vec A - \vec P$, ...`, L`$\vec A - \vec P ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}(\vec B - \vec P) = ${c === 1 ? '' : c === -1 ? '-' : c}(\vec C - \vec P)$. Werk de haakjes uit en zet de termen met $\vec P$ aan één kant.`, L`Je bekomt $${noemer}\vec P = ${lin1}$.`],
             stappen: [L`$${rel}$`,
@@ -1848,7 +1860,7 @@ regGen({ id: 'vec_piramide', cat: 'vec', niveau: 3, titel: 'Top van een regelmat
         const diag = new Wortel(F(1, 2), 2 * a * a); // halve diagonaal = a√2/2
         return {
             opgave: L`Gegeven: een regelmatige vierzijdige piramide $TOABC$ in een orthonormaal assenstelsel. Het grondvlak is het vierkant $OABC$ met zijde $${a}$; $O$ is de oorsprong, $A$ ligt op de positieve $x$-as en $C$ op de positieve $y$-as. Alle opstaande ribben hebben lengte $${b}$ en de top $T$ ligt loodrecht boven het midden $T'$ van het grondvlak.`,
-            delen: [D.punt(L`Bepaal de coördinaat van $B$.`, 'B', V(a, a, 0)), D.punt(L`Bepaal de coördinaat van de top $T$.`, 'T', T)],
+            delen: [D.punt(L`Bepaal de coördinaten van $B$.`, 'B', V(a, a, 0)), D.punt(L`Bepaal de coördinaten van de top $T$.`, 'T', T)],
             hints: ['Maak een schets van het grondvlak (bovenaanzicht).', L`$T'$ is het midden van de diagonaal $[OB]$: $T'\left(${a / 2}, ${a / 2}, 0\right)$.`, L`Pythagoras in driehoek $OT'T$: $|TT'|^2 = |OT|^2 - |OT'|^2$ met $|OT'| = \frac{|OB|}{2} = ${diag.tex()}$.`],
             stappen: [L`$${TX.pt('B', V(a, a, 0))}$ en $T'$ = midden van $[OB]$: $T'\left(${a / 2},\,${a / 2},\,0\right)$`,
                 L`$|OB| = \sqrt{${a}^2 + ${a}^2} = ${new Wortel(F(1), 2 * a * a).tex()}$, dus $|OT'| = ${diag.tex()}$`,
@@ -1893,7 +1905,7 @@ regGen({ id: 're_param', cat: 'rechte', niveau: 1, titel: 'Parametervergelijking
     return {
         opgave: L`Bepaal een parametervergelijking van de rechte $${n}$ door het punt $${TX.pt('P', P)}$ met richtingsvector $\vec R${TX.co(R)}$.`,
         delen: [D.rechteParam(L`Parametervergelijking van $${n}$:`, n, P, R)],
-        hints: [L`Vectoriële vergelijking: $\vec P = \vec{P_1} + k\,\vec R$ met $k \in \mathbb{R}$.`, L`In coördinaten: $x = x_1 + k\,a$, $y = y_1 + k\,b$, $z = z_1 + k\,c$.`, L`Steunvector $\vec P${TX.co(P)}$ en richtingsvector $\vec R${TX.co(R)}$: bv. $x = ${linCF(P[0], [[R[0], 'k']])}$.`],
+        hints: [L`Vectoriële vergelijking: $\vec P = \vec{P_1} + k\,\vec R$ met $k \in \text{IR}$.`, L`In coördinaten: $x = x_1 + k\,a$, $y = y_1 + k\,b$, $z = z_1 + k\,c$.`, L`Steunvector $\vec P${TX.co(P)}$ en richtingsvector $\vec R${TX.co(R)}$: bv. $x = ${linCF(P[0], [[R[0], 'k']])}$.`],
         stappen: [L`$${TX.sv(n)}: \vec P${TX.co(P)}$ en $${TX.rv(n)}: \vec R${TX.co(R)}$`, L`!$${TX.rechteParam(n, P, R)}$`],
     };
 } });
@@ -2030,18 +2042,18 @@ regGen({ id: 're_punt_op', cat: 'rechte', niveau: 1, titel: 'Ligt een punt op ee
     if (vorm === 'param') {
         const rijen = [0, 1, 2].map(i => `${Q[i].tex()} = ${linCF(P[i], [[R[i], 'k']])}`);
         const opl = [0, 1, 2].map(i => R[i].nul ? (Q[i].gelijk(P[i]) ? `${Q[i].tex()} = ${P[i].tex()}\\ \\text{(klopt)}` : `${Q[i].tex()} = ${P[i].tex()}\\ \\text{(vals)}`) : `k = ${Q[i].min(P[i]).door(R[i]).tex()}`);
-        st.push(L`Vul de coördinaat van $Q$ in: $\;${TX.stelsel(rijen)} \;\Leftrightarrow\; ${TX.stelsel(opl)}$`);
+        st.push(L`Vul de coördinaten van $Q$ in: $\;${TX.stelsel(rijen)} \;\Leftrightarrow\; ${TX.stelsel(opl)}$`);
     } else {
         const nz = [0, 1, 2].filter(i => !R[i].nul);
         const w = nz.map(i => L`\frac{${minT(Q[i], P[i])}}{${R[i].tex()}} = ${Q[i].min(P[i]).door(R[i]).tex()}`);
-        st.push(L`Vul de coördinaat van $Q$ in: $\;${w.join(L`, \quad `)}$`);
+        st.push(L`Vul de coördinaten van $Q$ in: $\;${w.join(L`, \quad `)}$`);
         [0, 1, 2].filter(i => R[i].nul).forEach(i => st.push(L`>en $${XYZ[i]} = ${P[i].tex()}$: $${Q[i].tex()} ${Q[i].gelijk(P[i]) ? '=' : '\\neq'} ${P[i].tex()}$`));
     }
     st.push(isOp ? L`!Alle vergelijkingen geven dezelfde waarde: $Q \in ${n}$.` : L`!De waarden zijn niet allemaal gelijk (of een vergelijking klopt niet): $Q \notin ${n}$.`);
     return {
         opgave: L`Gegeven: $$${vorm === 'param' ? TX.rechteParam(n, P, R) : TX.rechteCart(n, P, R)}$$ en het punt $${TX.pt('Q', Q)}$.`,
         delen: [D.janee(L`Ligt $Q$ op de rechte $${n}$?`, isOp, '', '')],
-        hints: [L`Vul de coördinaat van $Q$ in in de vergelijkingen van $${n}$.`, vorm === 'param' ? 'Bereken uit elke vergelijking de waarde van $k$. Ligt $Q$ op de rechte, dan vind je drie keer dezelfde $k$.' : 'Bereken elke breuk. Ligt $Q$ op de rechte, dan zijn alle breuken gelijk.'],
+        hints: [L`Vul de coördinaten van $Q$ in in de vergelijkingen van $${n}$.`, vorm === 'param' ? 'Bereken uit elke vergelijking de waarde van $k$. Ligt $Q$ op de rechte, dan vind je drie keer dezelfde $k$.' : 'Bereken elke breuk. Ligt $Q$ op de rechte, dan zijn alle breuken gelijk.'],
         stappen: st,
     };
 } });
@@ -2055,7 +2067,7 @@ regGen({ id: 're_punt_coord', cat: 'rechte', niveau: 2, titel: 'Punt van een rec
         const S = r.vec(-5, 5); S[i] = F(0);
         T = S; P = vmin(S, vmaal(R, k0));
         const vl = ['yz', 'xz', 'xy'][i];
-        vraag = L`Bepaal de coördinaat van het snijpunt $S$ van $${n}$ met het $${vl}$-vlak.`;
+        vraag = L`Bepaal de coördinaten van het snijpunt $S$ van $${n}$ met het $${vl}$-vlak.`;
         cond = L`Het $${vl}$-vlak heeft als vergelijking $${XYZ[i]} = 0$.`;
     } else {
         P = r.vec(-5, 5); T = vplus(P, vmaal(R, k0));
@@ -2130,7 +2142,7 @@ regGen({ id: 're_raket', cat: 'rechte', niveau: 2, titel: 'Toepassing: de baan v
         delen: [D.punt(L`Waar bevindt de raket zich na ${t1} tijdseenheden?`, 'P', P1), D.punt(L`Waar bevond de raket zich ${t2} tijdseenheden vroeger (dan op $t = 0$)?`, 'Q', P2, { fouten: [{ w: vplus(A, vmaal(R, t2)), msg: L`"Vroeger" betekent een negatieve tijd: $t = -${t2}$.` }] }),
             D.janee(L`Bereikt de raket (verder in de tijd) het punt $${TX.pt('E', E)}$?`, ja, uitleg, uitleg)],
         hints: [L`De baan heeft als parametervergelijking $x = ${linCF(A[0], [[R[0], 't']])}$, ... met de tijd $t$ als parameter.`, L`Vroeger = negatieve $t$.`, L`Ligt $E$ op de baan? Bereken $t$ uit elke vergelijking. Bereikt betekent bovendien $t > 0$.`],
-        stappen: [L`Baan: $${TX.rechteParam('baan', A, R, 't')}$`, L`a) $t = ${t1}$: $${TX.pt('P', P1)}$`, L`b) $t = -${t2}$: $${TX.pt('Q', P2)}$`, L`c) ${uitleg}`],
+        stappen: [L`Baan: $${TX.rechteParam(L`\text{baan}`, A, R, 't')}$`, L`a) $t = ${t1}$: $${TX.pt('P', P1)}$`, L`b) $t = -${t2}$: $${TX.pt('Q', P2)}$`, L`c) ${uitleg}`],
     };
 } });
 
@@ -2148,7 +2160,7 @@ regGen({ id: 'vl_param', cat: 'vlak', niveau: 1, titel: 'Parametervergelijking v
     return {
         opgave: L`Bepaal een parametervergelijking van het vlak $${n}$ door het punt $${TX.pt('P', P)}$ met richtingsvectoren $\vec R${TX.co(R)}$ en $\vec S${TX.co(S)}$.`,
         delen: [D.vlakParam(L`Parametervergelijking van $${n}$:`, n, P, R, S)],
-        hints: [L`Vectoriële vergelijking: $\vec P = \vec{P_1} + k\,\vec R + m\,\vec S$ met $k, m \in \mathbb{R}$.`, L`Coördinaatsgewijs: $x = x_1 + k\,a_1 + m\,a_2$, ...`, L`Bv. $x = ${linCF(P[0], [[R[0], 'k'], [S[0], 'm']])}$.`],
+        hints: [L`Vectoriële vergelijking: $\vec P = \vec{P_1} + k\,\vec R + m\,\vec S$ met $k, m \in \text{IR}$.`, L`Coördinaatsgewijs: $x = x_1 + k\,a_1 + m\,a_2$, ...`, L`Bv. $x = ${linCF(P[0], [[R[0], 'k'], [S[0], 'm']])}$.`],
         stappen: [L`$${TX.sv(n)}: \vec P${TX.co(P)}$, $\;\overrightarrow{RV_{${n}_1}}: \vec R${TX.co(R)}$, $\;\overrightarrow{RV_{${n}_2}}: \vec S${TX.co(S)}$`, L`!$${TX.vlakParam(n, P, R, S)}$`],
     };
 } });
@@ -2355,7 +2367,7 @@ function waaier(naam, v1, v2, B, puntNaam = 'B') {
     if (lam.n < 0 || (lam.nul && sig.n < 0)) { lam = lam.neg(); sig = sig.neg(); }
     const n = vplus(vmaal(v1.n, lam), vmaal(v2.n, sig)), t = v1.t.maal(lam).plus(v2.t.maal(sig));
     const E1 = lin(v1.n, XYZ, v1.t), E2 = lin(v2.n, XYZ, v2.t);
-    const st = [L`Vlakkenwaaier door de rechte: $${naam} \leftrightarrow \lambda\left(${E1}\right) + \sigma\left(${E2}\right) = 0 \quad \lambda, \sigma \in \mathbb{R}$`,
+    const st = [L`Vlakkenwaaier door de rechte: $${naam} \leftrightarrow \lambda\left(${E1}\right) + \sigma\left(${E2}\right) = 0 \quad \lambda, \sigma \in \text{IR}$`,
         L`$${puntNaam}${TX.co(B)} \in ${naam} \;\Leftrightarrow\; \lambda\left(${invulTex(v1.n, v1.t, B)}\right) + \sigma\left(${invulTex(v2.n, v2.t, B)}\right) = 0 \;\Leftrightarrow\; ${lin([w1, w2], [L`\lambda`, L`\sigma`])} = 0$`,
         L`Stel $\lambda = ${lam.tex()}$ en $\sigma = ${sig.tex()}$:`,
         L`>$${naam} \leftrightarrow ${somTermen([[lam, haak(E1)], [sig, haak(E2)]])} = 0$`,
@@ -2379,6 +2391,7 @@ regGen({ id: 'vl_waaier', cat: 'vlak', niveau: 3, titel: 'Vlak door een rechte e
             st = vorm === 'param' ? [L`Schrijf $a$ eerst als stelsel cartesiaanse vergelijkingen:`, ...c.st] : [L`Splits de cartesiaanse vergelijkingen in twee vergelijkingen:`, ...c.st.slice(1)];
             delen.push(D.rechteCart(L`Schrijf $a$ als stelsel van twee cartesiaanse vergelijkingen.`, 'a', Pa, R));
         }
+        if ([v1, v2].some(v => vdot(v.n, B).plus(v.t).nul)) continue;   // B ligt al in een van de twee vlakken: te eenvoudig
         const w = waaier(L`\alpha`, v1, v2, B);
         zeker(opVlak(Pa, w.vl) && vdot(w.vl.n, R).nul, 'waaier: rechte');
         delen.push(D.vlak(L`Bepaal met een vlakkenwaaier een cartesiaanse vergelijking van het vlak $\alpha$ dat $a$ omvat en door $B$ gaat.`, L`\alpha`, w.vl, { punten: [['B', B], [L`\vec P`, Pa]], rv: [[TX.rv('a'), R]] }));
@@ -2409,7 +2422,7 @@ regGen({ id: 'vl_coplanair', cat: 'vlak', niveau: 2, titel: 'Zijn vier punten co
             delen: [D.janee('Zijn de vier punten coplanair (liggen ze in één vlak)?', copl, '', '')],
             hints: [L`Stel een vergelijking op van het vlak $QRS$.`, L`Gebruik $\vec Q$ als steunvector en $\overrightarrow{QR}${TX.co(QR)}$, $\overrightarrow{QS}${TX.co(QS)}$ als richtingsvectoren.`, L`Ga na of $P$ aan die vergelijking voldoet.`],
             stappen: [L`Vlak $QRS$: steunvector $\vec Q${TX.co(Q)}$, richtingsvectoren $\overrightarrow{QR}${TX.co(QR)}$ en $\overrightarrow{QS}${TX.co(QS)}$`, ...u.st.slice(1),
-                L`Ligt $P$ in $QRS$? $\;${invulTex(u.n, u.t, P)} = ${w.tex()}$ ${w.nul ? '' : L`\neq 0`}`, copl ? '!Ja, $P$ ligt in het vlak $QRS$: de vier punten zijn coplanair.' : '!Nee, $P$ ligt niet in het vlak $QRS$: de punten zijn niet coplanair.'],
+                L`Ligt $P$ in $QRS$? $\;${invulTex(u.n, u.t, P)} = ${w.tex()}${w.nul ? '' : L` \neq 0`}$`, copl ? '!Ja, $P$ ligt in het vlak $QRS$: de vier punten zijn coplanair.' : '!Nee, $P$ ligt niet in het vlak $QRS$: de punten zijn niet coplanair.'],
         };
     }
 } });
@@ -2428,7 +2441,7 @@ regGen({ id: 'vl_k', cat: 'vlak', niveau: 1, titel: 'Ligt een punt in een vlak?'
         return {
             opgave: L`Gegeven: $${TX.vlak(n, N, t)}$ en het punt $P(${co})$.`,
             delen: [D.getal(L`Bepaal $k$ zodat $P \in ${n}$.`, k.v, k.tex(), k.txt(), { label: 'k =' })],
-            hints: [L`$P \in ${n}$: de coördinaat van $P$ voldoet aan de vergelijking van $${n}$.`, L`Vul $P$ in: $${som} = 0$.`],
+            hints: [L`$P \in ${n}$: de coördinaten van $P$ voldoen aan de vergelijking van $${n}$.`, L`Vul $P$ in: $${som} = 0$.`],
             stappen: [L`$P \in ${n} \;\Leftrightarrow\; ${som} = 0$`, L`!$k = ${k.tex()}$`],
         };
     }
@@ -2453,7 +2466,7 @@ regGen({ id: 'vl_k', cat: 'vlak', niveau: 1, titel: 'Ligt een punt in een vlak?'
     return {
         opgave: L`Gegeven: $${TX.vlak(n, N, t)}$ en het punt $${TX.pt('P', P)}$.`,
         delen: [D.janee(L`Ligt $P$ in $${n}$?`, w.nul, '', '')],
-        hints: [L`Vul de coördinaat van $P$ in in de vergelijking van $${n}$.`],
+        hints: [L`Vul de coördinaten van $P$ in in de vergelijking van $${n}$.`],
         stappen: [L`$${invulTex(N, t, P)} = ${w.tex()}$`, w.nul ? L`!De vergelijking klopt: $P \in ${n}$.` : L`!$${w.tex()} \neq 0$: $P \notin ${n}$.`],
     };
 } });
@@ -2480,7 +2493,7 @@ function stelselRechten(Pa, Ra, Pb, Rb, na, nb, pa = 'r', pb = 's') {
     const links = Pa[k].plus(Ra[k].maal(rv)), rechts = Pb[k].plus(Rb[k].maal(sv));
     const klopt = links.gelijk(rechts);
     const st = [L`Los het stelsel $\vec{P_{${na}}} + ${pa}\,${TX.rv(na)} = \vec{P_{${nb}}} + ${pb}\,${TX.rv(nb)}$ op: $\;${TX.stelsel(rijen)}$`,
-        L`>Uit de ${rangnr(i)} en de ${rangnr(j)} vergelijking volgt $${pa} = ${rv.tex()}$ en $${pb} = ${sv.tex()}$ (of met het GRM: rref).`,
+        L`>Uit de ${rangnr(i)} en de ${rangnr(j)} vergelijking volgt $${pa} = ${rv.tex()}$ en $${pb} = ${sv.tex()}$ (of met GeoGebra).`,
         L`>Controle in de ${rangnr(k)} vergelijking: $${links.tex()} ${klopt ? '=' : '\\neq'} ${rechts.tex()}$` + (klopt ? ' (klopt)' : ' (vals)')];
     return { st, klopt, r: rv, s: sv, S: vplus(Pa, vmaal(Ra, rv)) };
 }
@@ -2508,7 +2521,7 @@ regGen({ id: 'li_ev_AB_CD', cat: 'ligging', niveau: 1, titel: 'Zijn twee rechten
         opgave: L`Gegeven: $${TX.pt('A', A)}$, $${TX.pt('B', B)}$, $${TX.pt('C', C)}$ en $${TX.pt('D', Dp)}$.`,
         delen: [D.janee(L`Zijn de vectoren $\overrightarrow{AB}$ en $\overrightarrow{CD}$ (en dus de rechten $AB$ en $CD$) evenwijdig?`, ev, '', '')],
         hints: [L`Bereken $co(\overrightarrow{AB})$ en $co(\overrightarrow{CD})$.`, L`Evenwijdige rechten hebben evenredige richtingsgetallen: $\overrightarrow{CD} = k\cdot\overrightarrow{AB}$ voor één getal $k$.`],
-        stappen: [L`$\overrightarrow{AB}${TX.co(AB)}$ en $\overrightarrow{CD}${TX.co(CD)}$`, ev ? L`!$\overrightarrow{CD} = ${kf.tex()}\,\overrightarrow{AB}$, dus $AB \parallel CD$.` : L`!Er bestaat geen $k \in \mathbb{R}$ met $\overrightarrow{CD} = k\,\overrightarrow{AB}$ (de verhoudingen van de coördinaten zijn niet gelijk), dus $AB \nparallel CD$.`],
+        stappen: [L`$\overrightarrow{AB}${TX.co(AB)}$ en $\overrightarrow{CD}${TX.co(CD)}$`, ev ? L`!$\overrightarrow{CD} = ${kf.tex()}\,\overrightarrow{AB}$, dus $AB \parallel CD$.` : L`!Er bestaat geen $k \in \text{IR}$ met $\overrightarrow{CD} = k\,\overrightarrow{AB}$ (de verhoudingen van de coördinaten zijn niet gelijk), dus $AB \nparallel CD$.`],
     };
 } });
 
@@ -2590,7 +2603,7 @@ regGen({ id: 'li_vlakken', cat: 'ligging', niveau: 1, titel: 'Onderlinge ligging
     if (!par) st.push(L`!De coëfficiënten van de onbekenden zijn niet evenredig: $\alpha$ en $\beta$ snijden elkaar (volgens een rechte).`);
     else {
         st.push(L`De coëfficiënten zijn evenredig: $${TX.nv(L`\beta`)} = ${k.tex()}\cdot${TX.nv(L`\alpha`)}$.`);
-        st.push(L`Constante termen: $${k.tex()}\cdot ${t1.n < 0 ? haak(t1.tex()) : t1.tex()} = ${t1.maal(k).tex()}$ ${juist === 0 ? '=' : '\\neq'} $${t2.tex()}$`);
+        st.push(L`Constante termen: $${k.tex()}\cdot ${t1.n < 0 ? haak(t1.tex()) : t1.tex()} = ${t1.maal(k).tex()}$ en de constante term van $\beta$ is $${t2.tex()}$.`);
         st.push(juist === 0 ? '!Ook de constanten zijn evenredig: $\\alpha = \\beta$ (samenvallend).' : '!De constanten zijn niet evenredig: $\\alpha \\parallel \\beta$ (strikt evenwijdig).');
     }
     const opties = [
@@ -2637,7 +2650,7 @@ regGen({ id: 'li_rechte_vlak', cat: 'ligging', niveau: 2, titel: 'Onderlinge lig
         const vorm = r.pick(['param', 'cart']);
         const rt = rechteTekst('d', P, R, vorm, r);
         const NR = vdot(N, R), w = vdot(N, P).plus(t);
-        const st = [L`$${TX.rv('d')}${TX.co(R)}$ en $${TX.nv(L`\alpha`)}${TX.co(N)}$`, L`Is $${TX.rv('d')} \in \alpha_0$? $\;${TX.nv(L`\alpha`)} \cdot ${TX.rv('d')} = ${invulTex(N, undefined, R)} = ${NR.tex()}$` + (NR.nul ? L` $= 0$: $d \parallel \alpha$ (strikt evenwijdig of $d$ ligt in $\alpha$).` : L` $\neq 0$: $d$ snijdt $\alpha$.`)];
+        const st = [L`$${TX.rv('d')}${TX.co(R)}$ en $${TX.nv(L`\alpha`)}${TX.co(N)}$`, L`Is $${TX.rv('d')} \in \alpha_0$? $\;${TX.nv(L`\alpha`)} \cdot ${TX.rv('d')} = ${invulTex(N, undefined, R)} = ${NR.tex()}$` + (NR.nul ? L`: $d \parallel \alpha$ (strikt evenwijdig of $d$ ligt in $\alpha$).` : L` $\neq 0$: $d$ snijdt $\alpha$.`)];
         let juist, S = null;
         if (!NR.nul) {
             const u = UW.snij(P, R, vl, 'k', 'S', L`\alpha`);
@@ -2691,7 +2704,7 @@ regGen({ id: 'li_parameter', cat: 'ligging', niveau: 3, titel: 'Parameter bepale
                 opgave: L`Gegeven: $${TX.vlak(L`\alpha`, N, t)}$ en de rechte $d$ door $${TX.pt('P', P)}$ met richtingsvector $\vec R(${a.tex()},\, p,\, ${c.tex()})$.`,
                 delen: [D.getal('Bepaal $p$ zodat $d$ evenwijdig is met $\\alpha$.', p.v, p.tex(), p.txt(), { label: 'p =' })],
                 hints: [L`$d \parallel \alpha \;\Leftrightarrow\; \vec R \in \alpha_0 \;\Leftrightarrow\; ${TX.nv(L`\alpha`)} \cdot \vec R = 0$.`, L`$${N[0].maal(a).tex()} ${N[1].n < 0 ? '-' : '+'} ${N[1].abs().gelijk(1) ? '' : N[1].abs().tex()}p ${N[2].maal(c).n < 0 ? '-' : '+'} ${N[2].maal(c).abs().tex()} = 0$`],
-                stappen: [L`$d \parallel \alpha \;\Leftrightarrow\; ${TX.nv(L`\alpha`)} \cdot \vec R = 0 \;\Leftrightarrow\; ${N[0].tex()}\cdot ${a.n < 0 ? haak(a.tex()) : a.tex()} + ${N[1].n < 0 ? haak(N[1].tex()) : N[1].tex()}\cdot p + ${N[2].tex()}\cdot ${c.n < 0 ? haak(c.tex()) : c.tex()} = 0$`, L`!$p = ${p.tex()}$`],
+                stappen: [L`$d \parallel \alpha \;\Leftrightarrow\; ${TX.nv(L`\alpha`)} \cdot \vec R = 0 \;\Leftrightarrow\; ${N[0].tex()}\cdot ${a.n < 0 ? haak(a.tex()) : a.tex()} + ${N[1].n < 0 ? haak(N[1].tex()) : N[1].tex()}\cdot p + ${N[2].tex()}\cdot ${c.n < 0 ? haak(c.tex()) : c.tex()} = 0$`, L`>$\Leftrightarrow\; ${lin([N[1]], ['p'], N[0].maal(a).plus(N[2].maal(c)))} = 0$`, L`!$p = ${p.tex()}$`],
             };
         }
         const Ra = r.richting(-4, 4, 0), c = r.pick([2, -2, 3, -1]);
@@ -2720,7 +2733,7 @@ regGen({ id: 'li_projectie_richting', cat: 'ligging', niveau: 3, titel: 'Project
         zeker(vgelijk(s.S, Pp), 'projectie richting');
         return {
             opgave: L`Gegeven: $$${re.tex} \qquad ${TX.vlak(L`\alpha`, N, t)}$$ en het punt $${TX.pt('P', P)}$.`,
-            delen: [D.punt(L`Bepaal de coördinaat van de projectie $P'$ van $P$ op $\alpha$ volgens de richting van $e$.`, "P'", Pp)],
+            delen: [D.punt(L`Bepaal de coördinaten van de projectie $P'$ van $P$ op $\alpha$ volgens de richting van $e$.`, "P'", Pp)],
             hints: [L`$P'$ is het snijpunt van $\alpha$ met de rechte $e'$ door $P$, evenwijdig met $e$.`, HINT_RVDET, L`Stel de parametervergelijking van $e'$ op ($\vec P$ en $${TX.rv('e')}$) en vul ze in in de vergelijking van $\alpha$.`],
             stappen: [L`$e'$: rechte door $P$ evenwijdig met $e$.`, ...u.st, L`$${TX.rechteParam("e'", P, u.R)}$`, L`$P' = e' \cap \alpha$:`, ...s.st.slice(1, -1), L`!$${TX.pt("P'", Pp)}$`],
         };
@@ -2790,7 +2803,7 @@ regGen({ id: 'lo_rechten', cat: 'loodrecht', niveau: 1, titel: 'Staan twee recht
             opgave: L`Gegeven: $$${ta.tex} \qquad ${tb.tex}$$`,
             delen: [D.janee('Staan $a$ en $b$ loodrecht op elkaar?', d.nul, '', '')],
             hints: [L`$a \perp b \;\Leftrightarrow\; ${TX.rv('a')} \perp ${TX.rv('b')} \;\Leftrightarrow\; ${TX.rv('a')} \cdot ${TX.rv('b')} = 0$.`, L`$a_1 a_2 + b_1 b_2 + c_1 c_2 = 0$`],
-            stappen: [L`$${TX.rv('a')}${TX.co(Ra)}$ en $${TX.rv('b')}${TX.co(Rb)}$`, L`$${TX.rv('a')} \cdot ${TX.rv('b')} = ${invulTex(Ra, undefined, Rb)} = ${d.tex()}$`, d.nul ? '!$= 0$, dus $a \\perp b$.' : '!$\\neq 0$, dus $a \\not\\perp b$.'],
+            stappen: [L`$${TX.rv('a')}${TX.co(Ra)}$ en $${TX.rv('b')}${TX.co(Rb)}$`, L`$${TX.rv('a')} \cdot ${TX.rv('b')} = ${invulTex(Ra, undefined, Rb)} = ${d.tex()}$`, d.nul ? '!Het scalair product is $0$, dus $a \\perp b$.' : '!Het scalair product is niet $0$, dus $a \\not\\perp b$.'],
         };
     }
 } });
@@ -2809,7 +2822,7 @@ regGen({ id: 'lo_rechten_stelsel', cat: 'loodrecht', niveau: 2, titel: 'Loodrech
             opgave: L`Onderzoek of de rechten $a$ en $b$ loodrecht op elkaar staan. $$${ta.tex} \qquad ${tb.tex}$$`,
             delen: [D.janee('Staan $a$ en $b$ loodrecht op elkaar?', d.nul, '', '')],
             hints: [HINT_RVDET, L`$a \perp b \;\Leftrightarrow\; ${TX.rv('a')} \cdot ${TX.rv('b')} = 0$.`],
-            stappen: [...u.st, L`$${TX.rv('b')}${TX.co(Rb)}$`, L`$${TX.rv('a')} \cdot ${TX.rv('b')} = ${invulTex(u.R, undefined, Rb)} = ${d.tex()}$`, d.nul ? '!$= 0$, dus $a \\perp b$.' : '!$\\neq 0$, dus $a \\not\\perp b$.'],
+            stappen: [...u.st, L`$${TX.rv('b')}${TX.co(Rb)}$`, L`$${TX.rv('a')} \cdot ${TX.rv('b')} = ${invulTex(u.R, undefined, Rb)} = ${d.tex()}$`, d.nul ? '!Het scalair product is $0$, dus $a \\perp b$.' : '!Het scalair product is niet $0$, dus $a \\not\\perp b$.'],
         };
     }
 } });
@@ -2838,7 +2851,7 @@ regGen({ id: 'lo_rechte_vlak', cat: 'loodrecht', niveau: 1, titel: 'Rechte loodr
             delen: [D.keuze('Welke uitspraak is juist?', opties, juist)],
             hints: [L`Lees de normaalvector af: $${TX.nv(L`\alpha`)}(u, v, w)$ met $u, v, w$ de coëfficiënten van $x, y, z$.`, L`$a \perp \alpha \;\Leftrightarrow\; ${TX.rv('a')} = k\cdot${TX.nv(L`\alpha`)}$.`, L`$a \parallel \alpha \;\Leftrightarrow\; ${TX.rv('a')} \cdot ${TX.nv(L`\alpha`)} = 0$.`],
             stappen: [L`$${TX.rv('a')}${TX.co(R)}$ en $${TX.nv(L`\alpha`)}${TX.co(N)}$`, lr ? L`!$${TX.rv('a')} = ${R[kIdx].door(N[kIdx]).tex()}\cdot${TX.nv(L`\alpha`)}$, dus $a \perp \alpha$.` : L`$${TX.rv('a')}$ is geen veelvoud van $${TX.nv(L`\alpha`)}$: $a \not\perp \alpha$.`,
-                ...(lr ? [] : [L`$${TX.rv('a')} \cdot ${TX.nv(L`\alpha`)} = ${invulTex(R, undefined, N)} = ${vdot(R, N).tex()}$`, ev ? L`!$= 0$, dus $a \parallel \alpha$ (of $a$ ligt in $\alpha$).` : L`!$\neq 0$: $a$ is niet evenwijdig met $\alpha$ (en ook niet loodrecht).`])],
+                ...(lr ? [] : [L`$${TX.rv('a')} \cdot ${TX.nv(L`\alpha`)} = ${invulTex(R, undefined, N)} = ${vdot(R, N).tex()}$`, ev ? L`!Het scalair product is $0$, dus $a \parallel \alpha$ (of $a$ ligt in $\alpha$).` : L`!Het scalair product is niet $0$: $a$ is niet evenwijdig met $\alpha$ (en ook niet loodrecht).`])],
         };
     }
 } });
@@ -2866,7 +2879,7 @@ regGen({ id: 'lo_vlakken', cat: 'loodrecht', niveau: 1, titel: 'Staan twee vlakk
             delen: [D.keuze('Welke uitspraak is juist?', opties, juist)],
             hints: [L`$\alpha \perp \beta \;\Leftrightarrow\; ${TX.nv(L`\alpha`)} \perp ${TX.nv(L`\beta`)} \;\Leftrightarrow\; u_1u_2 + v_1v_2 + w_1w_2 = 0$.`, 'Evenwijdige vlakken hebben evenredige normaalvectoren.'],
             stappen: [L`$${TX.nv(L`\alpha`)}${TX.co(N1)}$ en $${TX.nv(L`\beta`)}${TX.co(N2)}$`, L`$${TX.nv(L`\alpha`)} \cdot ${TX.nv(L`\beta`)} = ${invulTex(N1, undefined, N2)} = ${vdot(N1, N2).tex()}$`,
-                lr ? '!$= 0$, dus $\\alpha \\perp \\beta$.' : (ev ? '!De normaalvectoren zijn veelvouden: $\\alpha \\parallel \\beta$.' : '!Niet loodrecht en geen veelvouden: geen van beide.')],
+                lr ? '!Het scalair product is $0$, dus $\\alpha \\perp \\beta$.' : (ev ? '!De normaalvectoren zijn veelvouden: $\\alpha \\parallel \\beta$.' : '!Niet loodrecht en geen veelvouden: geen van beide.')],
         };
     }
 } });
@@ -3087,14 +3100,13 @@ regGen({ id: 'lo_rechte_in_vlak_lr', cat: 'loodrecht', niveau: 3, titel: 'Rechte
         if (vdot(N, Rl).nul || vpar(N, Rl)) continue;
         const S = r.vec(-3, 3), t = vdot(N, S).neg(), Pl = vmin(S, vmaal(Rl, r.nz(-2, 2)));
         if (Pl.some(x => Math.abs(x.n) > 8) || Math.abs(t.n) > 20) continue;
-        const Rm = vprim(vcross(N, Rl), false);
-        const c = UW.constante(L`\beta`, Rl, S, 'S');
+        const c = UW.constante(L`\beta`, Rl, S, 'S'), um = UW.rvDet(N, c.vl.n, TX.rv('m')), Rm = um.R;
         const s = UW.snij(Pl, Rl, { n: N, t }, 'k', 'S', L`\alpha`);
         return {
             opgave: L`Gegeven: $$${TX.vlak(L`\alpha`, N, t)} \qquad ${TX.rechteCart(L`\ell`, Pl, Rl)}$$`,
             delen: [D.punt(L`Bepaal het snijpunt $S$ van $\ell$ en $\alpha$.`, 'S', S), D.rechteCart(L`Bepaal een stel cartesiaanse vergelijkingen van de rechte $m$ die in $\alpha$ ligt en $\ell$ loodrecht snijdt.`, 'm', S, Rm)],
             hints: [L`$m$ gaat door het snijpunt $S = \ell \cap \alpha$.`, L`Hulpvlak $\beta$: het vlak door $S$ loodrecht op $\ell$ (normaalvector $${TX.rv(L`\ell`)}$).`, L`$m = \alpha \cap \beta$: $m \leftrightarrow \left\{\begin{array}{l} \text{vgl. van } \alpha \\ \text{vgl. van } \beta \end{array}\right.$`],
-            stappen: [L`$${TX.rechteParam(L`\ell`, Pl, Rl)}$`, L`$S = \ell \cap \alpha$:`, ...s.st, L`Hulpvlak $\beta$: vlak loodrecht op $\ell$ door $S$, $\;${TX.nv(L`\beta`)} = ${TX.rv(L`\ell`)}${TX.co(Rl)}$`, ...c.st, L`!$m \leftrightarrow \left\{\begin{array}{l} ${TX.vlakVgl(N, t)} \\ ${TX.vlakVgl(c.vl.n, c.vl.t)} \end{array}\right.$`],
+            stappen: [L`$${TX.rechteParam(L`\ell`, Pl, Rl)}$`, L`$S = \ell \cap \alpha$:`, ...s.st, L`Hulpvlak $\beta$: vlak loodrecht op $\ell$ door $S$, $\;${TX.nv(L`\beta`)} = ${TX.rv(L`\ell`)}${TX.co(Rl)}$`, ...c.st, L`$m = \alpha \cap \beta$: $m \leftrightarrow \left\{\begin{array}{l} ${TX.vlakVgl(N, t)} \\ ${TX.vlakVgl(c.vl.n, c.vl.t)} \end{array}\right.$`, ...um.st, L`!$m$ gaat door $${TX.pt('S', S)}$: $\;${TX.rechteCart('m', S, Rm)}$`],
         };
     }
 } });
@@ -3335,7 +3347,7 @@ regGen({ id: 'af_gelijke_afstand', cat: 'afstand', niveau: 2, titel: 'Punt op ee
         const s = UW.snij(P0, Rl, c.vl, 'k', 'R', L`\alpha`);
         zeker(vgelijk(s.S, Rp), 'gelijke afstand');
         return {
-            opgave: L`Bepaal de coördinaat van het punt $R$ dat op de rechte $${TX.rechteCart(L`\ell`, P0, Rl)}$ ligt en even ver van $${TX.pt('P', P)}$ en $${TX.pt('Q', Q)}$ verwijderd is.`,
+            opgave: L`Bepaal de coördinaten van het punt $R$ dat op de rechte $${TX.rechteCart(L`\ell`, P0, Rl)}$ ligt en even ver van $${TX.pt('P', P)}$ en $${TX.pt('Q', Q)}$ verwijderd is.`,
             delen: [D.punt('Het punt $R$:', 'R', Rp)],
             hints: [L`Alle punten die even ver van $P$ en $Q$ liggen, vormen het middelloodvlak $\alpha$ van $[PQ]$.`, L`$${TX.nv(L`\alpha`)}: \overrightarrow{PQ}$ en $M_{PQ} \in \alpha$.`, L`$R = \alpha \cap \ell$.`],
             stappen: [L`$\alpha$: middelloodvlak van $[PQ]$: $\;${TX.nv(L`\alpha`)}: \overrightarrow{PQ}${TX.co(vmin(Q, P))}` + (vgelijk(N, vmin(Q, P)) ? '' : L` \rightarrow ${TX.co(N)}`) + L`$ en $M_{PQ}${TX.co(M)}$`, ...c.st, L`$R = \alpha \cap \ell$ met $${TX.rechteParam(L`\ell`, P0, Rl)}$`, ...s.st, L`!$${TX.pt('R', Rp)}$`],
@@ -3410,8 +3422,8 @@ regGen({ id: 'ho_hoek_vectoren', cat: 'hoek', niveau: 1, titel: 'Hoek tussen twe
     const h = hoekSt(A, B, 'A', 'B', false), g = hoekGraden(h.c);
     return {
         opgave: L`Gegeven: de punten $${TX.pt('A', A)}$ en $${TX.pt('B', B)}$. Bereken de hoek $\widehat{AOB}$ (tussen $\vec A$ en $\vec B$).`,
-        delen: [D.hoek(L`Bereken $\widehat{AOB}$ in graden.`, g, { label: L`\widehat{AOB} =`, fouten: [{ w: 180 - g, msg: 'Let op het teken van het scalair product: bij vectoren neem je géén absolute waarde (de hoek ligt tussen 0° en 180°).' }] })],
-        hints: [L`$\vec A \cdot \vec B = \|\vec A\|\,\|\vec B\| \cos(\widehat{AOB})$, dus $\cos(\widehat{AOB}) = \dfrac{\vec A \cdot \vec B}{\|\vec A\|\,\|\vec B\|}$.`, L`$\vec A \cdot \vec B = ${h.d.tex()}$, $\|\vec A\| = \sqrt{${h.ku.tex()}}$, $\|\vec B\| = \sqrt{${h.kv.tex()}}$.`, 'Gebruik Bgcos (cos⁻¹) op je rekentoestel (in graden!).'],
+        delen: [D.hoek(L`<b>(GeoGebra)</b> Bereken $\widehat{AOB}$ in graden.`, g, { label: L`\widehat{AOB} =`, fouten: [{ w: 180 - g, msg: 'Let op het teken van het scalair product: bij vectoren neem je géén absolute waarde (de hoek ligt tussen 0° en 180°).' }] })],
+        hints: [L`$\vec A \cdot \vec B = \|\vec A\|\,\|\vec B\| \cos(\widehat{AOB})$, dus $\cos(\widehat{AOB}) = \dfrac{\vec A \cdot \vec B}{\|\vec A\|\,\|\vec B\|}$.`, L`$\vec A \cdot \vec B = ${h.d.tex()}$, $\|\vec A\| = \sqrt{${h.ku.tex()}}$, $\|\vec B\| = \sqrt{${h.kv.tex()}}$.`, 'Bereken Bgcos (cos⁻¹) met GeoGebra (in graden!).'],
         stappen: [L`$\cos(\widehat{AOB}) = \dfrac{\vec A \cdot \vec B}{\|\vec A\|\,\|\vec B\|} = ${h.tex}$`, L`!$\widehat{AOB} = \mathrm{Bgcos}\left(${h.c.toFixed(4).replace('.', '{,}')}\right) = ${dmsTex(g)} \approx ${gr(g)}^\circ$`],
     };
 } });
@@ -3468,8 +3480,8 @@ function genHoek(soort) {
             const formule = soort === 'rechten' ? L`$\cos(\widehat{a,b}) = \dfrac{|a_1 a_2 + b_1 b_2 + c_1 c_2|}{\sqrt{a_1^2 + b_1^2 + c_1^2}\,\sqrt{a_2^2 + b_2^2 + c_2^2}}$: de hoek van de richtingsvectoren.` : soort === 'vlakken' ? L`$\cos(\widehat{\alpha,\beta}) = \dfrac{|u_1 u_2 + v_1 v_2 + w_1 w_2|}{\sqrt{u_1^2 + v_1^2 + w_1^2}\,\sqrt{u_2^2 + v_2^2 + w_2^2}}$: de hoek van de normaalvectoren.` : L`De hoek van een rechte met een vlak is het complement van de hoek tussen de rechte en de loodlijn op het vlak: $\widehat{\ell,\alpha} = 90^\circ - \widehat{\ell, m}$ met $\cos(\widehat{\ell, m}) = \dfrac{|a u + b v + c w|}{\sqrt{a^2 + b^2 + c^2}\,\sqrt{u^2 + v^2 + w^2}}$.`;
             return {
                 opgave: opg,
-                delen: [D.hoek('Bereken de hoek in graden.', g, { label: naam + ' =', fouten })],
-                hints: [formule, st0[0].replace(/^\$/, 'Lees af: $'), 'Bgcos (cos⁻¹) op je rekentoestel in graden.'],
+                delen: [D.hoek('<b>(GeoGebra)</b> Bereken de hoek in graden.', g, { label: naam + ' =', fouten })],
+                hints: [formule, st0[0].replace(/^\$/, 'Lees af: $'), 'Bereken Bgcos (cos⁻¹) met GeoGebra, in graden.'],
                 stappen: st,
             };
         }
@@ -3576,6 +3588,7 @@ regGen({ id: 'bo_is_bol', cat: 'bol', niveau: 2, titel: 'Stelt de vergelijking e
         { t: 'Nee, want de coëfficiënten van $x^2$, $y^2$ en $z^2$ zijn niet gelijk.', uitleg: 'De coëfficiënten van $x^2$, $y^2$ en $z^2$ zijn hier wel gelijk.' },
         { t: 'Nee, want na kwadraatafsplitsing is het rechterlid negatief ($r^2 < 0$).', uitleg: soort === 0 ? 'Het rechterlid is positief.' : 'De kwadraten hebben niet dezelfde coëfficiënt; kwadraatafsplitsing tot een bol lukt niet.' },
     ];
+    opties[soort].uitleg = ['$r^2$ is positief.', 'De coëfficiënten van $x^2$, $y^2$ en $z^2$ moeten gelijk zijn.', 'Geen enkel punt voldoet aan de vergelijking.'][soort];
     return {
         opgave: L`Onderzoek of de vergelijking $$${vgl}$$ een bol voorstelt.`,
         delen: [D.keuze('Stelt deze vergelijking een bol voor?', opties, soort)],
@@ -3617,7 +3630,7 @@ regGen({ id: 'bo_ligging_vlak', cat: 'bol', niveau: 2, titel: 'Onderlinge liggin
         opgave: L`Gegeven: $$\mathcal{B} \leftrightarrow ${bolAlgTex(M, r2)} \qquad ${TX.vlak(L`\alpha`, N, t)}$$`,
         delen: [D.keuze('Wat is de onderlinge ligging van de bol en het vlak?', opties, soort)],
         hints: ['Bepaal het middelpunt $M$ en de straal $r$ (kwadraatafsplitsing).', 'Bereken $d(M, \\alpha)$ en vergelijk met $r$.'],
-        stappen: [...kwadraatSt(M, r2), L`$${TX.pt('M', M)}$ en $r = ${s}$`, ...u.st, L`!$d(M, \alpha) = ${dL}$ ${['>', '=', '<'][soort]} $r = ${s}$: ` + ['het vlak snijdt de bol niet.', 'het vlak raakt de bol.', 'het vlak snijdt de bol volgens een cirkel.'][soort]],
+        stappen: [...kwadraatSt(M, r2), L`$${TX.pt('M', M)}$ en $r = ${s}$`, ...u.st, (soort === 1 ? L`!$d(M, \alpha) = r = ${s}$: ` : L`!$d(M, \alpha) = ${dL} ${soort ? '<' : '>'} r$: `) + ['het vlak snijdt de bol niet.', 'het vlak raakt de bol.', 'het vlak snijdt de bol volgens een cirkel.'][soort]],
     };
 } });
 
@@ -3828,7 +3841,7 @@ lpPaar('lp_ev', 'vlak', 1, 'Vlak door een punt, evenwijdig met een vlak', r => {
     const opties = r.shuffle([
         { t: L`$\alpha \leftrightarrow ${lin(N, XYZ)} + t = 0$`, ok: true, uitleg: 'Evenwijdige vlakken hebben dezelfde coëfficiënten van $x$, $y$ en $z$; enkel de constante term verschilt.' },
         { t: L`$\alpha \leftrightarrow ${TX.vlakVgl(N, t0)}$`, uitleg: L`Dat is $\beta$ zelf. $P$ ligt niet in $\beta$, dus de constante term is anders.` },
-        { t: L`$\alpha \leftrightarrow ${lin(P, XYZ)} + t = 0$`, uitleg: 'De coördinaat van $P$ zijn geen coëfficiënten van het vlak: $P$ gebruik je om $t$ te bepalen.' },
+        { t: L`$\alpha \leftrightarrow ${lin(P, XYZ)} + t = 0$`, uitleg: 'De coördinaten van $P$ zijn geen coëfficiënten van het vlak: $P$ gebruik je om $t$ te bepalen.' },
     ]);
     return {
         opgave: L`Bepaal een cartesiaanse vergelijking van het vlak $\alpha$ door $${TX.pt('P', P)}$ dat evenwijdig is met $${TX.vlak(L`\beta`, N, t0)}$.`,
@@ -3865,6 +3878,7 @@ lpPaar('lp_waaier', 'vlak', 3, 'Vlak door een rechte en een punt (vlakkenwaaier)
         const [v1, v2] = rt.vlakken;
         const w1 = vdot(v1.n, B).plus(v1.t), w2 = vdot(v2.n, B).plus(v2.t);
         if (w1.nul || w2.nul) continue;
+        if ([v1, v2].some(v => vdot(v.n, B).plus(v.t).nul)) continue;   // B ligt al in een van de twee vlakken: te eenvoudig
         const w = waaier(L`\alpha`, v1, v2, B);
         zeker(opVlak(Pa, w.vl) && vdot(w.vl.n, R).nul, 'waaier lp');
         const g = Fr.of(ggd(w1.n * w2.d, w2.n * w1.d) || 1);
@@ -3879,7 +3893,7 @@ lpPaar('lp_waaier', 'vlak', 3, 'Vlak door een rechte en een punt (vlakkenwaaier)
         const opties = r.shuffle([{ t: keuzeTekst(lam, sig), ok: true, uitleg: L`Controle: $${lam.tex()} \cdot ${haak(w1.tex())} + ${haak(sig.tex())} \cdot ${haak(w2.tex())} = 0$.` },
             ...uniek.slice(0, 2).map(([l, s]) => ({ t: keuzeTekst(l, s), uitleg: L`Vul in: $${Fr.of(l).tex()} \cdot ${haak(w1.tex())} + ${haak(Fr.of(s).tex())} \cdot ${haak(w2.tex())} \neq 0$.` }))]);
         return {
-            opgave: L`Gegeven: $$${rt.tex}$$ en het punt $${TX.pt('B', B)}$. Het vlak $\alpha$ omvat $a$ en gaat door $B$. De vlakkenwaaier door $a$ is $$\lambda\left(${E1}\right) + \sigma\left(${E2}\right) = 0 \qquad \lambda, \sigma \in \mathbb{R}$$`,
+            opgave: L`Gegeven: $$${rt.tex}$$ en het punt $${TX.pt('B', B)}$. Het vlak $\alpha$ omvat $a$ en gaat door $B$. De vlakkenwaaier door $a$ is $$\lambda\left(${E1}\right) + \sigma\left(${E2}\right) = 0 \qquad \lambda, \sigma \in \text{IR}$$`,
             opgaveZ: L`Gegeven: $$${rt.tex}$$ en het punt $${TX.pt('B', B)}$.`,
             tussen: [lpGetal(L`Vul $B$ in in de eerste haakjes: hoeveel is $${E1}$ in $B$?`, w1, '', ''),
                 lpGetal(L`Vul $B$ in in de tweede haakjes: hoeveel is $${E2}$ in $B$?`, w2, '', ''),
@@ -3903,7 +3917,7 @@ lpPaar('lp_snijpunt', 'ligging', 2, 'Snijpunt van een rechte en een vlak', r => 
             opgave: L`Gegeven: $$${TX.rechteParam(n, P, R)} \qquad ${TX.vlak(L`\alpha`, N, t)}$$`,
             tussen: [lpGetal(L`Vul $x$, $y$ en $z$ uit de parametervergelijking in in de vergelijking van $\alpha$ en los op naar $k$.`, F(k0), 'k =', '')],
             eind: [D.punt(L`Bepaal het snijpunt $S$ van $${n}$ en $\alpha$.`, 'S', S)],
-            hints: [L`Elk punt van $${n}$ heeft als coördinaat $\left(${linCF(P[0], [[R[0], 'k']])},\, ${linCF(P[1], [[R[1], 'k']])},\, ${linCF(P[2], [[R[2], 'k']])}\right)$.`, L`Het snijpunt ligt ook in $\alpha$: vul in in de vergelijking van $\alpha$ en los op naar $k$.`, 'Vul de gevonden $k$ in in de parametervergelijking.'],
+            hints: [L`Elk punt van $${n}$ heeft als coördinaten $\left(${linCF(P[0], [[R[0], 'k']])},\, ${linCF(P[1], [[R[1], 'k']])},\, ${linCF(P[2], [[R[2], 'k']])}\right)$.`, L`Het snijpunt ligt ook in $\alpha$: vul in in de vergelijking van $\alpha$ en los op naar $k$.`, 'Vul de gevonden $k$ in in de parametervergelijking.'],
             stappen: [...s.st, L`!$${TX.pt('S', S)}$`],
         };
     }
@@ -3956,7 +3970,7 @@ lpPaar('lp_crit', 'loodrecht', 1, 'Loodrecht of evenwijdig: rechte en vlak', r =
             eind: [D.keuze('Welke uitspraak is juist?', opties, juist)],
             hints: [L`$a \perp \alpha \;\Leftrightarrow\; ${TX.rv('a')} = k\cdot${TX.nv(L`\alpha`)}$ (veelvoud).`, L`$a \parallel \alpha \;\Leftrightarrow\; ${TX.rv('a')} \cdot ${TX.nv(L`\alpha`)} = 0$.`, L`Scalair product: $a_1a_2 + b_1b_2 + c_1c_2$.`],
             stappen: [L`$${TX.rv('a')}${TX.co(R)}$ en $${TX.nv(L`\alpha`)}${TX.co(N)}$`, L`$${TX.rv('a')} \cdot ${TX.nv(L`\alpha`)} = ${invulTex(R, undefined, N)} = ${dot.tex()}$`,
-                lr ? L`!$${TX.rv('a')}$ is een veelvoud van $${TX.nv(L`\alpha`)}$, dus $a \perp \alpha$.` : ev ? L`!$= 0$, dus $a \parallel \alpha$ (of $a$ ligt in $\alpha$).` : L`!Geen veelvoud en $\neq 0$: niet loodrecht en niet evenwijdig.`],
+                lr ? L`!$${TX.rv('a')}$ is een veelvoud van $${TX.nv(L`\alpha`)}$, dus $a \perp \alpha$.` : ev ? L`!Het scalair product is $0$, dus $a \parallel \alpha$ (of $a$ ligt in $\alpha$).` : L`!Geen veelvoud en $\neq 0$: niet loodrecht en niet evenwijdig.`],
         };
     }
 });
@@ -4044,7 +4058,7 @@ const INZICHT = {
         ['In de ruimte stelt de vergelijking $y = 3$ een rechte voor.', false, 'In de ruimte is $y = 3$ een vlak (evenwijdig met het $xz$-vlak). Een rechte heeft twee vergelijkingen nodig.'],
         ['Een rechte in de ruimte kan je beschrijven met één cartesiaanse vergelijking.', false, 'Je hebt een stelsel van twee vergelijkingen nodig (de rechte is de snijlijn van twee vlakken).'],
         ['Twee rechten zonder gemeenschappelijk punt zijn kruisend.', false, 'Ook strikt evenwijdige rechten hebben geen gemeenschappelijk punt. Kruisend = niet evenwijdig én geen snijpunt.'],
-        ['Een parametervergelijking van een vlak bevat twee parameters.', true, '$\\vec P = \\vec{P_1} + k\\vec R + m\\vec S$ met $k, m \\in \\mathbb{R}$.'],
+        ['Een parametervergelijking van een vlak bevat twee parameters.', true, '$\\vec P = \\vec{P_1} + k\\vec R + m\\vec S$ met $k, m \\in \\text{IR}$.'],
         ['Elke rechte heeft juist één richtingsvector.', false, 'Oneindig veel: elk veelvoud ($\\neq 0$) van een richtingsvector is ook een richtingsvector.'],
         ['Twee vlakken die allebei evenwijdig zijn met een derde vlak, zijn evenwijdig met elkaar (of vallen samen).', true, 'Ze hebben allemaal evenredige normaalvectoren.'],
         ['Een vlak door de oorsprong heeft een vergelijking zonder constante term.', true, '$O(0,0,0)$ invullen geeft $t = 0$.'],
@@ -4196,7 +4210,7 @@ const THEORIE = {
         { titel: 'Steunvector en richtingsvector', gens: ['re_param', 're_twee_punten'], html:
             L`<ul><li>Een <b>steunvector</b> $\vec{P_1}(x_1, y_1, z_1)$ is de plaatsvector van een punt van de rechte.</li><li>Een <b>richtingsvector</b> $\vec R(a, b, c) \neq \vec 0$ is evenwijdig met de rechte. Een rechte heeft oneindig veel richtingsvectoren: ze zijn op een evenredigheidsfactor na gelijk. De coördinaat $(a, b, c)$ noemen we richtingsgetallen.</li><li>Rechte door twee punten: $\vec R = \vec{P_2} - \vec{P_1}$.</li><li>Evenwijdige rechten hebben evenredige richtingsvectoren.</li></ul>` },
         { titel: 'Vergelijkingen van een rechte', gens: ['re_cart', 're_cart_nul', 're_param_uit_cart', 're_cart_uit_param', 're_aflezen', 're_balk'], html:
-            KADER(L`Vectorieel: $\vec P = \vec{P_1} + k\,\vec R \qquad$ Parametervergelijking: $\left\{\begin{array}{l} x = x_1 + k\,a \\ y = y_1 + k\,b \\ z = z_1 + k\,c \end{array}\right. (k \in \mathbb{R}) \qquad$ Cartesiaans: $\dfrac{x - x_1}{a} = \dfrac{y - y_1}{b} = \dfrac{z - z_1}{c}$`)
+            KADER(L`Vectorieel: $\vec P = \vec{P_1} + k\,\vec R \qquad$ Parametervergelijking: $\left\{\begin{array}{l} x = x_1 + k\,a \\ y = y_1 + k\,b \\ z = z_1 + k\,c \end{array}\right. (k \in \text{IR}) \qquad$ Cartesiaans: $\dfrac{x - x_1}{a} = \dfrac{y - y_1}{b} = \dfrac{z - z_1}{c}$`)
             + L`<p><b>Opmerking:</b> is een noemer $0$, dan splits je het stelsel: die teller stel je gelijk aan $0$ en de andere gelijkheid blijft. Bv. $\vec{P}(1, 3, 5)$ en $\vec R(2, 0, 5)$: $\;\left\{\begin{array}{l} \frac{x - 1}{2} = \frac{z - 5}{5} \\ y = 3 \end{array}\right.$</p><p><b>Opgelet bij het aflezen:</b> de coëfficiënt van $x$, $y$, $z$ in de teller moet $1$ zijn: $\frac{3 - y}{2} = \frac{y - 3}{-2}$ en $\frac{2z}{3} = \frac{z}{\frac32}$.</p>` },
         { titel: 'Rechte als snijlijn van twee vlakken: determinantenmethode', gens: ['re_rv_stelsel', 're_param_uit_stelsel', 're_ev_stelsel'], html:
             L`<p>Een rechte gegeven door een stelsel van twee vergelijkingen. Een richtingsvector vind je met de <b>determinantenmethode</b>: zet de coëfficiënten van $x, y, z$ onder elkaar.</p>`
@@ -4218,7 +4232,7 @@ const THEORIE = {
             L`<ol><li>Eén punt en twee richtingsvectoren: rechtstreeks.</li><li>Drie niet-collineaire punten: zie hierboven.</li><li>Eén punt en evenwijdig met twee (snijdende) rechten: de richtingsvectoren van de rechten zijn de richtingsvectoren van het vlak.</li><li>Eén richtingsvector en twee punten: steunvector $\vec{P_1}$, tweede richtingsvector $\vec{P_2} - \vec{P_1}$.</li><li>Twee punten en evenwijdig met een rechte: idem met de richtingsvector van de rechte.</li><li>Eén punt en evenwijdig met een vlak: <b>methode 2</b>: evenwijdige vlakken verschillen enkel in de constante term; bepaal die door het punt in te vullen.</li><li>Eén punt en een rechte: steunvector $\vec{P_1}$, richtingsvectoren: die van de rechte en $\vec{P_2} - \vec{P_1}$ met $P_2$ een punt van de rechte (of: vlakkenwaaier).</li></ol>` },
         { titel: 'Vlakkenwaaier', gens: ['vl_waaier'], html:
             L`<p>Is een rechte gegeven als snijlijn van de vlakken $u_1x + v_1y + w_1z + t_1 = 0$ en $u_2x + v_2y + w_2z + t_2 = 0$, dan is elk vlak door die rechte van de vorm</p>`
-            + KADER(L`$\lambda\left(u_1x + v_1y + w_1z + t_1\right) + \sigma\left(u_2x + v_2y + w_2z + t_2\right) = 0 \qquad \lambda, \sigma \in \mathbb{R}$`)
+            + KADER(L`$\lambda\left(u_1x + v_1y + w_1z + t_1\right) + \sigma\left(u_2x + v_2y + w_2z + t_2\right) = 0 \qquad \lambda, \sigma \in \text{IR}$`)
             + L`<p>Werkwijze: (1) schrijf de rechte als stelsel van twee vergelijkingen (uit $\frac{x - 2}{4} = \frac{y + 1}{3}$ volgt $3(x - 2) = 4(y + 1)$); (2) vul het gegeven punt in: je krijgt een verband tussen $\lambda$ en $\sigma$; (3) kies een passende waarde (bv. $3\lambda - 2\sigma = 0$: stel $\lambda = 2$, $\sigma = 3$); (4) werk uit en vereenvoudig.</p>` },
         { titel: 'Punten in een vlak, coplanaire punten', gens: ['vl_k', 'vl_coplanair'], html:
             L`<p>Een punt ligt in een vlak als zijn coördinaat aan de vergelijking voldoet. Vier punten zijn coplanair als het vierde punt in het vlak door de drie andere ligt.</p>` },
@@ -4226,7 +4240,7 @@ const THEORIE = {
     ligging: [
         { titel: 'Onderlinge ligging van twee rechten', gens: ['li_ev_AB_CD', 'li_rechten', 'li_rechten_stelsel', 'li_parameter'], html:
             L`<table class="samenvatting-tabel"><tr><th>Ligging</th><th>Richtingsvectoren</th><th>Stelsel</th></tr><tr><td>snijdend (snijpunt $S$)</td><td>geen veelvouden</td><td>juist één oplossing</td></tr><tr><td>samenvallend</td><td>veelvouden</td><td>onbepaald</td></tr><tr><td>strikt evenwijdig</td><td>veelvouden</td><td>vals</td></tr><tr><td>kruisend</td><td>geen veelvouden</td><td>vals</td></tr></table>`
-            + KADER(L`<b>Algemene methode</b><br>1) Bepaal de richtingsgetallen van $a$ en $b$.<br>2) Veelvouden $\Rightarrow a \parallel b$ of $a = b$: neem een punt van de ene rechte en controleer of het voldoet aan de vergelijking van de andere (ja: samenvallend, nee: strikt evenwijdig).<br>3) Geen veelvouden $\Rightarrow$ snijdend of kruisend: los het stelsel $\vec{P_a} + r\,\vec{R_a} = \vec{P_b} + s\,\vec{R_b}$ op (eventueel met het GRM, rref). Eén oplossing: snijdend (en je vindt het snijpunt); vals: kruisend.`) },
+            + KADER(L`<b>Algemene methode</b><br>1) Bepaal de richtingsgetallen van $a$ en $b$.<br>2) Veelvouden $\Rightarrow a \parallel b$ of $a = b$: neem een punt van de ene rechte en controleer of het voldoet aan de vergelijking van de andere (ja: samenvallend, nee: strikt evenwijdig).<br>3) Geen veelvouden $\Rightarrow$ snijdend of kruisend: los het stelsel $\vec{P_a} + r\,\vec{R_a} = \vec{P_b} + s\,\vec{R_b}$ op (eventueel met GeoGebra). Eén oplossing: snijdend (en je vindt het snijpunt); vals: kruisend.`) },
         { titel: 'Onderlinge ligging van twee vlakken', gens: ['li_vlakken', 'li_snijlijn'], html:
             KADER(L`$\alpha \leftrightarrow u_1x + v_1y + w_1z + t_1 = 0$ en $\beta \leftrightarrow u_2x + v_2y + w_2z + t_2 = 0$:<br>1) $\alpha = \beta \Leftrightarrow \exists k: u_1 = ku_2 \wedge v_1 = kv_2 \wedge w_1 = kw_2 \wedge t_1 = kt_2$<br>2) $\alpha \parallel \beta$ (strikt) $\Leftrightarrow$ de coëfficiënten van de onbekenden zijn evenredig, de constanten niet<br>3) $\alpha$ snijdt $\beta$ $\Leftrightarrow$ de coëfficiënten van de onbekenden zijn niet allemaal evenredig; de snijlijn is het stelsel van de twee vergelijkingen.`) },
         { titel: 'Onderlinge ligging van een rechte en een vlak', gens: ['li_rechte_vlak', 'li_vlak_door_rechte_ev', 'li_PS_ev', 'li_projectie_richting'], html:
@@ -4273,7 +4287,7 @@ const THEORIE = {
             + L`<p>Eigenschappen: $\vec u^2 = \|\vec u\|^2$, het scalair product is commutatief en distributief t.o.v. de optelling.</p><p>Hoek tussen twee vectoren: $\cos(\widehat{AOB}) = \frac{\vec A \cdot \vec B}{\|\vec A\|\,\|\vec B\|}$ (tussen $0^\circ$ en $180^\circ$, géén absolute waarde).</p>` },
         { titel: 'Hoeken in de ruimte', gens: ['ho_rechten', 'ho_vlakken', 'ho_rechte_vlak'], html:
             KADER(L`Twee rechten: $\cos(\widehat{a, b}) = \dfrac{|a_1a_2 + b_1b_2 + c_1c_2|}{\sqrt{a_1^2 + b_1^2 + c_1^2}\sqrt{a_2^2 + b_2^2 + c_2^2}}$ (hoek van de richtingsvectoren)<br>Twee vlakken: $\cos(\widehat{\alpha, \beta}) = \dfrac{|u_1u_2 + v_1v_2 + w_1w_2|}{\sqrt{u_1^2 + v_1^2 + w_1^2}\sqrt{u_2^2 + v_2^2 + w_2^2}}$ (hoek van de normaalvectoren)<br>Rechte en vlak: $\widehat{a, \alpha} = 90^\circ - \widehat{a, m}$ met $\cos(\widehat{a, m}) = \dfrac{|au + bv + cw|}{\sqrt{a^2 + b^2 + c^2}\sqrt{u^2 + v^2 + w^2}}$`)
-            + L`<p>Bereken met $\mathrm{Bgcos}$ op je rekentoestel (in graden) en geef het resultaat in graden, minuten en seconden of in decimale graden.</p>` },
+            + L`<p>Bereken met $\mathrm{Bgcos}$ met GeoGebra (in graden) en geef het resultaat in graden, minuten en seconden of in decimale graden.</p>` },
         { titel: 'Inzicht', gens: ['inzicht_hoek'], html: '' },
     ],
     bol: [
@@ -4334,16 +4348,17 @@ const catNaam = c => c === 'mix' ? 'Gemengd' : CAT[c].naam;
 const vandaag = () => new Date().toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // ===================== bouwstenen voor het scherm =====================
-function labelsHtml(o, metPunten = true) {
+function labelsHtml(o, metPunten = true, toets = false) {
+    if (toets) return `<div class="opgave-labels"><span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span></div>`;   // toets = enkel de vraag: geen titel, niveau of onderdeel
     return `<div class="opgave-labels"><span class="opgave-titel">${esc(o.gen.titel)}</span><span class="label n${o.gen.niveau}">${NIVEAU[o.gen.niveau]}</span><span class="label">${esc(CAT[o.gen.cat].naam)}</span>${metPunten ? `<span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>` : ''}</div>`;
 }
-function opgaveHtml(o, metPunten = true) {
-    return `<div class="opgave">${labelsHtml(o, metPunten)}<div class="opgave-tekst">${wis(o.opgave)}</div>${o.figuur ? `<div class="figuur">${o.figuur}</div>` : ''}</div>`;
+function opgaveHtml(o, metPunten = true, toets = false) {
+    return `<div class="opgave">${labelsHtml(o, metPunten, toets)}<div class="opgave-tekst">${wis(o.opgave)}</div>${o.figuur ? `<div class="figuur">${o.figuur}</div>` : ''}</div>`;
 }
 function stappenHtml(o) {
     return `<ol class="stappen">${o.stappen.map(s => { s = String(s); const k = s[0] === '!' ? 'kader' : s[0] === '>' ? 'sub' : ''; return `<li class="${k}">${wis(k ? s.slice(1) : s)}</li>`; }).join('')}</ol>`;
 }
-function juistHtml(d) { return d.juistTex ? kt(d.juistTex, true) : d.juistHtml; }
+function juistHtml(d) { return d.juistTex ? kt(poets(d.juistTex), true) : d.juistHtml; }
 function feedbackHtml(res) {
     if (!res) return '';
     const cls = res.ok ? 'juist' : res.leesfout ? 'info' : 'fout';
@@ -4620,7 +4635,7 @@ function renderOefen() {
             <button class="knop knop-licht" data-act="voorbeeld">📘 Voorbeeld</button>
             <button class="knop knop-donker" data-act="volgende">Volgende oefening →</button></div>`;
         if (o.hints) s += `<div class="hulp"><h3>Hints</h3><ol>${inst.hints.slice(0, o.hints).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
-        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}<div class="klein grijs" style="margin-top:8px">Juiste antwoord${inst.delen.length > 1 ? 'en' : ''}:</div>${inst.delen.map(d => `<div>${d.letter ? `<b>${d.letter})</b> ` : ''}${juistHtml(d)}</div>`).join('')}</div>`;
+        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}</div>`;
         if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
         s += typhulpHtml() + sessieHtml();
     }
@@ -4641,7 +4656,7 @@ const lpRV = n => TX.rv(n), lpNV = n => TX.nv(n), lpSV = n => TX.sv(n);
 const LP = [
     { id: 'r_ab', etappe: 'rechten', titel: 'Rechte door twee punten', kort: 'steunvector en richtingsvector, parametervergelijking', B: 'lp_ab_b', Z: ['lp_ab_z', 're_param'],
         kern: L`<ul><li>Een rechte ligt vast door een <b>steunvector</b> (een punt) en een <b>richtingsvector</b>.</li><li>Door $A$ en $B$: $${lpSV('a')}: \vec A$ en $${lpRV('a')}: \overrightarrow{AB} = \vec B - \vec A$ (<b>eindpunt min beginpunt</b>).</li><li>Elk veelvoud $\neq 0$ van een richtingsvector is ook een richtingsvector: vereenvoudigen mag.</li></ul>`
-            + KADER(L`$a \leftrightarrow \left\{\begin{array}{l} x = x_1 + k\,a \\ y = y_1 + k\,b \\ z = z_1 + k\,c \end{array}\right. \quad k \in \mathbb{R}$ met $\vec{P_1}(x_1, y_1, z_1)$ en $${lpRV('a')}(a, b, c)$`) },
+            + KADER(L`$a \leftrightarrow \left\{\begin{array}{l} x = x_1 + k\,a \\ y = y_1 + k\,b \\ z = z_1 + k\,c \end{array}\right. \quad k \in \text{IR}$ met $\vec{P_1}(x_1, y_1, z_1)$ en $${lpRV('a')}(a, b, c)$`) },
     { id: 'r_cart', etappe: 'rechten', titel: 'Cartesiaanse vergelijkingen', kort: 'van parametervergelijking naar cartesiaanse vergelijkingen', B: 'lp_cart_b', Z: ['lp_cart_z', 're_cart_uit_param', 're_param_uit_cart'],
         kern: L`<ul><li>In een parametervergelijking vormen de <b>constanten</b> een steunvector en de <b>coëfficiënten van $k$</b> een richtingsvector.</li><li>Let op de tekens: $x = 2 - 3k$ geeft de teller $x - 2$ en de noemer $-3$.</li></ul>`
             + KADER(L`$\dfrac{x - x_1}{a} = \dfrac{y - y_1}{b} = \dfrac{z - z_1}{c}$`) },
@@ -4667,7 +4682,7 @@ const LP = [
         kern: L`<ul><li>Steunvector $\vec P$.</li><li>Richtingsvectoren: de richtingsvector van de rechte $\ell$ en $\overrightarrow{PL}$, met $L$ een punt van $\ell$.</li><li>Een andere methode is de vlakkenwaaier: dat is de volgende stap.</li></ul>` },
     { id: 'v_waaier', etappe: 'vlakken', titel: 'Vlakkenwaaier', kort: 'alle vlakken door een rechte', B: 'lp_waaier_b', Z: ['lp_waaier_z', 'vl_waaier'],
         kern: L`<ul><li>Schrijf de rechte als stelsel van twee vergelijkingen $E_1 = 0$ en $E_2 = 0$ (uit $\frac{x - x_1}{a} = \frac{y - y_1}{b}$ volgt $b(x - x_1) = a(y - y_1)$).</li><li>Elk vlak door die rechte heeft de vorm hieronder.</li><li>Werkwijze: vul het punt in → verband tussen $\lambda$ en $\sigma$ → kies $\lambda$ en $\sigma$ → werk uit en vereenvoudig.</li></ul>`
-            + KADER(L`$\lambda\,(E_1) + \sigma\,(E_2) = 0 \qquad \lambda, \sigma \in \mathbb{R}$`) },
+            + KADER(L`$\lambda\,(E_1) + \sigma\,(E_2) = 0 \qquad \lambda, \sigma \in \text{IR}$`) },
     { id: 'v_snijpunt', etappe: 'vlakken', titel: 'Snijpunt van een rechte en een vlak', kort: 'invullen, k berekenen, terug invullen', B: 'lp_snijpunt_b', Z: ['lp_snijpunt_z', 'li_rechte_vlak'],
         kern: L`<ol style="margin:8px 0 0 18px;padding:0"><li>Vul $x$, $y$ en $z$ uit de parametervergelijking van de rechte in in de vergelijking van het vlak.</li><li>Los op naar $k$.</li><li>Vul $k$ in in de parametervergelijking: dat is het snijpunt.</li></ol><p class="klein grijs" style="margin:6px 0 0">Valt $k$ weg? Dan is de rechte evenwijdig met het vlak (vals) of ligt ze erin (altijd waar).</p>` },
     { id: 'l_normaal', etappe: 'loodrecht', titel: 'Normaalvector van een vlak', kort: 'de coëfficiënten van x, y en z', B: 'lp_normaal_b', Z: ['lp_normaal_z', 'lo_inzicht_mc'],
@@ -4848,7 +4863,7 @@ function renderLpOefening() {
     }
     s += `</div>`;
     if (o.hints) s += `<div class="hulp"><h3>Hints</h3><ol>${inst.hints.slice(0, o.hints).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
-    if (o.uitwerking || o.klaar && o.lp.na && !o.lp.na.ok) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}<div class="klein grijs" style="margin-top:8px">Juiste antwoord${inst.delen.length > 1 ? 'en' : ''}:</div>${inst.delen.map(dd => `<div>${dd.letter ? `<b>${dd.letter})</b> ` : ''}${juistHtml(dd)}</div>`).join('')}</div>`;
+    if (o.uitwerking || o.klaar && o.lp.na && !o.lp.na.ok) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}</div>`;
     if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
     s += typhulpHtml() + sessieHtml();
     s += `<div id="pdf-status" class="klein grijs" style="margin-top:8px"></div></div></div>`;
@@ -4926,7 +4941,7 @@ function renderToets() {
     const t = ST.toets, i = t.huidig, v = t.vragen[i], n = t.vragen.length;
     let s = `<div class="kaart"><div class="balk toets"><button class="terug" data-act="stoptoets">✕ Stoppen</button><h2>Toets · ${esc(catNaam(t.cat))} · op ${t.totaal}</h2><span class="teller">Vraag ${i + 1} van ${n}</span></div>
         <div class="voortgang"><div style="width:${Math.round((i + 1) / n * 100)}%"></div></div><div class="kaart-binnen">`;
-    s += opgaveHtml(v);
+    s += opgaveHtml(v, true, true);
     v.delen.forEach((d, di) => { s += deelHtml(d, di, { waarden: t.waarden[i][di] }); });
     s += `<div class="actie-rij"><button class="knop knop-licht" data-act="vorige" ${i === 0 ? 'disabled' : ''}>← Vorige</button><button class="knop knop-donker" data-act="volgendevraag" ${i === n - 1 ? 'disabled' : ''}>Volgende →</button><button class="knop knop-rood" data-act="inleveren">Inleveren</button></div>`;
     s += `<div class="toets-nav">${t.vragen.map((q, qi) => `<button data-act="gaNaar" data-i="${qi}" class="${qi === i ? 'huidig' : ''} ${t.waarden[qi].some(w => !isLeeg(w)) ? 'ingevuld' : ''}" title="vraag ${qi + 1}">${qi + 1}</button>`).join('')}</div>`;
