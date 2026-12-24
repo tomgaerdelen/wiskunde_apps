@@ -96,6 +96,7 @@
 
     /* ---------- labels ---------- */
     .label { font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+    @media (max-width: 640px) { .label { white-space: normal; } }
     .label.n1 { background: #dcfce7; color: #166534; } .label.n2 { background: #fef9c3; color: #854d0e; } .label.n3 { background: #fee2e2; color: #991b1b; }
     .label.pt { background: #e0e7ff; color: #3730a3; }
     .label.gg { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; text-transform: none; letter-spacing: 0; }
@@ -335,9 +336,25 @@ const L = String.raw;          // LaTeX zonder dubbele backslashes
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 class LeesFout extends Error { constructor(m) { super(m); this.leesfout = true; } }
 
+// kleine opkuis van formules in opgaven en uitwerkingen: 1x → x, "+ −3" → "− 3", "= 0 = 0" → "= 0", "x = 6 ⇔ x = 6" → "x = 6"
+function poets(t) {
+    t = String(t).replace(/(?<!\^)\+ ?-(?=[\d\\a-zA-Z(])/g, '- ').replace(/(?<![\d}_^.,a-zA-Z\\])(?<![_^]\{)1 ?(?=[xykat](?![a-zA-Z])|\\pi)/g, '').replace(/([xyk]) [+-] 0$/, '$1').replace(/(?<![a-z\\])e\^\{1\}/g, 'e');
+    if (/\\begin|&/.test(t)) return t;
+    const zelfde = (a, b) => a.trim().replace(/\\[dt]frac/g, '\\frac') === b.trim().replace(/\\[dt]frac/g, '\\frac');
+    const pijl = t.includes('\\iff') ? ' \\iff ' : ' \\;\\Leftrightarrow\\; ', g = t.split(/\s*(?:\\;)?\s*\\(?:Leftrightarrow|iff)(?![a-z])\s*(?:\\;)?\s*/);
+    const h = g.filter((x, i) => i === 0 || !x.trim() || !zelfde(x, g[i - 1]));
+    if (h.length < g.length) t = h.join(pijl);
+    const e = t.split(' = ').map(q => /x/.test(q) ? q.replace(/ [+-] 0$/, '') : q);
+    return e.filter((x, i) => i < 2 || !zelfde(x, e[i - 1])).join(' = ');
+}
+// echte gebogen pijlen (verloop met f′ én f″): ① toenemende stijging, ② afnemende stijging, ③ afnemende daling, ④ toenemende daling
+const BOOGPIJL = Object.fromEntries([['①', 2, 14, 15, 14, 21, 3], ['②', 2, 14, 6, 4, 21, 3], ['③', 2, 3, 6, 13, 21, 14], ['④', 2, 3, 15, 3, 21, 14]].map(([t, x0, y0, cx, cy, x1, y1]) => {
+    const h = Math.atan2(y1 - cy, x1 - cx), p = a => `${(x1 - 5 * Math.cos(h + a)).toFixed(1)} ${(y1 - 5 * Math.sin(h + a)).toFixed(1)}`;
+    return [t, `<svg xmlns="http://www.w3.org/2000/svg" width="29" height="20" viewBox="0 0 24 17" style="position:static;display:inline-block;width:29px;height:20px;vertical-align:-5px;margin:0 2px;overflow:visible" aria-hidden="true"><path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1} M${p(0.5)} L${x1} ${y1} L${p(-0.5)}" style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"/></svg>`];
+}));
 function kt(tex, groot = false) {
     if (window.katex) {
-        try { return katex.renderToString(String(tex), { throwOnError: false, displayMode: groot, strict: 'ignore' }); }
+        try { return katex.renderToString(String(tex), { throwOnError: false, displayMode: groot, strict: 'ignore' }).replace(/[①②③④]/g, t => BOOGPIJL[t]); }
         catch (e) { /* val terug op gewone tekst */ }
     }
     return '<code>' + esc(tex) + '</code>';
@@ -345,7 +362,7 @@ function kt(tex, groot = false) {
 // tekst met $...$ (inline) en $$...$$ (groot) omzetten naar HTML
 function wis(s) {
     if (s === undefined || s === null) return '';
-    return String(s).split('$$').map((deel, i) => i % 2 ? kt(deel, true) : deel.split('$').map((d, j) => j % 2 ? kt(L`\displaystyle ` + d) : d).join('')).join('');
+    return String(s).split('$$').map((deel, i) => i % 2 ? kt(poets(deel), true) : deel.split('$').map((d, j) => j % 2 ? kt(L`\displaystyle ` + poets(d)) : d).join('')).join('');
 }
 
 // ---------- toevalsgetallen met zaad ----------
@@ -820,6 +837,7 @@ function grafiek(o) {
         if (k.label) g += `<text x="${X(k.label[0])}" y="${Y(k.label[1])}" font-size="${fs + 2}" fill="${k.kleur || '#2563eb'}" font-style="italic" font-weight="700">${esc(k.label[2])}</text>`;
     }
     for (const l of o.lijnen || []) {
+        if (l.p) { g += `<line x1="${X(l.p[0])}" y1="${Y(l.p[1])}" x2="${X(l.p[2])}" y2="${Y(l.p[3])}" stroke="#e11d48" stroke-width="1.8"/>`; continue; }
         const x1 = l.x1 ?? xmin, x2 = l.x2 ?? xmax;
         g += `<line x1="${X(x1)}" y1="${Y(l.m * x1 + l.q)}" x2="${X(x2)}" y2="${Y(l.m * x2 + l.q)}" stroke="${l.kleur || '#e11d48'}" stroke-width="${l.dik || 1.8}" clip-path="url(#${id})"/>`;
     }
@@ -1482,7 +1500,7 @@ G('lim-horner', 'lim', 3, '0/0 bij een derdegraadsveelterm (Horner)', r => herha
     const lim = q.at(a).door(rest.at(a));
     const h = t.horner(a);
     const nF = metKw ? Poly.lin(a).texP() + Poly.lin(-a).texP() : Poly.lin(a).tex();
-    const verv = metKw ? fr(q.tex(), Poly.lin(-a).tex()) : q.tex();
+    const verv = metKw ? fr(q.tex(), Poly.lin(-a).tex()) : q.texP();
     return {
         opgave: L`Bereken $${limTex(a)} ${fr(t.tex(), n.tex())}$.`,
         delen: [D.lim('De limiet is:', lim, { punten: 2, code: 'ontbinden', fouten: [{ w: 0, code: 'ontbinden', msg: '0/0 is een onbepaaldheid, niet 0: ontbind eerst de teller met Horner.' }] })],
@@ -1587,7 +1605,7 @@ G('pt-rico-punt', 'punt', 1, 'Raaklijn als raakpunt en rico gegeven zijn', r => 
     return {
         opgave: 'Stel een vergelijking op van de raaklijn aan de grafiek van de functie $f$ in het punt $P$.',
         delen: [deel(A), deel(B)],
-        hints: [L`$t \leftrightarrow y - f(a) = f'(a)\,(x - a)$ met $P(a, f(a))$.`, 'Vul de coördinaat van P en de rico in, werk de haakjes uit en zet y alleen.'],
+        hints: [L`$t \leftrightarrow y - f(a) = f'(a)\,(x - a)$ met $P(a, f(a))$.`, 'Vul de coördinaten van P en de rico in, werk de haakjes uit en zet y alleen.'],
         stappen: [L`a) $P${ptTex(A.a, A.fa)}$, rico $${A.m.tex()}$:`, ...raakStappen(A.a, A.fa, A.m).slice(1), L`b) $P${ptTex(B.a, B.fa)}$, rico $${B.m.tex()}$:`, ...raakStappen(B.a, B.fa, B.m).slice(1)],
     };
 });
@@ -1820,7 +1838,7 @@ G('graf-uitspraken', 'graf', 2, 'Besluiten uit de hellingsgrafiek', r => herhaal
         D.janee(L`$f$ bereikt een relatief maximum in $x = ${z1}$.`, op, { punten: 0.5, code: 'maxmin', msg: `In x = ${z1} wisselt f′ van ${op ? '+ naar −' : '− naar +'}: f bereikt daar een ${op ? 'maximum' : 'minimum'}.` }),
         D.janee(L`$f$ bereikt een relatief minimum in $x = ${z2}$.`, op, { punten: 0.5, code: 'maxmin', msg: `In x = ${z2} wisselt f′ van ${op ? '− naar +' : '+ naar −'}: f bereikt daar een ${op ? 'minimum' : 'maximum'}.` }),
         D.janee(L`De grafiek van $f$ heeft een horizontale raaklijn in $x = ${z2}$.`, true, { punten: 0.5, code: 'helling', msg: `f′(${z2}) = 0, dus de raaklijn is daar horizontaal.` }),
-        D.janee(L`De grafiek van $f$ heeft een horizontale raaklijn in $x = ${nl(mid, 1)}$.`, false, { punten: 0.5, code: 'helling', msg: `f′(${nl(mid, 1)}) ≠ 0 (daar ligt de top van de hellingsgrafiek, niet een nulpunt).` }),
+        D.janee(L`De grafiek van $f$ heeft een horizontale raaklijn in $x = ${nlTex(mid, 1)}$.`, false, { punten: 0.5, code: 'helling', msg: `f′(${nl(mid, 1)}) ≠ 0 (daar ligt de top van de hellingsgrafiek, niet een nulpunt).` }),
         D.janee(L`De helling van de grafiek van $f$ in $x = ${d}$ is negatief.`, dp.num(d) < 0, { punten: 0.5, code: 'helling', msg: `De helling van f in x = ${d} is f′(${d}): lees af of de hellingsgrafiek daar boven of onder de x-as ligt.` }),
         D.janee(L`$f$ is dalend op $\left]${z2}, +\infty\right[$.`, !op, { punten: 0.5, code: 'helling', msg: `Rechts van ${z2} is f′ ${op ? 'positief' : 'negatief'}, dus f is daar ${op ? 'stijgend' : 'dalend'}.` }),
     ];
@@ -1962,6 +1980,7 @@ G('reg-inpunt', 'regels', 2, "Afgeleide in een punt (product of quotiënt)", r =
 // =================== 9.3 SAMENGESTELDE FUNCTIES EN KETTINGREGEL ===================
 G('ket-samengesteld', 'ketting', 1, 'Samengestelde functies', r => herhaal(() => {
     const f = Poly.hl(r.nz(-3, 3), r.int(-5, 5));
+    if (f.c[1].v === 1 && f.c[0].nul) return null;   // f(x) = x is te eenvoudig
     const c = r.int(-3, 3), kw = r.kans(0.5);
     const g = kw ? { tex: Poly.hl(1, 0, c).tex(), txt: v => `(${v})^2+(${c})`, at: x => Fr.of(x).macht(2).plus(c) }
                  : { tex: fr(1, Poly.lin(-c).tex()), txt: v => `1/((${v})+(${c}))`, at: x => { if (Fr.of(x).plus(c).nul) throw new Error('pool'); return F(1).door(Fr.of(x).plus(c)); } };
@@ -2072,21 +2091,21 @@ G('ket-quotmachten', 'ketting', 3, 'Quotiënt van machten', r => herhaal(() => {
     const m = r.int(2, 4), n = r.int(2, 3);
     const B = u.d().scale(m).mul(v).sub(u.mul(v.d()).scale(n));
     if (B.nul) return null;
-    const U = u.txt(), V = v.txt();
+    const U = u.txt(), V = v.txt(), tel = B.deg === 0 ? coefTex(B.c[0]) + macht(u.tex(), m - 1) : macht(u.tex(), m - 1) + B.texP();
     const juist = `(${m}*(${U})^(${m - 1})*(${u.d().txt()})*(${V})^${n}-(${U})^${m}*${n}*(${V})^(${n - 1})*(${v.d().txt()}))/(${V})^(${2 * n})`;
     const ftex = fr(macht(u.tex(), m), macht(v.tex(), n));
     return {
         opgave: L`Bereken de afgeleide van $f(x) = ${ftex}$. Vereenvoudig door gemeenschappelijke factoren voorop te plaatsen en schrap waar mogelijk.`,
-        delen: [D.expr('', juist, { van: `(${U})^${m}/(${V})^${n}`, punten: 3, vereenvoudig: true, code: 'quotient', juistTex: fr(`${macht(u.tex(), m - 1)}${B.texP()}`, macht(v.tex(), n + 1)), fouten: [
+        delen: [D.expr('', juist, { van: `(${U})^${m}/(${V})^${n}`, punten: 3, vereenvoudig: true, code: 'quotient', juistTex: fr(tel, macht(v.tex(), n + 1)), fouten: [
             { e: `((${U})^${m}*${n}*(${V})^(${n - 1})*(${v.d().txt()})-${m}*(${U})^(${m - 1})*(${u.d().txt()})*(${V})^${n})/(${V})^(${2 * n})`, code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' },
             { e: `(${m}*(${U})^(${m - 1})*(${u.d().txt()})*(${V})^${n}-(${U})^${m}*${n}*(${V})^(${n - 1}))/(${V})^(${2 * n})`, code: 'ketting', msg: L`Bij $D${macht(v.tex(), n)}$ vergat je de afgeleide van het binnenste.` },
             { e: `(${m}*(${U})^(${m - 1})*(${V})^${n}-(${U})^${m}*${n}*(${V})^(${n - 1})*(${v.d().txt()}))/(${V})^(${2 * n})`, code: 'ketting', msg: L`Bij $D${macht(u.tex(), m)}$ vergat je de afgeleide van het binnenste.` },
         ] })],
         hints: [L`Quotiëntregel met $f = ${macht(u.tex(), m)}$ en $g = ${macht(v.tex(), n)}$; $Df$ en $Dg$ met de kettingregel.`, L`Zet in de teller $${macht(u.tex(), m - 1)}${macht(v.tex(), n - 1)}$ voorop.`, L`Schrap daarna $${macht(v.tex(), n - 1)}$ tegen de noemer $${macht(v.tex(), 2 * n)}$.`],
         stappen: [
-            L`$f'(x) = \dfrac{${macht(v.tex(), n)}\cdot ${m}${macht(u.tex(), m - 1)}${u.d().texP()} - ${macht(u.tex(), m)}\cdot ${n}${macht(v.tex(), n - 1)}${v.d().texP()}}{${macht(v.tex(), 2 * n)}}$`,
-            L`>$= \dfrac{${macht(u.tex(), m - 1)}${macht(v.tex(), n - 1)}\left[${m}${u.d().texP()}${v.texP()} - ${n}${u.texP()}${v.d().texP()}\right]}{${macht(v.tex(), 2 * n)}}$`,
-            L`!$f'(x) = ${fr(`${macht(u.tex(), m - 1)}${B.texP()}`, macht(v.tex(), n + 1))}$`,
+            L`$f'(x) = \dfrac{${macht(v.tex(), n)}\cdot ${m}${macht(u.tex(), m - 1)}\cdot ${u.d().texP()} - ${macht(u.tex(), m)}\cdot ${n}${macht(v.tex(), n - 1)}\cdot ${v.d().texP()}}{${macht(v.tex(), 2 * n)}}$`,
+            L`>$= \dfrac{${macht(u.tex(), m - 1)}${macht(v.tex(), n - 1)}\left[${m}\cdot ${u.d().texP()}\cdot ${v.texP()} - ${n}\cdot ${u.texP()}\cdot ${v.d().texP()}\right]}{${macht(v.tex(), 2 * n)}}$`,
+            L`!$f'(x) = ${fr(tel, macht(v.tex(), n + 1))}$`,
         ],
     };
 }));
@@ -2095,8 +2114,8 @@ G('ket-wortel', 'ketting', 1, 'Wortels als machten afleiden', r => {
     const pool = [
         () => { const n = r.int(3, 9); return { f: L`\sqrt[${n}]{x}`, j: `(1/${n})*x^(1/${n}-1)`, jt: fr(1, L`${n}\sqrt[${n}]{x^{${n - 1}}}`), s: L`\sqrt[${n}]{x} = x^{\frac{1}{${n}}} \Rightarrow \frac{1}{${n}}x^{\frac{1}{${n}} - 1} = \frac{1}{${n}}x^{-\frac{${n - 1}}{${n}}} = ${fr(1, L`${n}\sqrt[${n}]{x^{${n - 1}}}`)}`, fo: [{ e: `x^(1/${n}-1)`, code: 'macht', msg: `De exponent 1/${n} moet ook vooraan als factor komen.` }, { e: `(1/${n})*x^(1/${n})`, code: 'macht', msg: 'De exponent moet met 1 dalen.' }] }; },
         () => { const [p, q] = r.pick([[5, 2], [3, 2], [2, 3], [-3, 4], [-1, 3], [7, 3], [-5, 2]]); const e = F(p, q), e1 = e.min(1); return { f: `x^{${e.tex()}}`, j: `(${p}/${q})*x^(${e1.txt()})`, jt: `${e.tex()}x^{${e1.tex()}}`, s: L`D\left(x^{${e.tex()}}\right) = ${e.tex()}x^{${e.tex()} - 1} = ${e.tex()}x^{${e1.tex()}}`, fo: [{ e: `(${p}/${q})*x^(${e.txt()})`, code: 'macht', msg: 'De exponent moet met 1 dalen.' }, { e: `x^(${e1.txt()})`, code: 'macht', msg: 'De exponent moet ook vooraan als factor komen.' }] }; },
-        () => { const c = r.nz(-5, 5); return { f: L`${coefTex(c)}x\sqrt{x}`, j: `${c}*(3/2)*sqrt(x)`, jt: `${F(3 * c, 2).tex()}\\sqrt{x}`, s: L`${coefTex(c)}x\sqrt{x} = ${coefTex(c)}x^{\frac{3}{2}} \Rightarrow ${F(3 * c, 2).tex()}x^{\frac{1}{2}} = ${F(3 * c, 2).tex()}\sqrt{x}`, fo: [{ e: `${c}*sqrt(x)`, code: 'macht', msg: 'Schrijf eerst als één macht van x: x·√x = x^(3/2).' }] }; },
-        () => { const c = r.nz(-6, 6); return { f: fr(c, L`\sqrt{x}`), j: `${-c}/(2*x*sqrt(x))`, jt: fr(-c, L`2x\sqrt{x}`), s: L`${fr(c, L`\sqrt{x}`)} = ${c}x^{-\frac{1}{2}} \Rightarrow ${F(-c, 2).tex()}x^{-\frac{3}{2}} = ${fr(-c, L`2x\sqrt{x}`)}`, fo: [{ e: `${c}/(2*sqrt(x))`, code: 'macht', msg: 'Schrijf eerst als macht: 1/√x = x^(−1/2). De exponent daalt dan tot −3/2.' }] }; },
+        () => { const c = r.nz(-5, 5); return { f: L`${coefTex(c)}x\sqrt{x}`, j: `${c}*(3/2)*sqrt(x)`, jt: `${F(3 * c, 2).tex()}\\sqrt{x}`, s: L`${coefTex(c)}x\sqrt{x} = ${coefTex(c)}x^{\frac{3}{2}} \Rightarrow ${F(3 * c, 2).tex()}x^{\frac{1}{2}} = ${F(3 * c, 2).tex()}\sqrt{x}`, fo: [{ e: `${c}*sqrt(x)`, code: 'macht', msg: L`Schrijf eerst als één macht van $x$: $x\cdot \sqrt{x} = x^{\frac{3}{2}}$.` }] }; },
+        () => { const c = r.nz(-6, 6), q = F(-c, 2), qT = fr(q.n, L`${q.d === 1 ? '' : q.d}x\sqrt{x}`); return { f: fr(c, L`\sqrt{x}`), j: `${-c}/(2*x*sqrt(x))`, jt: qT, s: L`${fr(c, L`\sqrt{x}`)} = ${c}x^{-\frac{1}{2}} \Rightarrow ${F(-c, 2).tex()}x^{-\frac{3}{2}} = ${qT}`, fo: [{ e: `${c}/(2*sqrt(x))`, code: 'macht', msg: L`Schrijf eerst als macht: $\frac{1}{\sqrt{x}} = x^{-\frac{1}{2}}$. De exponent daalt dan tot $-\frac{3}{2}$.` }] }; },
     ];
     const [A, B] = r.schud(pool).slice(0, 2).map(f => f());
     return {
@@ -2106,7 +2125,7 @@ G('ket-wortel', 'ketting', 1, 'Wortels als machten afleiden', r => {
             D.expr(L`$g(x) = ${B.f}$`, B.j, { label: L`g'(x) =`, juistTex: B.jt, dom: [0.3, 3], code: 'macht', fouten: B.fo }),
         ],
         hints: [L`Schrijf de wortel als macht: $\sqrt[n]{x^m} = x^{\frac{m}{n}}$.`, L`$D\left(x^q\right) = q\cdot x^{q-1}$, ook als $q$ een breuk is.`],
-        stappen: [L`a) $${A.s}$`, L`b) $${B.s}$`, L`!$D\left(x^q\right) = q\cdot x^{q-1}$ met $q \in \mathbb{Q}$.`],
+        stappen: [L`a) $${A.s.replace('\\Rightarrow', L`\Rightarrow f'(x) =`)}$`, L`b) $${B.s.replace('\\Rightarrow', L`\Rightarrow g'(x) =`)}$`, L`!$D\left(x^q\right) = q\cdot x^{q-1}$ met $q \in \mathbb{Q}$.`],
     };
 });
 
@@ -2159,7 +2178,7 @@ G('ket-inpunt', 'ketting', 1, "Kettingregel in een punt: h′(a) = g′(f(a)) ·
             D.getal(L`Bereken $g'\left(f(${a})\right)$.`, dgfa, { label: L`g'(f(${a})) =`, code: 'samengesteld', fouten: [{ w: g.d().at(a), code: 'samengesteld', msg: `Dit is g′(${a}). Bereken eerst f(${a}) en vul dat in in g′.` }] }),
             D.getal(L`Bereken $h'(${a})$ met de kettingregel.`, h, { label: L`h'(${a}) =`, code: 'ketting', fouten: [{ w: dgfa, code: 'ketting', msg: `Vergeet niet te vermenigvuldigen met f′(${a}).` }] }),
         ],
-        hints: [L`$g'(x) = ${n}x^{${n - 1}}$`, `Bereken eerst f(${a}) en vul dat in in g′.`, L`Kettingregel: $h'(a) = g'\left(f(a)\right)\cdot f'(a)$.`],
+        hints: [L`$g'(x) = ${g.d().tex()}$`, `Bereken eerst f(${a}) en vul dat in in g′.`, L`Kettingregel: $h'(a) = g'\left(f(a)\right)\cdot f'(a)$.`],
         stappen: [L`$f'(x) = ${f.d().tex()}$, dus $f'(${a}) = ${dfa.tex()}$`, L`$f(${a}) = ${fa.tex()}$ en $g'(x) = ${g.d().tex()}$, dus $g'\left(f(${a})\right) = g'\left(${fa.tex()}\right) = ${dgfa.tex()}$`, L`!$h'(${a}) = g'\left(f(${a})\right)\cdot f'(${a}) = ${dgfa.texP()}\cdot ${dfa.texP()} = ${h.tex()}$`],
     };
 });
@@ -2179,7 +2198,7 @@ function tekens(xs, f) {
 }
 // rij met pijlen (f′) of bogen (f″) onder een tekenrij; labels in de punten
 const pijlRij = (cel, labels = [], soort = 'pijl') => cel.map((c, i) => i % 2 === 0 ? (soort === 'pijl' ? pijl(c) : boog(c)) : (labels[(i - 1) / 2] ?? ''));
-const VS = { '++': L`\overset{\cup}{\nearrow}`, '+-': L`\overset{\cap}{\nearrow}`, '-+': L`\overset{\cup}{\searrow}`, '--': L`\overset{\cap}{\searrow}` };
+const VS = { '++': '①', '+-': '②', '-+': '③', '--': '④' };   // getekend door kt (BOOGPIJL)
 const VSNAAM = { '++': 'toenemende stijging', '+-': 'afnemende stijging', '-+': 'afnemende daling', '--': 'toenemende daling' };
 const lbl = t => L`\scriptsize\text{${t}}`;
 // veelterm met decimale coëfficiënten (Nederlandse notatie)
@@ -2195,8 +2214,8 @@ function polyDec(p, v = 'x') {
     return s || '0';
 }
 const keuzeType = (vraag, juist, o = {}) => D.keuze(vraag, [
-    { t: 'een maximum', ok: juist === 'max', msg: o.maxMsg || 'Kijk naar de tekens van f′ rond dit punt: + 0 − geeft een maximum, − 0 + een minimum.', code: 'maxmin' },
-    { t: 'een minimum', ok: juist === 'min', msg: o.minMsg || 'Kijk naar de tekens van f′ rond dit punt: + 0 − geeft een maximum, − 0 + een minimum.', code: 'maxmin' },
+    { t: o.rel ? 'een relatief maximum' : 'een maximum', ok: juist === 'max', msg: o.maxMsg || 'Kijk naar de tekens van f′ rond dit punt: + 0 − geeft een maximum, − 0 + een minimum.', code: 'maxmin' },
+    { t: o.rel ? 'een relatief minimum' : 'een minimum', ok: juist === 'min', msg: o.minMsg || 'Kijk naar de tekens van f′ rond dit punt: + 0 − geeft een maximum, − 0 + een minimum.', code: 'maxmin' },
     { t: 'geen extremum', ok: juist === 'geen', msg: o.geenMsg || 'f′ wisselt hier van teken, dus er is wel een extremum.', code: 'tekentabel' },
 ], { vast: true, punten: o.punten ?? 1 });
 // tabel met de tekens van f′ en de pijlen van f
@@ -2299,11 +2318,11 @@ G('snel-raket', 'snel', 1, 'Verticale worp: hoogte, snelheid en versnelling', r 
     return {
         opgave: L`${ding[0]} De hoogte (in m) na $t$ seconden is $h(t) = ${ht}$.`,
         delen: [
-            D.getal(`Op welke hoogte is ${ding[1]} na ${T} seconden?`, h(T), { eenheid: 'm', code: 'rekenen', fouten: [{ w: b - 2 * a * T, code: 'snelheid', msg: `Dit is de snelheid h′(${T}). De hoogte is h(${T}).` }] }),
-            D.getal(`Hoe snel gaat ${ding[1]} na ${t0} seconden (in m/s)?`, v0, { eenheid: 'm/s', code: 'snelheid', fouten: [{ w: h(t0), code: 'snelheid', msg: `Dit is de hoogte h(${t0}). De snelheid is de afgeleide: v(t) = h′(t).` }, { w: b - a * t0, code: 'snelheid', msg: `Leid nauwkeurig af: D(${-a}t²) = ${-2 * a}t.` }] }),
+            D.getal(`Op welke hoogte is ${ding[1]} na ${T === 1 ? '1 seconde' : T + ' seconden'}?`, h(T), { eenheid: 'm', code: 'rekenen', fouten: [{ w: b - 2 * a * T, code: 'snelheid', msg: `Dit is de snelheid h′(${T}). De hoogte is h(${T}).` }] }),
+            D.getal(`Hoe snel gaat ${ding[1]} na ${t0 === 1 ? '1 seconde' : t0 + ' seconden'} (in m/s)?`, v0, { eenheid: 'm/s', code: 'snelheid', fouten: [{ w: h(t0), code: 'snelheid', msg: `Dit is de hoogte h(${t0}). De snelheid is de afgeleide: v(t) = h′(t).` }, { w: b - a * t0, code: 'snelheid', msg: `Leid nauwkeurig af: D(${-a}t²) = ${-2 * a}t.` }] }),
             D.getal('Geef die snelheid in km/h.', v0 * 3.6, { eenheid: 'km/h', code: 'eenheid', fouten: [{ w: v0 / 3.6, code: 'eenheid', msg: 'Van m/s naar km/h vermenigvuldig je met 3,6 (niet delen).' }, { w: v0 * 60, code: 'eenheid', msg: 'Van m/s naar km/h: maal 3600 (seconden in een uur) en gedeeld door 1000 (meter in een km), dus maal 3,6.' }] }),
             D.getal(`Met welke versnelling beweegt ${ding[1]} (in m/s²)?`, -2 * a, { eenheid: 'm/s²', code: 'snelheid', fouten: [{ w: 2 * a, code: 'teken', msg: 'Let op het teken: de snelheid neemt af, dus de versnelling is negatief.' }, { w: -a, code: 'snelheid', msg: `De versnelling is a(t) = v′(t) = h″(t). D(${-2 * a}t + ${b}) = ${-2 * a}.` }] }),
-            D.getal(`Wat is de gemiddelde snelheid gedurende de eerste ${t1} seconden?`, vg, { eenheid: 'm/s', code: 'snelheid', fouten: [{ w: b - 2 * a * t1, code: 'snelheid', msg: `Dit is de ogenblikkelijke snelheid v(${t1}). De gemiddelde snelheid is Δh/Δt = (h(${t1}) − h(0)) / ${t1}.` }, { w: h(t1), code: 'gemiddeld', msg: `Je berekende Δh, maar deelde nog niet door Δt = ${t1}.` }] }),
+            D.getal(`Wat is de gemiddelde snelheid gedurende de eerste ${t1 === 1 ? 'seconde' : t1 + ' seconden'}?`, vg, { eenheid: 'm/s', code: 'snelheid', fouten: [{ w: b - 2 * a * t1, code: 'snelheid', msg: `Dit is de ogenblikkelijke snelheid v(${t1}). De gemiddelde snelheid is Δh/Δt = (h(${t1}) − h(0)) / ${t1}.` }, { w: h(t1), code: 'gemiddeld', msg: `Je berekende Δh, maar deelde nog niet door Δt = ${t1}.` }] }),
         ],
         hints: ['Snelheid: v(t) = h′(t). Versnelling: a(t) = v′(t) = h″(t).', 'm/s → km/h: maal 3,6.', 'Gemiddelde snelheid = Δh/Δt (differentiequotiënt).'],
         stappen: [
@@ -2380,16 +2399,16 @@ G('snel-kabel', 'snel', 3, 'Heteluchtballon: wanneer stijgt hij het traagst?', r
     return {
         opgave: L`Een heteluchtballon stijgt op vanaf een weide. De eerste ${Tend} minuten is zijn hoogte (in m) gegeven door $h(t) = ${polyDec(h, 't')}$, met $t$ in minuten na het vertrek.`,
         delen: [
-            D.getal(`Op welke hoogte hangt de ballon na ${Tend} minuten?`, h.at(Tend), { gg: 'rekenwerk', eenheid: 'm', code: 'rekenen', tol: 0.05 }),
-            D.getal(`Met welke snelheid stijgt de ballon na ${t1} minuten (in m/min)?`, s1, { gg: 'rekenwerk', eenheid: 'm/min', code: 'snelheid', tol: 0.05 }),
+            D.getal(`Op welke hoogte hangt de ballon na ${Tend} minuten?`, h.at(Tend).v, { gg: 'rekenwerk', eenheid: 'm', code: 'rekenen', tol: 0.05 }),
+            D.getal(`Met welke snelheid stijgt de ballon na ${t1} minuten (in m/min)?`, s1.v, { gg: 'rekenwerk', eenheid: 'm/min', code: 'snelheid', tol: 0.05 }),
             D.getal('Geef die snelheid in m/s.', s1.v / 60, { gg: 'rekenwerk', eenheid: 'm/s', code: 'eenheid', minDec: 2, fouten: [{ w: s1.v * 60, code: 'eenheid', msg: 'Van m/min naar m/s deel je door 60.' }] }),
             D.getal('Na hoeveel minuten stijgt de ballon het traagst?', ts, { label: 't =', eenheid: 'min', code: 'vraagstuk', fouten: [{ w: 0, code: 'vraagstuk', msg: "Zoek het minimum van de stijgsnelheid h′(t): stel h″(t) = 0." }] }),
-            D.getal('Hoe groot is die kleinste stijgsnelheid (in m/min)?', sMin, { gg: 'rekenwerk', eenheid: 'm/min', code: 'snelheid', tol: 0.05 }),
+            D.getal('Hoe groot is die kleinste stijgsnelheid (in m/min)?', sMin.v, { gg: 'rekenwerk', eenheid: 'm/min', code: 'snelheid', tol: 0.05 }),
         ],
         hints: ["De snelheid waarmee de ballon stijgt is h′(t).", 'm/min → m/s: delen door 60.', "De ballon stijgt het traagst als h′(t) minimaal is: stel h″(t) = 0 (de stijgsnelheid heeft daar een minimum)."],
         stappen: [
             L`$h(${Tend}) = ${nlTex(h.at(Tend).v)}$ m`,
-            L`$h'(t) = ${polyDec(dh, 't')}$, dus $h'(${t1}) = ${nlTex(s1.v)}$ m/min $= \dfrac{${nlTex(s1.v)}}{60} \approx ${nlTex(s1.v / 60)}$ m/s`,
+            L`$h'(t) = ${polyDec(dh, 't')}$, dus $h'(${t1}) = ${nlTex(s1.v)}$ m/min $= \dfrac{${nlTex(s1.v)}}{60} ${isMooi(s1.v / 60) ? '= ' + nlTex(s1.v / 60, 4) : L`\approx ` + nlTex(s1.v / 60)}$ m/s`,
             L`$h''(t) = ${polyDec(dh.d(), 't')} = 0 \iff t = ${ts}$`,
             L`>Tekenverloop van $h''$: $-$ voor $t < ${ts}$ en $+$ erna, dus $h'$ is minimaal in $t = ${ts}$.`,
             L`!De ballon stijgt het traagst na ${ts} minuten, met $h'(${ts}) = ${nlTex(sMin.v)}$ m/min.`,
@@ -2433,8 +2452,8 @@ G('ext-derde', 'extrema', 1, 'Extrema van een derdegraadsfunctie', r => herhaal(
         delen: [
             D.expr("Bereken $f'(x)$.", dp.txt(), { van: p.txt(), code: 'macht' }),
             D.lijst("Bereken de nulwaarden van $f'$.", [r1, r2], { label: 'x =', code: 'nulwaarden' }),
-            D.punt('Geef de coördinaat van het (relatief) maximum.', xmax, p.at(xmax), { naam: 'MAX', code: 'maxmin', fouten: [{ w: [xmin, p.at(xmin)], code: 'maxmin', msg: 'Dit is het minimum. Kijk in de tekentabel: + 0 − is een maximum.' }] }),
-            D.punt('Geef de coördinaat van het (relatief) minimum.', xmin, p.at(xmin), { naam: 'MIN', code: 'maxmin', fouten: [{ w: [xmax, p.at(xmax)], code: 'maxmin', msg: 'Dit is het maximum. Kijk in de tekentabel: − 0 + is een minimum.' }] }),
+            D.punt('Geef de coördinaten van het (relatief) maximum.', xmax, p.at(xmax), { naam: 'MAX', code: 'maxmin', fouten: [{ w: [xmin, p.at(xmin)], code: 'maxmin', msg: 'Dit is het minimum. Kijk in de tekentabel: + 0 − is een maximum.' }] }),
+            D.punt('Geef de coördinaten van het (relatief) minimum.', xmin, p.at(xmin), { naam: 'MIN', code: 'maxmin', fouten: [{ w: [xmax, p.at(xmax)], code: 'maxmin', msg: 'Dit is het maximum. Kijk in de tekentabel: − 0 + is een minimum.' }] }),
         ],
         hints: ["Bereken f′(x) en stel f′(x) = 0.", 'Zet een factor voorop of gebruik som-product / de discriminant.', "Maak een tekentabel van f′: + 0 − is een maximum, − 0 + een minimum. Bereken de y-waarde met het voorschrift van f."],
         stappen: [
@@ -2467,7 +2486,7 @@ G('ext-vierde', 'extrema', 2, 'Extremum en horizontale raaklijn (vierde graad)',
                 { t: 'een minimum', msg: "x = 0 is een dubbele nulwaarde van f′: f′ wisselt daar niet van teken, dus er is geen extremum.", code: 'tekentabel' },
                 { t: "$f$ is er niet afleidbaar", msg: 'Een veeltermfunctie is overal afleidbaar.', code: 'begrip' },
             ]),
-            D.punt(L`Geef de coördinaat van het extremum.`, x0, y0, { code: 'maxmin', punten: 1 }),
+            D.punt(L`Geef de coördinaten van het extremum.`, x0, y0, { code: 'maxmin', punten: 1 }),
             D.keuze('Wat voor extremum is dit?', [
                 { t: 'een absoluut maximum', ok: type === 'max', msg: type === 'max' ? '' : 'Kijk naar de tekens van f′: − 0 + is een minimum.', code: 'maxmin' },
                 { t: 'een absoluut minimum', ok: type === 'min', msg: type === 'min' ? '' : 'Kijk naar de tekens van f′: + 0 − is een maximum.', code: 'maxmin' },
@@ -2528,8 +2547,8 @@ G('ext-rationaal', 'extrema', 2, 'Extrema van een rationale functie', r => herha
             delen: [
                 D.expr("Bereken $f'(x)$ en vereenvoudig de teller.", `(${T.txt()})/(${n.txt()})^2`, { van: `x^2/(${n.txt()})`, code: 'quotient', dom: a > 0 ? [a + 0.3, a + 3] : [a - 3, a - 0.3], juistTex: fr(T.tex(), macht(n.tex(), 2)) }),
                 D.lijst("Bereken de nulwaarden van $f'$.", [0, 2 * a], { label: 'x =', code: 'nulwaarden', fouten: [{ w: [2 * a], code: 'nulwaarden', msg: 'Zet x voorop in de teller: ook x = 0 is een nulwaarde.' }] }),
-                D.punt('Geef de coördinaat van het (relatief) maximum.', xmax, fw(xmax), { naam: 'MAX', code: 'maxmin', fouten: [{ w: [xmin, fw(xmin)], code: 'maxmin', msg: 'Dit is het minimum. Kijk in de tekentabel: + 0 − is een maximum.' }] }),
-                D.punt('Geef de coördinaat van het (relatief) minimum.', xmin, fw(xmin), { naam: 'MIN', code: 'maxmin' }),
+                D.punt('Geef de coördinaten van het (relatief) maximum.', xmax, fw(xmax), { naam: 'MAX', code: 'maxmin', fouten: [{ w: [xmin, fw(xmin)], code: 'maxmin', msg: 'Dit is het minimum. Kijk in de tekentabel: + 0 − is een maximum.' }] }),
+                D.punt('Geef de coördinaten van het (relatief) minimum.', xmin, fw(xmin), { naam: 'MIN', code: 'maxmin' }),
             ],
             hints: ['Quotiëntregel: (g·Df − f·Dg)/g².', 'De noemer is een kwadraat: het teken van f′ hangt enkel af van de teller. Zet x voorop.', `Vergeet x = ${a} niet in de tekentabel: daar bestaat f niet.`],
             stappen: [
@@ -2548,8 +2567,8 @@ G('ext-rationaal', 'extrema', 2, 'Extrema van een rationale functie', r => herha
             delen: [
                 D.expr("Bereken $f'(x)$.", `(x^2-${c})/x^2`, { van: `(${t.txt()})/x`, code: 'quotient', juistTex: fr(`x^2 - ${c}`, 'x^{2}'), dom: [0.3, 3] }),
                 D.lijst("Bereken de nulwaarden van $f'$.", [s, -s], { label: 'x =', code: 'nulwaarden' }),
-                D.punt('Geef de coördinaat van het (relatief) maximum.', -s, -2 * s, { naam: 'MAX', code: 'maxmin', fouten: [{ w: [s, 2 * s], code: 'maxmin', msg: 'Dit is het minimum: let op het teken van f′ rond x = ' + s + '.' }] }),
-                D.punt('Geef de coördinaat van het (relatief) minimum.', s, 2 * s, { naam: 'MIN', code: 'maxmin' }),
+                D.punt('Geef de coördinaten van het (relatief) maximum.', -s, -2 * s, { naam: 'MAX', code: 'maxmin', fouten: [{ w: [s, 2 * s], code: 'maxmin', msg: 'Dit is het minimum: let op het teken van f′ rond x = ' + s + '.' }] }),
+                D.punt('Geef de coördinaten van het (relatief) minimum.', s, 2 * s, { naam: 'MIN', code: 'maxmin' }),
             ],
             hints: ['Quotiëntregel, of splits eerst: f(x) = x + c/x.', 'Vergeet x = 0 niet in de tekentabel (daar bestaat f niet).'],
             stappen: [
@@ -2603,7 +2622,7 @@ G('ext-tabel', 'extrema', 1, 'Extrema uit het voorschrift van f′', r => herhaa
             D.keuze('Waar is $f$ stijgend?', [
                 { t: '$' + stijg.map(i => intervallen[i]).join(L` \text{ en } `) + '$', ok: true },
                 { t: '$' + [0, 1, 2].filter(i => !stijg.includes(i)).map(i => intervallen[i]).join(L` \text{ en } `) + '$', msg: 'Daar is f′ negatief: f is daar dalend.', code: 'tekentabel' },
-                { t: L`$\mathbb{R}$`, msg: 'f′ is niet overal positief.', code: 'tekentabel' },
+                { t: L`$\text{IR}$`, msg: 'f′ is niet overal positief.', code: 'tekentabel' },
             ]),
         ],
         hints: ['Maak een tekentabel van f′ met de nulwaarden.', 'Een kwadraat is nooit negatief: bij een dubbele nulwaarde wisselt het teken niet.', '+ 0 − is een maximum, − 0 + een minimum.'],
@@ -2621,21 +2640,21 @@ G('ext-param', 'extrema', 3, 'Parameter zodat f een extremum heeft in een gegeve
         const c = F(12 * k).min(a.maal(3 * k * k));
         const p = new Poly([0, c, -6, a]);
         const f2 = 6 * a.v * k - 12;
-        if (Math.abs(f2) < 1e-9) return null;
+        if (Math.abs(f2) < 1e-9 || c.nul) return null;
         const k2 = F(4).door(a).min(k);
         if (k2.gelijk(k)) return null;
         return {
             opgave: L`De functie $f(x) = a x^3 - 6x^2 ${c.n < 0 ? '-' : '+'} ${c.abs().tex()}x$ heeft een extremum in $x = ${k}$.`,
             delen: [
                 D.getal('Bereken $a$.', a, { label: 'a =', code: 'rekenen', punten: 2, tip: `Stel f′(${k}) = 0.` }),
-                keuzeType(L`Is dat extremum in $x = ${k}$ een maximum of een minimum?`, f2 < 0 ? 'max' : 'min'),
+                keuzeType(L`Is dat extremum in $x = ${k}$ een relatief maximum of een relatief minimum?`, f2 < 0 ? 'max' : 'min', { rel: 1 }),
                 D.getal('Voor welke andere $x$-waarde heeft $f$ nog een extremum?', k2, { label: 'x =', code: 'nulwaarden' }),
             ],
             hints: [L`$f'(x) = 3a x^2 - 12x ${c.n < 0 ? '-' : '+'} ${c.abs().tex()}$`, `Een extremum in x = ${k} betekent f′(${k}) = 0: los op naar a.`, "Gebruik de tweede-afgeleidetest: f″(k) < 0 → maximum, f″(k) > 0 → minimum."],
             stappen: [
                 L`$f'(x) = 3a x^2 - 12x ${c.n < 0 ? '-' : '+'} ${c.abs().tex()}$`,
                 L`$f'(${k}) = 0 \iff ${3 * k * k}a ${-12 * k < 0 ? '-' : '+'} ${Math.abs(12 * k)} ${c.n < 0 ? '-' : '+'} ${c.abs().tex()} = 0 \iff a = ${a.tex()}$`,
-                L`$f''(x) = 6a x - 12$, dus $f''(${k}) = ${nlTex(f2, 4)} ${f2 < 0 ? '< 0' : '> 0'}$: een ${f2 < 0 ? 'maximum' : 'minimum'}.`,
+                L`$f''(x) = 6a x - 12$, dus $f''(${k}) = ${nlTex(f2, 4)} ${f2 < 0 ? '< 0' : '> 0'}$: een relatief ${f2 < 0 ? 'maximum' : 'minimum'}.`,
                 L`!$f'(x) = ${p.d().tex()} = 0 \iff x = ${k} \text{ of } x = ${k2.tex()}$`,
             ],
         };
@@ -2709,6 +2728,7 @@ G('prob-getallen', 'problemen', 1, 'Twee getallen met een extreem product', r =>
 
 G('prob-doos', 'problemen', 2, 'Open doos uit een rechthoekig stuk karton', r => herhaal(() => {
     const [a, b] = r.pick([[8, 3], [15, 8], [16, 6], [24, 9], [21, 16], [30, 16], [40, 15], [45, 24], [12, 12], [18, 18], [24, 24], [30, 30], [30, 20]]);
+    const hx = nl(Math.min(a, b) / 2), hT = nlTex(Math.min(a, b) / 2);
     const V = new Poly([0, a * b, -2 * (a + b), 4]);
     const D2 = (a + b) * (a + b) - 3 * a * b;
     const x0 = ((a + b) - Math.sqrt(D2)) / 6;
@@ -2718,16 +2738,16 @@ G('prob-doos', 'problemen', 2, 'Open doos uit een rechthoekig stuk karton', r =>
         opgave: `Uit een rechthoekig stuk karton van ${a} cm op ${b} cm knip je in elke hoek een vierkantje met zijde $x$ cm weg. Door de randen om te plooien krijg je een open doos (bakje).`,
         delen: [
             D.expr('Stel het voorschrift op van de inhoud $V(x)$ (in cm³).', `x*(${a}-2x)*(${b}-2x)`, { label: 'V(x) =', afgeleide: false, code: 'vraagstuk', juistTex: L`x\left(${a} - 2x\right)\left(${b} - 2x\right)`, dom: [0.3, Math.min(a, b) / 2 - 0.3] }),
-            D.getal('Voor welke $x$ is de inhoud maximaal?', exact ? F(Math.round(x0 * 6), 6) : x0, { gg: exact ? undefined : 'rekenwerk', label: 'x =', eenheid: 'cm', code: 'vraagstuk', minDec: 2, tol: exact ? 0 : 0.006, fouten: [{ w: ((a + b) + Math.sqrt(D2)) / 6, code: 'vraagstuk', msg: `Deze oplossing ligt niet in het praktisch domein: x moet kleiner zijn dan ${Math.min(a, b) / 2} cm.` }] }),
+            D.getal('Voor welke $x$ is de inhoud maximaal?', exact ? F(Math.round(x0 * 6), 6) : x0, { gg: exact ? undefined : 'rekenwerk', label: 'x =', eenheid: 'cm', code: 'vraagstuk', minDec: 2, tol: exact ? 0 : 0.006, fouten: [{ w: ((a + b) + Math.sqrt(D2)) / 6, code: 'vraagstuk', msg: `Deze oplossing ligt niet in het praktisch domein: x moet kleiner zijn dan ${hx} cm.` }] }),
             D.getal('Hoe groot is die maximale inhoud?', Vm, { gg: 'rekenwerk', eenheid: 'cm³', code: 'vraagstuk', tol: 0.6 }),
         ],
-        hints: [`Na het wegknippen is de bodem (${a} − 2x) bij (${b} − 2x) en de hoogte x.`, "Werk V(x) uit, bereken V′(x) en stel V′(x) = 0 (discriminant).", `Het praktisch domein is ]0, ${Math.min(a, b) / 2}[.`],
+        hints: [`Na het wegknippen is de bodem (${a} − 2x) bij (${b} − 2x) en de hoogte x.`, "Werk V(x) uit, bereken V′(x) en stel V′(x) = 0 (discriminant).", `Het praktisch domein is ]0${hx.includes(',') ? ' ;' : ','} ${hx}[.`],
         stappen: [
             L`$V(x) = x\left(${a} - 2x\right)\left(${b} - 2x\right) = ${V.tex()}$`,
             L`$V'(x) = ${V.d().tex()} = 0$`,
             L`>$D = ${(4 * (a + b)) ** 2} - 4\cdot 12\cdot ${a * b} = ${16 * D2}$ en $x = \dfrac{${4 * (a + b)} \pm \sqrt{${16 * D2}}}{24}$`,
-            L`>Enkel $x = ${exact ? F(Math.round(x0 * 6), 6).tex() : L`\approx ` + nlTex(x0, 2)}$ ligt in het praktisch domein $\left]0, ${Math.min(a, b) / 2}\right[$; de tekentabel geeft daar een maximum.`,
-            L`!Maximale inhoud: $V(${nlTex(x0, 2)}) \approx ${nlTex(Vm, 1)}$ cm³`,
+            L`>Enkel $x = ${exact ? F(Math.round(x0 * 6), 6).tex() : L`\approx ` + nlTex(x0, 2)}$ ligt in het praktisch domein $\left]0${hx.includes(',') ? L`\ ;` : ','}\ ${hT}\right[$; de tekentabel geeft daar een maximum.`,
+            L`!Maximale inhoud: $V(${nlTex(x0, 2)}) \approx ${nlTex(Vm, 2)}$ cm³`,
         ],
     };
 }));
@@ -2771,8 +2791,9 @@ G('prob-weide', 'problemen', 1, 'Rechthoekige weide langs een rivier', r => {
 
 G('prob-stadion', 'problemen', 3, 'Grootste rechthoek onder een parabool', r => {
     const k = r.int(1, 4), c = 3 * k * k, Am = 4 * k ** 3;
+    const px = 1.3 * k, py = c - px * px;   // P staat niet op de gezochte plaats: de figuur verklapt niets
     const f = new Poly([0, 2 * c, 0, -2]);
-    const svg = grafiek({ xmin: -Math.ceil(Math.sqrt(c)) - 1, xmax: Math.ceil(Math.sqrt(c)) + 1, ymin: -1, ymax: c + 1, b: 260, geenGetallen: true, krommen: [{ f: x => c - x * x }], lijnen: [{ m: 0, q: 2 * k * k, x1: -k, x2: k, kleur: '#e11d48' }], punten: [{ x: k, y: 2 * k * k, label: 'P' }, { x: -k, y: 2 * k * k, r: 3 }, { x: k, y: 0, r: 3 }, { x: -k, y: 0, r: 3 }], aria: 'parabool met een ingeschreven rechthoek' });
+    const svg = grafiek({ xmin: -Math.ceil(Math.sqrt(c)) - 1, xmax: Math.ceil(Math.sqrt(c)) + 1, ymin: -1, ymax: c + 1, b: 260, geenGetallen: true, krommen: [{ f: x => c - x * x }], lijnen: [[-px, py, px, py], [-px, 0, px, 0], [-px, 0, -px, py], [px, 0, px, py]].map(p => ({ p })), punten: [{ x: px, y: py, label: 'P' }, { x: -px, y: py, r: 3 }, { x: px, y: 0, r: 3 }, { x: -px, y: 0, r: 3 }], aria: 'parabool met een ingeschreven rechthoek' });
     return {
         opgave: L`Onder de parabool $y = ${c} - x^2$ en boven de $x$-as teken je een rechthoek met twee hoekpunten op de $x$-as en twee hoekpunten op de parabool, symmetrisch rond de $y$-as. Het rechterbovenhoekpunt is $P(x, ${c} - x^2)$ met $x > 0$. Bepaal de rechthoek met de grootste oppervlakte.` + opgFig(svg),
         delen: [
@@ -2781,7 +2802,7 @@ G('prob-stadion', 'problemen', 3, 'Grootste rechthoek onder een parabool', r => 
             D.lijst('Geef de afmetingen van die rechthoek (breedte ; hoogte).', [2 * k, 2 * k * k], { code: 'vraagstuk', tip: `De breedte is 2x, de hoogte is ${c} − x².` }),
             D.getal('Hoe groot is die maximale oppervlakte?', Am, { code: 'vraagstuk' }),
         ],
-        hints: [`De breedte van de rechthoek is 2x, de hoogte is de y-waarde van P: ${c} − x².`, `A(x) = 2x(${c} − x²). Werk uit en stel A′(x) = 0.`, `Het praktisch domein is ]0, √${c}[.`],
+        hints: [`De breedte van de rechthoek is 2x, de hoogte is de y-waarde van P: ${c} − x².`, `A(x) = 2x(${c} − x²). Werk uit en stel A′(x) = 0.`, L`Het praktisch domein is $\left]0, \sqrt{${c}}\right[$.`],
         stappen: [
             L`(1)–(4) breedte $2x$, hoogte $${c} - x^2$, dus $A(x) = 2x\left(${c} - x^2\right) = ${f.tex()}$`,
             L`(5) $A'(x) = ${f.d().tex()} = 0 \iff x^2 = ${k * k} \iff x = ${k}$ (want $x > 0$)`,
@@ -2851,13 +2872,13 @@ G('prob-gegeven', 'problemen', 1, 'Extremumprobleem met gegeven voorschrift', r 
                 D.expr('Stel het voorschrift op van de opbrengst $O(x)$.', `(${p0}+${s}x)(${n}-x)`, { label: 'O(x) =', afgeleide: false, code: 'vraagstuk', dom: [0, 20] }),
                 D.getal('Bij welke prijs per persoon is de opbrengst maximaal?', prijs, { eenheid: 'euro', code: 'vraagstuk', fouten: [{ w: x0, code: 'vraagstuk', msg: `x = ${x0} is het aantal verhogingen. De prijs is ${p0} + ${s}x.` }] }),
                 D.getal('Hoeveel mensen schrijven dan in?', aantal, { code: 'vraagstuk' }),
-                D.getal('Hoe groot is die maximale opbrengst?', prijs * aantal, { eenheid: 'euro', code: 'vraagstuk' }),
+                D.getal('Hoe groot is die maximale opbrengst?', prijs * aantal, { gg: 'rekenwerk', eenheid: 'euro', code: 'vraagstuk' }),
             ],
             hints: [`Prijs: ${p0} + ${s}x; aantal deelnemers: ${n} − x.`, "O(x) = prijs · aantal. Bereken O′(x) en stel O′(x) = 0."],
             stappen: [
                 L`$O(x) = \left(${p0} + ${s}x\right)\left(${n} - x\right) = ${new Poly([p0 * n, s * n - p0, -s]).tex()}$`,
                 L`$O'(x) = ${new Poly([s * n - p0, -2 * s]).tex()} = 0 \iff x = ${x0}$ (maximum)`,
-                L`!Prijs €$${prijs}$ per persoon, $${aantal}$ deelnemers, opbrengst €$${prijs * aantal}$.`,
+                L`!Prijs: €$${prijs}$ per persoon, $${aantal}$ deelnemers, opbrengst €$${prijs * aantal}$.`,
             ],
         };
     }
@@ -2887,7 +2908,7 @@ G('prob-afstand', 'problemen', 2, 'Kleinste verticale afstand tussen twee grafie
         delen: [
             D.expr('Stel het voorschrift op van de afstand $d(x) = f(x) - g(x)$.', d.txt(), { label: 'd(x) =', afgeleide: false, code: 'vraagstuk' }),
             D.getal('Voor welke $x$ is de afstand het kleinst?', x0, { label: 'x =', code: 'vraagstuk' }),
-            D.punt('Geef de coördinaat van $A$ (op de parabool).', P[0], P[1], { naam: 'A', code: 'fa' }),
+            D.punt('Geef de coördinaten van $A$ (op de parabool).', P[0], P[1], { naam: 'A', code: 'fa' }),
             D.getal('Hoe groot is die kleinste afstand?', dm, { code: 'vraagstuk' }),
         ],
         hints: ['De parabool ligt overal boven de rechte, dus |AB| = f(x) − g(x).', "Stel d′(x) = 0."],
@@ -2910,9 +2931,9 @@ G('hb-derde', 'holbol', 1, 'Buigpunt van een derdegraadsfunctie', r => herhaal((
             D.keuze('Waar is de grafiek van $f$ hol?', [
                 { t: `$${cel[0] === '+' ? L`\left]-\infty, ${x0.tex()}\right[` : L`\left]${x0.tex()}, +\infty\right[`}$`, ok: true },
                 { t: `$${cel[0] === '+' ? L`\left]${x0.tex()}, +\infty\right[` : L`\left]-\infty, ${x0.tex()}\right[`}$`, msg: 'Daar is f″ negatief: de grafiek is daar bol (∩).', code: 'holbol' },
-                { t: L`$\mathbb{R}$`, msg: 'f″ wisselt van teken: de grafiek is niet overal hol.', code: 'holbol' },
+                { t: L`$\text{IR}$`, msg: 'f″ wisselt van teken: de grafiek is niet overal hol.', code: 'holbol' },
             ]),
-            D.punt('Geef de coördinaat van het buigpunt.', x0, y0, { naam: 'B.P.', code: 'holbol', yMsg: "De x-coördinaat is juist. De y-coördinaat vind je in het voorschrift van f (niet in f′ of f″)." }),
+            D.punt('Geef de coördinaten van het buigpunt.', x0, y0, { naam: 'B.P.', code: 'holbol', yMsg: "De x-coördinaat is juist. De y-coördinaat vind je in het voorschrift van f (niet in f′ of f″)." }),
         ],
         hints: ["f″ > 0: hol (∪); f″ < 0: bol (∩).", 'Een buigpunt ligt waar f″ = 0 en van teken wisselt.'],
         stappen: [
@@ -2946,8 +2967,8 @@ G('hb-vierde', 'holbol', 2, 'Hol, bol en buigpunten (vierde graad)', r => herhaa
                 { t: '$' + bolI.join(L` \text{ en } `) + '$', ok: true },
                 { t: '$' + holI.join(L` \text{ en } `) + '$', msg: "Daar is f″ positief: daar is de grafiek hol (∪).", code: 'holbol' },
             ], { vast: true }),
-            D.punt(L`Geef de coördinaat van het buigpunt met $x = ${r1.tex()}$.`, r1, y1, { naam: 'B.P.', code: 'fa' }),
-            D.punt(L`Geef de coördinaat van het buigpunt met $x = ${r2.tex()}$.`, r2, y2, { naam: 'B.P.', code: 'fa' }),
+            D.punt(L`Geef de coördinaten van het buigpunt met $x = ${r1.tex()}$.`, r1, y1, { naam: 'B.P.', code: 'fa' }),
+            D.punt(L`Geef de coördinaten van het buigpunt met $x = ${r2.tex()}$.`, r2, y2, { naam: 'B.P.', code: 'fa' }),
         ],
         hints: ["Bereken f″(x) en stel f″(x) = 0 (zet een factor voorop of gebruik de discriminant).", "Tekentabel van f″: + is hol (∪), − is bol (∩).", 'Bereken de y-coördinaat met het voorschrift van f; werk met breuken.'],
         stappen: [
@@ -2970,15 +2991,15 @@ G('hb-tweedetest', 'holbol', 2, 'Tweede-afgeleidetest', r => herhaal(() => {
         delen: [
             D.lijst("Los op: $f'(x) = 0$.", [r1, r2], { label: 'x =', code: 'nulwaarden' }),
             D.getal(L`Bereken $f''(${r1})$.`, s1, { label: `f''(${r1}) =`, code: 'rekenen' }),
-            keuzeType(L`Wat bereikt $f$ in $x = ${r1}$?`, s1.v < 0 ? 'max' : 'min', { maxMsg: `f″(${r1}) ${s1.v < 0 ? '<' : '>'} 0. Tweede-afgeleidetest: f″ < 0 (∩) geeft een maximum, f″ > 0 (∪) een minimum.`, minMsg: `f″(${r1}) ${s1.v < 0 ? '<' : '>'} 0. Tweede-afgeleidetest: f″ < 0 (∩) geeft een maximum, f″ > 0 (∪) een minimum.` }),
-            D.punt(L`Geef de coördinaat van het extremum in $x = ${r2}$.`, r2, p.at(r2), { code: 'fa' }),
+            keuzeType(L`Wat bereikt $f$ in $x = ${r1}$?`, s1.v < 0 ? 'max' : 'min', { rel: 1, maxMsg: `f″(${r1}) ${s1.v < 0 ? '<' : '>'} 0. Tweede-afgeleidetest: f″ < 0 (∩) geeft een maximum, f″ > 0 (∪) een minimum.`, minMsg: `f″(${r1}) ${s1.v < 0 ? '<' : '>'} 0. Tweede-afgeleidetest: f″ < 0 (∩) geeft een maximum, f″ > 0 (∪) een minimum.` }),
+            D.punt(L`Geef de coördinaten van het extremum in $x = ${r2}$.`, r2, p.at(r2), { code: 'fa' }),
         ],
         hints: ["Bereken f′(x) en f″(x).", "Tweede-afgeleidetest: als f′(a) = 0 en f″(a) < 0 → maximum; f″(a) > 0 → minimum."],
         stappen: [
             L`$f'(x) = ${dp.tex()} = 0 \iff x = ${r1} \text{ of } x = ${r2}$`,
             L`$f''(x) = ${d2.tex()}$`,
-            L`$f''(${r1}) = ${s1.tex()} ${s1.v < 0 ? '< 0 \\;(\\cap)' : '> 0 \\;(\\cup)'}$: ${s1.v < 0 ? 'maximum' : 'minimum'} in $\left(${r1}, ${p.at(r1).tex()}\right)$`,
-            L`!$f''(${r2}) = ${s2.tex()} ${s2.v < 0 ? '< 0 \\;(\\cap)' : '> 0 \\;(\\cup)'}$: ${s2.v < 0 ? 'maximum' : 'minimum'} in $\left(${r2}, ${p.at(r2).tex()}\right)$`,
+            L`$f''(${r1}) = ${s1.tex()} ${s1.v < 0 ? '< 0 \\;(\\cap)' : '> 0 \\;(\\cup)'}$: relatief ${s1.v < 0 ? 'maximum' : 'minimum'} in $\left(${r1}, ${p.at(r1).tex()}\right)$`,
+            L`!$f''(${r2}) = ${s2.tex()} ${s2.v < 0 ? '< 0 \\;(\\cap)' : '> 0 \\;(\\cup)'}$: relatief ${s2.v < 0 ? 'maximum' : 'minimum'} in $\left(${r2}, ${p.at(r2).tex()}\right)$`,
         ],
     };
 }));
@@ -2994,7 +3015,7 @@ G('hb-rationaal', 'holbol', 3, 'Tweede-afgeleidetest bij een rationale functie',
             D.expr("Bereken $f'(x)$ en vereenvoudig.", `(${T1.txt()})/x^3`, { van: `(${t.txt()})/x^2`, code: 'quotient', dom: [0.3, 3], juistTex: fr(T1.tex(), 'x^3') }),
             D.getal("Los op: $f'(x) = 0$.", x0, { label: 'x =', code: 'nulwaarden' }),
             D.expr("Bereken $f''(x)$ en vereenvoudig.", `${c.maal(6).txtP()}/x^4`, { label: L`f''(x) =`, van: `(${T1.txt()})/x^3`, code: 'quotient', dom: [0.3, 3], juistTex: fr(c.maal(6).tex(), 'x^4') }),
-            keuzeType(L`Wat bereikt $f$ in $x = ${x0.tex()}$?`, f2.v < 0 ? 'max' : 'min'),
+            keuzeType(L`Wat bereikt $f$ in $x = ${x0.tex()}$?`, f2.v < 0 ? 'max' : 'min', { rel: 1 }),
             D.getal('Bereken de waarde van het extremum.', y0, { label: 'y =', code: 'fa' }),
         ],
         hints: ['Quotiëntregel met noemer x²; vereenvoudig door x te schrappen.', "f″ vind je opnieuw met de quotiëntregel (noemer x³).", "Vul de nulwaarde van f′ in in f″: negatief → maximum, positief → minimum."],
@@ -3003,7 +3024,7 @@ G('hb-rationaal', 'holbol', 3, 'Tweede-afgeleidetest bij een rationale functie',
             L`$f'(x) = 0 \iff x^3 = ${c.maal(2).tex()} \iff x = ${x0.tex()}$`,
             L`$f''(x) = \dfrac{3x^2\cdot x^3 - \left(${T1.tex()}\right)\cdot 3x^2}{x^6} = \dfrac{${c.maal(6).tex()}x^2}{x^6} = ${fr(c.maal(6).tex(), 'x^4')}$`,
             L`$f''(${x0.tex()}) = ${f2.tex()} ${f2.v < 0 ? '< 0' : '> 0'}$`,
-            L`!Bij $x = ${x0.tex()}$ een ${f2.v < 0 ? 'maximum' : 'minimum'} met waarde $${y0.tex()}$.`,
+            L`!Bij $x = ${x0.tex()}$ een relatief ${f2.v < 0 ? 'maximum' : 'minimum'} met waarde $${y0.tex()}$.`,
         ],
     };
 }));
@@ -3016,7 +3037,7 @@ G('hb-param', 'holbol', 2, 'Parameters zodat er een buigpunt is', r => herhaal((
             opgave: L`De grafiek van $f(x) = x^4 + a x^3$ heeft een buigpunt in $x = ${k}$.`,
             delen: [
                 D.getal('Bereken $a$.', a, { label: 'a =', code: 'holbol', punten: 2, tip: `Stel f″(${k}) = 0.` }),
-                D.punt(L`Geef de coördinaat van het buigpunt met $x = ${k}$.`, k, yk, { naam: 'B.P.', code: 'fa' }),
+                D.punt(L`Geef de coördinaten van het buigpunt met $x = ${k}$.`, k, yk, { naam: 'B.P.', code: 'fa' }),
                 D.lijst("Voor welke $x$-waarden is $f''(x) = 0$?", [0, k], { label: 'x =', code: 'nulwaarden', fouten: [{ w: [k], code: 'nulwaarden', msg: "Zet 6x voorop in f″(x): ook x = 0 is een nulwaarde." }] }),
             ],
             hints: ["Een buigpunt in x = k: f″(k) = 0.", L`$f''(x) = 12x^2 + 6a x$`, 'Vul a in en bereken f(k) met het voorschrift van f.'],
@@ -3059,7 +3080,7 @@ G('hb-verloop', 'holbol', 3, 'Samenvattende tabel met gebogen pijltjes', r => he
     return {
         opgave: L`Gegeven is $${fTex(p)}$ met $f'(x) = ${dp.tex()}$ en $f''(x) = ${d2.tex()}$.`,
         delen: [
-            D.keuze('Welke tabel geeft het verloop van $f$ juist weer? (∪ = hol, ∩ = bol)', [
+            D.keuze('Welke tabel geeft het verloop van $f$ juist weer?', [
                 { t: tabelVan(juist), ok: true },
                 { t: tabelVan(flipB), msg: "Het stijgen en dalen klopt, maar hol en bol zijn verwisseld: f″ > 0 is hol (∪).", code: 'holbol' },
                 { t: tabelVan(flipA), msg: "Hol en bol kloppen, maar stijgen en dalen zijn verwisseld: kijk naar het teken van f′.", code: 'tekentabel' },
@@ -3071,7 +3092,7 @@ G('hb-verloop', 'holbol', 3, 'Samenvattende tabel met gebogen pijltjes', r => he
         stappen: [
             L`$f'(x) = 0 \iff x = ${r1} \text{ of } x = ${r2}$ en $f''(x) = 0 \iff x = ${xb}$`,
             `$$${tabel(xs.map(String), [[L`f'(x)`, c1], [L`f''(x)`, c2], ['f(x)', juist.map((c, i) => i % 2 === 0 ? c : vals[(i - 1) / 2] + L`\ ` + lbl(i === 3 ? 'B.P.' : extLabel(c1, (i - 1) / 2)))]], { lijnVoor: 2 })}$$`,
-            L`!$\overset{\cup}{\nearrow}$ toenemende stijging, $\overset{\cap}{\nearrow}$ afnemende stijging, $\overset{\cup}{\searrow}$ afnemende daling, $\overset{\cap}{\searrow}$ toenemende daling.`,
+            `!$${VS['++']}$ toenemende stijging, $${VS['+-']}$ afnemende stijging, $${VS['-+']}$ afnemende daling, $${VS['--']}$ toenemende daling.`,
         ],
     };
 }));
@@ -3109,7 +3130,7 @@ G('hb-graf', 'holbol', 2, 'Tekentabel van f″ uit een grafiek', r => herhaal(()
     return {
         opgave: 'De grafiek van een derdegraadsfunctie $f$ is gegeven. Haar toppen liggen bij gehele $x$-waarden.' + opgFig(svg),
         delen: [
-            D.getal('Wat is de $x$-coördinaat van het buigpunt?', xb, { label: 'x =', code: 'holbol', fouten: [{ w: x1, code: 'holbol', msg: 'Dit is een top (extremum), geen buigpunt. Bij een derdegraadsfunctie ligt het buigpunt midden tussen de toppen.' }, { w: x2, code: 'holbol', msg: 'Dit is een top (extremum), geen buigpunt. Bij een derdegraadsfunctie ligt het buigpunt midden tussen de toppen.' }] }),
+            D.getal('Wat is de $x$-coördinaten van het buigpunt?', xb, { label: 'x =', code: 'holbol', fouten: [{ w: x1, code: 'holbol', msg: 'Dit is een top (extremum), geen buigpunt. Bij een derdegraadsfunctie ligt het buigpunt midden tussen de toppen.' }, { w: x2, code: 'holbol', msg: 'Dit is een top (extremum), geen buigpunt. Bij een derdegraadsfunctie ligt het buigpunt midden tussen de toppen.' }] }),
             D.keuze("Welke tabel is het tekenverloop van $f''$?", [
                 { t: tab(cel), ok: true },
                 { t: tab(cel.map(c => c === '+' ? '-' : c === '-' ? '+' : c)), msg: 'Omgekeerd: waar de grafiek hol is (∪) is f″ positief.', code: 'holbol' },
@@ -3126,15 +3147,23 @@ G('hb-graf', 'holbol', 2, 'Tekentabel van f″ uit een grafiek', r => herhaal(()
 // =====================================================================
 // een "afgeleide berekenen"-deelvraag: f en f′ in invoernotatie, f′ ook als LaTeX
 function afg(fTexS, fTxt, dTxt, dTex, o = {}) {
-    return D.expr(L`$${o.naam || 'f'}(x) = ${fTexS}$`, dTxt, { van: fTxt, juistTex: dTex, label: L`${o.naam || 'f'}'(x) =`, dom: o.dom || [0.3, 2.4], code: o.code || 'onbekend', fouten: o.fouten || [], punten: o.punten ?? 1, knoppen: o.knoppen, vereenvoudig: o.vereenvoudig });
+    const d = D.expr(L`$${o.naam || 'f'}(x) = ${fTexS}$`, dTxt, { van: fTxt, juistTex: dTex, label: L`${o.naam || 'f'}'(x) =`, dom: o.dom || [0.3, 2.4], code: o.code || 'onbekend', fouten: o.fouten || [], punten: o.punten ?? 1, knoppen: o.knoppen, vereenvoudig: o.vereenvoudig });
+    d.stap = o.stap; return d;
 }
 const KN_EL = [...KNOP.explog, ['√', 'sqrt('], ['ⁿ√', 'ⁿ√'], ['^', '^'], ['/', '/'], ['(', '('], [')', ')']];
 const KN_GO = [...KNOP.gonio, ['eˣ', 'e^('], ['ln', 'ln('], ['^', '^'], ['/', '/'], ['(', '('], [')', ')']];
+// per deelvraag: eerst de regel ingevuld, dan het vereenvoudigde resultaat
+function invulStappen(delen) {
+    return delen.flatMap((d, i) => d.stap ? [L`${'abcdefgh'[i]}) $f'(x) = ${d.stap}$`, L`>$= ${d.juistTex}$`] : [L`${'abcdefgh'[i]}) $f'(x) = ${d.juistTex}$`]);
+}
+// n·pi/d vereenvoudigd als invoertekst: 2pi/4 → pi/2
+const piTxt = (n, d) => { const q = F(n, d); return (q.n === 1 ? '' : q.n) + 'pi' + (q.d === 1 ? '' : '/' + q.d); };
+const hoofd = t => t[0].toUpperCase() + t.slice(1);
 function deelPool(r, pool, n) { return r.schud(pool).slice(0, n).map(f => f()); }
 const lnT = a => L`\ln ${a}`;
 
 // =================== 11.1 EXPONENTIËLE EN LOGARITMISCHE FUNCTIES ===================
-G('el-logrekenen', 'explog', 1, 'Logaritmen berekenen zonder rekenmachine', r => {
+G('el-logrekenen', 'explog', 1, 'Logaritmen berekenen zonder GeoGebra', r => {
     const pool = [
         () => { const a = r.pick([2, 3, 5]), k = r.int(2, a === 2 ? 6 : 4); return { v: L`\log_{${a}} ${a ** k}`, w: k, s: L`\log_{${a}} ${a ** k} = ${k}`, u: `want $${a}^{${k}} = ${a ** k}$` }; },
         () => { const k = r.int(2, 4); return { v: L`\log 0{,}${'0'.repeat(k - 1)}1`, w: -k, s: L`\log 10^{-${k}} = -${k}`, u: `want $0{,}${'0'.repeat(k - 1)}1 = 10^{-${k}}$` }; },
@@ -3149,7 +3178,7 @@ G('el-logrekenen', 'explog', 1, 'Logaritmen berekenen zonder rekenmachine', r =>
     ];
     const D3 = deelPool(r, pool, 3);
     return {
-        opgave: 'Bereken zonder rekenmachine.',
+        opgave: 'Bereken zonder GeoGebra.',
         delen: D3.map(d => D.getal(`$${d.v}$`, d.w, { code: 'log', label: '=' })),
         hints: [L`$\log_a x = y \iff a^y = x$: zoek de exponent.`, 'Schrijf het getal als een macht van het grondtal (wortels als breuken, 1/a als a⁻¹).'],
         stappen: D3.map(d => `$${d.s}$ ${d.u}`).concat(['!$\\log_a\\left(a^k\\right) = k$ en $a^{\\log_a x} = x$']),
@@ -3159,55 +3188,58 @@ G('el-logrekenen', 'explog', 1, 'Logaritmen berekenen zonder rekenmachine', r =>
 G('el-basis', 'explog', 1, 'Afgeleiden: eᶠ, aᶠ, ln f en logₐ f', r => {
     const lin = () => Poly.hl(r.nz(-5, 5), r.int(-6, 6)), kw = () => Poly.hl(r.nz(-3, 3), r.int(-5, 5), r.nz(-3, 3));
     const pool = [
-        () => { const u = kw(), du = u.d(); return afg(`e^{${u.tex()}}`, `e^(${u.txt()})`, `(${du.txt()})*e^(${u.txt()})`, `${du.texP()}\\,e^{${u.tex()}}`, { code: 'exp', dom: [-1, 1], fouten: [{ e: `e^(${u.txt()})`, code: 'exp', msg: L`Je vergat te vermenigvuldigen met de afgeleide van de exponent: $D\left(${u.tex()}\right) = ${du.tex()}$.` }, { e: `(${u.txt()})*e^(${u.txt()}-1)`, code: 'exp', msg: 'D(eᶠ) is geen machtsregel: eᶠ blijft eᶠ en je vermenigvuldigt met Df.' }] }); },
-        () => { const a = r.pick([2, 3, 4, 6, 7, 10]), u = lin(), du = u.d(); return afg(`${a}^{${u.tex()}}`, `${a}^(${u.txt()})`, `${a}^(${u.txt()})*ln(${a})*(${du.txt()})`, `${du.c[0].tex()}\\cdot \\ln ${a}\\cdot ${a}^{${u.tex()}}`, { code: 'lna', dom: [-1, 1], fouten: [{ e: `${a}^(${u.txt()})*(${du.txt()})`, code: 'lna', msg: `Vergeet de factor ln ${a} niet: D(aᶠ) = aᶠ · ln a · Df.` }, { e: `${a}^(${u.txt()})*ln(${a})`, code: 'ketting', msg: `Vergeet niet te vermenigvuldigen met de afgeleide van de exponent (${du.tex()}).` }] }); },
-        () => { const u = herhaal(() => { const p = Poly.hl(r.nz(-3, 3), 0, 0, r.nz(-6, 6)); return domPos(x => p.num(x), -1.5, 1.5) ? p : null; }), du = u.d(), a = r.pick([2, 3, 4, 7]), dom = domPos(x => u.num(x), -1.5, 1.5); return afg(`\\log_{${a}}\\left(${u.tex()}\\right)`, `log_${a}(${u.txt()})`, `(${du.txt()})/((${u.txt()})*ln(${a}))`, fr(du.tex(), `\\left(${u.tex()}\\right)\\ln ${a}`), { code: 'ln', dom, fouten: [{ e: `(${du.txt()})/(${u.txt()})`, code: 'lna', msg: `Vergeet de factor ln ${a} in de noemer niet: D(logₐ f) = Df / (f · ln a).` }, { e: `1/((${u.txt()})*ln(${a}))`, code: 'ketting', msg: 'Vergeet niet te vermenigvuldigen met de afgeleide van wat in de logaritme staat.' }] }); },
-        () => { const k = r.pick([3, 4, 5, 7]), n = r.int(2, 4); return afg(`\\ln\\left(${k}x^{${n}}\\right)`, `ln(${k}x^${n})`, `${n}/x`, fr(n, 'x'), { code: 'ln', fouten: [{ e: `1/(${k}x^${n})`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met de afgeleide van $${k}x^{${n}}$.` }, { e: `${k * n}x^${n - 1}`, code: 'ln', msg: L`$D(\ln f) = \dfrac{Df}{f}$: je moet nog delen door $${k}x^{${n}}$.` }] }); },
-        () => { const u = herhaal(() => { const p = Poly.hl(r.nz(-3, 3), r.int(-5, 5), r.int(1, 8)); return domPos(x => p.num(x), -1.5, 2) ? p : null; }), du = u.d(), dom = domPos(x => u.num(x), -1.5, 2); return afg(`\\ln\\left(${u.tex()}\\right)`, `ln(${u.txt()})`, `(${du.txt()})/(${u.txt()})`, fr(du.tex(), u.tex()), { code: 'ln', dom, fouten: [{ e: `1/(${u.txt()})`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(${u.tex()}\right) = ${du.tex()}$.` }] }); },
-        () => { const k = r.nz(-5, 5), c = r.nz(-4, 4); return afg(`${coefTex(c)}e^{${coefTex(k)}x}`, `${c}*e^(${k}x)`, `${c * k}*e^(${k}x)`, `${coefTex(c * k)}e^{${coefTex(k)}x}`, { code: 'exp', dom: [-1, 1], fouten: [{ e: `${c}*e^(${k}x)`, code: 'exp', msg: `Vergeet niet te vermenigvuldigen met de afgeleide van de exponent (${k}).` }] }); },
+        () => { const u = kw(), du = u.d(); return afg(`e^{${u.tex()}}`, `e^(${u.txt()})`, `(${du.txt()})*e^(${u.txt()})`, `${du.texP()}\\,e^{${u.tex()}}`, { stap: L`e^{${u.tex()}}\cdot ${du.texP()}`, code: 'exp', dom: [-1, 1], fouten: [{ e: `e^(${u.txt()})`, code: 'exp', msg: L`Je vergat te vermenigvuldigen met de afgeleide van de exponent: $D\left(${u.tex()}\right) = ${du.tex()}$.` }, { e: `(${u.txt()})*e^(${u.txt()}-1)`, code: 'exp', msg: 'D(eᶠ) is geen machtsregel: eᶠ blijft eᶠ en je vermenigvuldigt met Df.' }] }); },
+        () => { const a = r.pick([2, 3, 4, 6, 7, 10]), u = lin(), du = u.d(); return afg(`${a}^{${u.tex()}}`, `${a}^(${u.txt()})`, `${a}^(${u.txt()})*ln(${a})*(${du.txt()})`, `${coefTex(du.c[0])}${Math.abs(du.c[0].v) === 1 ? '' : '\\cdot '}\\ln ${a}\\cdot ${a}^{${u.tex()}}`, { stap: L`${a}^{${u.tex()}}\cdot \ln ${a}\cdot ${du.texP()}`, code: 'lna', dom: [-1, 1], fouten: [{ e: `${a}^(${u.txt()})*(${du.txt()})`, code: 'lna', msg: `Vergeet de factor ln ${a} niet: D(aᶠ) = aᶠ · ln a · Df.` }, { e: `${a}^(${u.txt()})*ln(${a})`, code: 'ketting', msg: `Vergeet niet te vermenigvuldigen met de afgeleide van de exponent (${du.tex()}).` }] }); },
+        () => { const u = herhaal(() => { const p = Poly.hl(r.nz(-3, 3), 0, 0, r.nz(-6, 6)); return domPos(x => p.num(x), -1.5, 1.5) ? p : null; }), du = u.d(), a = r.pick([2, 3, 4, 7]), dom = domPos(x => u.num(x), -1.5, 1.5); return afg(`\\log_{${a}}\\left(${u.tex()}\\right)`, `log_${a}(${u.txt()})`, `(${du.txt()})/((${u.txt()})*ln(${a}))`, fr(du.tex(), `\\left(${u.tex()}\\right)\\ln ${a}`), { stap: L`\dfrac{1}{\left(${u.tex()}\right)\ln ${a}}\cdot ${du.texP()}`, code: 'ln', dom, fouten: [{ e: `(${du.txt()})/(${u.txt()})`, code: 'lna', msg: `Vergeet de factor ln ${a} in de noemer niet: D(logₐ f) = Df / (f · ln a).` }, { e: `1/((${u.txt()})*ln(${a}))`, code: 'ketting', msg: 'Vergeet niet te vermenigvuldigen met de afgeleide van wat in de logaritme staat.' }] }); },
+        () => { const k = r.pick([3, 4, 5, 7]), n = r.int(2, 4); return afg(`\\ln\\left(${k}x^{${n}}\\right)`, `ln(${k}x^${n})`, `${n}/x`, fr(n, 'x'), { stap: L`\dfrac{1}{${k}x^{${n}}}\cdot ${mono(k * n, n - 1).tex()}`, code: 'ln', fouten: [{ e: `1/(${k}x^${n})`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met de afgeleide van $${k}x^{${n}}$.` }, { e: `${k * n}x^${n - 1}`, code: 'ln', msg: L`$D(\ln f) = \dfrac{Df}{f}$: je moet nog delen door $${k}x^{${n}}$.` }] }); },
+        () => { const u = herhaal(() => { const p = Poly.hl(r.nz(-3, 3), r.int(-5, 5), r.int(1, 8)); return domPos(x => p.num(x), -1.5, 2) ? p : null; }), du = u.d(), dom = domPos(x => u.num(x), -1.5, 2); return afg(`\\ln\\left(${u.tex()}\\right)`, `ln(${u.txt()})`, `(${du.txt()})/(${u.txt()})`, fr(du.tex(), u.tex()), { stap: L`\dfrac{1}{${u.tex()}}\cdot ${du.texP()}`, code: 'ln', dom, fouten: [{ e: `1/(${u.txt()})`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(${u.tex()}\right) = ${du.tex()}$.` }] }); },
+        () => { const k = r.nz(-5, 5), c = r.nz(-4, 4); return afg(`${coefTex(c)}e^{${coefTex(k)}x}`, `${c}*e^(${k}x)`, `${c * k}*e^(${k}x)`, `${coefTex(c * k)}e^{${coefTex(k)}x}`, { stap: L`${coefTex(c)}e^{${coefTex(k)}x}\cdot ${k < 0 ? par(k) : k}`, code: 'exp', dom: [-1, 1], fouten: [{ e: `${c}*e^(${k}x)`, code: 'exp', msg: `Vergeet niet te vermenigvuldigen met de afgeleide van de exponent (${k}).` }] }); },
     ];
+    const delen = deelPool(r, pool, 3);
     return {
         opgave: 'Bereken de afgeleiden en vereenvoudig indien mogelijk.',
-        delen: deelPool(r, pool, 3),
+        delen,
         hints: [L`$D\left(e^f\right) = e^f\cdot Df$ en $D\left(a^f\right) = a^f\cdot \ln a\cdot Df$`, L`$D(\ln f) = \dfrac{Df}{f}$ en $D(\log_a f) = \dfrac{Df}{f\cdot \ln a}$`],
-        stappen: [L`$D\left(e^f\right) = e^f\cdot Df$ $\qquad D\left(a^f\right) = a^f\cdot \ln a\cdot Df$`, L`$D(\ln f) = \dfrac{Df}{f}$ $\qquad D(\log_a f) = \dfrac{Df}{f\cdot \ln a}$`, '!Vul in en vergeet nooit de factor Df (kettingregel).'],
+        stappen: [...invulStappen(delen), '!Vul in en vergeet nooit de factor Df (kettingregel).'],
     };
 });
 
 G('el-product', 'explog', 2, 'Product- en quotiëntregel met exp en log', r => {
     const pool = [
-        () => afg(L`x^2\cdot \log(x + 1)`, 'x^2*log(x+1)', '2x*log(x+1)+x^2/((x+1)*ln(10))', L`2x\log(x + 1) + \dfrac{x^2}{(x + 1)\ln 10}`, { code: 'product', punten: 2, fouten: [{ e: '2x*log(x+1)+x^2/(x+1)', code: 'lna', msg: 'Vergeet ln 10 niet: D(log f) = Df / (f · ln 10).' }, { e: '2x/((x+1)*ln(10))', code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik de productregel: D(f·g) = Df·g + f·Dg.' }] }),
-        () => afg(L`\dfrac{e^x}{x + 1}`, 'e^x/(x+1)', 'x*e^x/(x+1)^2', L`\dfrac{x\,e^x}{(x + 1)^2}`, { code: 'quotient', punten: 2, dom: [0.2, 2], fouten: [{ e: '-x*e^x/(x+1)^2', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }, { e: 'e^x', code: 'quotient', msg: 'D(f/g) ≠ Df/Dg. Gebruik de quotiëntregel.' }] }),
-        () => { const k = r.int(1, 3); return afg(`(x + ${k})e^{-x}`, `(x+${k})*e^(-x)`, `(${1 - k}-x)*e^(-x)`, L`\left(${new Poly([1 - k, -1]).tex()}\right)e^{-x}`, { code: 'product', punten: 2, dom: [-1, 1.5], fouten: [{ e: `(${1 + k}+x)*e^(-x)`, code: 'ketting', msg: L`$D\left(e^{-x}\right) = -e^{-x}$: vergeet de factor $-1$ niet.` }, { e: 'e^(-x)', code: 'product', msg: 'Productregel: er komen twee termen.' }] }); },
-        () => { const k = r.pick([3, 4]); return afg(`x^{${k}}\\ln x`, `x^${k}*ln(x)`, `${k}x^${k - 1}*ln(x)+x^${k - 1}`, L`x^{${k - 1}}\left(${k}\ln x + 1\right)`, { code: 'product', punten: 2, fouten: [{ e: `${k}x^${k - 1}*ln(x)`, code: 'product', msg: 'Je vergat de tweede term van de productregel.' }, { e: `${k}x^${k - 2}`, code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik D(f·g) = Df·g + f·Dg.' }] }); },
-        () => afg(L`\dfrac{\ln x}{x^2}`, 'ln(x)/x^2', '(1-2ln(x))/x^3', L`\dfrac{1 - 2\ln x}{x^3}`, { code: 'quotient', punten: 2, fouten: [{ e: '(2ln(x)-1)/x^3', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }, { e: '(x-2x*ln(x))/x^2', code: 'noemer', msg: L`De noemer is $(x^2)^2 = x^4$. Schrap daarna een factor $x$.` }] }),
-        () => { const a = r.pick([2, 3]); return afg(`x^2\\cdot ${a}^x`, `x^2*${a}^x`, `2x*${a}^x+x^2*${a}^x*ln(${a})`, L`x\cdot ${a}^x\left(2 + x\ln ${a}\right)`, { code: 'product', punten: 2, dom: [-1, 1.5], fouten: [{ e: `2x*${a}^x+x^2*${a}^x`, code: 'lna', msg: `D(${a}ˣ) = ${a}ˣ · ln ${a}.` }] }); },
-        () => afg(L`\dfrac{e^{2x}}{x^2 + 1}`, 'e^(2x)/(x^2+1)', '2*e^(2x)*(x^2-x+1)/(x^2+1)^2', L`\dfrac{2e^{2x}\left(x^2 - x + 1\right)}{\left(x^2 + 1\right)^2}`, { code: 'quotient', punten: 2, dom: [-1, 1], vereenvoudig: true, fouten: [{ e: 'e^(2x)*(2x^2-2x+2)/(x^2+1)', code: 'noemer', msg: 'Vergeet het kwadraat in de noemer niet.' }, { e: 'e^(2x)*(x^2-2x+1)/(x^2+1)^2', code: 'ketting', msg: L`$D\left(e^{2x}\right) = 2e^{2x}$: vergeet de factor 2 niet.` }] }),
-        () => afg(L`\sqrt{x}\,\ln x`, 'sqrt(x)*ln(x)', '(ln(x)+2)/(2*sqrt(x))', L`\dfrac{\ln x + 2}{2\sqrt{x}}`, { code: 'product', punten: 2, vereenvoudig: true, fouten: [{ e: '1/(2x*sqrt(x))', code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik de productregel.' }] }),
+        () => afg(L`x^2\cdot \log(x + 1)`, 'x^2*log(x+1)', '2x*log(x+1)+x^2/((x+1)*ln(10))', L`2x\log(x + 1) + \dfrac{x^2}{(x + 1)\ln 10}`, { stap: L`2x\cdot \log(x + 1) + x^2\cdot \dfrac{1}{(x + 1)\ln 10}`, code: 'product', punten: 2, fouten: [{ e: '2x*log(x+1)+x^2/(x+1)', code: 'lna', msg: 'Vergeet ln 10 niet: D(log f) = Df / (f · ln 10).' }, { e: '2x/((x+1)*ln(10))', code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik de productregel: D(f·g) = Df·g + f·Dg.' }] }),
+        () => afg(L`\dfrac{e^x}{x + 1}`, 'e^x/(x+1)', 'x*e^x/(x+1)^2', L`\dfrac{x\,e^x}{(x + 1)^2}`, { stap: L`\dfrac{(x + 1)\cdot e^x - e^x\cdot 1}{(x + 1)^2}`, code: 'quotient', punten: 2, dom: [0.2, 2], fouten: [{ e: '-x*e^x/(x+1)^2', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }, { e: 'e^x', code: 'quotient', msg: 'D(f/g) ≠ Df/Dg. Gebruik de quotiëntregel.' }] }),
+        () => { const k = r.int(1, 3); return afg(`(x + ${k})e^{-x}`, `(x+${k})*e^(-x)`, `(${1 - k}-x)*e^(-x)`, L`\left(${new Poly([1 - k, -1]).tex()}\right)e^{-x}`, { stap: L`1\cdot e^{-x} + (x + ${k})\cdot \left(-e^{-x}\right)`, code: 'product', punten: 2, dom: [-1, 1.5], fouten: [{ e: `(${1 + k}+x)*e^(-x)`, code: 'ketting', msg: L`$D\left(e^{-x}\right) = -e^{-x}$: vergeet de factor $-1$ niet.` }, { e: 'e^(-x)', code: 'product', msg: 'Productregel: er komen twee termen.' }] }); },
+        () => { const k = r.pick([3, 4]); return afg(`x^{${k}}\\ln x`, `x^${k}*ln(x)`, `${k}x^${k - 1}*ln(x)+x^${k - 1}`, L`x^{${k - 1}}\left(${k}\ln x + 1\right)`, { stap: L`${k}x^{${k - 1}}\cdot \ln x + x^{${k}}\cdot \dfrac{1}{x}`, code: 'product', punten: 2, fouten: [{ e: `${k}x^${k - 1}*ln(x)`, code: 'product', msg: 'Je vergat de tweede term van de productregel.' }, { e: `${k}x^${k - 2}`, code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik D(f·g) = Df·g + f·Dg.' }] }); },
+        () => afg(L`\dfrac{\ln x}{x^2}`, 'ln(x)/x^2', '(1-2ln(x))/x^3', L`\dfrac{1 - 2\ln x}{x^3}`, { stap: L`\dfrac{x^2\cdot \frac{1}{x} - \ln x\cdot 2x}{x^4} = \dfrac{x - 2x\ln x}{x^4}`, code: 'quotient', punten: 2, fouten: [{ e: '(2ln(x)-1)/x^3', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }, { e: '(x-2x*ln(x))/x^2', code: 'noemer', msg: L`De noemer is $(x^2)^2 = x^4$. Schrap daarna een factor $x$.` }] }),
+        () => { const a = r.pick([2, 3]); return afg(`x^2\\cdot ${a}^x`, `x^2*${a}^x`, `2x*${a}^x+x^2*${a}^x*ln(${a})`, L`x\cdot ${a}^x\left(2 + x\ln ${a}\right)`, { stap: L`2x\cdot ${a}^x + x^2\cdot ${a}^x\ln ${a}`, code: 'product', punten: 2, dom: [-1, 1.5], fouten: [{ e: `2x*${a}^x+x^2*${a}^x`, code: 'lna', msg: `D(${a}ˣ) = ${a}ˣ · ln ${a}.` }] }); },
+        () => afg(L`\dfrac{e^{2x}}{x^2 + 1}`, 'e^(2x)/(x^2+1)', '2*e^(2x)*(x^2-x+1)/(x^2+1)^2', L`\dfrac{2e^{2x}\left(x^2 - x + 1\right)}{\left(x^2 + 1\right)^2}`, { stap: L`\dfrac{\left(x^2 + 1\right)\cdot 2e^{2x} - e^{2x}\cdot 2x}{\left(x^2 + 1\right)^2}`, code: 'quotient', punten: 2, dom: [-1, 1], vereenvoudig: true, fouten: [{ e: 'e^(2x)*(2x^2-2x+2)/(x^2+1)', code: 'noemer', msg: 'Vergeet het kwadraat in de noemer niet.' }, { e: 'e^(2x)*(x^2-2x+1)/(x^2+1)^2', code: 'ketting', msg: L`$D\left(e^{2x}\right) = 2e^{2x}$: vergeet de factor 2 niet.` }] }),
+        () => afg(L`\sqrt{x}\,\ln x`, 'sqrt(x)*ln(x)', '(ln(x)+2)/(2*sqrt(x))', L`\dfrac{\ln x + 2}{2\sqrt{x}}`, { stap: L`\dfrac{1}{2\sqrt{x}}\cdot \ln x + \sqrt{x}\cdot \dfrac{1}{x} = \dfrac{\ln x}{2\sqrt{x}} + \dfrac{1}{\sqrt{x}}`, code: 'product', punten: 2, vereenvoudig: true, fouten: [{ e: '1/(2x*sqrt(x))', code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik de productregel.' }] }),
     ];
+    const delen = deelPool(r, pool, 2);
     return {
         opgave: 'Bereken de afgeleiden en vereenvoudig indien mogelijk.',
-        delen: deelPool(r, pool, 2),
+        delen,
         hints: [L`Productregel: $D(f\cdot g) = Df\cdot g + f\cdot Dg$; quotiëntregel: $D\left(\dfrac{f}{g}\right) = \dfrac{g\cdot Df - f\cdot Dg}{g^2}$.`, L`$D(e^x) = e^x$, $D(\ln x) = \dfrac{1}{x}$, $D(\log x) = \dfrac{1}{x\ln 10}$, $D(a^x) = a^x \ln a$.`],
-        stappen: [L`Productregel: $D(f\cdot g) = Df\cdot g + f\cdot Dg$`, L`Quotiëntregel: $D\left(\dfrac{f}{g}\right) = \dfrac{g\cdot Df - f\cdot Dg}{g^2}$`, '!Zet daarna gemeenschappelijke factoren voorop (bv. $e^x$) of schrap waar mogelijk.'],
+        stappen: [...invulStappen(delen), '!Zet daarna gemeenschappelijke factoren voorop (bv. $e^x$) of schrap waar mogelijk.'],
     };
 });
 
 G('el-macht', 'explog', 2, 'Kettingregel met exp en log', r => {
     const pool = [
-        () => { const n = r.int(2, 4), a = r.int(1, 3); return afg(L`\left(\ln x + ${a}\right)^{${n}}`, `(ln(x)+${a})^${n}`, `${n}*(ln(x)+${a})^${n - 1}/x`, fr(L`${n}\left(\ln x + ${a}\right)${n - 1 === 1 ? '' : `^{${n - 1}}`}`, 'x'), { code: 'ketting', punten: 2, fouten: [{ e: `${n}*(ln(x)+${a})^${n - 1}`, code: 'ketting', msg: L`Vergeet de afgeleide van het binnenste: $D\left(\ln x + ${a}\right) = \dfrac{1}{x}$.` }] }); },
-        () => afg(L`\ln\left(e^x + 1\right)`, 'ln(e^x+1)', 'e^x/(e^x+1)', L`\dfrac{e^x}{e^x + 1}`, { code: 'ln', dom: [-1, 1.5], fouten: [{ e: '1/(e^x+1)', code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(e^x + 1\right) = e^x$.` }] }),
-        () => { const n = r.int(2, 4), k = r.pick([2, 3]); return afg(L`\left(e^{${k}x} - 1\right)^{${n}}`, `(e^(${k}x)-1)^${n}`, `${n}*(e^(${k}x)-1)^${n - 1}*${k}*e^(${k}x)`, L`${n * k}e^{${k}x}\left(e^{${k}x} - 1\right)${n - 1 === 1 ? '' : `^{${n - 1}}`}`, { code: 'ketting', dom: [0.2, 1], fouten: [{ e: `${n}*(e^(${k}x)-1)^${n - 1}*e^(${k}x)`, code: 'ketting', msg: L`$D\left(e^{${k}x}\right) = ${k}e^{${k}x}$: vergeet de factor ${k} niet.` }, { e: `${n}*(e^(${k}x)-1)^${n - 1}`, code: 'ketting', msg: 'Vergeet de afgeleide van het binnenste.' }] }); },
-        () => afg(L`e^{\sqrt{x}}`, 'e^(sqrt(x))', 'e^(sqrt(x))/(2*sqrt(x))', L`\dfrac{e^{\sqrt{x}}}{2\sqrt{x}}`, { code: 'exp', fouten: [{ e: 'e^(sqrt(x))', code: 'exp', msg: L`Vergeet niet te vermenigvuldigen met $D\sqrt{x} = \dfrac{1}{2\sqrt{x}}$.` }] }),
-        () => afg(L`\sqrt{\ln x}`, 'sqrt(ln(x))', '1/(2x*sqrt(ln(x)))', L`\dfrac{1}{2x\sqrt{\ln x}}`, { code: 'ketting', dom: [1.3, 3], fouten: [{ e: '1/(2*sqrt(ln(x)))', code: 'ketting', msg: L`Vergeet de afgeleide van $\ln x$: $\dfrac{1}{x}$.` }] }),
-        () => { const k = r.int(2, 4); return afg(L`\ln^2\left(${k}x\right)`, `ln(${k}x)^2`, `2*ln(${k}x)/x`, L`\dfrac{2\ln\left(${k}x\right)}{x}`, { code: 'ketting', fouten: [{ e: `2*ln(${k}x)`, code: 'ketting', msg: L`Vergeet de afgeleide van $\ln\left(${k}x\right)$, namelijk $\dfrac{1}{x}$.` }, { e: `2*ln(${k}x)*${k}/x`, code: 'factor', msg: L`$D\ln\left(${k}x\right) = \dfrac{${k}}{${k}x} = \dfrac{1}{x}$: de ${k} valt weg.` }] }); },
-        () => { const a = r.pick([2, 3]), b = r.int(1, 4); return afg(`\\log_{${a}}\\left(x^2 + ${b}x\\right)`, `log_${a}(x^2+${b}x)`, `(2x+${b})/((x^2+${b}x)*ln(${a}))`, fr(`2x + ${b}`, L`\left(x^2 + ${b}x\right)\ln ${a}`), { code: 'ln', punten: 2, dom: [0.3, 2.5], fouten: [{ e: `(2x+${b})/(x^2+${b}x)`, code: 'lna', msg: `Vergeet ln ${a} in de noemer niet: D(logₐ f) = Df / (f · ln a).` }] }); },
+        () => { const n = r.int(2, 4), a = r.int(1, 3); return afg(L`\left(\ln x + ${a}\right)^{${n}}`, `(ln(x)+${a})^${n}`, `${n}*(ln(x)+${a})^${n - 1}/x`, fr(L`${n}\left(\ln x + ${a}\right)${n - 1 === 1 ? '' : `^{${n - 1}}`}`, 'x'), { stap: L`${n}\left(\ln x + ${a}\right)${n - 1 === 1 ? '' : `^{${n - 1}}`}\cdot \dfrac{1}{x}`, code: 'ketting', punten: 2, fouten: [{ e: `${n}*(ln(x)+${a})^${n - 1}`, code: 'ketting', msg: L`Vergeet de afgeleide van het binnenste: $D\left(\ln x + ${a}\right) = \dfrac{1}{x}$.` }] }); },
+        () => afg(L`\ln\left(e^x + 1\right)`, 'ln(e^x+1)', 'e^x/(e^x+1)', L`\dfrac{e^x}{e^x + 1}`, { stap: L`\dfrac{1}{e^x + 1}\cdot e^x`, code: 'ln', dom: [-1, 1.5], fouten: [{ e: '1/(e^x+1)', code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(e^x + 1\right) = e^x$.` }] }),
+        () => { const n = r.int(2, 4), k = r.pick([2, 3]); return afg(L`\left(e^{${k}x} - 1\right)^{${n}}`, `(e^(${k}x)-1)^${n}`, `${n}*(e^(${k}x)-1)^${n - 1}*${k}*e^(${k}x)`, L`${n * k}e^{${k}x}\left(e^{${k}x} - 1\right)${n - 1 === 1 ? '' : `^{${n - 1}}`}`, { stap: L`${n}\left(e^{${k}x} - 1\right)${n - 1 === 1 ? '' : `^{${n - 1}}`}\cdot ${k}e^{${k}x}`, code: 'ketting', dom: [0.2, 1], fouten: [{ e: `${n}*(e^(${k}x)-1)^${n - 1}*e^(${k}x)`, code: 'ketting', msg: L`$D\left(e^{${k}x}\right) = ${k}e^{${k}x}$: vergeet de factor ${k} niet.` }, { e: `${n}*(e^(${k}x)-1)^${n - 1}`, code: 'ketting', msg: 'Vergeet de afgeleide van het binnenste.' }] }); },
+        () => afg(L`e^{\sqrt{x}}`, 'e^(sqrt(x))', 'e^(sqrt(x))/(2*sqrt(x))', L`\dfrac{e^{\sqrt{x}}}{2\sqrt{x}}`, { stap: L`e^{\sqrt{x}}\cdot \dfrac{1}{2\sqrt{x}}`, code: 'exp', fouten: [{ e: 'e^(sqrt(x))', code: 'exp', msg: L`Vergeet niet te vermenigvuldigen met $D\sqrt{x} = \dfrac{1}{2\sqrt{x}}$.` }] }),
+        () => afg(L`\sqrt{\ln x}`, 'sqrt(ln(x))', '1/(2x*sqrt(ln(x)))', L`\dfrac{1}{2x\sqrt{\ln x}}`, { stap: L`\dfrac{1}{2\sqrt{\ln x}}\cdot \dfrac{1}{x}`, code: 'ketting', dom: [1.3, 3], fouten: [{ e: '1/(2*sqrt(ln(x)))', code: 'ketting', msg: L`Vergeet de afgeleide van $\ln x$: $\dfrac{1}{x}$.` }] }),
+        () => { const k = r.int(2, 4); return afg(L`\ln^2\left(${k}x\right)`, `ln(${k}x)^2`, `2*ln(${k}x)/x`, L`\dfrac{2\ln\left(${k}x\right)}{x}`, { stap: L`2\ln\left(${k}x\right)\cdot \dfrac{1}{${k}x}\cdot ${k}`, code: 'ketting', fouten: [{ e: `2*ln(${k}x)`, code: 'ketting', msg: L`Vergeet de afgeleide van $\ln\left(${k}x\right)$, namelijk $\dfrac{1}{x}$.` }, { e: `2*ln(${k}x)*${k}/x`, code: 'factor', msg: L`$D\ln\left(${k}x\right) = \dfrac{${k}}{${k}x} = \dfrac{1}{x}$: de ${k} valt weg.` }] }); },
+        () => { const a = r.pick([2, 3]), b = r.int(1, 4); return afg(`\\log_{${a}}\\left(x^2 + ${b}x\\right)`, `log_${a}(x^2+${b}x)`, `(2x+${b})/((x^2+${b}x)*ln(${a}))`, fr(`2x + ${b}`, L`\left(x^2 + ${b}x\right)\ln ${a}`), { stap: L`\dfrac{1}{\left(x^2 + ${b}x\right)\ln ${a}}\cdot \left(2x + ${b}\right)`, code: 'ln', punten: 2, dom: [0.3, 2.5], fouten: [{ e: `(2x+${b})/(x^2+${b}x)`, code: 'lna', msg: `Vergeet ln ${a} in de noemer niet: D(logₐ f) = Df / (f · ln a).` }] }); },
     ];
+    const delen = deelPool(r, pool, 2);
     return {
         opgave: 'Bereken de afgeleiden en vereenvoudig indien mogelijk.',
-        delen: deelPool(r, pool, 2),
+        delen,
         hints: [L`$D f^n = n\cdot f^{n-1}\cdot Df$; $\ln^n f$ betekent $\left(\ln f\right)^n$.`, 'Werk van buiten naar binnen en vermenigvuldig telkens met de afgeleide van het binnenste.'],
-        stappen: [L`$D f^n = n\cdot f^{n-1}\cdot Df$`, L`$D\left(e^f\right) = e^f\cdot Df$ en $D(\ln f) = \dfrac{Df}{f}$`, '!Eerst de buitenste functie afleiden, dan vermenigvuldigen met de afgeleide van het binnenste.'],
+        stappen: [...invulStappen(delen), '!Eerst de buitenste functie afleiden, dan vermenigvuldigen met de afgeleide van het binnenste.'],
     };
 });
 
@@ -3276,7 +3308,7 @@ G('et-raaklijn', 'exptoep', 2, 'Raaklijn aan de grafiek van een exp- of log-func
 function rechteE(tx) { return `y = ${tx}`; }
 
 G('et-evenwijdig', 'exptoep', 3, 'Raaklijn evenwijdig met een gegeven rechte (exp)', r => {
-    const a = r.int(1, 3), b = r.nz(-3, 3), t = r.int(2, 5), c = r.zonder(-3, 4, 1);
+    const a = r.int(1, 3), b = r.nz(-3, 3), t = r.zonder(2, 5, -b / a), c = r.zonder(-3, 4, 1);
     const m = b + a * t, qr = r.int(-6, 6);
     const fTx = `${c ? c + ' + ' : ''}${a === 1 ? '' : a}e^x ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x`;
     const q = `${c + a * t}-${a * t}*ln(${t})`;
@@ -3298,31 +3330,31 @@ G('et-evenwijdig', 'exptoep', 3, 'Raaklijn evenwijdig met een gegeven rechte (ex
 
 G('et-extrema', 'exptoep', 2, 'Extrema van een exp- of log-functie', r => {
     const pool = [
-        () => ({ f: L`x e^{2x}`, fT: 'x*e^(2x)', d: '(1+2x)*e^(2x)', dT: L`\left(2x + 1\right)e^{2x}`, dom: L`\mathbb{R}`, ext: [{ x: -0.5, xT: '-1/2', y: '-1/(2e)', yT: L`-\frac{1}{2e}`, t: 'min' }], dd: [-1.5, 1], s: L`$f'(x) = e^{2x} + x\cdot 2e^{2x} = e^{2x}\left(2x + 1\right) = 0 \iff x = -\frac{1}{2}$ (want $e^{2x} > 0$)` }),
-        () => ({ f: L`x e^x`, fT: 'x*e^x', d: '(1+x)*e^x', dT: L`\left(x + 1\right)e^x`, dom: L`\mathbb{R}`, ext: [{ x: -1, xT: '-1', y: '-1/e', yT: L`-\frac{1}{e}`, t: 'min' }], dd: [-1.5, 1.5], s: L`$f'(x) = e^x + x e^x = e^x\left(x + 1\right) = 0 \iff x = -1$` }),
-        () => { const k = r.int(1, 3); return { f: L`\left(x + ${k}\right)e^{-x}`, fT: `(x+${k})*e^(-x)`, d: `(${1 - k}-x)*e^(-x)`, dT: L`\left(${new Poly([1 - k, -1]).tex()}\right)e^{-x}`, dom: L`\mathbb{R}`, ext: [{ x: 1 - k, xT: String(1 - k), y: 1 - k === 0 ? 1 : `e^(${k - 1})`, yT: 1 - k === 0 ? '1' : `e^{${k - 1}}`, t: 'max' }], dd: [-1.5, 1.5], s: L`$f'(x) = e^{-x} - \left(x + ${k}\right)e^{-x} = e^{-x}\left(${new Poly([1 - k, -1]).tex()}\right) = 0 \iff x = ${1 - k}$` }; },
-        () => ({ f: L`x^3\ln x`, fT: 'x^3*ln(x)', d: '3x^2*ln(x)+x^2', dT: L`x^2\left(3\ln x + 1\right)`, dom: L`\mathbb{R}_0^+`, ext: [{ x: Math.exp(-1 / 3), xT: 'e^(-1/3)', y: '-1/(3e)', yT: L`-\frac{1}{3e}`, t: 'min' }], dd: [0.3, 2.5], s: L`$f'(x) = 3x^2\ln x + x^3\cdot\dfrac{1}{x} = x^2\left(3\ln x + 1\right) = 0 \iff x = 0 \text{ (niet in het domein) of } \ln x = -\frac{1}{3} \iff x = e^{-\frac{1}{3}}$` }),
-        () => ({ f: L`\dfrac{\ln x}{x^2}`, fT: 'ln(x)/x^2', d: '(1-2ln(x))/x^3', dT: L`\dfrac{1 - 2\ln x}{x^3}`, dom: L`\mathbb{R}_0^+`, ext: [{ x: Math.exp(0.5), xT: 'e^(1/2)', y: '1/(2e)', yT: L`\frac{1}{2e}`, t: 'max' }], dd: [0.3, 2.5], s: L`$f'(x) = \dfrac{\frac{1}{x}\cdot x^2 - \ln x\cdot 2x}{x^4} = \dfrac{1 - 2\ln x}{x^3} = 0 \iff \ln x = \frac{1}{2} \iff x = e^{\frac{1}{2}} = \sqrt{e}$` }),
-        () => ({ f: L`e^x - e\,x`, fT: 'e^x-e*x', d: 'e^x-e', dT: L`e^x - e`, dom: L`\mathbb{R}`, ext: [{ x: 1, xT: '1', y: 0, yT: '0', t: 'min' }], dd: [-1.5, 1.5], s: L`$f'(x) = e^x - e = 0 \iff e^x = e \iff x = 1$` }),
-        () => { const k = r.int(1, 3); return { f: L`\left(x - ${k}\right)^2 e^{-x}`, fT: `(x-${k})^2*e^(-x)`, d: `(x-${k})*(${k + 2}-x)*e^(-x)`, dT: L`e^{-x}\left(x - ${k}\right)\left(${k + 2} - x\right)`, dom: L`\mathbb{R}`, ext: [{ x: k, xT: String(k), y: 0, yT: '0', t: 'min' }, { x: k + 2, xT: String(k + 2), y: `4/e^(${k + 2})`, yT: L`\frac{4}{e^{${k + 2}}}`, t: 'max' }], dd: [-1.5, 1.5], s: L`$f'(x) = 2\left(x - ${k}\right)e^{-x} - \left(x - ${k}\right)^2 e^{-x} = e^{-x}\left(x - ${k}\right)\left(${k + 2} - x\right) = 0 \iff x = ${k} \text{ of } x = ${k + 2}$` }; },
+        () => ({ f: L`x e^{2x}`, fT: 'x*e^(2x)', d: '(1+2x)*e^(2x)', dT: L`\left(2x + 1\right)e^{2x}`, dom: L`\text{IR}`, ext: [{ x: -0.5, xT: '-1/2', y: '-1/(2e)', yT: L`-\frac{1}{2e}`, t: 'min' }], dd: [-1.5, 1], s: L`$f'(x) = e^{2x} + x\cdot 2e^{2x} = e^{2x}\left(2x + 1\right) = 0 \iff x = -\frac{1}{2}$ (want $e^{2x} > 0$)` }),
+        () => ({ f: L`x e^x`, fT: 'x*e^x', d: '(1+x)*e^x', dT: L`\left(x + 1\right)e^x`, dom: L`\text{IR}`, ext: [{ x: -1, xT: '-1', y: '-1/e', yT: L`-\frac{1}{e}`, t: 'min' }], dd: [-1.5, 1.5], s: L`$f'(x) = e^x + x e^x = e^x\left(x + 1\right) = 0 \iff x = -1$` }),
+        () => { const k = r.int(1, 3); return { f: L`\left(x + ${k}\right)e^{-x}`, fT: `(x+${k})*e^(-x)`, d: `(${1 - k}-x)*e^(-x)`, dT: L`\left(${new Poly([1 - k, -1]).tex()}\right)e^{-x}`, dom: L`\text{IR}`, ext: [{ x: 1 - k, xT: String(1 - k), y: 1 - k === 0 ? 1 : `e^(${k - 1})`, yT: 1 - k === 0 ? '1' : `e^{${k - 1}}`, t: 'max' }], dd: [-1.5, 1.5], s: L`$f'(x) = e^{-x} - \left(x + ${k}\right)e^{-x} = e^{-x}\left(${new Poly([1 - k, -1]).tex()}\right) = 0 \iff x = ${1 - k}$` }; },
+        () => ({ f: L`x^3\ln x`, fT: 'x^3*ln(x)', d: '3x^2*ln(x)+x^2', dT: L`x^2\left(3\ln x + 1\right)`, dom: L`\text{IR}_0^+`, ext: [{ x: Math.exp(-1 / 3), xT: 'e^(-1/3)', y: '-1/(3e)', yT: L`-\frac{1}{3e}`, t: 'min' }], dd: [0.3, 2.5], s: L`$f'(x) = 3x^2\ln x + x^3\cdot\dfrac{1}{x} = x^2\left(3\ln x + 1\right) = 0 \iff x = 0 \text{ (niet in het domein) of } \ln x = -\frac{1}{3} \iff x = e^{-\frac{1}{3}}$` }),
+        () => ({ f: L`\dfrac{\ln x}{x^2}`, fT: 'ln(x)/x^2', d: '(1-2ln(x))/x^3', dT: L`\dfrac{1 - 2\ln x}{x^3}`, dom: L`\text{IR}_0^+`, ext: [{ x: Math.exp(0.5), xT: 'e^(1/2)', y: '1/(2e)', yT: L`\frac{1}{2e}`, t: 'max' }], dd: [0.3, 2.5], s: L`$f'(x) = \dfrac{\frac{1}{x}\cdot x^2 - \ln x\cdot 2x}{x^4} = \dfrac{1 - 2\ln x}{x^3} = 0 \iff \ln x = \frac{1}{2} \iff x = e^{\frac{1}{2}} = \sqrt{e}$` }),
+        () => ({ f: L`e^x - e\,x`, fT: 'e^x-e*x', d: 'e^x-e', dT: L`e^x - e`, dom: L`\text{IR}`, ext: [{ x: 1, xT: '1', y: 0, yT: '0', t: 'min' }], dd: [-1.5, 1.5], s: L`$f'(x) = e^x - e = 0 \iff e^x = e \iff x = 1$` }),
+        () => { const k = r.int(1, 3); return { f: L`\left(x - ${k}\right)^2 e^{-x}`, fT: `(x-${k})^2*e^(-x)`, d: `(x-${k})*(${k + 2}-x)*e^(-x)`, dT: L`e^{-x}\left(x - ${k}\right)\left(${k + 2} - x\right)`, dom: L`\text{IR}`, ext: [{ x: k, xT: String(k), y: 0, yT: '0', t: 'min' }, { x: k + 2, xT: String(k + 2), y: `4/e^(${k + 2})`, yT: L`\frac{4}{e^{${k + 2}}}`, t: 'max', rel: 1 }], dd: [-1.5, 1.5], s: L`$f'(x) = 2\left(x - ${k}\right)e^{-x} - \left(x - ${k}\right)^2 e^{-x} = e^{-x}\left(x - ${k}\right)\left(${k + 2} - x\right) = 0 \iff x = ${k} \text{ of } x = ${k + 2}$` }; },
     ];
     const d = r.pick(pool)();
     const E = d.ext[r.int(0, d.ext.length - 1)];
     const delen = [];
-    if (d.dom !== L`\mathbb{R}`) delen.push(D.keuze('Wat is het domein van $f$?', [{ t: L`$\mathbb{R}_0^+$ (de strikt positieve getallen)`, ok: true }, { t: L`$\mathbb{R}$`, msg: 'ln x bestaat enkel voor x > 0.', code: 'begrip' }, { t: L`$\mathbb{R}^+$ (met 0)`, msg: 'ln 0 bestaat niet: 0 hoort niet bij het domein.', code: 'begrip' }, { t: L`$\mathbb{R}_0$`, msg: 'ln x bestaat niet voor negatieve x.', code: 'begrip' }], { punten: 0.5 }));
+    if (d.dom !== L`\text{IR}`) delen.push(D.keuze('Wat is het domein van $f$?', [{ t: L`$\text{IR}_0^+$ (de strikt positieve getallen)`, ok: true }, { t: L`$\text{IR}$`, msg: 'ln x bestaat enkel voor x > 0.', code: 'begrip' }, { t: L`$\text{IR}^+$ (met 0)`, msg: 'ln 0 bestaat niet: 0 hoort niet bij het domein.', code: 'begrip' }, { t: L`$\text{IR}_0$`, msg: 'ln x bestaat niet voor negatieve x.', code: 'begrip' }], { punten: 0.5 }));
     delen.push(D.expr("Bereken $f'(x)$.", d.d, { van: d.fT, dom: d.dd, juistTex: d.dT, code: 'product' }));
     delen.push(D.lijst("Los op: $f'(x) = 0$ (geef exacte waarden, bv. e^(-1) of ln(2)).", d.ext.map(e => e.xT), { label: 'x =', code: 'nulwaarden', knoppen: [['e', 'e'], ['ln', 'ln('], ['^', '^'], ['(', '('], [')', ')'], [';', ' ; ']] }));
-    delen.push(keuzeType(L`Wat bereikt $f$ in $x = ${waardeVan(E.xT).tex}$?`, E.t));
+    delen.push(keuzeType(L`Wat bereikt $f$ in $x = ${waardeVan(E.xT).tex}$?`, E.t, { rel: E.rel }));
     delen.push(D.getal('Bereken de waarde van dat extremum (exact of op 3 decimalen).', E.y, { label: 'y =', code: 'fa', juistTex: E.yT, minDec: 3, knoppen: [['e', 'e'], ['/', '/'], ['^', '^'], ['(', '('], [')', ')']] }));
     return {
         opgave: L`Onderzoek de extrema van de functie $f(x) = ${d.f}$.`,
         delen,
         hints: ['Productregel of quotiëntregel; zet eˣ voorop (eˣ is nooit 0).', L`$\ln x = a \iff x = e^a$ en $e^x = a \iff x = \ln a$.`, "Maak een tekentabel van f′ (of gebruik de tweede-afgeleidetest)."],
         stappen: [
-            d.dom !== L`\mathbb{R}` ? L`Domein: $${d.dom}$ (want $\ln x$ bestaat enkel voor $x > 0$).` : L`Domein: $\mathbb{R}$.`,
+            d.dom !== L`\text{IR}` ? L`Domein: $${d.dom}$ (want $\ln x$ bestaat enkel voor $x > 0$).` : L`Domein: $\text{IR}$.`,
             d.s,
-            ...d.ext.map(e => L`In $x = ${waardeVan(e.xT).tex}$ een ${e.t === 'max' ? 'maximum' : 'minimum'} met waarde $${e.yT}$.`),
-            L`!${E.t === 'max' ? 'Maximum' : 'Minimum'} in $\left(${waardeVan(E.xT).tex}, ${E.yT}\right)$.`,
+            ...d.ext.map(e => L`In $x = ${waardeVan(e.xT).tex}$ een ${e.rel ? 'relatief ' : ''}${e.t === 'max' ? 'maximum' : 'minimum'} met waarde $${e.yT}$.`),
+            L`!${hoofd((E.rel ? 'relatief ' : '') + (E.t === 'max' ? 'maximum' : 'minimum'))} in $\left(${waardeVan(E.xT).tex}, ${E.yT}\right)$.`,
         ],
     };
 });
@@ -3367,13 +3399,13 @@ G('et-groei', 'exptoep', 2, 'Exponentiële groei en afname', r => {
     return {
         opgave: L`${ctx.zin} $N(t) = ${N0}\,e^{${kT}t}$, met $t$ de tijd in ${ctx.tijd}.`,
         delen: [
-            D.getal(L`Bereken de groeisnelheid op $t = ${t1}$ (in ${ctx.een}, op 1 decimaal).`, dN, { gg: 'rekenwerk', label: `N'(${t1}) =`, code: 'exp', minDec: 1, tol: 0.06, fouten: [{ w: N0 * Math.exp(k * t1), code: 'snelheid', msg: `Dit is N(${t1}), niet de groeisnelheid. Vermenigvuldig nog met de afgeleide van de exponent (${nl(k)}): N′(t) = ${N0} · ${nl(k)} · e^(${nl(k)}t).` }] }),
+            D.getal(L`Bereken de groeisnelheid op $t = ${t1}$ (in ${ctx.een}, op 2 decimalen).`, dN, { gg: 'rekenwerk', label: `N'(${t1}) =`, code: 'exp', minDec: 2, fouten: [{ w: N0 * Math.exp(k * t1), code: 'snelheid', msg: `Dit is N(${t1}), niet de groeisnelheid. Vermenigvuldig nog met de afgeleide van de exponent (${nl(k)}): N′(t) = ${N0} · ${nl(k)} · e^(${nl(k)}t).` }] }),
             D.getal(`Bereken de ${groei ? 'verdubbelingstijd' : 'halveringstijd'} (in ${ctx.tijd}, op 2 decimalen).`, T2, { gg: 'rekenwerk', label: 't =', eenheid: ctx.tijd1, code: 'exp', minDec: 2, fouten: [{ w: Math.LN2 * Math.abs(k), code: 'rekenen', msg: 'Je vermenigvuldigde met k in plaats van te delen.' }] }),
             D.getal(groei ? 'Na hoeveel dagen zijn er vijf keer zoveel gebruikers (op 2 decimalen)?' : 'Na hoeveel uur is er nog maar 5 % van het medicijn over (op 2 decimalen)?', Td, { gg: 'rekenwerk', label: 't =', eenheid: ctx.tijd1, code: 'exp', minDec: 2, fouten: groei ? [] : [{ w: Math.log(0.95) / k, code: 'rekenen', msg: 'Er blijft 5 % over, dus e^(kt) = 0,05 (niet 0,95).' }] }),
         ],
         hints: [L`$N'(t) = ${N0}\cdot ${par(kT)}\, e^{${kT}t}$`, groei ? L`Verdubbelen: $e^{${kT}t} = 2$; neem de ln van beide leden.` : L`Halveren: $e^{${kT}t} = \frac{1}{2}$; neem de ln van beide leden.`, groei ? L`Vijf keer zoveel: $e^{${kT}t} = 5$.` : L`Nog 5 % over: $e^{${kT}t} = 0{,}05$.`],
         stappen: [
-            L`$N'(t) = ${N0}\,e^{${kT}t}\cdot ${par(kT)} = ${nlTex(N0 * k, 2)}\,e^{${kT}t}$, dus $N'(${t1}) \approx ${nlTex(dN, 1)}$ ${ctx.een}`,
+            L`$N'(t) = ${N0}\,e^{${kT}t}\cdot ${par(kT)} = ${nlTex(N0 * k, 2)}\,e^{${kT}t}$, dus $N'(${t1}) \approx ${nlTex(dN, 2)}$ ${ctx.een}`,
             groei ? L`$e^{${kT}t} = 2 \iff ${kT}t = \ln 2 \iff t = \dfrac{\ln 2}{${kT}} \approx ${nlTex(T2, 2)}$ dagen` : L`$e^{${kT}t} = \frac{1}{2} \iff ${kT}t = \ln\frac{1}{2} \iff t = \dfrac{\ln \frac{1}{2}}{${kT}} \approx ${nlTex(T2, 2)}$ uur`,
             L`!$e^{${kT}t} = ${nlTex(doel)} \iff t = \dfrac{\ln ${nlTex(doel)}}{${kT}} \approx ${nlTex(Td, 2)}$ ${ctx.tijd}`,
         ],
@@ -3389,10 +3421,10 @@ G('et-kapitaal', 'exptoep', 1, 'Bevolkingsgroei', r => {
         delen: [
             D.getal(`Hoeveel inwoners telt de gemeente na ${n} jaar (afgerond op 1 inwoner)?`, Math.round(Bn), { gg: 'rekenwerk', eenheid: 'inwoners', code: 'rekenen', tol: 1 }),
             D.getal('Na hoeveel jaar is het aantal inwoners verdubbeld (op 2 decimalen)?', T2, { gg: 'rekenwerk', label: 't =', eenheid: 'jaar', code: 'exp', minDec: 2 }),
-            D.getal(`Aan welke snelheid groeit de bevolking na ${m} jaar (in inwoners per jaar, op 1 decimaal)?`, dB, { gg: 'rekenwerk', eenheid: 'inwoners/jaar', code: 'exp', minDec: 1, tol: 0.06, fouten: [{ w: B0 * Math.exp(rr * m), code: 'snelheid', msg: `Dit is het aantal inwoners B(${m}). De groeisnelheid is B′(${m}).` }] }),
+            D.getal(`Aan welke snelheid groeit de bevolking na ${m} jaar (in inwoners per jaar, op 2 decimalen)?`, dB, { gg: 'rekenwerk', eenheid: 'inwoners/jaar', code: 'exp', minDec: 2, fouten: [{ w: B0 * Math.exp(rr * m), code: 'snelheid', msg: `Dit is het aantal inwoners B(${m}). De groeisnelheid is B′(${m}).` }] }),
         ],
         hints: ['Vul t in in het voorschrift.', L`Verdubbelen: $e^{${rT}t} = 2 \iff t = \dfrac{\ln 2}{${rT}}$.`, L`$B'(t) = ${B0}\cdot ${rT}\,e^{${rT}t}$`],
-        stappen: [L`$B(${n}) = ${B0}\,e^{${rT}\cdot ${n}} \approx ${Math.round(Bn)}$ inwoners`, L`$e^{${rT}t} = 2 \iff t = \dfrac{\ln 2}{${rT}} \approx ${nlTex(T2, 2)}$ jaar`, L`!$B'(t) = ${nlTex(B0 * rr, 4)}\,e^{${rT}t}$, dus $B'(${m}) \approx ${nlTex(dB, 1)}$ inwoners per jaar`],
+        stappen: [L`$B(${n}) = ${B0}\,e^{${rT}\cdot ${n}} \approx ${Math.round(Bn)}$ inwoners`, L`$e^{${rT}t} = 2 \iff t = \dfrac{\ln 2}{${rT}} \approx ${nlTex(T2, 2)}$ jaar`, L`!$B'(t) = ${nlTex(B0 * rr, 4)}\,e^{${rT}t}$, dus $B'(${m}) \approx ${nlTex(dB, 2)}$ inwoners per jaar`],
     };
 });
 
@@ -3408,14 +3440,14 @@ G('et-griep', 'exptoep', 3, 'Bezoekers van een pretpark (ln-functie)', r => herh
             D.expr("Bereken $N'(t)$.", `${A}/(t+1)-${B}`, { label: "N'(t) =", vars: ['t'], van: `${A}*ln(t+1)-${B}t`, dom: [0, 20], code: 'ln', juistTex: L`\dfrac{${A}}{t + 1} - ${B}`, fouten: [{ e: `${A}/t-${B}`, code: 'ln', msg: 'D ln(t + 1) = 1/(t + 1), niet 1/t.' }] }),
             D.getal('Na hoeveel dagen is het aantal bezoekers per dag maximaal?', ts, { label: 't =', eenheid: 'dagen', code: 'vraagstuk' }),
             D.getal('Hoeveel bezoekers zijn dat dan (afgerond op 1 bezoeker)?', Math.round(N(ts)), { gg: 'rekenwerk', code: 'fa', tol: 1 }),
-            D.getal(`Met welke snelheid verandert het aantal bezoekers op $t = ${t2}$ (bezoekers per dag, op 1 decimaal)?`, s2, { gg: 'rekenwerk', label: `N'(${t2}) =`, code: 'rekenen', minDec: 1, tol: 0.06 }),
+            D.getal(`Met welke snelheid verandert het aantal bezoekers op $t = ${t2}$ (bezoekers per dag, op 2 decimalen)?`, s2, { gg: 'rekenwerk', label: `N'(${t2}) =`, code: 'rekenen', minDec: 2 }),
         ],
         hints: ["D ln f = Df / f.", "Het maximum: N′(t) = 0, los op naar t.", `Vul t = ${t2} in in N′(t). Een negatief getal betekent dat het aantal bezoekers afneemt.`],
         stappen: [
             L`$N'(t) = ${A}\cdot\dfrac{1}{t + 1} - ${B} = \dfrac{${A}}{t + 1} - ${B}$`,
             L`$N'(t) = 0 \iff \dfrac{${A}}{t + 1} = ${B} \iff t + 1 = ${A / B} \iff t = ${ts}$ (maximum: $N'$ gaat van $+$ naar $-$)`,
             L`$N(${ts}) = ${A}\ln ${ts + 1} - ${B * ts} \approx ${Math.round(N(ts))}$ bezoekers`,
-            L`!$N'(${t2}) \approx ${nlTex(s2, 1)}$: het aantal bezoekers ${s2 < 0 ? 'neemt af' : 'neemt toe'} met ongeveer $${nlTex(Math.abs(s2), 1)}$ per dag.`,
+            L`!$N'(${t2}) \approx ${nlTex(s2, 2)}$: het aantal bezoekers ${s2 < 0 ? 'neemt af' : 'neemt toe'} met ongeveer $${nlTex(Math.abs(s2), 2)}$ per dag.`,
         ],
     };
 }));
@@ -3423,57 +3455,60 @@ G('et-griep', 'exptoep', 3, 'Bezoekers van een pretpark (ln-functie)', r => herh
 // =================== 11.2 GONIOMETRISCHE FUNCTIES ===================
 G('go-basis', 'gonio', 1, 'Afgeleiden van sin, cos, tan en cot', r => {
     const pool = [
-        () => { const a = r.nz(-5, 5), b = r.nz(-4, 4); return afg(`${coefTex(a)}\\sin x ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}\\tan x`, `${a}sin(x)+${b}tan(x)`, `${a}cos(x)+${b}/cos(x)^2`, `${coefTex(a)}\\cos x ${b < 0 ? '-' : '+'} ${fr(Math.abs(b), L`\cos^2 x`)}`, { code: 'gonio', dom: [0.2, 1.3], fouten: [{ e: `${-a}cos(x)+${b}/cos(x)^2`, code: 'gonio', msg: 'D(sin x) = cos x (zonder minteken).' }] }); },
-        () => { const n = r.int(2, 5); return afg(`\\cos^{${n}} x`, `cos(x)^${n}`, `-${n}cos(x)^${n - 1}*sin(x)`, `-${n}\\cos^{${n - 1}} x\\,\\sin x`.replace('\\cos^{1}', '\\cos'), { code: 'ketting', dom: [0.2, 1.3], fouten: [{ e: `${n}cos(x)^${n - 1}*sin(x)`, code: 'gonio', msg: 'D(cos x) = −sin x: let op het minteken.' }, { e: `${n}cos(x)^${n - 1}`, code: 'ketting', msg: 'Vergeet niet te vermenigvuldigen met D(cos x) = −sin x.' }] }); },
-        () => { const a = r.int(2, 5); return afg(`${a}x\\cos x`, `${a}x*cos(x)`, `${a}cos(x)-${a}x*sin(x)`, `${a}\\cos x - ${a}x\\sin x`, { code: 'product', dom: [0.2, 1.3], fouten: [{ e: `-${a}sin(x)`, code: 'product', msg: 'Productregel: D(f·g) = Df·g + f·Dg.' }] }); },
-        () => { const k = r.int(2, 9); return afg(`\\sin(${k}x)`, `sin(${k}x)`, `${k}cos(${k}x)`, `${k}\\cos(${k}x)`, { code: 'ketting', dom: [0.1, 1], fouten: [{ e: `cos(${k}x)`, code: 'ketting', msg: `Vergeet de afgeleide van het binnenste (${k}) niet.` }] }); },
-        () => { const n = r.int(2, 4); return afg(`\\cos\\left(x^{${n}}\\right)`, `cos(x^${n})`, `-${n}x^${n - 1}*sin(x^${n})`, `-${n}x^{${n - 1}}\\sin\\left(x^{${n}}\\right)`, { code: 'ketting', dom: [0.2, 1.2], fouten: [{ e: `-sin(x^${n})`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(x^{${n}}\right)$.` }] }); },
-        () => { const a = r.nz(-4, 4); return afg(`${coefTex(a)}\\cot x`, `${a}cot(x)`, `${-a}/sin(x)^2`, fr(-a, L`\sin^2 x`), { code: 'gonio', dom: [0.3, 1.3], fouten: [{ e: `${a}/sin(x)^2`, code: 'gonio', msg: L`$D(\cot x) = -\dfrac{1}{\sin^2 x}$: let op het minteken.` }] }); },
-        () => { const a = r.int(2, 6); return afg(`\\tan(${a}x)`, `tan(${a}x)`, `${a}/cos(${a}x)^2`, fr(a, L`\cos^2(${a}x)`), { code: 'ketting', dom: [0.05, 0.25], fouten: [{ e: `1/cos(${a}x)^2`, code: 'ketting', msg: `Vergeet de factor ${a} (afgeleide van het binnenste).` }] }); },
+        () => { const a = r.nz(-5, 5), b = r.nz(-4, 4); return afg(`${coefTex(a)}\\sin x ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}\\tan x`, `${a}sin(x)+${b}tan(x)`, `${a}cos(x)+${b}/cos(x)^2`, `${coefTex(a)}\\cos x ${b < 0 ? '-' : '+'} ${fr(Math.abs(b), L`\cos^2 x`)}`, { stap: Math.abs(b) === 1 ? '' : L`${coefTex(a)}\cos x ${b < 0 ? '-' : '+'} ${Math.abs(b)}\cdot \dfrac{1}{\cos^2 x}`, code: 'gonio', dom: [0.2, 1.3], fouten: [{ e: `${-a}cos(x)+${b}/cos(x)^2`, code: 'gonio', msg: 'D(sin x) = cos x (zonder minteken).' }] }); },
+        () => { const n = r.int(2, 5); return afg(`\\cos^{${n}} x`, `cos(x)^${n}`, `-${n}cos(x)^${n - 1}*sin(x)`, `-${n}\\cos^{${n - 1}} x\\,\\sin x`.replace('\\cos^{1}', '\\cos'), { stap: L`${n}\cos^{${n - 1}} x\cdot \left(-\sin x\right)`.replace('\\cos^{1}', '\\cos'), code: 'ketting', dom: [0.2, 1.3], fouten: [{ e: `${n}cos(x)^${n - 1}*sin(x)`, code: 'gonio', msg: 'D(cos x) = −sin x: let op het minteken.' }, { e: `${n}cos(x)^${n - 1}`, code: 'ketting', msg: 'Vergeet niet te vermenigvuldigen met D(cos x) = −sin x.' }] }); },
+        () => { const a = r.int(2, 5); return afg(`${a}x\\cos x`, `${a}x*cos(x)`, `${a}cos(x)-${a}x*sin(x)`, `${a}\\cos x - ${a}x\\sin x`, { stap: L`${a}\cdot \cos x + ${a}x\cdot \left(-\sin x\right)`, code: 'product', dom: [0.2, 1.3], fouten: [{ e: `-${a}sin(x)`, code: 'product', msg: 'Productregel: D(f·g) = Df·g + f·Dg.' }] }); },
+        () => { const k = r.int(2, 9); return afg(`\\sin(${k}x)`, `sin(${k}x)`, `${k}cos(${k}x)`, `${k}\\cos(${k}x)`, { stap: L`\cos(${k}x)\cdot ${k}`, code: 'ketting', dom: [0.1, 1], fouten: [{ e: `cos(${k}x)`, code: 'ketting', msg: `Vergeet de afgeleide van het binnenste (${k}) niet.` }] }); },
+        () => { const n = r.int(2, 4); return afg(`\\cos\\left(x^{${n}}\\right)`, `cos(x^${n})`, `-${n}x^${n - 1}*sin(x^${n})`, `-${n}x^{${n - 1}}\\sin\\left(x^{${n}}\\right)`, { stap: L`-\sin\left(x^{${n}}\right)\cdot ${mono(n, n - 1).tex()}`, code: 'ketting', dom: [0.2, 1.2], fouten: [{ e: `-sin(x^${n})`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(x^{${n}}\right)$.` }] }); },
+        () => { const a = r.nz(-4, 4); return afg(`${coefTex(a)}\\cot x`, `${a}cot(x)`, `${-a}/sin(x)^2`, fr(-a, L`\sin^2 x`), { stap: a === 1 ? '' : L`${a === -1 ? '-' : a + L`\cdot `}\left(-\dfrac{1}{\sin^2 x}\right)`, code: 'gonio', dom: [0.3, 1.3], fouten: [{ e: `${a}/sin(x)^2`, code: 'gonio', msg: L`$D(\cot x) = -\dfrac{1}{\sin^2 x}$: let op het minteken.` }] }); },
+        () => { const a = r.int(2, 6); return afg(`\\tan(${a}x)`, `tan(${a}x)`, `${a}/cos(${a}x)^2`, fr(a, L`\cos^2(${a}x)`), { stap: L`\dfrac{1}{\cos^2(${a}x)}\cdot ${a}`, code: 'ketting', dom: [0.05, 0.25], fouten: [{ e: `1/cos(${a}x)^2`, code: 'ketting', msg: `Vergeet de factor ${a} (afgeleide van het binnenste).` }] }); },
     ];
+    const delen = deelPool(r, pool, 3);
     return {
         opgave: 'Bereken de afgeleiden.',
-        delen: deelPool(r, pool, 3),
+        delen,
         hints: [L`$D\sin x = \cos x$, $D\cos x = -\sin x$, $D\tan x = \dfrac{1}{\cos^2 x}$, $D\cot x = -\dfrac{1}{\sin^2 x}$`, L`$\cos^n x$ betekent $\left(\cos x\right)^n$: kettingregel.`],
-        stappen: [L`$D\sin x = \cos x$ $\qquad D\cos x = -\sin x$`, L`$D\tan x = \dfrac{1}{\cos^2 x}$ $\qquad D\cot x = -\dfrac{1}{\sin^2 x}$`, '!Bij een samengestelde functie vermenigvuldig je met de afgeleide van het binnenste.'],
+        stappen: [...invulStappen(delen), '!Bij een samengestelde functie vermenigvuldig je met de afgeleide van het binnenste.'],
     };
 });
 
 G('go-ketting', 'gonio', 2, 'Kettingregel met goniometrische functies', r => {
     const pool = [
-        () => { const a = r.int(2, 6), b = r.nz(-5, 5); return afg(`\\cos\\left(${a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}\\right)`, `cos(${a}x^2+(${b}))`, `-${2 * a}x*sin(${a}x^2+(${b}))`, `-${2 * a}x\\sin\\left(${a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}\\right)`, { code: 'ketting', dom: [0.1, 0.8], fouten: [{ e: `-sin(${a}x^2+(${b}))`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(${a}x^2\right) = ${2 * a}x$.` }, { e: `${2 * a}x*sin(${a}x^2+(${b}))`, code: 'gonio', msg: 'D(cos x) = −sin x: let op het minteken.' }] }); },
-        () => afg(L`\sin^2\left(\ln x\right)`, 'sin(ln(x))^2', '2sin(ln(x))*cos(ln(x))/x', L`\dfrac{2\sin\left(\ln x\right)\cos\left(\ln x\right)}{x}`, { code: 'ketting', dom: [1.2, 3], punten: 2, fouten: [{ e: '2sin(ln(x))*cos(ln(x))', code: 'ketting', msg: L`Er zijn drie lagen: kwadraat, sinus en $\ln x$. Vergeet de factor $D(\ln x) = \dfrac{1}{x}$ niet.` }, { e: '2sin(ln(x))/x', code: 'ketting', msg: 'Vergeet niet te vermenigvuldigen met de afgeleide van de sinus.' }] }),
-        () => afg(L`\ln(1 + \sin x)`, 'ln(1+sin(x))', 'cos(x)/(1+sin(x))', L`\dfrac{\cos x}{1 + \sin x}`, { code: 'ln', dom: [0.2, 1.3], fouten: [{ e: '1/(1+sin(x))', code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D(1 + \sin x) = \cos x$.` }] }),
-        () => { const k = r.int(2, 4); return afg(`e^{\\cos(${k}x)}`, `e^(cos(${k}x))`, `-${k}sin(${k}x)*e^(cos(${k}x))`, `-${k}\\sin(${k}x)\\,e^{\\cos(${k}x)}`, { code: 'ketting', dom: [0.1, 1], fouten: [{ e: `-sin(${k}x)*e^(cos(${k}x))`, code: 'ketting', msg: `Vergeet de factor ${k} van het binnenste.` }, { e: `${k}sin(${k}x)*e^(cos(${k}x))`, code: 'gonio', msg: 'D(cos) = −sin: let op het minteken.' }] }); },
-        () => { const k = r.int(2, 4); return afg(`\\tan^2(${k}x)`, `tan(${k}x)^2`, `${2 * k}tan(${k}x)/cos(${k}x)^2`, fr(`${2 * k}\\tan(${k}x)`, `\\cos^2(${k}x)`), { code: 'ketting', dom: [0.05, 0.3], punten: 2, fouten: [{ e: `2tan(${k}x)/cos(${k}x)^2`, code: 'ketting', msg: `Vergeet de factor ${k} van het binnenste.` }, { e: `2tan(${k}x)`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\tan(${k}x) = \dfrac{${k}}{\cos^2(${k}x)}$.` }] }); },
-        () => { const k = r.int(2, 4); return afg(`\\sqrt{\\cos(${k}x)}`, `sqrt(cos(${k}x))`, `-${k}sin(${k}x)/(2sqrt(cos(${k}x)))`, fr(`-${k}\\sin(${k}x)`, `2\\sqrt{\\cos(${k}x)}`), { code: 'ketting', dom: [0.05, 0.3], fouten: [{ e: `-sin(${k}x)/(2sqrt(cos(${k}x)))`, code: 'ketting', msg: `Vergeet de factor ${k}.` }] }); },
-        () => { const a = r.pick([2, 3]); return afg(`${a}^{\\sin x}`, `${a}^(sin(x))`, `${a}^(sin(x))*ln(${a})*cos(x)`, `${a}^{\\sin x}\\ln ${a}\\,\\cos x`, { code: 'lna', dom: [0.2, 1.3], fouten: [{ e: `${a}^(sin(x))*cos(x)`, code: 'lna', msg: `Vergeet ln ${a} niet: D(aᶠ) = aᶠ · ln a · Df.` }] }); },
-        () => { const k = r.int(2, 4); return afg(`\\sin^3(${k}x)`, `sin(${k}x)^3`, `${3 * k}sin(${k}x)^2*cos(${k}x)`, `${3 * k}\\sin^2(${k}x)\\cos(${k}x)`, { code: 'ketting', dom: [0.1, 0.5], fouten: [{ e: `3sin(${k}x)^2*cos(${k}x)`, code: 'ketting', msg: `Vergeet de factor ${k} van het binnenste.` }] }); },
-        () => afg(L`\cot\left(x^2\right)`, 'cot(x^2)', '-2x/sin(x^2)^2', L`\dfrac{-2x}{\sin^2\left(x^2\right)}`, { code: 'ketting', dom: [0.4, 1.2], fouten: [{ e: '-1/sin(x^2)^2', code: 'ketting', msg: L`Vergeet de afgeleide van $x^2$ (de factor $2x$).` }] }),
+        () => { const a = r.int(2, 6), b = r.nz(-5, 5); return afg(`\\cos\\left(${a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}\\right)`, `cos(${a}x^2+(${b}))`, `-${2 * a}x*sin(${a}x^2+(${b}))`, `-${2 * a}x\\sin\\left(${a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}\\right)`, { stap: L`-\sin\left(${a}x^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}\right)\cdot ${2 * a}x`, code: 'ketting', dom: [0.1, 0.8], fouten: [{ e: `-sin(${a}x^2+(${b}))`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\left(${a}x^2\right) = ${2 * a}x$.` }, { e: `${2 * a}x*sin(${a}x^2+(${b}))`, code: 'gonio', msg: 'D(cos x) = −sin x: let op het minteken.' }] }); },
+        () => afg(L`\sin^2\left(\ln x\right)`, 'sin(ln(x))^2', '2sin(ln(x))*cos(ln(x))/x', L`\dfrac{2\sin\left(\ln x\right)\cos\left(\ln x\right)}{x}`, { stap: L`2\sin\left(\ln x\right)\cdot \cos\left(\ln x\right)\cdot \dfrac{1}{x}`, code: 'ketting', dom: [1.2, 3], punten: 2, fouten: [{ e: '2sin(ln(x))*cos(ln(x))', code: 'ketting', msg: L`Er zijn drie lagen: kwadraat, sinus en $\ln x$. Vergeet de factor $D(\ln x) = \dfrac{1}{x}$ niet.` }, { e: '2sin(ln(x))/x', code: 'ketting', msg: 'Vergeet niet te vermenigvuldigen met de afgeleide van de sinus.' }] }),
+        () => afg(L`\ln(1 + \sin x)`, 'ln(1+sin(x))', 'cos(x)/(1+sin(x))', L`\dfrac{\cos x}{1 + \sin x}`, { stap: L`\dfrac{1}{1 + \sin x}\cdot \cos x`, code: 'ln', dom: [0.2, 1.3], fouten: [{ e: '1/(1+sin(x))', code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D(1 + \sin x) = \cos x$.` }] }),
+        () => { const k = r.int(2, 4); return afg(`e^{\\cos(${k}x)}`, `e^(cos(${k}x))`, `-${k}sin(${k}x)*e^(cos(${k}x))`, `-${k}\\sin(${k}x)\\,e^{\\cos(${k}x)}`, { stap: L`e^{\cos(${k}x)}\cdot \left(-\sin(${k}x)\right)\cdot ${k}`, code: 'ketting', dom: [0.1, 1], fouten: [{ e: `-sin(${k}x)*e^(cos(${k}x))`, code: 'ketting', msg: `Vergeet de factor ${k} van het binnenste.` }, { e: `${k}sin(${k}x)*e^(cos(${k}x))`, code: 'gonio', msg: 'D(cos) = −sin: let op het minteken.' }] }); },
+        () => { const k = r.int(2, 4); return afg(`\\tan^2(${k}x)`, `tan(${k}x)^2`, `${2 * k}tan(${k}x)/cos(${k}x)^2`, fr(`${2 * k}\\tan(${k}x)`, `\\cos^2(${k}x)`), { stap: L`2\tan(${k}x)\cdot \dfrac{1}{\cos^2(${k}x)}\cdot ${k}`, code: 'ketting', dom: [0.05, 0.3], punten: 2, fouten: [{ e: `2tan(${k}x)/cos(${k}x)^2`, code: 'ketting', msg: `Vergeet de factor ${k} van het binnenste.` }, { e: `2tan(${k}x)`, code: 'ketting', msg: L`Vergeet niet te vermenigvuldigen met $D\tan(${k}x) = \dfrac{${k}}{\cos^2(${k}x)}$.` }] }); },
+        () => { const k = r.int(2, 4); return afg(`\\sqrt{\\cos(${k}x)}`, `sqrt(cos(${k}x))`, `-${k}sin(${k}x)/(2sqrt(cos(${k}x)))`, k % 2 ? fr(`-${k}\\sin(${k}x)`, `2\\sqrt{\\cos(${k}x)}`) : fr(`-${k === 2 ? '' : k / 2}\\sin(${k}x)`, `\\sqrt{\\cos(${k}x)}`), { stap: L`\dfrac{1}{2\sqrt{\cos(${k}x)}}\cdot \left(-\sin(${k}x)\right)\cdot ${k}`, code: 'ketting', dom: [0.05, 0.3], fouten: [{ e: `-sin(${k}x)/(2sqrt(cos(${k}x)))`, code: 'ketting', msg: `Vergeet de factor ${k}.` }] }); },
+        () => { const a = r.pick([2, 3]); return afg(`${a}^{\\sin x}`, `${a}^(sin(x))`, `${a}^(sin(x))*ln(${a})*cos(x)`, `${a}^{\\sin x}\\ln ${a}\\,\\cos x`, { stap: '', code: 'lna', dom: [0.2, 1.3], fouten: [{ e: `${a}^(sin(x))*cos(x)`, code: 'lna', msg: `Vergeet ln ${a} niet: D(aᶠ) = aᶠ · ln a · Df.` }] }); },
+        () => { const k = r.int(2, 4); return afg(`\\sin^3(${k}x)`, `sin(${k}x)^3`, `${3 * k}sin(${k}x)^2*cos(${k}x)`, `${3 * k}\\sin^2(${k}x)\\cos(${k}x)`, { stap: L`3\sin^2(${k}x)\cdot \cos(${k}x)\cdot ${k}`, code: 'ketting', dom: [0.1, 0.5], fouten: [{ e: `3sin(${k}x)^2*cos(${k}x)`, code: 'ketting', msg: `Vergeet de factor ${k} van het binnenste.` }] }); },
+        () => afg(L`\cot\left(x^2\right)`, 'cot(x^2)', '-2x/sin(x^2)^2', L`\dfrac{-2x}{\sin^2\left(x^2\right)}`, { stap: L`-\dfrac{1}{\sin^2\left(x^2\right)}\cdot 2x`, code: 'ketting', dom: [0.4, 1.2], fouten: [{ e: '-1/sin(x^2)^2', code: 'ketting', msg: L`Vergeet de afgeleide van $x^2$ (de factor $2x$).` }] }),
     ];
+    const delen = deelPool(r, pool, 3);
     return {
         opgave: 'Bereken de afgeleiden en vereenvoudig indien mogelijk.',
-        delen: deelPool(r, pool, 3),
+        delen,
         hints: ['Werk laag per laag van buiten naar binnen.', L`$\sin^2 f$ betekent $\left(\sin f\right)^2$: eerst de macht, dan de sinus, dan $f$.`],
-        stappen: [L`$D\sin f = \cos f\cdot Df$ $\qquad D\cos f = -\sin f\cdot Df$`, L`$D\tan f = \dfrac{Df}{\cos^2 f}$ $\qquad D\left(\ln f\right) = \dfrac{Df}{f}$`, '!Eerst de buitenste functie, dan telkens maal de afgeleide van het binnenste.'],
+        stappen: [...invulStappen(delen), '!Eerst de buitenste functie, dan telkens maal de afgeleide van het binnenste.'],
     };
 });
 
 G('go-quotient', 'gonio', 2, 'Product- en quotiëntregel met gonio', r => {
     const pool = [
-        () => afg(L`\dfrac{1 + \cos x}{1 - \cos x}`, '(1+cos(x))/(1-cos(x))', '-2sin(x)/(1-cos(x))^2', L`\dfrac{-2\sin x}{\left(1 - \cos x\right)^2}`, { code: 'quotient', punten: 2, dom: [0.5, 2.5], fouten: [{ e: '2sin(x)/(1-cos(x))^2', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }] }),
-        () => { const a = r.int(2, 3); return afg(L`\dfrac{\sin x}{${a} + \cos x}`, `sin(x)/(${a}+cos(x))`, `(${a}cos(x)+1)/(${a}+cos(x))^2`, L`\dfrac{${a}\cos x + 1}{\left(${a} + \cos x\right)^2}`, { code: 'quotient', punten: 2, dom: [0.2, 1.3], fouten: [{ e: `(${a}cos(x)+cos(x)^2-sin(x)^2)/(${a}+cos(x))^2`, code: 'teken', msg: 'Let op het teken: f · Dg = sin x · (−sin x), en dat trek je af.' }] }); },
-        () => afg(L`\dfrac{\sin x}{x}`, 'sin(x)/x', '(x*cos(x)-sin(x))/x^2', L`\dfrac{x\cos x - \sin x}{x^2}`, { code: 'quotient', punten: 2, dom: [0.2, 1.3], fouten: [{ e: '(sin(x)-x*cos(x))/x^2', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }] }),
-        () => afg(L`\dfrac{\sin x}{1 + \cos x}`, 'sin(x)/(1+cos(x))', '1/(1+cos(x))', L`\dfrac{1}{1 + \cos x}`, { code: 'quotient', punten: 2, dom: [0.2, 1.3], vereenvoudig: true }),
-        () => afg(L`\cos x\sin^2 x`, 'cos(x)*sin(x)^2', '2sin(x)*cos(x)^2-sin(x)^3', L`2\sin x\cos^2 x - \sin^3 x`, { code: 'product', punten: 2, dom: [0.2, 1.3], fouten: [{ e: '-2sin(x)^2*cos(x)', code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik de productregel.' }] }),
-        () => afg(L`\cos x\cdot e^x`, 'cos(x)*e^x', 'e^x*(cos(x)-sin(x))', L`e^x\left(\cos x - \sin x\right)`, { code: 'product', dom: [0.2, 1.3], fouten: [{ e: '-sin(x)*e^x', code: 'product', msg: 'Productregel: er komen twee termen.' }] }),
-        () => { const k = r.int(2, 4); return afg(`e^{-x}\\sin(${k}x)`, `e^(-x)*sin(${k}x)`, `e^(-x)*(${k}cos(${k}x)-sin(${k}x))`, `e^{-x}\\left(${k}\\cos(${k}x) - \\sin(${k}x)\\right)`, { code: 'product', dom: [0.1, 1], fouten: [{ e: `e^(-x)*(cos(${k}x)-sin(${k}x))`, code: 'ketting', msg: `D sin(${k}x) = ${k} cos(${k}x): vergeet de factor ${k} niet.` }, { e: `e^(-x)*(${k}cos(${k}x)+sin(${k}x))`, code: 'ketting', msg: L`$D\left(e^{-x}\right) = -e^{-x}$: vergeet het minteken niet.` }] }); },
+        () => afg(L`\dfrac{1 + \cos x}{1 - \cos x}`, '(1+cos(x))/(1-cos(x))', '-2sin(x)/(1-cos(x))^2', L`\dfrac{-2\sin x}{\left(1 - \cos x\right)^2}`, { stap: L`\dfrac{\left(1 - \cos x\right)\cdot \left(-\sin x\right) - \left(1 + \cos x\right)\cdot \sin x}{\left(1 - \cos x\right)^2}`, code: 'quotient', punten: 2, dom: [0.5, 2.5], fouten: [{ e: '2sin(x)/(1-cos(x))^2', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }] }),
+        () => { const a = r.int(2, 3); return afg(L`\dfrac{\sin x}{${a} + \cos x}`, `sin(x)/(${a}+cos(x))`, `(${a}cos(x)+1)/(${a}+cos(x))^2`, L`\dfrac{${a}\cos x + 1}{\left(${a} + \cos x\right)^2}`, { stap: L`\dfrac{\left(${a} + \cos x\right)\cdot \cos x - \sin x\cdot \left(-\sin x\right)}{\left(${a} + \cos x\right)^2} = \dfrac{${a}\cos x + \cos^2 x + \sin^2 x}{\left(${a} + \cos x\right)^2}`, code: 'quotient', punten: 2, dom: [0.2, 1.3], fouten: [{ e: `(${a}cos(x)+cos(x)^2-sin(x)^2)/(${a}+cos(x))^2`, code: 'teken', msg: 'Let op het teken: f · Dg = sin x · (−sin x), en dat trek je af.' }] }); },
+        () => afg(L`\dfrac{\sin x}{x}`, 'sin(x)/x', '(x*cos(x)-sin(x))/x^2', L`\dfrac{x\cos x - \sin x}{x^2}`, { stap: L`\dfrac{x\cdot \cos x - \sin x\cdot 1}{x^2}`, code: 'quotient', punten: 2, dom: [0.2, 1.3], fouten: [{ e: '(sin(x)-x*cos(x))/x^2', code: 'quotient', msg: 'De volgorde in de teller is omgekeerd: g·Df − f·Dg.' }] }),
+        () => afg(L`\dfrac{\sin x}{1 + \cos x}`, 'sin(x)/(1+cos(x))', '1/(1+cos(x))', L`\dfrac{1}{1 + \cos x}`, { stap: L`\dfrac{\left(1 + \cos x\right)\cdot \cos x - \sin x\cdot \left(-\sin x\right)}{\left(1 + \cos x\right)^2} = \dfrac{\cos x + \cos^2 x + \sin^2 x}{\left(1 + \cos x\right)^2} = \dfrac{\cos x + 1}{\left(1 + \cos x\right)^2}`, code: 'quotient', punten: 2, dom: [0.2, 1.3], vereenvoudig: true }),
+        () => afg(L`\cos x\sin^2 x`, 'cos(x)*sin(x)^2', '2sin(x)*cos(x)^2-sin(x)^3', L`2\sin x\cos^2 x - \sin^3 x`, { stap: L`-\sin x\cdot \sin^2 x + \cos x\cdot 2\sin x\cos x`, code: 'product', punten: 2, dom: [0.2, 1.3], fouten: [{ e: '-2sin(x)^2*cos(x)', code: 'product', msg: 'Je vermenigvuldigde de afgeleiden. Gebruik de productregel.' }] }),
+        () => afg(L`\cos x\cdot e^x`, 'cos(x)*e^x', 'e^x*(cos(x)-sin(x))', L`e^x\left(\cos x - \sin x\right)`, { stap: L`-\sin x\cdot e^x + \cos x\cdot e^x`, code: 'product', dom: [0.2, 1.3], fouten: [{ e: '-sin(x)*e^x', code: 'product', msg: 'Productregel: er komen twee termen.' }] }),
+        () => { const k = r.int(2, 4); return afg(`e^{-x}\\sin(${k}x)`, `e^(-x)*sin(${k}x)`, `e^(-x)*(${k}cos(${k}x)-sin(${k}x))`, `e^{-x}\\left(${k}\\cos(${k}x) - \\sin(${k}x)\\right)`, { stap: L`-e^{-x}\cdot \sin(${k}x) + e^{-x}\cdot ${k}\cos(${k}x)`, code: 'product', dom: [0.1, 1], fouten: [{ e: `e^(-x)*(cos(${k}x)-sin(${k}x))`, code: 'ketting', msg: `D sin(${k}x) = ${k} cos(${k}x): vergeet de factor ${k} niet.` }, { e: `e^(-x)*(${k}cos(${k}x)+sin(${k}x))`, code: 'ketting', msg: L`$D\left(e^{-x}\right) = -e^{-x}$: vergeet het minteken niet.` }] }); },
     ];
+    const delen = deelPool(r, pool, 2);
     return {
         opgave: 'Bereken de afgeleiden en vereenvoudig indien mogelijk.',
-        delen: deelPool(r, pool, 2),
+        delen,
         hints: [L`$D\left(\dfrac{f}{g}\right) = \dfrac{g\cdot Df - f\cdot Dg}{g^2}$ en $D(f\cdot g) = Df\cdot g + f\cdot Dg$`, L`$\sin^2 x + \cos^2 x = 1$`],
-        stappen: [L`Quotiëntregel: $\dfrac{g\cdot Df - f\cdot Dg}{g^2}$; productregel: $Df\cdot g + f\cdot Dg$`, L`!Vereenvoudig met de grondformule $\sin^2 x + \cos^2 x = 1$.`],
+        stappen: [...invulStappen(delen), L`!Vereenvoudig waar mogelijk met de grondformule $\sin^2 x + \cos^2 x = 1$.`],
     };
 });
 
@@ -3536,18 +3571,18 @@ G('go-vgl', 'gonio', 1, 'Goniometrische vergelijkingen (herhaling)', r => {
         opgave: L`Los op in $[0, 2\pi]$. Geef exacte waarden, gescheiden door ; (bv. pi/6 ; 5pi/6).`,
         delen: D2.map(d => D.lijst(`$${d.v}$`, d.x, { label: 'x =', code: 'interval', knoppen: [['π', 'π'], ['/', '/'], [';', ' ; ']] })),
         hints: [L`$\sin x = \sin a \iff x = a + k2\pi$ of $x = \pi - a + k2\pi$`, L`$\cos x = \cos a \iff x = \pm a + k2\pi$; $\tan x = \tan a \iff x = a + k\pi$`],
-        stappen: [...D2.map(d => `$${d.v}$: ${d.s}`), '!Kies daarna de oplossingen in $[0, 2\\pi]$ (teken de goniometrische cirkel).'],
+        stappen: [...D2.flatMap((d, i) => [L`${'ab'[i]}) $${d.v}$: ${d.s}`, L`>In $[0, 2\pi]$: $x = ${d.x.map(x => waardeVan(x).tex).join(L` \text{ of } x = `)}$`]), '!Teken de goniometrische cirkel om de oplossingen in $[0, 2\\pi]$ te kiezen.'],
     };
 });
 
 // =================== VERLOOP VAN GONIOMETRISCHE FUNCTIES ===================
 G('gv-periode', 'goniov', 1, 'Periode en onderzoeksinterval', r => {
     const pool = [
-        () => { const b = r.pick([2, 3, 4, 6]); return { v: L`f(x) = ${r.int(2, 5)}\sin(${b}x)`, w: `2pi/${b}`, s: L`$p = \dfrac{2\pi}{${b}} = ${waardeVan(`2pi/${b}`).tex}$` }; },
-        () => { const b = r.pick([2, 3, 4]); return { v: L`f(x) = \cos(${b}x) + ${r.int(1, 4)}`, w: `2pi/${b}`, s: L`$p = \dfrac{2\pi}{${b}} = ${waardeVan(`2pi/${b}`).tex}$` }; },
+        () => { const b = r.pick([2, 3, 4, 6]); return { v: L`f(x) = ${r.int(2, 5)}\sin(${b}x)`, w: piTxt(2, b), s: L`$p = \dfrac{2\pi}{${b}} = ${waardeVan(piTxt(2, b)).tex}$` }; },
+        () => { const b = r.pick([2, 3, 4]); return { v: L`f(x) = \cos(${b}x) + ${r.int(1, 4)}`, w: piTxt(2, b), s: L`$p = \dfrac{2\pi}{${b}} = ${waardeVan(piTxt(2, b)).tex}$` }; },
         () => { const b = r.pick([2, 3, 4]); return { v: L`f(x) = \tan(${b}x)`, w: `pi/${b}`, s: L`$p = \dfrac{\pi}{${b}}$` }; },
         () => ({ v: L`f(x) = \sin\left(\frac{x}{2}\right)`, w: '4pi', s: L`$p = \dfrac{2\pi}{\frac{1}{2}} = 4\pi$` }),
-        () => { const k = r.pick([2, 4, 5]); return { v: L`p(t) = 20\sin(0{,}${k}\pi t)`, w: `2/0.${k}`, s: L`$p = \dfrac{2\pi}{0{,}${k}\pi} = ${nlTex(2 / (k / 10))}$` }; },
+        () => { const k = r.pick([2, 4, 5]); return { v: L`p(t) = 20\sin(0{,}${k}\pi t)`, w: 20 / k, s: L`$p = \dfrac{2\pi}{0{,}${k}\pi} = ${nlTex(2 / (k / 10))}$` }; },
         () => ({ v: L`f(x) = \sin x + \cos x`, w: '2pi', s: L`$\sin x$ en $\cos x$ hebben allebei periode $2\pi$` }),
     ];
     const D3 = deelPool(r, pool, 3);
@@ -3569,7 +3604,7 @@ G('gv-adem', 'goniov', 2, 'Schommel: periode en afgeleide', r => herhaal(() => {
         delen: [
             D.getal('Bereken de periode van deze functie.', per, { label: 'p =', eenheid: 's', code: 'periode' }),
             D.getal('Hoeveel keer schommelt het kind heen en terug per minuut?', perMin, { code: 'periode', fouten: [{ w: per, code: 'periode', msg: `Dat is de periode (${nl(per)} s). Per minuut: 60 gedeeld door de periode.` }] }),
-            D.getal(L`Bereken $s'(${t0})$ (op 2 decimalen).`, dp, { gg: 'rekenwerk', label: `s'(${t0}) =`, eenheid: 'm/s', code: 'ketting', minDec: 2, fouten: [{ w: A * k * Math.cos(k * Math.PI * t0), code: 'ketting', msg: `Vergeet π niet: de afgeleide van ${kT}πt is ${kT}π.` }] }),
+            D.getal(L`Bereken $s'(${t0})$ (op 2 decimalen).`, dp, { gg: 'rekenwerk', label: `s'(${t0}) =`, eenheid: 'm/s', code: 'ketting', minDec: 2, fouten: [{ w: A * k * Math.cos(k * Math.PI * t0), code: 'ketting', msg: `Vergeet π niet: de afgeleide van ${nl(k)}πt is ${nl(k)}π.` }] }),
             D.keuze(`Beweegt het kind op $t = ${t0}$ naar voren of naar achteren?`, [{ t: 'naar achteren ($s$ daalt)', ok: dp < 0, msg: dp < 0 ? '' : `s′(${t0}) > 0: s stijgt, het kind beweegt naar voren.`, code: 'begrip' }, { t: 'naar voren ($s$ stijgt)', ok: dp > 0, msg: dp > 0 ? '' : `s′(${t0}) < 0: s daalt, het kind beweegt naar achteren.`, code: 'begrip' }], { vast: true, janee: true }),
         ],
         hints: [L`Periode: $p = \dfrac{2\pi}{b}$ met $b = ${kT}\pi$.`, `Aantal schommelingen per minuut: 60 / periode.`, L`$s'(t) = ${AT}\cos(${kT}\pi t)\cdot ${kT}\pi$`],
@@ -3583,30 +3618,30 @@ G('gv-adem', 'goniov', 2, 'Schommel: periode en afgeleide', r => herhaal(() => {
 
 G('gv-extrema', 'goniov', 2, 'Extrema van een goniometrische functie in [0, 2π]', r => {
     const pool = [
-        () => ({ f: L`x + \sqrt{2}\sin x`, d1: L`1 + \sqrt{2}\cos x`, v: L`\cos x = -\frac{\sqrt{2}}{2}`, d2: L`-\sqrt{2}\sin x`, ext: [{ x: '3pi/4', t: 'max', s: L`f''\left(\frac{3\pi}{4}\right) = -1 < 0` }, { x: '5pi/4', t: 'min', s: L`f''\left(\frac{5\pi}{4}\right) = 1 > 0` }] }),
-        () => ({ f: L`x + 2\sin x`, d1: L`1 + 2\cos x`, v: L`\cos x = -\frac{1}{2}`, d2: L`-2\sin x`, ext: [{ x: '2pi/3', t: 'max', s: L`f''\left(\frac{2\pi}{3}\right) = -\sqrt{3} < 0` }, { x: '4pi/3', t: 'min', s: L`f''\left(\frac{4\pi}{3}\right) = \sqrt{3} > 0` }] }),
-        () => ({ f: L`x + 2\cos x`, d1: L`1 - 2\sin x`, v: L`\sin x = \frac{1}{2}`, d2: L`-2\cos x`, ext: [{ x: 'pi/6', t: 'max', s: L`f''\left(\frac{\pi}{6}\right) = -\sqrt{3} < 0` }, { x: '5pi/6', t: 'min', s: L`f''\left(\frac{5\pi}{6}\right) = \sqrt{3} > 0` }] }),
+        () => ({ f: L`x + \sqrt{2}\sin x`, d1: L`1 + \sqrt{2}\cos x`, v: L`\cos x = -\frac{\sqrt{2}}{2}`, d2: L`-\sqrt{2}\sin x`, ext: [{ x: '3pi/4', t: 'max', rel: 1, s: L`f''\left(\frac{3\pi}{4}\right) = -1 < 0` }, { x: '5pi/4', t: 'min', rel: 1, s: L`f''\left(\frac{5\pi}{4}\right) = 1 > 0` }] }),
+        () => ({ f: L`x + 2\sin x`, d1: L`1 + 2\cos x`, v: L`\cos x = -\frac{1}{2}`, d2: L`-2\sin x`, ext: [{ x: '2pi/3', t: 'max', rel: 1, s: L`f''\left(\frac{2\pi}{3}\right) = -\sqrt{3} < 0` }, { x: '4pi/3', t: 'min', rel: 1, s: L`f''\left(\frac{4\pi}{3}\right) = \sqrt{3} > 0` }] }),
+        () => ({ f: L`x + 2\cos x`, d1: L`1 - 2\sin x`, v: L`\sin x = \frac{1}{2}`, d2: L`-2\cos x`, ext: [{ x: 'pi/6', t: 'max', rel: 1, s: L`f''\left(\frac{\pi}{6}\right) = -\sqrt{3} < 0` }, { x: '5pi/6', t: 'min', s: L`f''\left(\frac{5\pi}{6}\right) = \sqrt{3} > 0` }] }),
         () => ({ f: L`\sin x + \cos x`, d1: L`\cos x - \sin x`, v: L`\tan x = 1`, d2: L`-\sin x - \cos x`, ext: [{ x: 'pi/4', t: 'max', s: L`f''\left(\frac{\pi}{4}\right) = -\sqrt{2} < 0` }, { x: '5pi/4', t: 'min', s: L`f''\left(\frac{5\pi}{4}\right) = \sqrt{2} > 0` }] }),
-        () => ({ f: L`x - \sqrt{2}\cos x`, d1: L`1 + \sqrt{2}\sin x`, v: L`\sin x = -\frac{\sqrt{2}}{2}`, d2: L`\sqrt{2}\cos x`, ext: [{ x: '5pi/4', t: 'max', s: L`f''\left(\frac{5\pi}{4}\right) = -1 < 0` }, { x: '7pi/4', t: 'min', s: L`f''\left(\frac{7\pi}{4}\right) = 1 > 0` }] }),
+        () => ({ f: L`x - \sqrt{2}\cos x`, d1: L`1 + \sqrt{2}\sin x`, v: L`\sin x = -\frac{\sqrt{2}}{2}`, d2: L`\sqrt{2}\cos x`, ext: [{ x: '5pi/4', t: 'max', s: L`f''\left(\frac{5\pi}{4}\right) = -1 < 0` }, { x: '7pi/4', t: 'min', rel: 1, s: L`f''\left(\frac{7\pi}{4}\right) = 1 > 0` }] }),
     ];
     const d = r.pick(pool)();
-    const mx = d.ext.find(e => e.t === 'max'), mn = d.ext.find(e => e.t === 'min');
+    const mx = d.ext.find(e => e.t === 'max'), mn = d.ext.find(e => e.t === 'min'), soort = e => (e.rel ? 'relatief ' : '') + (e.t === 'max' ? 'maximum' : 'minimum');
     return {
         opgave: L`Bepaal met de tweede-afgeleidetest de extrema van $f(x) = ${d.f}$ in $[0, 2\pi]$.`,
         delen: [
             D.lijst("Los op in $[0, 2\\pi]$: $f'(x) = 0$ (exact, bv. pi/3 ; 5pi/3).", d.ext.map(e => e.x), { label: 'x =', code: 'interval', punten: 2, knoppen: [['π', 'π'], ['/', '/'], [';', ' ; ']] }),
-            D.getal('Voor welke $x$ bereikt $f$ een maximum?', mx.x, { label: 'x =', code: 'maxmin', knoppen: [['π', 'π'], ['/', '/']], fouten: [{ w: mn.x, code: 'maxmin', msg: "Daar is f″ > 0 (∪): een minimum." }] }),
-            D.getal('Voor welke $x$ bereikt $f$ een minimum?', mn.x, { label: 'x =', code: 'maxmin', knoppen: [['π', 'π'], ['/', '/']], fouten: [{ w: mx.x, code: 'maxmin', msg: "Daar is f″ < 0 (∩): een maximum." }] }),
+            D.getal(`Voor welke $x$ bereikt $f$ een ${soort(mx)}?`, mx.x, { label: 'x =', code: 'maxmin', knoppen: [['π', 'π'], ['/', '/']], fouten: [{ w: mn.x, code: 'maxmin', msg: "Daar is f″ > 0 (∪): een minimum." }] }),
+            D.getal(`Voor welke $x$ bereikt $f$ een ${soort(mn)}?`, mn.x, { label: 'x =', code: 'maxmin', knoppen: [['π', 'π'], ['/', '/']], fouten: [{ w: mx.x, code: 'maxmin', msg: "Daar is f″ < 0 (∩): een maximum." }] }),
         ],
         hints: [L`$f'(x) = ${d.d1}$`, L`Los op: $${d.v}$ en kies de oplossingen in $[0, 2\pi]$.`, L`$f''(x) = ${d.d2}$: negatief → maximum, positief → minimum.`],
-        stappen: [L`$f'(x) = ${d.d1} = 0 \iff ${d.v}$`, L`In $[0, 2\pi]$: $x = ${d.ext.map(e => waardeVan(e.x).tex).join(L` \text{ of } x = `)}$`, L`$f''(x) = ${d.d2}$`, ...d.ext.map(e => L`$${e.s}$: ${e.t === 'max' ? 'maximum' : 'minimum'}`), L`!Maximum in $x = ${waardeVan(mx.x).tex}$ en minimum in $x = ${waardeVan(mn.x).tex}$.`],
+        stappen: [L`$f'(x) = ${d.d1} = 0 \iff ${d.v}$`, L`In $[0, 2\pi]$: $x = ${d.ext.map(e => waardeVan(e.x).tex).join(L` \text{ of } x = `)}$`, L`$f''(x) = ${d.d2}$`, ...d.ext.map(e => L`$${e.s}$: ${soort(e)}`), L`!${hoofd(soort(mx))} in $x = ${waardeVan(mx.x).tex}$ en ${soort(mn)} in $x = ${waardeVan(mn.x).tex}$.`],
     };
 });
 
 G('gv-sinus', 'goniov', 2, 'Extrema en buigpunten van een algemene sinusfunctie', r => {
     const a = r.int(2, 4), b = r.pick([2, 3, 4]), d = r.nz(-2, 3);
-    const p = `2pi/${b}`;
-    const xmax = `pi/${2 * b}`, xmin = `3pi/${2 * b}`, bp = ['0', `pi/${b}`, `2pi/${b}`];
+    const p = piTxt(2, b);
+    const xmax = `pi/${2 * b}`, xmin = piTxt(3, 2 * b), bp = ['0', `pi/${b}`, p];
     return {
         opgave: L`Gegeven is de functie $f(x) = ${a}\sin(${b}x) ${d < 0 ? '-' : '+'} ${Math.abs(d)}$. We beperken het onderzoek tot het onderzoeksinterval $[0, p]$ met $p$ de periode.`,
         delen: [
@@ -3629,10 +3664,10 @@ G('gv-param', 'goniov', 3, 'Parameters van a·sin(bx) uit periode en helling', r
     const b = r.pick([2, 3, 4, 6]), m = r.nz(-6, 6);
     const a = F(m, b);
     return {
-        opgave: L`Gegeven is $f(x) = a\sin(bx)$ met $b > 0$. De periode van $f$ is $${waardeVan(`2pi/${b}`).tex}$ en de helling van de grafiek in de oorsprong is $${m}$.`,
+        opgave: L`Gegeven is $f(x) = a\sin(bx)$ met $b > 0$. De periode van $f$ is $${waardeVan(piTxt(2, b)).tex}$ en de helling van de grafiek in de oorsprong is $${m}$.`,
         delen: [D.getal('Bereken $b$.', b, { label: 'b =', code: 'periode' }), D.getal('Bereken $a$.', a, { label: 'a =', code: 'rekenen', tip: "De helling in de oorsprong is f′(0)." })],
         hints: [L`De periode is $\dfrac{2\pi}{b}$.`, L`$f'(x) = a\,b\cos(bx)$, dus $f'(0) = a\,b$.`],
-        stappen: [L`$\dfrac{2\pi}{b} = ${waardeVan(`2pi/${b}`).tex} \iff b = ${b}$`, L`$f'(x) = ${b}a\cos(${b}x)$ en $f'(0) = ${b}a = ${m}$`, L`!$a = ${a.tex()}$ en $b = ${b}$`],
+        stappen: [L`$\dfrac{2\pi}{b} = ${waardeVan(piTxt(2, b)).tex} \iff b = ${b}$`, L`$f'(x) = ${b}a\cos(${b}x)$ en $f'(0) = ${b}a = ${m}$`, L`!$a = ${a.tex()}$ en $b = ${b}$`],
     };
 });
 
@@ -3642,13 +3677,13 @@ G('gv-getij', 'goniov', 2, 'Temperatuur over een dag: hoe snel wordt het warmer?
     return {
         opgave: L`De temperatuur (in °C) op een lentedag wordt benaderd door $T(t) = ${A}\sin\left(\frac{\pi}{12}\left(t - ${c}\right)\right) + ${d}$, met $t$ het uur van de dag ($0 \le t \le 24$).`,
         delen: [
-            D.expr("Noteer het voorschrift van $T'(t)$.", `${A}*pi/12*cos(pi/12*(t-${c}))`, { label: "T'(t) =", vars: ['t'], van: `${A}*sin(pi/12*(t-${c}))+${d}`, dom: [0, 20], code: 'ketting', juistTex: L`\frac{${A}\pi}{12}\cos\left(\frac{\pi}{12}\left(t - ${c}\right)\right)`, fouten: [{ e: `${A}*cos(pi/12*(t-${c}))`, code: 'ketting', msg: 'Vergeet de factor π/12 (afgeleide van het binnenste).' }] }),
+            D.expr("Noteer het voorschrift van $T'(t)$.", `${A}*pi/12*cos(pi/12*(t-${c}))`, { label: "T'(t) =", vars: ['t'], van: `${A}*sin(pi/12*(t-${c}))+${d}`, dom: [0, 20], code: 'ketting', juistTex: L`${waardeVan(piTxt(A, 12)).tex}\cos\left(\frac{\pi}{12}\left(t - ${c}\right)\right)`, fouten: [{ e: `${A}*cos(pi/12*(t-${c}))`, code: 'ketting', msg: 'Vergeet de factor π/12 (afgeleide van het binnenste).' }] }),
             D.keuze("Wat betekent $T'(t)$?", [{ t: 'hoe snel de temperatuur verandert (in °C per uur)', ok: true }, { t: 'de temperatuur op tijdstip $t$', msg: 'Dat is T(t).', code: 'begrip' }, { t: 'de gemiddelde temperatuur van de dag', msg: `Dat is d = ${d} °C.`, code: 'begrip' }, { t: 'het verschil tussen de hoogste en de laagste temperatuur', msg: 'Dat is 2a.', code: 'begrip' }]),
             D.getal(`Hoe snel verandert de temperatuur om ${t0} uur (in °C per uur, op 2 decimalen)?`, dT, { gg: 'rekenwerk', label: `T'(${t0}) =`, eenheid: '°C/u', code: 'rekenen', minDec: 2 }),
             D.getal('Hoe groot is de grootste stijgsnelheid van de temperatuur (in °C per uur, op 2 decimalen)?', A * Math.PI / 12, { gg: 'rekenwerk', eenheid: '°C/u', code: 'vraagstuk', minDec: 2, fouten: [{ w: A, code: 'vraagstuk', msg: 'De grootste stijgsnelheid is de maximale waarde van T′(t) = a·b·cos(...): dat is a·π/12.' }] }),
         ],
         hints: [L`$D\sin f = \cos f\cdot Df$ en $D\left(\frac{\pi}{12}(t - ${c})\right) = \frac{\pi}{12}$`, "T′(t) is de veranderingssnelheid van de temperatuur.", "De cosinus is maximaal 1: de grootste waarde van T′ is a · π/12."],
-        stappen: [L`$T'(t) = ${A}\cos\left(\frac{\pi}{12}\left(t - ${c}\right)\right)\cdot\frac{\pi}{12}$`, L`$T'(${t0}) \approx ${nlTex(dT)}$ °C per uur`, L`!De temperatuur stijgt het snelst als $\cos(\ldots) = 1$, dus om ${c} uur (buigpunt): $T' = \frac{${A}\pi}{12} \approx ${nlTex(A * Math.PI / 12)}$ °C per uur`],
+        stappen: [L`$T'(t) = ${A}\cos\left(\frac{\pi}{12}\left(t - ${c}\right)\right)\cdot\frac{\pi}{12} = ${waardeVan(piTxt(A, 12)).tex}\cos\left(\frac{\pi}{12}\left(t - ${c}\right)\right)$`, L`$T'(${t0}) \approx ${nlTex(dT)}$ °C per uur`, L`!De temperatuur stijgt het snelst als $\cos(\ldots) = 1$, dus om ${c} uur (buigpunt): $T' = ${waardeVan(piTxt(A, 12)).tex} \approx ${nlTex(A * Math.PI / 12)}$ °C per uur`],
     };
 });
 
@@ -3770,7 +3805,7 @@ const THEORIE = {
 <p>Als $f''(a) = 0$ kan je met deze test niets besluiten.</p>`, gens: ['hb-tweedetest', 'hb-rationaal'] },
         { titel: 'Verloop van een functie', html: L`<p>Het volledige verloop bespreken: domein, snijpunten met de assen, asymptoten, gedrag op oneindig, stijgen en dalen, hol en bol.</p>
 <p>Samenvattende tabel met gebogen pijltjes:</p>
-<ul><li>$\overset{\cup}{\nearrow}$ toenemende stijging ($f' > 0$, $f'' > 0$)</li><li>$\overset{\cap}{\nearrow}$ afnemende stijging ($f' > 0$, $f'' < 0$)</li><li>$\overset{\cup}{\searrow}$ afnemende daling ($f' < 0$, $f'' > 0$)</li><li>$\overset{\cap}{\searrow}$ toenemende daling ($f' < 0$, $f'' < 0$)</li></ul>`, gens: ['hb-verloop'] },
+<ul><li>$①$ toenemende stijging ($f' > 0$, $f'' > 0$)</li><li>$②$ afnemende stijging ($f' > 0$, $f'' < 0$)</li><li>$③$ afnemende daling ($f' < 0$, $f'' > 0$)</li><li>$④$ toenemende daling ($f' < 0$, $f'' < 0$)</li></ul>`, gens: ['hb-verloop'] },
     ],
     explog: [
         { titel: 'Herhaling: logaritmen', html: L`<div class="formule-kader">$\log_a x = y \iff x = a^y$</div>
@@ -3792,7 +3827,7 @@ const THEORIE = {
     gonio: [
         { titel: 'Herhaling: bijzondere waarden en vergelijkingen', html: L`<table class="samenvatting-tabel"><tr><th>$\alpha$</th><th>$0$</th><th>$\frac{\pi}{6}$</th><th>$\frac{\pi}{4}$</th><th>$\frac{\pi}{3}$</th><th>$\frac{\pi}{2}$</th></tr><tr><td>$\sin\alpha$</td><td>$0$</td><td>$\frac{1}{2}$</td><td>$\frac{\sqrt{2}}{2}$</td><td>$\frac{\sqrt{3}}{2}$</td><td>$1$</td></tr><tr><td>$\cos\alpha$</td><td>$1$</td><td>$\frac{\sqrt{3}}{2}$</td><td>$\frac{\sqrt{2}}{2}$</td><td>$\frac{1}{2}$</td><td>$0$</td></tr><tr><td>$\tan\alpha$</td><td>$0$</td><td>$\frac{\sqrt{3}}{3}$</td><td>$1$</td><td>$\sqrt{3}$</td><td>/</td></tr></table>
 <ul><li>$\sin x = \sin a \iff x = a + k2\pi$ of $x = \pi - a + k2\pi$</li><li>$\cos x = \cos a \iff x = a + k2\pi$ of $x = -a + k2\pi$</li><li>$\tan x = \tan a \iff x = a + k\pi$ $\quad(k \in \mathbb{Z})$</li></ul>`, gens: ['go-vgl'] },
-        { titel: 'Afgeleiden van de goniometrische functies', html: L`<div class="formule-kader">$\dfrac{d}{dx}(\sin x) = \cos x \qquad \dfrac{d}{dx}(\cos x) = -\sin x \qquad \dfrac{d}{dx}(\tan x) = \dfrac{1}{\cos^2 x} \qquad \dfrac{d}{dx}(\cot x) = -\dfrac{1}{\sin^2 x}$</div>
+        { titel: 'Afgeleiden van de goniometrische functies', html: L`<div class="formule-kader">$\dfrac{d}{dx}(\sin x) = \cos x$ $\quad\dfrac{d}{dx}(\cos x) = -\sin x$ $\quad\dfrac{d}{dx}(\tan x) = \dfrac{1}{\cos^2 x}$ $\quad\dfrac{d}{dx}(\cot x) = -\dfrac{1}{\sin^2 x}$</div>
 <p>Met de kettingregel: $D\sin f = \cos f\cdot Df$, $D\cos f = -\sin f\cdot Df$, ... Let op: $\sin^2 x = (\sin x)^2$.</p>
 <p>Voorbeelden: $D\sin(5x^2 - x) = \cos(5x^2 - x)\cdot(10x - 1)$, $D\cos^2(e^x) = -2\cos(e^x)\sin(e^x)\,e^x$, $D\ln(\sin x) = \dfrac{\cos x}{\sin x} = \cot x$.</p>`, gens: ['go-basis', 'go-ketting', 'go-quotient'] },
         { titel: 'Raaklijnen', html: L`<p>Zelfde werkwijze: $t \leftrightarrow y - f(a) = f'(a)(x - a)$, met de bijzondere waarden. Voorbeeld: $f(x) = \sin(2x) + \cos x$ in $x = \frac{\pi}{2}$: $f\left(\frac{\pi}{2}\right) = 0$, $f'(x) = 2\cos(2x) - \sin x$, $f'\left(\frac{\pi}{2}\right) = -3$, dus $y = -3x + \frac{3\pi}{2}$.</p>`, gens: ['go-raaklijn', 'go-evenwijdig'] },
@@ -3854,19 +3889,20 @@ const kies = a => a[Math.floor(Math.random() * a.length)];
 
 // ===================== bouwstenen voor het scherm =====================
 // GeoGebra-label: 'grafisch' = grafisch oplossen, 'rekenwerk' = te zwaar om uit het hoofd te rekenen (geen rekenmachine toegelaten)
-const GG_UITLEG = { grafisch: 'los dit grafisch op met GeoGebra', rekenwerk: 'reken dit uit met GeoGebra (geen rekenmachine)' };
+const GG_UITLEG = { grafisch: 'los dit grafisch op met GeoGebra', rekenwerk: 'reken dit uit met GeoGebra' };
 const ggLabel = gg => gg ? `<span class="label gg" title="${esc(GG_UITLEG[gg] || GG_UITLEG.rekenwerk)}">🖩 GeoGebra · ${gg === 'grafisch' ? 'grafisch' : 'rekenwerk'}</span>` : '';
-function labelsHtml(o, metPunten = true) {
+function labelsHtml(o, metPunten = true, toets = false) {
     const gg = o.delen.some(d => d.gg) ? `<span class="label gg" title="Minstens één deelvraag los je op met GeoGebra">🖩 GeoGebra nodig</span>` : '';
+    if (toets) return `<div class="opgave-labels"><span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>${gg}</div>`;   // toets = enkel de vraag: geen titel, niveau of onderdeel
     return `<div class="opgave-labels"><span class="opgave-titel">${esc(o.gen.titel)}</span><span class="label n${o.gen.niveau}">${NIVEAU[o.gen.niveau]}</span><span class="label">${esc(CAT[o.gen.cat].naam)}</span>${metPunten ? `<span class="label pt">${fmtPt(o.punten)} ${o.punten === 1 ? 'punt' : 'punten'}</span>` : ''}${gg}</div>`;
 }
-function opgaveHtml(o, metPunten = true) {
-    return `<div class="opgave">${labelsHtml(o, metPunten)}<div class="opgave-tekst">${wis(o.opgave)}</div></div>`;
+function opgaveHtml(o, metPunten = true, toets = false) {
+    return `<div class="opgave">${labelsHtml(o, metPunten, toets)}<div class="opgave-tekst">${wis(o.opgave)}</div></div>`;
 }
 function stappenHtml(o) {
     return `<ol class="stappen">${o.stappen.map(s => { s = String(s); const k = s[0] === '!' ? 'kader' : s[0] === '>' ? 'sub' : ''; return `<li class="${k}">${wis(k ? s.slice(1) : s)}</li>`; }).join('')}</ol>`;
 }
-function juistHtml(d) { return TYPES[d.type].juistHtml ? TYPES[d.type].juistHtml(d) : kt(TYPES[d.type].juist(d), true); }
+function juistHtml(d) { return TYPES[d.type].juistHtml ? TYPES[d.type].juistHtml(d) : kt(poets(TYPES[d.type].juist(d)), true); }
 
 // ---------- feedback van de leerkracht ----------
 const LOF = ['Goed zo', 'Prima', 'Knap', 'Helemaal juist', 'Mooi zo', 'Uitstekend', 'Netjes'];
@@ -4006,7 +4042,7 @@ function renderMenu() {
         s += `<div class="instel" id="toets-instel"><h3>Toets: ${esc(catNaam(ST.toetsCat))}</h3>
             <div class="keuze-rij">${[[10, 'korte toets'], [20, 'zoals een SO'], [40, 'examenformaat']].map(([p, t]) => `<button class="keuze ${ST.toetsPunten === p ? 'aan' : ''}" data-act="tpunten" data-p="${p}">± ${p} punten<small>${t}</small></button>`).join('')}</div>
             <div class="keuze-rij" style="margin-top:8px">${[0, 1, 2, 3].map(n => `<button class="keuze ${ST.toetsNiveau === n ? 'aan' : ''}" data-act="tniveau" data-n="${n}">${n ? NIVEAU[n] : 'gemengd niveau'}<small>${n ? 'niveau ' + n : 'van eenvoudig tot uitdagend'}</small></button>`).join('')}</div>
-            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Een rekenmachine mag je niet gebruiken: deelvragen met het label <span class="label gg">🖩 GeoGebra</span> los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback, en kan je het rapport als PDF downloaden.</p>
+            <p class="klein grijs" style="margin-top:10px">Tijdens de toets krijg je geen hints of feedback. Je werkt zonder hulpmiddel, behalve bij deelvragen met het label <span class="label gg">🖩 GeoGebra</span>: die los je op met GeoGebra (grafisch, of omdat de berekening te zwaar is om uit het hoofd te doen). Al de rest los je algebraïsch op. Na het inleveren zie je je score, de juiste antwoorden, de uitwerkingen en de feedback, en kan je het rapport als PDF downloaden.</p>
             <div class="knop-rij" style="margin-top:8px"><button class="knop knop-rood knop-groot" data-act="starttoets">Start de toets →</button></div></div>`;
     }
     if (ST.log.length) s += `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je hebt in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'} gemaakt. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>`;
@@ -4142,7 +4178,7 @@ function renderOefen() {
             <button class="knop knop-licht" data-act="theorie-van" data-cat="${inst.gen.cat}">Theorie</button>
             <button class="knop knop-donker" data-act="volgende">Volgende oefening →</button></div>`;
         if (o.hints) s += `<div class="hulp"><h3>Hints</h3><ol>${inst.hints.slice(0, o.hints).map(h => `<li>${wis(h)}</li>`).join('')}</ol></div>`;
-        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}<div class="klein grijs" style="margin-top:8px">Juiste antwoord${inst.delen.length > 1 ? 'en' : ''}:</div>${inst.delen.map(d => `<div style="margin-top:4px">${d.letter ? `<b>${d.letter})</b> ` : ''}${juistHtml(d)}</div>`).join('')}</div>`;
+        if (o.uitwerking) s += `<div class="uitwerking"><h3>Uitwerking (zoals in de cursus)</h3>${stappenHtml(inst)}</div>`;
         if (o.voorbeeld) s += voorbeeldHtml(o.voorbeeld, false);
         s += typhulpHtml() + sessieHtml();
     }
@@ -4158,15 +4194,24 @@ function gewogenKeuze(r, lijst, gewicht) {
     for (let i = 0; i < lijst.length; i++) { x -= w[i]; if (x <= 0) return lijst[i]; }
     return lijst[lijst.length - 1];
 }
+// enkele keren trekken en de toets nemen waarvan het puntentotaal het dichtst bij de keuze ligt
 function kiesToets(cats, totaal, niveau, seed) {
+    let beste = [], verschil = Infinity; const begin = Date.now();
+    for (let k = 0; k < 40 && verschil > 0 && (k < 3 || Date.now() - begin < 700); k++) {
+        const v = trekToets(cats, totaal, niveau, (seed + k * 7919) % 2147483646 + 1), d = Math.abs(v.reduce((s, x) => s + x.punten, 0) - totaal);
+        if (d < verschil) { beste = v; verschil = d; }
+    }
+    return beste;
+}
+function trekToets(cats, totaal, niveau, seed) {
     const r = new Rnd(seed);
     const vragen = [], gebruikt = new Set(), perCat = {};
-    let rest = totaal;
+    let rest = totaal, vorige = -1, stil = 0;   // stil: aantal volledige rondes na elkaar zonder nieuwe vraag
     const GEWICHT = { 1: 0.3, 2: 0.45, 3: 0.25 };
     for (let poging = 0; rest > 0.25 && poging < 3000; poging++) {
         let pool = GEN.filter(g => cats.includes(g.cat) && !gebruikt.has(g.id));
-        if (niveau) { const p = pool.filter(g => g.niveau === niveau); if (p.length) pool = p; else pool = []; }
-        if (!pool.length) { if (gebruikt.size) { gebruikt.clear(); continue; } break; }
+        if (niveau) { for (let n = niveau; n > 0; n--) { const p = pool.filter(g => g.niveau === n); if (p.length) { pool = p; break; } } }   // geen oefening op dit niveau (meer): een niveau lager
+        if (!pool.length) { stil = vragen.length === vorige ? stil + 1 : 0; vorige = vragen.length; if (gebruikt.size && stil < 6) { gebruikt.clear(); continue; } break; }
         if (cats.length > 1) { const min = Math.min(...cats.map(c => perCat[c] || 0)); const p = pool.filter(g => (perCat[g.cat] || 0) === min); if (p.length) pool = p; }
         const g = gewogenKeuze(r, pool, x => niveau ? 1 : GEWICHT[x.niveau] / pool.filter(y => y.niveau === x.niveau).length);
         let o;
@@ -4199,7 +4244,7 @@ function renderToets() {
     const t = ST.toets, i = t.huidig, v = t.vragen[i], n = t.vragen.length;
     let s = `<div class="kaart"><div class="balk toets"><button class="terug" data-act="stoptoets">✕ Stoppen</button><h2>Toets · ${esc(catNaam(t.cat))} · op ${fmtPt(t.totaal)}</h2><span class="teller">Vraag ${i + 1} van ${n}</span></div>
         <div class="voortgang"><div style="width:${Math.round((i + 1) / n * 100)}%"></div></div><div class="kaart-binnen">`;
-    s += opgaveHtml(v);
+    s += opgaveHtml(v, true, true);
     v.delen.forEach((d, di) => { s += deelHtml(d, di, { waarden: t.waarden[i][di] }); });
     s += `<div class="actie-rij"><button class="knop knop-licht" data-act="vorige" ${i === 0 ? 'disabled' : ''}>← Vorige</button><button class="knop knop-donker" data-act="volgendevraag" ${i === n - 1 ? 'disabled' : ''}>Volgende →</button><button class="knop knop-rood" data-act="inleveren">Inleveren</button></div>`;
     s += `<div class="toets-nav">${t.vragen.map((q, qi) => `<button data-act="gaNaar" data-i="${qi}" class="${qi === i ? 'huidig' : ''} ${t.waarden[qi].some(w => !isLeeg(w)) ? 'ingevuld' : ''}" title="vraag ${qi + 1}">${qi + 1}</button>`).join('')}</div>`;
