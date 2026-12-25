@@ -152,6 +152,13 @@
     .juist .stempel { background: #a7f3d0; color: #065f46; } .fout .stempel { background: #fecdd3; color: #9f1239; }
     .antwoorden { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(255,255,255,.75); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
     .antwoorden > div { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+    /* breuken nooit onderaan afgesneden, ook niet in de pdf (25/12/2026) */
+    .antwoorden > div { padding-bottom: 8px; }
+    .pdf-rapport .antwoorden.onder { grid-template-columns: 1fr; }
+    /* pdf: zonder vaste plaats zet html2canvas hoge haken en wortels van KaTeX te laag (enkel de pdf, niet het scherm) */
+    .pdf-rapport .katex .delimsizing .vlist > span > span:not([class]), .pdf-rapport .katex .svg-align > span:not([class]) { position: relative; }
+    .pdf-rapport .katex .svg-align > span:not([class]) { width: 100%; }
+    .pdf-rapport .katex .delimsizing svg, .pdf-rapport .katex .svg-align > span:not([class]) > svg { top: 0; left: 0; }
     .antwoorden .katex-display { margin: 4px 0 2px; }
     .antwoorden .katex-display > .katex { text-align: left; }
     .antwoorden .tit { font-size: .72rem; font-weight: 800; color: var(--zacht); text-transform: uppercase; letter-spacing: .04em; }
@@ -3653,13 +3660,15 @@ const Afgeleiden = (() => {
     function laadPdfBibliotheek() {
         if (window.html2pdf) return Promise.resolve();
         if (pdfBibliotheek) return pdfBibliotheek;
-        pdfBibliotheek = new Promise((ok, nok) => {
+        const laad = src => new Promise((ok, nok) => {
             const s = document.createElement('script');
-            s.src = 'lib/html2pdf-0.10.1.bundle.min.js';
+            s.src = src;
             s.onload = () => ok();
             s.onerror = () => { pdfBibliotheek = null; nok(new Error('PDF-bibliotheek niet geladen')); };
             document.head.appendChild(s);
         });
+        // html2canvas apart: de versie in html2pdf laat worteltekens weg en zet grote haken te laag (25/12/2026)
+        pdfBibliotheek = Promise.all([laad('lib/html2pdf-0.10.1.bundle.min.js'), laad('lib/html2canvas-1.4.1.min.js')]);
         return pdfBibliotheek;
     }
     // Rapport zonder knoppen; bij foute vragen staat de uitwerking open, bij juiste vragen valt ze weg.
@@ -3675,6 +3684,16 @@ const Afgeleiden = (() => {
             if (k.classList.contains('fout') && h) { h.insertAdjacentHTML('afterbegin', '<h3>Uitwerking stap voor stap</h3>'); d.replaceWith(h); }
             else d.remove();
         });
+        // past een formule niet in een halve kolom, dan staan de twee antwoorden onder elkaar; past ze dan nog niet, dan iets kleiner (in een pdf kun je niet schuiven)
+        doos.style.cssText = 'position:fixed;left:-10000px;top:0;width:718px';
+        document.body.appendChild(doos);
+        doos.querySelectorAll('.antwoorden').forEach(g => {
+            const teBreed = () => [...g.querySelectorAll('div, .katex-display')].filter(k => !k.closest('.katex') && k.scrollWidth > k.clientWidth + 2);
+            if (teBreed().length) g.classList.add('onder');
+            teBreed().forEach(k => { k.style.fontSize = Math.floor(97 * k.clientWidth / k.scrollWidth) + '%'; });
+        });
+        doos.remove();
+        doos.removeAttribute('style');
         return doos;
     }
     function pdfNaam() {
@@ -3692,7 +3711,11 @@ const Afgeleiden = (() => {
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             // Niet midden in een vraag, een feedbackkaart of een regel tekst naar een nieuwe pagina springen.
             pagebreak: { mode: ['css'], avoid: ['.vraag-kaart', '.leerkracht', '.rapport-kop', '.antwoorden', '.formule-groot', '.lk-rij', 'li', 'p', 'h3'] }
-        }).from(pdfInhoud()).toPdf().get('pdf').then(pdf => {
+        }).from(pdfInhoud()).toContainer().then(async function () {
+            const beeld = await window.html2canvas(this.prop.container, Object.assign({}, this.opt.html2canvas));
+            document.body.removeChild(this.prop.overlay);
+            this.prop.canvas = beeld;
+        }).toPdf().get('pdf').then(pdf => {
             const n = pdf.internal.getNumberOfPages();
             for (let i = 1; i <= n; i++) {
                 pdf.setPage(i);
