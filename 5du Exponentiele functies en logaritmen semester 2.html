@@ -4738,6 +4738,582 @@ const APPTEST = (() => {
     return { zelftest, verboden, toetsen };
 })();
 </script>
+<!-- TOERNOOI START -->
+<style>
+  .duelknopstart { margin-top:14px; }
+  #duelscherm { --grijs:#64748b; --opl:#10309e; }
+  #duelscherm .kaart { padding:18px 20px; margin-bottom:16px; }
+  #duelscherm .kaart.h1 { border-top:6px solid #38873c; } #duelscherm .kaart.h2 { border-top:6px solid #1e5aaa; } #duelscherm .kaart.ex { border-top:6px solid #e11d48; }
+  #duelscherm h1 { font-size:1.6rem; margin:.2rem 0 .6rem; font-weight:800; color:var(--tekst); }
+  #duelscherm h2 { font-size:1.25rem; margin:0 0 .6rem; color:var(--tekst); }
+  #duelscherm p { margin:.6rem 0; }
+  #duelscherm .sub { color:var(--grijs); }
+  #duelscherm .rij { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  #duelscherm .knop { background:var(--blauw); color:#fff; border:none; border-radius:10px; padding:10px 18px; font-weight:700; cursor:pointer; }
+  #duelscherm .knop.licht { background:#fff; color:var(--blauw); border:1px solid #bfdbfe; }
+  #duelscherm .knop.klein { padding:6px 12px; font-size:.9rem; }
+  #duelscherm .knop.rood { background:#e11d48; }
+  #duelscherm .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:700; background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; }
+  #duelscherm .topbalk { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  #duelscherm .voortgang { height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin:8px 0 14px; }
+  #duelscherm .voortgang > div { height:100%; background:var(--blauw); }
+  #duelscherm .werkvorm { font-size:.8rem; font-weight:700; color:var(--grijs); text-transform:uppercase; letter-spacing:.04em; }
+  #duelscherm .werkvorm .gewoon { text-transform:none; letter-spacing:0; font-size:.95rem; }
+  #duelscherm .grote-score { font-size:2.6rem; font-weight:900; }
+  #duelscherm .acties { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  #duelscherm .feedback { display:block; border-radius:12px; padding:12px 16px; margin-top:14px; line-height:1.5; }
+  #duelscherm .feedback.ok { background:#f0fdf4; border:1px solid #bbf7d0; }
+  #duelscherm .feedback.nok { background:#fef2f2; border:1px solid #fecaca; }
+  #duelscherm .feedback.info { background:#f8fafc; border:1px solid var(--rand); color:var(--tekst); }
+  #duelscherm .opgave { text-align:center; font-size:1.5rem; margin:14px 0 18px; overflow-x:auto; overflow-y:hidden; padding:6px 0; }
+  #duelscherm .invoer { margin:8px 0; border:none; padding:0; background:none; box-shadow:none; width:auto; }
+  #duelscherm input.antw { flex:1; min-width:180px; max-width:420px; padding:10px 12px; border:2px solid #cbd5e1; border-radius:10px; font-size:1.1rem; background:#fff; }
+  #duelscherm input.antw:focus { outline:none; border-color:#60a5fa; }
+  #duelscherm .tools { display:inline-flex; gap:6px; }
+  #duelscherm .vb { font-family:inherit; min-height:2.2em; margin-top:6px; color:var(--grijs); font-size:.92rem; }
+  #duelscherm .lees { display:inline-block; padding:2px 10px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; color:var(--tekst); font-size:1.15rem; }
+  #duelscherm .lees-nok { color:#b45309; }
+  
+  /* 1v1-toernooi */
+  .duelknopstart { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; width:100%; box-sizing:border-box; border:none; border-radius:16px; padding:18px 22px; margin-bottom:16px; cursor:pointer; color:#fff; background:linear-gradient(100deg,#e11d48,#7c3aed); font-size:1.25rem; font-weight:800; text-align:left; box-shadow:0 6px 20px rgba(124,58,237,.3); }
+  .duelknopstart small { font-size:.9rem; font-weight:500; opacity:.95; }
+  #duelscherm input.duelcode { max-width:170px; min-width:120px; flex:0 0 auto; text-transform:uppercase; letter-spacing:4px; font-weight:800; text-align:center; }
+  #duelscherm .knop.groot { font-size:1.2rem; padding:14px 28px; }
+  #duelscherm .knop.mini { padding:1px 7px; font-size:.72rem; }
+  #duelscherm .knop:disabled { opacity:.5; cursor:default; }
+  #duelscherm .chip { display:inline-block; margin:3px; padding:5px 11px; border-radius:999px; background:#eff6ff; border:1px solid #bfdbfe; font-weight:700; font-size:.9rem; }
+  #duelscherm .chip.ik { background:#fef3c7; border-color:#f59e0b; }
+  #duelscherm .chip .x { border:none; background:none; cursor:pointer; color:#b91c1c; font-weight:800; }
+  #duelscherm .sessiegroot { font-size:clamp(2.6rem, 9vw, 5rem); font-weight:900; letter-spacing:10px; color:var(--blauw); }
+  #duelscherm .vs { display:flex; justify-content:center; align-items:center; gap:22px; margin:12px 0; font-size:1.25rem; }
+  #duelscherm .vs > span { color:var(--grijs); font-weight:700; }
+  #duelscherm .scorebord { display:grid; grid-template-columns:1fr 1fr; gap:14px; position:sticky; top:0; z-index:20; background:#fff; border:1px solid var(--rand); border-radius:14px; padding:10px 14px; margin-bottom:12px; }
+  #duelscherm .scorebord .voortgang { margin:6px 0 0; }
+  #duelscherm .scorebord .voortgang > div { transition:width .3s; }
+  #duelscherm .scorebord .tegen .voortgang > div { background:#e11d48; }
+  #duelscherm .rij.tussen { justify-content:space-between; }
+  #duelscherm .aftel { text-align:center; font-size:5rem; font-weight:900; color:#e11d48; }
+  #duelscherm .aftel:empty { display:none; }
+  #duelscherm .bracket { display:flex; gap:14px; overflow-x:auto; padding:4px 2px 10px; margin-bottom:14px; }
+  #duelscherm .bkol { display:flex; flex-direction:column; min-width:170px; flex:1; }
+  #duelscherm .bkop { font-weight:800; color:var(--blauw); text-align:center; margin-bottom:6px; }
+  #duelscherm .bmatches { display:flex; flex-direction:column; justify-content:space-around; gap:8px; flex:1; }
+  #duelscherm .bmatch { border:2px solid var(--rand); border-radius:10px; background:#fff; overflow:hidden; }
+  #duelscherm .bmatch.bezig { border-color:#f59e0b; box-shadow:0 0 0 3px #fef3c7; }
+  #duelscherm .bs { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 10px; font-size:.92rem; }
+  #duelscherm .bs + .bs { border-top:1px solid var(--rand); }
+  #duelscherm .bs.win { background:#dcfce7; font-weight:800; }
+  #duelscherm .bs.verl { color:#94a3b8; }
+  #duelscherm .bs.ik span:first-child { text-decoration:underline; }
+  #duelscherm .bs.leeg { color:#94a3b8; font-style:italic; }
+  #duelscherm .troost { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:8px; }
+  .confetti { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1000; }
+  .confetti i { position:absolute; top:-14px; width:9px; height:14px; animation:val linear forwards; }
+  @keyframes val { to { transform:translateY(105vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display:none; } }
+  
+  .duelknopstart { margin:14px 0 4px; }
+  #duelscherm .tools .knop { font-family:inherit; }
+  #duelscherm .tools { flex-wrap:wrap; }   /* veel knoppen: afbreken op een gsm */
+  
+</style>
+<script>
+(function () {
+/* Koppeling tussen duel.js en de apps op de app-motor (22/12/2026). Zie LEESMIJ.md, "Toernooi in een app op de app-motor".
+   Eén app kan verschillende toernooien hebben. De leerling ziet één knop en één vak voor de sessiecode: de sessiecode
+   bepaalt welk toernooi het is. Alles staat met duel.js in een eigen functie (blok.py), dus een naam als D botst niet met de motor.
+   Van de motor gebruikt: Rnd, hashTekst, kt, wis, esc, Ex, leesGetal, getalStatus, LeesFout, INST, ST, APP, render, portaalLogOpgave. */
+const TOERNOOIEN = [];
+/* toernooi({ id, soorten, knoppen, ph })     id = zelfde id als in onderwerpen.json
+   soort: { id, maak(r), knoppen?, ph?, controleer?(q, tekst), toon?(tekst) }     id nooit hernoemen (dashboard)
+   maak(r) geeft { q: LaTeX van de vraag, a: juist antwoord als invoertekst, kop?, tip?, fouten?: [{ w, msg }] }; r is een Rnd uit kern.js.
+   a: null = "bestaat niet" (geef dan ook `reden` mee, en zet de knop 'bestaat niet' bij elke vraag van dat toernooi).
+   Zonder eigen controleer is het antwoord een getal: elke gelijkwaardige vorm is juist, afronden niet. */
+function toernooi(t) { TOERNOOIEN.push(t); }
+const toernooiVan = id => TOERNOOIEN.find(t => t.id === id);
+const duelRnd = tekst => new Rnd(hashTekst(tekst));
+
+function maakDuelVraag(id, duelId, k) {
+  const t = toernooiVan(id), n = t.soorten.length;
+  /* elke soort komt één keer voor ze terugkomt; de volgorde hangt enkel van het duel af */
+  const rij = duelRnd(duelId).shuffle(t.soorten.map((s, i) => i)), s = t.soorten[rij[k % n]];
+  return { toernooi: id, gid: s.id, ...s.maak(duelRnd(duelId + ':' + k)) };
+}
+const soortVan = q => toernooiVan(q.toernooi).soorten.find(s => s.id === q.gid);
+const bestaatNiet = s => /^\s*(bestaat\s*niet|kan\s*niet)\s*\.?\s*$/i.test(s);
+
+function controleerGetal(q, tekst) {
+  const s = String(tekst || '').trim(), fout = msg => ({ st: 'fout', msg, ant: s });
+  if (!s) return { st: 'leeg', msg: 'Typ eerst een antwoord.' };
+  if (bestaatNiet(s)) return q.a === null ? { st: 'juist', ant: s } : fout('Niet juist: er is wel een antwoord.');
+  if (/[a-zπ∞%=]/i.test(s)) return { st: 'vorm', msg: 'Typ je antwoord als een getal, zonder letters.' };
+  let g; try { g = leesGetal(s, false); } catch (e) { return { st: 'onleesbaar', msg: 'Ik kan je antwoord nog niet lezen. ' + (e instanceof LeesFout ? e.message : '') }; }
+  if (!Number.isFinite(g.v)) return { st: 'onleesbaar', msg: 'Delen door 0 kan niet.' };
+  if (q.a === null) return fout(q.reden);
+  const juist = leesGetal(q.a, false).v, zelfde = (u, v) => Math.abs(u - v) < 1e-9, st = getalStatus(g, juist, {});
+  if (st === 'exact') return { st: 'juist', ant: s };
+  if (st === 'benaderd') return { st: 'vorm', msg: 'Geef de exacte waarde: typ een breuk.' };
+  const f = (q.fouten || []).find(x => zelfde(leesGetal(x.w, false).v, g.v)); if (f) return fout(f.msg);
+  if (juist && zelfde(g.v, -juist)) return fout('Niet juist. Controleer het teken.');
+  return fout('Niet juist. ' + (q.tip || 'Ga de rekenregel nog eens na.'));
+}
+
+/* wat duel.js verwacht: één ONDERWERP. Welk toernooi het is, onthouden we samen met de sessiecode. */
+const gekozenSleutel = () => 'duel_keuze_' + INST.appId + '_' + codeNu();
+const gekozen = () => { try { return localStorage.getItem(gekozenSleutel()); } catch (e) { return null; } };
+const ONDERWERP = {
+  id: INST.appId,
+  vraag: (duelId, k) => maakDuelVraag(gekozen(), duelId, k),
+  kaart(q, k) {
+    const t = toernooiVan(q.toernooi), s = soortVan(q);
+    return `<div class="kaart h1"><div class="werkvorm">Vraag ${k + 1}${q.kop ? ` · <span class="gewoon">${wis(q.kop)}</span>` : ''}</div><div class="opgave">${kt('\\displaystyle ' + q.q)}</div>${duelInvoer(s.ph || t.ph || '', s.knoppen || t.knoppen || ['/', '-'])}</div>`;
+  },
+  controleer: (q, tekst) => (soortVan(q).controleer || controleerGetal)(q, tekst),
+  log(q, ok, eersteFout) {
+    const d = { oef: q.gid, m: 'duel', opg: '$' + q.q + '$', ...(ok ? {} : { ant: String(eersteFout).slice(0, 60), jst: q.a === null ? 'bestaat niet' : '$' + Ex.texVan(q.a) + '$' }) };
+    portaalLogOpgave(!!ok, 'duel', ok ? null : 'fout_antwoord', d);
+  },
+};
+
+/* ---------- schermen ---------- */
+function scherm() {
+  let el = document.getElementById('duelscherm');
+  if (!el) { APP.innerHTML = '<div id="duelscherm"></div>'; el = document.getElementById('duelscherm'); }
+  return el;
+}
+function codeNu() { try { return leerlingCode() || 'ANON'; } catch (e) { return 'ANON'; } }
+function nieuwScherm(naam) { ST.scherm = naam; clearInterval(ST.timer); ST.enter = null; window.scrollTo(0, 0); try { if (window.WiskundeTracker) WiskundeTracker.resetOpgaveTimer(); } catch (e) { } }
+function toonStart() { nieuwScherm('menu'); render(); }
+
+const knopTekst = c => (c === '-' ? '−' : c);
+function duelInvoer(ph, knoppen) {
+  return `<div class="invoer"><div class="rij"><input id="antw" class="antw" type="text" aria-label="Jouw antwoord" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(ph)}" oninput="duelVoorbeeld()" onkeydown="if(event.key==='Enter'){event.preventDefault();duelControleer()}">
+    <span class="tools">${knoppen.map(c => `<button type="button" class="knop licht klein" data-in="${esc(c)}" onclick="duelVoegIn(this.dataset.in)">${esc(knopTekst(c))}</button>`).join('')}</span></div><div class="vb" id="antw_vb"></div></div>`;
+}
+function duelVoorbeeld() {
+  const el = document.getElementById('antw'), vb = document.getElementById('antw_vb'); if (!el || !vb) return;
+  const s = el.value.trim(); if (!s) { vb.innerHTML = ''; return; }
+  const toon = ST.duelToon, lees = t => `Zo lees ik je antwoord: <span class="lees">${kt(t)}</span>`;
+  if (bestaatNiet(s)) { vb.innerHTML = lees('\\text{bestaat niet}'); return; }
+  try { vb.innerHTML = lees(toon ? toon(s) : Ex.tex(Ex.ontleed(s, { vars: [] }))); }
+  catch (e) { vb.innerHTML = '<span class="lees-nok">…nog niet leesbaar</span>'; }
+}
+function duelVoegIn(c) {
+  const el = document.getElementById('antw'); if (!el) return;
+  if (c.length > 3) el.value = c;   // een heel antwoord, zoals 'bestaat niet', vervangt wat er stond
+  else { const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a; el.value = el.value.slice(0, a) + c + el.value.slice(b); el.focus(); try { el.setSelectionRange(a + c.length, a + c.length); } catch (e) { } }
+  duelVoorbeeld();
+}
+
+/* 1v1-toernooien 5duHT (Tom akkoord op de voorbeeldvragen, 25/12/2026).
+   du_wortels  8 soorten dw_*: n-demachtswortels en rationale exponenten
+   du_log      7 soorten dl_*: enkel de definitie van de logaritme, geen rekenregels
+   Uit het hoofd: machten hoogstens 2^5, 3^4, 4^3, 5^3, andere grondtallen een kwadraat; bij 10 tellen de nullen.
+   Id's nooit hernoemen (dashboard). */
+{
+  const R = String.raw, NIET = 'bestaat niet', IS = R`=\;?`, vak = R`\square`;
+  const rij = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), ggd = (a, b) => (b ? ggd(b, a % b) : Math.abs(a));
+  const txt = (n, d) => { const g = ggd(n, d) * (d < 0 ? -1 : 1); n /= g; d /= g; return d === 1 ? '' + n : n + '/' + d; };
+  const tfr = (n, d) => R`\frac{${n}}{${d}}`, wt = (n, x) => (n === 2 ? R`\sqrt{${x}}` : R`\sqrt[${n}]{${x}}`);
+  const haak = t => R`\left(${t}\right)`, lg = (g, x) => (g === 10 ? R`\log ${x}` : R`\log_{${g}} ${x}`);
+  const duizend = n => String(n).replace(/\B(?=(\d{3})+$)/g, R`\,`);
+  const tien = k => (k > 0 ? duizend(10 ** k) : '0{,}' + '0'.repeat(-k - 1) + '1');
+  const MAX = { 2: 5, 3: 4, 4: 3, 5: 3, 6: 2, 7: 2, 8: 2, 9: 2 };
+  /* g^n = x met n >= 2 */
+  const MACHT = rij(2, 9).flatMap(g => rij(2, MAX[g]).map(n => ({ g, n, x: g ** n }))).concat(rij(3, 5).map(n => ({ g: 10, n, x: 10 ** n })), [{ g: 11, n: 2, x: 121 }]);
+
+  // ---------- toernooi 1: n-demachtswortels en rationale exponenten ----------
+  const HOGER = MACHT.filter(o => o.n > 2), ONEVEN = MACHT.filter(o => o.n % 2);
+  const RAT = [[4, 2, 1], [4, 2, 3], [9, 2, 1], [9, 2, 3], [16, 2, 1], [16, 4, 1], [16, 4, 3], [25, 2, 1], [25, 2, 3], [36, 2, 1], [49, 2, 1], [64, 2, 1], [64, 3, 1], [64, 3, 2], [8, 3, 1], [8, 3, 2], [8, 3, 4], [27, 3, 1], [27, 3, 2], [125, 3, 1], [125, 3, 2], [32, 5, 1], [32, 5, 2], [32, 5, 3], [81, 4, 1], [81, 4, 3], [100, 2, 1], [1000, 3, 2]]
+    .map(([x, n, m]) => ({ x, n, m, g: Math.round(x ** (1 / n)) }));
+  const PAAR = rij(1, 7).flatMap(m => rij(2, 7).filter(n => m !== n && ggd(m, n) === 1 && m < 6).map(n => [m, n]));
+  const BREUKEN = [[1, 2], [1, 3], [1, 4], [2, 3], [3, 4], [1, 6], [1, 5], [2, 5], [3, 5], [3, 2]];
+  const GT = [2, 3, 5, 6, 7, 10, 11];
+  const EXP = 'typ enkel de exponent';
+  const wissel = (m, n) => ({ w: n + '/' + m, msg: 'Niet juist: teller en noemer zijn verwisseld. De noemer is de wortelexponent.' });
+  const macht = (p, a) => `${p}^{${a[1] === 1 ? a[0] : tfr(a[0], a[1])}}`;
+  const wortels = [
+    { id: 'dw_wortel', maak(r) { const o = r.pick(r.bool(.25) ? MACHT.filter(m => m.n === 2) : HOGER); return { q: wt(o.n, duizend(o.x)) + IS, a: '' + o.g, tip: `Welk getal tot de macht ${o.n} geeft ${o.x}?` }; } },
+    { id: 'dw_negatief', maak(r) {
+      const o = r.bool(.12) ? { g: 1, n: r.pick([3, 5, 7, 11]), x: 1 } : r.pick(ONEVEN);
+      return { q: wt(o.n, '-' + duizend(o.x)) + IS, a: '-' + o.g, tip: 'Een oneven wortel van een negatief getal is negatief.' };
+    } },
+    { id: 'dw_bestaat', maak(r) {
+      const o = r.pick(MACHT.filter(m => m.n % 2 === 0));
+      if (r.bool()) return { q: wt(o.n, '-' + duizend(o.x)) + IS, a: null, reden: 'Niet juist. Kijk naar de wortelexponent en naar het teken onder de wortel.' };
+      return { q: '-' + wt(o.n, duizend(o.x)) + IS, a: '-' + o.g, tip: 'Het minteken staat vóór de wortel.' };
+    } },
+    { id: 'dw_rationaal', maak(r) {
+      const o = r.pick(RAT), neg = r.bool(.25) && o.g ** o.m <= 32, w = o.g ** o.m;
+      return { q: macht(o.x, [neg ? -o.m : o.m, o.n]).replace(R`\frac{-`, R`-\frac{`) + IS, a: neg ? '1/' + w : '' + w, tip: 'Neem eerst de wortel (de noemer) en dan de macht (de teller).', fouten: neg ? [{ w: '-' + w, msg: 'Niet juist: een negatieve exponent geeft het omgekeerde, geen negatief getal.' }] : [] };
+    } },
+    { id: 'dw_naarmacht', maak(r) {
+      const p = r.pick(GT), [m, n] = r.pick(PAAR);
+      return { kop: EXP, q: wt(n, m === 1 ? p : `${p}^{${m}}`) + '=' + `${p}^{${vak}}`, a: txt(m, n), tip: 'De noemer van de exponent is de wortelexponent.', fouten: [wissel(m, n)] };
+    } },
+    { id: 'dw_maal', maak(r) {
+      for (;;) {
+        const p = r.pick(GT), a = r.pick(BREUKEN), b = r.pick(BREUKEN), t = a[0] * b[1] + b[0] * a[1], n = a[1] * b[1], g = ggd(t, n);
+        if (n / g > 12) continue;
+        return { kop: EXP, q: macht(p, a) + R`\cdot ` + macht(p, b) + '=' + `${p}^{${vak}}`, a: txt(t, n), tip: 'Zelfde grondtal vermenigvuldigen: tel de exponenten op.', fouten: [{ w: txt(a[0] * b[0], n), msg: 'Niet juist: tel de exponenten op, vermenigvuldig ze niet.' }] };
+      }
+    } },
+    { id: 'dw_deel', maak(r) {
+      for (;;) {
+        const p = r.pick(GT), a = r.pick(BREUKEN), b = r.pick(BREUKEN), t = a[0] * b[1] - b[0] * a[1], n = a[1] * b[1], g = ggd(t, n);
+        if (t === 0 || n / g > 12) continue;
+        return { kop: EXP, q: macht(p, a) + ':' + macht(p, b) + '=' + `${p}^{${vak}}`, a: txt(t, n), tip: 'Zelfde grondtal delen: trek de exponenten af.' };
+      }
+    } },
+    { id: 'dw_macht', maak(r) {
+      for (;;) {
+        const p = r.pick(GT), a = r.pick(BREUKEN), k = r.int(2, 6), g = ggd(a[0] * k, a[1]);
+        if (a[0] * k / g > 9) continue;
+        return { kop: EXP, q: haak(macht(p, a)) + `^{${k}}=${p}^{${vak}}`, a: txt(a[0] * k, a[1]), tip: 'Macht van een macht: vermenigvuldig de exponenten.', fouten: a[0] + k * a[1] === a[0] * k ? [] : [{ w: txt(a[0] + k * a[1], a[1]), msg: 'Niet juist: vermenigvuldig de exponenten, tel ze niet op.' }] };
+      }
+    } },
+  ].map(s => ({ ...s, maak: r => ({ kop: 'reken uit', ...s.maak(r) }) }));
+
+  // ---------- toernooi 2: logaritmen, enkel de definitie ----------
+  const TIP = 'Welke exponent moet je bij het grondtal zetten om het argument te krijgen?';
+  const LM = MACHT.filter(o => o.g <= 9);
+  const logs = [
+    { id: 'dl_bereken', maak(r) { const o = r.pick(LM); return { q: lg(o.g, o.x) + IS, a: '' + o.n, fouten: o.x / o.g === o.n ? [] : [{ w: `${o.x}/${o.g}`, msg: 'Niet juist: een logaritme is geen deling, maar een exponent.' }] }; } },
+    { id: 'dl_briggs', maak(r) { const k = r.pick([-4, -3, -2, -1, 2, 3, 4, 5, 6]); return { q: lg(10, tien(k)) + IS, a: '' + k, tip: 'Staat er geen grondtal, dan is het 10.' }; } },
+    { id: 'dl_negatief', maak(r) { const o = r.pick(LM.filter(m => m.x <= 81 || m.x === 125)); return { q: lg(o.g, haak(tfr(1, o.x))) + IS, a: '-' + o.n, tip: 'Het omgekeerde van een macht heeft een negatieve exponent.' }; } },
+    { id: 'dl_bijzonder', maak(r) {
+      const g = r.int(2, 12), een = r.bool();
+      return { q: lg(g, een ? '1' : g) + IS, a: een ? '0' : '1', tip: een ? 'Welke exponent geeft altijd 1?' : TIP };
+    } },
+    { id: 'dl_wortel', maak(r) {
+      const g = r.pick([2, 3, 5, 6, 7, 10, 11]), n = r.pick([2, 2, 3, 3, 4, 5]);
+      return { q: lg(g, wt(n, g)) + IS, a: '1/' + n, tip: 'Schrijf de wortel als een macht met een breuk als exponent.', fouten: [{ w: '' + n, msg: 'Niet juist: de wortelexponent komt in de noemer.' }] };
+    } },
+    { id: 'dl_argument', maak(r) {
+      const g = r.pick([2, 3, 4, 5, 6, 7, 8, 9, 10]), e = r.pick(rij(-2, g === 10 ? 4 : Math.min(MAX[g], 4)).filter(k => k !== 1));
+      const w = e < 0 ? '1/' + g ** -e : '' + g ** e;
+      return { kop: 'bereken x', q: lg(g, 'x') + '=' + e, a: w, tip: 'Gebruik de definitie: x is het grondtal tot de macht ' + e + '.', fouten: [{ w: `${g}*(${e})`, msg: 'Niet juist: neem de macht, geen product.' }].filter(f => g * e !== (e < 0 ? 1 / g ** -e : g ** e)) };
+    } },
+    { id: 'dl_grondtal', maak(r) {
+      const o = r.pick(LM.concat([{ g: 10, n: 2, x: 100 }, { g: 10, n: 3, x: 1000 }]));
+      return { kop: 'bereken het grondtal x', q: R`\log_{x} ${duizend(o.x)}=${o.n}`, a: '' + o.g, tip: 'Gebruik de definitie: x tot de macht ' + o.n + ' is ' + o.x + '.', fouten: [...(o.n % 2 ? [] : [{ w: '-' + o.g, msg: 'Niet juist: een grondtal is altijd positief.' }]), { w: `${o.x}/${o.n}`, msg: 'Niet juist: je deelde. Zoek het grondtal van de macht.' }].filter((f, i) => !(o.x / o.n === o.g && f.w.includes('/'))) };
+    } },
+  ].map(s => ({ ...s, maak: r => ({ kop: 'reken uit', tip: TIP, ...s.maak(r) }) }));
+
+  const ph = 'bv. -3/19';
+  toernooi({ id: 'du_wortels', ph, knoppen: ['/', '-', NIET], soorten: wortels });
+  toernooi({ id: 'du_log', ph, soorten: logs });
+}
+
+/* =====================================================================
+   1v1-TOERNOOI (14/12/2026): gedeelde motor voor alle apps. Zie LEESMIJ.md in deze map. Elke app levert ONDERWERP.
+   Twee spelvormen: 'knockout' en 'iedereen' (verliezers spelen verder in een troostronde).
+   Beide spelers krijgen dezelfde vragen: de willekeur hangt af van duel-id + vraagnummer.
+   ===================================================================== */
+const DUEL_URL = 'https://jscqyywfvjipgodhfvuv.supabase.co';
+const DUEL_KEY = 'sb_publishable_O_SPCiTTcGwRXzkXROZrlg_yFz4O_5O';   // publieke sleutel, zoals in tracker.js
+
+/* ---------- geluid (Web Audio, geen bestanden) ---------- */
+const SoundFX = (() => {
+  let ctx = null, stil = false;
+  try { stil = localStorage.getItem('duel_stil') === '1'; } catch (e) { }
+  function wek() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { } }
+  document.addEventListener('pointerdown', wek, { passive: true });
+  document.addEventListener('keydown', wek);
+  function toon(f, start, duur, type, vol, f2) {
+    if (stil || !ctx) return;
+    const t = ctx.currentTime + start, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + duur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + duur + 0.03);
+  }
+  const reeks = (noten, stap, duur, type, vol) => noten.forEach((f, i) => toon(f, i * stap, duur, type, vol));
+  return {
+    get stil() { return stil; },
+    wissel() { stil = !stil; try { localStorage.setItem('duel_stil', stil ? '1' : '0'); } catch (e) { } wek(); return stil; },
+    tel: () => toon(440, 0, 0.18, 'square', 0.09),
+    go: () => toon(880, 0, 0.4, 'square', 0.12),
+    punt: n => { const b = 420 * Math.pow(2, Math.min(n, 10) / 12); reeks([b, b * 1.26, b * 1.5], 0.07, 0.16); },
+    tegen: () => toon(1180, 0, 0.22, 'sine', 0.08, 900),
+    fout: () => toon(190, 0, 0.35, 'sawtooth', 0.1, 85),
+    winst: () => { reeks([523, 659, 784], 0.11, 0.2); toon(1047, 0.34, 0.5); },
+    finale: () => { reeks([523, 659, 784, 1047, 784, 1047, 1319], 0.13, 0.24, 'square', 0.09); [523, 659, 784, 1047].forEach(f => toon(f, 0.95, 1.1, 'triangle', 0.1)); },
+    uit: () => reeks([392, 330, 262], 0.2, 0.3, 'sine', 0.13),
+  };
+})();
+
+/* ---------- dezelfde vragen voor beide spelers ---------- */
+function maakSeededRandom(tekst) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < tekst.length; i++) { h ^= tekst.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function () {
+    h = (h + 0x6D2B79F5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* ---------- verbinding ---------- */
+async function duelRpc(naam, args, token) {
+  const res = await fetch(`${DUEL_URL}/rest/v1/rpc/${naam}`, {
+    method: 'POST', headers: { apikey: DUEL_KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: JSON.stringify(args || {}),
+  });
+  const tekst = await res.text(); let data = null; try { data = tekst ? JSON.parse(tekst) : null; } catch (e) { }
+  if (!res.ok) { const f = new Error((data && data.message) || 'fout ' + res.status); f.status = res.status; throw f; }
+  return data;
+}
+/* ---------- toestand van dit scherm ---------- */
+let D = null, duelGen = 0;
+const duelSleutelNaam = () => 'duel_' + ONDERWERP.id + '_' + codeNu();
+function duelBewaard() { try { return JSON.parse(localStorage.getItem(duelSleutelNaam()) || 'null'); } catch (e) { return null; } }
+
+function duelStart(rol, sessie, sleutel) {
+  nieuwScherm('duel');
+  D = { rol, sessie, sleutel, t: null, offset: 0, key: '', duel: null, resultaat: null, gen: ++duelGen, poll: 0, bezig: false, fouten: 0, vraag: null, k: -1, score: 0, koel: 0, tegen: 0, tel: null, beheer: false, melding: '' };
+  ST.timer = setInterval(duelTik, 200);
+}
+function duelStop() { duelGen++; D = null; toonStart(); }
+function duelKader(inhoud, titel) {
+  return `<div class="topbalk"><button class="knop licht" onclick="duelStop()">← Overzicht</button>
+    <div class="rij"><span class="badge ex">${titel || '⚔️ 1v1-toernooi'}</span><button class="knop licht klein" id="stilknop" title="Geluid aan of uit" onclick="this.textContent=SoundFX.wissel()?'🔇':'🔊'">${SoundFX.stil ? '🔇' : '🔊'}</button></div></div>
+    <div class="duel">${inhoud}</div>`;
+}
+
+function duelTik() {
+  if (!D || D.gen !== duelGen || ST.scherm !== 'duel') return;
+  if (D.sessie && !D.bezig && Date.now() - D.poll > (document.hidden ? 4000 : 1500)) duelHaal();
+  duelKlok();
+}
+async function duelHaal() {
+  const d = D; d.bezig = true; d.poll = Date.now();
+  try {
+    const voor = Date.now();
+    const t = await duelRpc('duel_toestand', { p_sessie: d.sessie, p_code: d.rol === 'leerling' ? codeNu() : null, p_sleutel: d.rol === 'leerling' ? d.sleutel : null });
+    if (d !== D || d.gen !== duelGen) return;
+    if (!t) { duelWeg(); return; }
+    d.t = t; d.offset = t.nu - (voor + Date.now()) / 2; d.net = false;
+    duelTeken();
+  } catch (e) {
+    if (d === D) { d.net = true; const n = document.getElementById('duelnet'); if (n) n.textContent = 'Geen verbinding, we proberen opnieuw…'; }
+  } finally { d.bezig = false; }
+}
+function duelWeg() {
+  if (D.rol === 'leraar') { sessionStorage.removeItem('duel_leraar_sessie'); toonLeraar('Dit toernooi bestaat niet meer.'); return; }
+  try { localStorage.removeItem(duelSleutelNaam()); } catch (e) { }
+  toonDuel('Dit toernooi bestaat niet (meer).');
+}
+
+/* ---------- ingang voor leerlingen ---------- */
+function toonDuel(melding) {
+  const code = codeNu(), b = duelBewaard();
+  if (!melding && b && b.sessie) { duelStart('leerling', b.sessie, b.sleutel); scherm().innerHTML = duelKader('<div class="kaart">Even verbinden…</div>'); duelHaal(); return; }
+  duelStart('leerling', null, null);
+  scherm().innerHTML = duelKader(`<h1>⚔️ 1v1-toernooi</h1>
+    <div class="kaart ex"><p>Vraag de sessiecode aan je leerkracht. Jullie krijgen in elk duel <b>dezelfde vragen</b>. Wie eerst het doel haalt, wint. Fout? Dan wacht je 5 seconden.</p>
+    ${code === 'ANON' ? '<div class="feedback nok">Meld je eerst aan met je leerlingcode in het portaal.</div>' : `<p>Jouw code: <b>${esc(code)}</b><br><small>De anderen zien ze zonder de laatste 3 cijfers.</small></p>
+    <div class="rij"><input id="sessie" class="antw duelcode" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="SESSIE" onkeydown="if(event.key==='Enter')duelAanmelden()"><button class="knop rood" onclick="duelAanmelden()">Doe mee</button></div>`}
+    <div id="duelfb">${melding ? `<div class="feedback info">${esc(melding)}</div>` : ''}</div></div>
+    <div class="rij"><button class="knop licht klein" onclick="duelKijk()">👀 Schema volgen</button></div>`);
+}
+async function duelAanmelden() {
+  const sessie = document.getElementById('sessie').value.trim().toUpperCase(), fb = document.getElementById('duelfb');
+  if (sessie.length !== 5) { fb.innerHTML = '<div class="feedback info">Een sessiecode heeft 5 tekens.</div>'; return; }
+  try {
+    const r = await duelRpc('duel_aanmelden', { p_sessie: sessie, p_code: codeNu(), p_onderwerp: ONDERWERP.id });
+    const fouten = { code: 'Je leerlingcode klopt niet.', sessie: 'Deze sessiecode bestaat niet.', bezet: 'Jouw code doet al mee (op een ander toestel?). Vraag je leerkracht om je vrij te geven.', gestart: 'Dit toernooi is al gestart. Je kan wel het schema volgen.', vol: 'Dit toernooi is vol.', onderwerp: 'Deze sessiecode hoort bij een toernooi over andere leerstof. Open de app die je leerkracht noemt.' };
+    if (r.fout) { fb.innerHTML = `<div class="feedback nok">${fouten[r.fout] || 'Dat lukte niet.'}</div>`; return; }
+    localStorage.setItem(duelSleutelNaam(), JSON.stringify({ sessie, sleutel: r.sleutel }));
+    toonDuel();
+  } catch (e) { fb.innerHTML = '<div class="feedback nok">Geen verbinding. Probeer opnieuw.</div>'; }
+}
+function duelKijk() {
+  const el = document.getElementById('sessie'), sessie = ((el && el.value) || (D && D.sessie) || prompt('Sessiecode?') || '').trim().toUpperCase();
+  if (!sessie) return;
+  duelStart('kijker', sessie, null); scherm().innerHTML = duelKader('<div class="kaart">Even verbinden…</div>'); duelHaal();
+}
+function duelVerlaat() {
+  if (!confirm('Dit toernooi verlaten? Je kan daarna een andere sessiecode invullen.')) return;
+  try { localStorage.removeItem(duelSleutelNaam()); } catch (e) { }
+  toonDuel('Je hebt het toernooi verlaten.');
+}
+
+/* ---------- schema ---------- */
+function rondeNaam(ronde, rondes) { return ['Finale', 'Halve finale', 'Kwartfinale', 'Achtste finale', '16de finale', '32ste finale'][rondes - ronde] || 'Ronde ' + ronde; }
+function schemaHtml(t, beheer) {
+  const ik = D.rol === 'leerling' ? D.t.mij : null;   // schuilnaam: code zonder de laatste cijfers
+  const speler = (d, n) => {
+    const c = d['speler' + n], score = d['score' + n];
+    if (!c) return `<div class="bs leeg">${d.ronde === 1 ? 'vrijgeleide' : '…'}</div>`;
+    return `<div class="bs ${d.winnaar === c ? 'win' : d.winnaar ? 'verl' : ''} ${c === ik ? 'ik' : ''}"><span>${esc(c)}</span><span class="rij">${beheer && (d.status === 'gereed' || d.status === 'bezig') ? `<button class="knop licht mini" onclick="leraarBeslis('${d.id}','${esc(c)}')">wint</button>` : ''}<b>${d.speler2 ? score : ''}</b></span></div>`;
+  };
+  let h = '<div class="bracket">';
+  for (let r = 1; r <= t.rondes; r++) {
+    h += `<div class="bkol"><div class="bkop">${rondeNaam(r, t.rondes)}</div><div class="bmatches">${t.duels.filter(d => d.soort === 'schema' && d.ronde === r).map(d => `<div class="bmatch ${d.status}">${speler(d, 1)}${speler(d, 2)}</div>`).join('')}</div></div>`;
+  }
+  h += '</div>';
+  if (t.soort === 'iedereen' && t.rondes) {
+    const troost = t.duels.filter(d => d.soort === 'troost' && (d.status === 'gereed' || d.status === 'bezig'));
+    const stand = t.deelnemers.filter(p => p.winst > 0).sort((a, b) => b.winst - a.winst);
+    h += `<div class="kaart h2"><h2>Troostronde</h2>${troost.length ? `<div class="troost">${troost.map(d => `<div class="bmatch ${d.status}">${speler(d, 1)}${speler(d, 2)}</div>`).join('')}</div>` : '<p class="sub">Nu geen troostduels.</p>'}
+      ${stand.length ? `<p><b>Stand:</b> ${stand.map((p, i) => `<span class="chip">${i + 1}. ${esc(p.code)} · ${p.winst}</span>`).join('')}</p>` : ''}</div>`;
+  }
+  return h;
+}
+
+/* ---------- schermen van de leerling ---------- */
+const uitgeschakeldIn = (t, code) => t.duels.find(d => d.soort === 'schema' && d.status === 'klaar' && d.speler2 && (d.speler1 === code || d.speler2 === code) && d.winnaar !== code);
+function duelTeken() {
+  if (D.rol === 'leraar') { tekenLeraar(); return; }
+  if (D.rol === 'kijker') { duelZet('kijk:' + JSON.stringify([D.t.status, D.t.duels, D.t.deelnemers]), () => duelKader(kijkHtml(D.t), '👀 Schema volgen')); return; }
+  const t = D.t, ik = t.mij;
+  if (!t.ik) { try { localStorage.removeItem(duelSleutelNaam()); } catch (e) { } toonDuel('Je bent vrijgegeven of verwijderd. Vul de sessiecode opnieuw in.'); return; }
+  const mijn = t.duels.find(d => (d.speler1 === ik || d.speler2 === ik) && (d.status === 'gereed' || d.status === 'bezig'));
+  /* net afgelopen duel: eerst het resultaat tonen */
+  const vorig = D.duel && t.duels.find(d => d.id === D.duel);
+  if (vorig && vorig.status === 'klaar') { D.duel = null; D.resultaat = vorig; (vorig.winnaar === ik ? (vorig.soort === 'schema' && vorig.ronde === t.rondes ? SoundFX.finale : SoundFX.winst) : SoundFX.uit)(); if (vorig.winnaar === ik && vorig.soort === 'schema' && vorig.ronde === t.rondes) confetti(); }
+  if (D.resultaat) { resultaatScherm(t, D.resultaat, ik); return; }
+  if (mijn) { D.duel = mijn.id; mijn.status === 'gereed' ? gereedScherm(t, mijn, ik) : speelScherm(t, mijn, ik); return; }
+  D.duel = null;
+  if (t.status === 'lobby') {
+    duelZet('lobby:' + t.deelnemers.length, () => duelKader(`<div class="kaart ex" style="text-align:center"><h2>Je doet mee! 🎉</h2><p>Wacht tot de leerkracht start.</p><p>${t.deelnemers.map(p => `<span class="chip ${p.code === ik ? 'ik' : ''}">${esc(p.code)}</span>`).join('')}</p><p class="sub">${t.deelnemers.length} deelnemers · eerst aan ${t.doel}</p><button class="knop licht klein" onclick="duelVerlaat()">Andere sessiecode</button></div>`));
+    return;
+  }
+  const eruit = uitgeschakeldIn(t, ik);
+  const knoppen = `<div class="acties" style="justify-content:center"><button class="knop" onclick="duelStop()">✏️ Vrij verder oefenen</button><button class="knop licht" onclick="duelVerlaat()">Nieuw toernooi</button></div>`;
+  if (t.status === 'afgelopen') {
+    const winst = (t.deelnemers.find(p => p.code === ik) || {}).winst || 0, top = Math.max(0, ...t.deelnemers.map(p => p.winst));
+    duelZet('einde', () => duelKader(`<div class="kaart ex" style="text-align:center"><div class="grote-score">${t.kampioen === ik ? '🏆' : '🏁'}</div><h2>${t.kampioen === ik ? 'Jij bent de kampioen!' : 'Toernooi afgelopen'}</h2><p>Kampioen: <b>${esc(t.kampioen)}</b></p>${eruit ? `<p>Jij haalde de <b>${rondeNaam(eruit.ronde, t.rondes).toLowerCase()}</b>.</p>` : ''}${winst ? `<p>Troostronde: ${winst} gewonnen${winst === top ? ' · <b>beste van de troostronde! 🥇</b>' : ''}</p>` : ''}${knoppen}</div>${schemaHtml(t)}`));
+    return;
+  }
+  if (eruit && t.soort === 'knockout') {
+    duelZet('uit:' + JSON.stringify(t.duels), () => duelKader(`<div class="kaart" style="text-align:center"><h2>Uitgeschakeld in de ${rondeNaam(eruit.ronde, t.rondes).toLowerCase()}</h2><p class="sub">Goed gespeeld. Volg hieronder het schema of oefen verder.</p>${knoppen}</div>${schemaHtml(t)}`));
+    return;
+  }
+  if (eruit) {
+    const wacht = (t.deelnemers.find(p => p.code === ik) || {}).wacht;
+    duelZet('rij:' + wacht + JSON.stringify(t.duels), () => duelKader(`<div class="kaart h2" style="text-align:center"><h2>Troostronde</h2><p>${wacht ? 'We zoeken een tegenstander. Blijf op dit scherm: zodra er iemand vrij is, begint je volgende duel.' : 'Je staat niet in de wachtrij.'}</p>${wacht ? '' : '<button class="knop" onclick="duelTerug()">Zoek een tegenstander</button>'}</div>${schemaHtml(t)}`));
+    return;
+  }
+  /* gewonnen (of vrijgeleide): wachten op het buurduel */
+  const laatste = t.duels.filter(d => d.soort === 'schema' && d.winnaar === ik).sort((a, b) => b.ronde - a.ronde)[0];
+  const buur = laatste && t.duels.find(d => d.soort === 'schema' && d.ronde === laatste.ronde && d.positie === (laatste.positie ^ 1));
+  duelZet('buur:' + JSON.stringify(buur || t.duels), () => duelKader(`<div class="kaart h1" style="text-align:center"><h2>Even wachten op je tegenstander</h2>${buur && buur.speler1 && buur.speler2 ? `<p>Uit dit duel komt je volgende tegenstander:</p><div class="vs"><div><b>${esc(buur.speler1)}</b><div class="grote-score">${buur.score1}</div></div><span>vs.</span><div><b>${esc(buur.speler2)}</b><div class="grote-score">${buur.score2}</div></div></div>` : '<p class="sub">Je tegenstander is nog niet bekend.</p>'}</div>${schemaHtml(t)}`));
+}
+function kijkHtml(t) {
+  if (t.status === 'lobby') return `<div class="kaart"><h2>Lobby ${esc(t.sessie)}</h2><p>${t.deelnemers.map(p => `<span class="chip">${esc(p.code)}</span>`).join('') || 'Nog niemand.'}</p></div>`;
+  return (t.kampioen ? `<div class="kaart ex" style="text-align:center"><div class="grote-score">🏆 ${esc(t.kampioen)}</div></div>` : '') + schemaHtml(t);
+}
+/* teken alleen opnieuw als het scherm echt verandert (anders verlies je wat je typt) */
+function duelZet(key, html) { if (D.key === key) return false; D.key = key; scherm().innerHTML = html(); return true; }
+
+async function duelTerug() { try { await duelRpc('duel_terug', { p_sessie: D.sessie, p_code: codeNu(), p_sleutel: D.sleutel }); D.poll = 0; } catch (e) { } }
+function resultaatScherm(t, d, ik) {
+  const won = d.winnaar === ik, n = d.speler1 === ik ? 1 : 2, finale = d.soort === 'schema' && d.ronde === t.rondes;
+  duelZet('res:' + d.id, () => duelKader(`<div class="kaart ${won ? 'h1' : 'ex'}" style="text-align:center"><div class="grote-score">${won ? (finale ? '🏆' : '✅') : '💪'}</div><h2>${won ? (finale ? 'Jij wint het toernooi!' : 'Gewonnen!') : 'Verloren'}</h2><p>${d['score' + n]} – ${d['score' + (3 - n)]} tegen <b>${esc(d['speler' + (3 - n)])}</b></p><button class="knop" onclick="duelVerder()">Verder ›</button></div>`));
+}
+function gereedScherm(t, d, ik) {
+  const n = d.speler1 === ik ? 1 : 2, ander = d['speler' + (3 - n)], klaar = d['klaar' + n], anderKlaar = d['klaar' + (3 - n)];
+  const label = d.soort === 'troost' ? 'Troostronde' : rondeNaam(d.ronde, t.rondes);
+  duelZet('gereed:' + d.id + klaar + anderKlaar, () => duelKader(`<div class="kaart ex" style="text-align:center"><div class="werkvorm">${label} · eerst aan ${t.doel}</div><div class="vs"><div><b>${esc(ik)}</b><div>jij</div></div><span>vs.</span><div><b>${esc(ander)}</b><div>${anderKlaar ? '✓ klaar' : 'nog niet klaar'}</div></div></div>
+    ${klaar ? '<p>Wachten op je tegenstander…</p>' : `<button class="knop rood groot" onclick="duelKlaar('${d.id}')">Ik ben klaar!</button>`}
+    ${klaar && !anderKlaar && d.soort === 'troost' ? `<p><button class="knop licht klein" onclick="duelAndere('${d.id}')">Komt niet? Andere tegenstander</button></p>` : ''}
+    ${klaar && !anderKlaar && d.soort === 'schema' ? '<p class="sub">Komt je tegenstander niet? Verwittig je leerkracht.</p>' : ''}</div>`));
+}
+async function duelKlaar(id) { try { await duelRpc('duel_klaar', { p_duel: id, p_code: codeNu(), p_sleutel: D.sleutel }); D.poll = 0; } catch (e) { } }
+async function duelAndere(id) { try { await duelRpc('duel_andere', { p_duel: id, p_code: codeNu(), p_sleutel: D.sleutel }); D.duel = null; D.poll = 0; } catch (e) { } }
+
+/* ---------- het duel zelf ---------- */
+function speelScherm(t, d, ik) {
+  const n = d.speler1 === ik ? 1 : 2, ander = d['speler' + (3 - n)], sa = d['score' + (3 - n)];
+  const nieuw = duelZet('bezig:' + d.id, () => duelKader(`<div class="scorebord"><div><div class="rij tussen"><b>Jij</b><span id="s_ik"></span></div><div class="voortgang"><div id="b_ik"></div></div></div>
+      <div class="tegen"><div class="rij tussen"><b>${esc(ander)}</b><span id="s_an"></span></div><div class="voortgang"><div id="b_an"></div></div></div></div>
+    <div id="aftel" class="aftel"></div><div id="vraagblok"></div><div id="duelnet" class="sub"></div>`, d.soort === 'troost' ? 'Troostronde' : rondeNaam(d.ronde, t.rondes)));
+  if (nieuw) { D.start = d.start; D.doel = t.doel; D.duelId = d.id; D.k = -1; D.score = d['score' + n]; D.tegen = sa; D.tel = null; D.koel = 0; D.fouten = 0; D.zend = false; }
+  D.score = Math.max(D.score, d['score' + n]);
+  if (sa > D.tegen) SoundFX.tegen();
+  D.tegen = sa;
+  duelScore(); duelKlok();
+}
+function duelScore() {
+  [['ik', D.score], ['an', D.tegen]].forEach(([w, s]) => {
+    const t = document.getElementById('s_' + w), b = document.getElementById('b_' + w);
+    if (t) t.textContent = s + ' / ' + D.doel; if (b) b.style.width = Math.min(100, 100 * s / D.doel) + '%';
+  });
+}
+function duelKlok() {
+  if (!D || D.rol !== 'leerling' || !D.key.startsWith('bezig:')) return;
+  const rest = D.start - (Date.now() + D.offset), aftel = document.getElementById('aftel'); if (!aftel) return;
+  if (rest > 0) {
+    const s = Math.min(3, Math.ceil(rest / 1000));
+    if (D.tel !== s) { D.tel = s; aftel.textContent = s; if (rest <= 3000) SoundFX.tel(); }
+    return;
+  }
+  if (D.tel !== 0) { if (D.tel !== null) SoundFX.go(); D.tel = 0; aftel.textContent = ''; }
+  if (D.k !== D.score && D.score < D.doel) toonDuelVraag();
+  const knop = document.getElementById('duelknop');
+  if (knop) { const w = Math.ceil((D.koel - Date.now()) / 1000); knop.disabled = w > 0 || D.zend; knop.textContent = w > 0 ? `Wacht ${w} s` : 'Controleer'; }
+}
+function toonDuelVraag() {
+  D.k = D.score; D.vraag = ONDERWERP.vraag(D.duelId, D.k); D.fouten = 0; D.eersteFout = null;
+  try { WiskundeTracker.resetOpgaveTimer(); } catch (e) { }
+  const blok = document.getElementById('vraagblok'); if (!blok) return;
+  blok.innerHTML = ONDERWERP.kaart(D.vraag, D.k) + '<div class="acties"><button class="knop" id="duelknop" onclick="duelControleer()">Controleer</button></div><div id="fb"></div>';
+  ST.enter = () => duelControleer(); const el = document.getElementById('antw'); if (el) el.focus();
+}
+async function duelControleer() {
+  const d = D, q = d.vraag, fb = document.getElementById('fb'), el = document.getElementById('antw');
+  if (!q || !el || d.zend || Date.now() < d.koel) return;
+  const r = ONDERWERP.controleer(q, el.value);
+  if (r.st === 'leeg' || r.st === 'onleesbaar' || r.st === 'vorm') { fb.innerHTML = `<div class="feedback info">${r.st === 'vorm' ? '<b>Bijna!</b> ' : ''}${esc(r.msg)}</div>`; return; }
+  if (r.st === 'fout') { d.koel = Date.now() + 5000; d.fouten++; if (!d.eersteFout) d.eersteFout = r.ant; SoundFX.fout(); fb.innerHTML = `<div class="feedback nok">${esc(r.msg)}</div>`; return; }
+  d.zend = true; fb.innerHTML = '<div class="feedback ok">✅ Juist!</div>';
+  const ok = !d.fouten;
+  try { ONDERWERP.log(q, ok, d.eersteFout); } catch (e) { }
+  const stuur = async () => {
+    try {
+      const gelukt = await duelRpc('duel_punt', { p_duel: d.duelId, p_code: codeNu(), p_sleutel: d.sleutel, p_vraag: d.k });
+      if (d !== D) return;
+      if (gelukt) { d.zend = false; d.score = d.k + 1; SoundFX.punt(d.score); duelScore(); d.poll = 0; return; }
+    } catch (e) { if (d !== D) return; fb.innerHTML = '<div class="feedback info">Geen verbinding, we proberen opnieuw…</div>'; }
+    /* te snel na het vorige punt of even geen verbinding: opnieuw, zolang dit duel loopt */
+    setTimeout(() => { if (d === D && d.key === 'bezig:' + d.duelId) stuur(); }, 800);
+  };
+  stuur();
+}
+
+function confetti() {
+  const laag = document.createElement('div'); laag.className = 'confetti'; const kleur = ['#e11d48', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
+  for (let i = 0; i < 120; i++) { const s = document.createElement('i'); s.style.cssText = `left:${Math.random() * 100}%;background:${kleur[i % 5]};animation-delay:${Math.random() * 1.2}s;animation-duration:${2.2 + Math.random() * 2}s`; laag.appendChild(s); }
+  document.body.appendChild(laag); setTimeout(() => laag.remove(), 5500);
+}
+
+function duelVerder() { D.resultaat = null; D.key = ''; duelTeken(); }
+
+/* Na duel.js: aanmelden zoekt zelf welk toernooi van deze app bij de sessiecode hoort.
+   De server weigert een ander onderwerp met fout 'onderwerp' en schrijft dan niets weg, dus proberen kan geen kwaad. */
+{
+  const rpc = duelRpc;
+  duelRpc = async (naam, args, token) => {
+    if (naam !== 'duel_aanmelden') return rpc(naam, args, token);
+    let r;
+    for (const t of TOERNOOIEN) {
+      r = await rpc(naam, { ...args, p_onderwerp: t.id }, token);
+      if (r.fout === 'onderwerp') continue;
+      if (!r.fout) localStorage.setItem(gekozenSleutel(), t.id);
+      break;
+    }
+    return r;
+  };
+  const toonVraag = toonDuelVraag;
+  toonDuelVraag = () => { toonVraag(); ST.duelToon = D && D.vraag && soortVan(D.vraag).toon; };
+}
+
+Object.assign(window, { duelAanmelden, duelAndere, duelBewaard, duelControleer, duelHaal, duelInvoer, duelKader, duelKijk, duelKlaar, duelKlok, duelRpc, duelScore, duelStart, duelStop, duelTeken, duelTerug, duelTik, duelVerder, duelVerlaat, duelVoegIn, duelVoorbeeld, duelWeg, duelZet, toonDuel, SoundFX });
+if (ST.scherm === 'menu') render();   // het menu stond er al: nu met de startknop
+})();
+</script>
+<!-- TOERNOOI EINDE -->
 <script src="tracker.js"></script>
 <script>
   WiskundeTracker.init({ appId: "5duHT_exp_log" });
