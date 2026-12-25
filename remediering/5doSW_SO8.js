@@ -18,14 +18,14 @@ REM_REGISTREER({
       ],
       tip: 'Vergelijk elke term met een kwadraat: $1,\\,4,\\,9,\\,16,\\,\\ldots$',
       uitwerking: 'Verschillen: $3,\\,5,\\,7,\\,9$ (niet gelijk). Quotiënten: niet gelijk. Dus geen van beide.\n$4=1^2+3,\\;7=2^2+3,\\;12=3^2+3,\\;19=4^2+3$\n$u_n=n^2+3$' },
-    { id: 'q4', onderwerp: 'Vraagstuk met een R.R.', pt: 2, opgave: 'Een loopster volgt een trainingsschema. In week 1 loopt ze 12 km, en elke week loopt ze 2 km meer dan de week ervoor.',
+    { id: 'q4', onderwerp: 'Vraagstuk (1)', pt: 2, opgave: 'Een loopster volgt een trainingsschema. In week 1 loopt ze 12 km, en elke week loopt ze 2 km meer dan de week ervoor.',
       velden: [
         { type: 'getal', label: 'Hoeveel km loopt ze in week 10?', ok: '30' },
         { type: 'getal', label: 'Hoeveel km loopt ze in de eerste 10 weken samen?', ok: '210' }
       ],
       tip: '$S_n=\\dfrac{n\\cdot(u_1+u_n)}{2}$',
       uitwerking: 'R.R. $u_1=12$, $v=2$\n$u_{10}=u_1+9\\cdot v=12+9\\cdot 2=30$ km\n$S_{10}=\\dfrac{10\\cdot(u_1+u_{10})}{2}=\\dfrac{10\\cdot(12+30)}{2}=210$ km' },
-    { id: 'q6', onderwerp: 'Vraagstuk met een M.R.', pt: 3, gg: 'rekenwerk', opgave: 'Een slinger legt bij de eerste zwaai 80 cm af. Elke volgende zwaai is 10 % korter. Rond af op 2 decimalen.',
+    { id: 'q6', onderwerp: 'Vraagstuk (2)', pt: 3, gg: 'rekenwerk', opgave: 'Een slinger legt bij de eerste zwaai 80 cm af. Elke volgende zwaai is 10 % korter. Rond af op 2 decimalen.',
       velden: [
         { type: 'getal', label: 'Afstand bij de 15de zwaai (in cm): $u_{15}\\approx$', ok: '18.30', tol: 0.011, hulp: 'Typ een getal met 2 decimalen.', check: { waarde: '80*0.9^14' } },
         { type: 'getal', label: 'Totale afstand na 15 zwaaien (in cm): $S_{15}\\approx$', ok: '635.29', tol: 0.011, hulp: 'Typ een getal met 2 decimalen.', check: { waarde: '80*(1-0.9^15)/(1-0.9)' } },
