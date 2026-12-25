@@ -5,7 +5,7 @@ REM_REGISTREER({
   vragen: [
     { id: 'q1', onderwerp: 'Formule van de binomiale verdeling', pt: 2, gg: 'rekenwerk', opgave: 'Een lasrobot maakt bij elke las met kans 0,9 een goede las, onafhankelijk van de andere. $X$ = het aantal goede lassen op 10.',
       velden: [
-        { type: 'mc', ok: 3, opties: ['$P(X=8)=(0{,}9)^8\\cdot(0{,}1)^2$', '$P(X=8)=C^8_{10}\\cdot(0{,}9)^2\\cdot(0{,}1)^8$', '$P(X=8)=10\\cdot(0{,}9)^8$', '$P(X=8)=C^8_{10}\\cdot(0{,}9)^8\\cdot(0{,}1)^2$'], waarom: ['Je vergat het aantal volgordes $C^8_{10}$.', 'De exponenten zijn verwisseld: 8 goede lassen met kans 0,9.', 'Dit is geen binomiale kans.', ''] },
+        { type: 'mc', ok: 3, opties: ['$(0{,}9)^8\\cdot(0{,}1)^2$', '$C^8_{10}\\cdot(0{,}9)^2\\cdot(0{,}1)^8$', '$10\\cdot(0{,}9)^8$', '$C^8_{10}\\cdot(0{,}9)^8\\cdot(0{,}1)^2$'], label: '$P(X=8)=$', waarom: ['Je vergat het aantal volgordes $C^8_{10}$.', 'De exponenten zijn verwisseld: 8 goede lassen met kans 0,9.', 'Dit is geen binomiale kans.', ''] },
         { type: 'getal', label: '$P(X=8)$ in %:', ok: '19.37', tol: 0.0111, hulp: 'Typ een kans in %, afgerond op 2 decimalen, zonder het teken %.' }
       ],
       tip: '$P(X=i)=C^i_n\\cdot p^i\\cdot q^{n-i}$',
