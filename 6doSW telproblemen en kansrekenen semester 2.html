@@ -3148,6 +3148,41 @@ regGen({ id: 'we_kans', cat: 'welk', niveau: 2, titel: 'Welke aanpak bij een kan
     return { opgave: t, verb, delen: [MV('Welke aanpak past hier het best?', AANP.map(a => ({ t: Hl(a), uitleg: AANU[k], soort: 'aanpak' })), k)], hints: ['Staat er “minstens één”? Weet je al iets over de persoon of het resultaat?', 'Zijn alle uitkomsten even waarschijnlijk, of krijg je kansen na elkaar?'], stappen: [AANU[k], `!De beste aanpak: ${AANP[k]}.`] };
 } });
 
+// ########## ../../../../../portaal-tools/app-motor/videos.js ##########
+// ===================== UITLEGVIDEO'S (YouTube) =====================
+// Gebruik: zet videos.js in volgorde.txt (voor theorie.js) en in de bron van de app één lijst, in de volgorde van de leerstof:
+//   const VIDEOS = [{ yt: 'YouTube-id', titel: 'Wat is een logaritme?', min: 4, onderdeel: 'Logaritmen', tekst: 'korte uitleg' }];
+// Daarmee verschijnt op het startscherm de tegel "Uitlegvideo's"; videoBlok('YouTube-id') geeft het uitklapblok voor theorie en kernidee.
+// Geen lijst of een lege lijst: geen tegel.
+function videoSpeler(v) {
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}" title="Uitlegvideo: ${esc(v.titel)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Openen op YouTube</a></p>`;
+}
+function videoBlok(yt) {
+    const v = VIDEOS.find(x => x.yt === yt);
+    return `<details class="typhulp"><summary>🎬 Uitlegvideo: ${esc(v.titel.charAt(0).toLowerCase() + v.titel.slice(1))} (${v.min} min)</summary><div class="inhoud">${videoSpeler(v)}</div></details>`;
+}
+function toonVideos() { ST.scherm = 'videos'; render(); window.scrollTo({ top: 0 }); }
+function renderVideos() {
+    APP.innerHTML = `<div class="kaart"><div class="balk" style="background:#0369a1"><button class="terug" data-act="menu">← Menu</button><h2>Uitlegvideo's</h2></div><div class="kaart-binnen">`
+        + VIDEOS.map(v => `<div class="theorie-blok"><h3>${esc(v.titel)}</h3><p class="grijs">${esc(v.onderdeel)} · ${v.min} min</p>${v.tekst ? `<p>${esc(v.tekst)}</p>` : ''}<div style="max-width:720px">${videoSpeler(v)}</div></div>`).join('') + '</div></div>';
+}
+{
+    const menuZonderVideos = renderMenu;
+    renderMenu = function () {   // eslint-disable-line no-func-assign
+        if (ST.scherm === 'videos') { renderVideos(); return; }
+        menuZonderVideos();
+        const na = APP.querySelector('.modus.theorie');
+        if (typeof VIDEOS === 'undefined' || !VIDEOS.length || !na) return;
+        na.insertAdjacentHTML('afterend', `<button class="modus" style="border-color:#7dd3fc;background:#f0f9ff" onclick="toonVideos()"><b style="color:#0369a1">🎬 Uitlegvideo's</b><span>${VIDEOS.length === 1 ? 'Een korte video' : `${VIDEOS.length} korte video's`} waarin de leerstof stap voor stap uitgelegd wordt.</span></button>`);
+    };
+}
+
+// ########## video_lijst.js ##########
+// Uitlegvideo's van Tom in deze app, in de volgorde van de leerstof (zie portaal-tools/app-motor/videos.js).
+const VIDEOS = [
+    { yt: 'l6IYyDuMWhs', titel: 'Herhalingscombinaties', min: 4, onderdeel: 'Combinaties · extra leerstof, niet voor de toets', tekst: 'Kiezen waarbij de volgorde niet telt en herhaling mag: tellen met puntjes en streepjes.' },
+];
+
 // ########## theorie.js ##########
 // ===================== THEORIE =====================
 const paarRooster = (n, soort) => {   // tweetallen uit n letters: 'Vh' alles, 'V' zonder diagonaal, 'C' enkel boven de diagonaal
@@ -3174,6 +3209,7 @@ const THEORIE = {
     comb: [
         { titel: 'Combinaties', gens: ['co_een', 'co_match'], html: P_('Je kiest een groepje, en de volgorde speelt geen rol. Elk groepje van $p$ kan je op $p!$ manieren rangschikken, dus deel je de variatie door $p!$.') + KADER(L`$C^{p}_{n} = \frac{V^{p}_{n}}{p!} = \frac{n!}{(n - p)! \, p!}$`) + `<div>${duo({ kop: L`$V^{2}_{4} = 12$`, fig: paarRooster(4, 'V'), uit: 'AB en BA zijn verschillend' }, { kop: L`$C^{2}_{4} = \frac{12}{2!} = 6$`, kleur: KL.o, fig: paarRooster(4, 'C'), uit: 'AB en BA zijn hetzelfde groepje' })}</div>` },
         { titel: 'Meer keuzes en omgekeerd rekenen', gens: ['co_van', 'co_ieder', 'co_terug', 'co_ploeg'], html: LIJST('<b>Uit twee groepen</b>: kies uit elke groep apart (combinatie) en vermenigvuldig.', '<b>Iedereen kiest voor zichzelf</b>: tel de keuzes van één persoon en neem de macht.', '<b>Ploegen zonder naam</b>: deel door $2!$ bij twee ploegen, door $3!$ bij drie ploegen.', L`<b>Aantal terugzoeken</b>: $C^{2}_{n} = \frac{n(n - 1)}{2}$. Los de vergelijking op en neem de positieve oplossing.`) + VB('Kies 2 van 6 yogadocenten en 3 van 5 lesuren.', L`$C^{2}_{6} \cdot C^{3}_{5} = 15 \cdot 10 = 150$`) },
+        { titel: 'Extra: herhalingscombinaties', gens: [], html: P_('Extra leerstof, niet voor de toets.') + videoBlok('l6IYyDuMWhs') },
     ],
     gem: [
         { titel: 'Welke soort telprobleem?', gens: ['ge_soort', 'ge_koppel'], html: STAPPEN('Rangschik je <b>alles</b>, of kies je een deel?', 'Is de <b>volgorde</b> belangrijk?', 'Mag er <b>herhaling</b> zijn, of zijn er gelijke elementen?') + SOORTTABEL() },
