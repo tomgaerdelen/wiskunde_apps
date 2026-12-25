@@ -41,8 +41,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO6",
       "titel": "SO 1 Exponentiële functies en logaritmen",
-      "leerstof": "Groeifactoren omvormen, vraagstukken met exponentiële groei, grafieken van  en l",
-      "v": "1.0",
+      "leerstof": "Groeifactoren omvormen, vraagstukken met exponentiële groei, grafieken van b·aˣ + c en logaritmen berekenen",
+      "v": "1.1",
       "sem": 2,
       "n": 6,
       "pt": 15
@@ -50,7 +50,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO7",
       "titel": "SO 2 Rekenregels logaritmen en exponentiële vergelijkingen",
-      "leerstof": "Rekenregels van logaritmen, logaritmische functies en exponentiële vergelijkinge",
+      "leerstof": "Rekenregels van logaritmen, logaritmische functies en exponentiële vergelijkingen",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -60,7 +60,7 @@ window.REM_TEST_LIJST = {
       "id": "SO8",
       "titel": "SO 3 Rijen",
       "leerstof": "Rekenkundige en meetkundige rijen",
-      "v": "1.0",
+      "v": "1.1",
       "sem": 2,
       "n": 6,
       "pt": 14
@@ -68,7 +68,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO9",
       "titel": "SO 4 Herhaling goniometrie en radialen",
-      "leerstof": "Goniometrische formules, verwante hoeken, bijzondere hoeken, graden en radialen ",
+      "leerstof": "Goniometrische formules, verwante hoeken, bijzondere hoeken, graden en radialen en aflezen op de goniometrische cirkel",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -77,8 +77,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO10",
       "titel": "SO 5 Goniometrische functies en vergelijkingen",
-      "leerstof": "Periode en amplitude, standaardvorm, voorschrift uit een grafiek, sinusmodel en ",
-      "v": "1.0",
+      "leerstof": "Periode en amplitude, standaardvorm, voorschrift uit een grafiek, sinusmodel en goniometrische vergelijkingen (zonder laptop)",
+      "v": "1.1",
       "sem": 2,
       "n": 6,
       "pt": 15
@@ -86,7 +86,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO11",
       "titel": "SO 6 Bewerkingen met matrices",
-      "leerstof": "Som, getal keer matrix, matrixproduct, machten, transponeren en de eigenschap  (",
+      "leerstof": "Som, getal keer matrix, matrixproduct, machten, transponeren en de eigenschap (A·B)ᵀ = Bᵀ·Aᵀ (zonder ICT)",
       "v": "1.0",
       "sem": 2,
       "n": 4,
@@ -95,7 +95,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO12",
       "titel": "SO 7 Toepassingen op matrices",
-      "leerstof": "Matrixproducten in een context, wegenmatrices, Lesliematrices en overgangsmatric",
+      "leerstof": "Matrixproducten in een context, wegenmatrices, Lesliematrices en overgangsmatrices (met GeoGebra)",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -104,7 +104,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO13",
       "titel": "SO 8 Stelsels",
-      "leerstof": "Stelsels oplossen met matrices (echelonvorm), stelsels met GeoGebra (geen of one",
+      "leerstof": "Stelsels oplossen met matrices (echelonvorm), stelsels met GeoGebra (geen of oneindig veel oplossingen), inzichtsvragen en een vraagstuk",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -113,7 +113,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO14",
       "titel": "SO 9 Rekenen met complexe getallen",
-      "leerstof": "Som, verschil, product, toegevoegde, macht en quotiënt van complexe getallen en ",
+      "leerstof": "Som, verschil, product, toegevoegde, macht en quotiënt van complexe getallen en tweedegraadsvergelijkingen in C (zonder ICT)",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -122,8 +122,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO15",
       "titel": "SO 10 Goniometrische vorm van complexe getallen",
-      "leerstof": "Modulus en argument, goniometrische vorm, en producten, quotiënten en machten vi",
-      "v": "1.0",
+      "leerstof": "Modulus en argument, goniometrische vorm, en quotiënten en machten via de goniometrische vorm (zonder ICT, hoeken in graden)",
+      "v": "1.1",
       "sem": 2,
       "n": 5,
       "pt": 11
@@ -133,8 +133,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO7",
       "titel": "SO 1 Georiënteerde oppervlakte",
-      "leerstof": "Bepaalde integraal als georiënteerde oppervlakte, ondersom, eigenschappen, gemid",
-      "v": "1.0",
+      "leerstof": "Bepaalde integraal als georiënteerde oppervlakte, ondersom, eigenschappen, gemiddelde waarde en een primitieve met een beginvoorwaarde (zonder laptop)",
+      "v": "1.1",
       "sem": 2,
       "n": 6,
       "pt": 12
@@ -142,8 +142,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO8",
       "titel": "SO 2 Bepaalde integralen",
-      "leerstof": "Bepaalde integralen berekenen met primitieven en een gemiddelde waarde met een o",
-      "v": "1.0",
+      "leerstof": "Bepaalde integralen berekenen met primitieven en een gemiddelde waarde met een onbekende (zonder GeoGebra)",
+      "v": "1.1",
       "sem": 2,
       "n": 4,
       "pt": 8
@@ -151,8 +151,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO9",
       "titel": "SO 3 Ware oppervlakte en oppervlakte tussen krommen",
-      "leerstof": "Ware oppervlakte met een tekentabel, oppervlakte tussen twee krommen en de versc",
-      "v": "1.0",
+      "leerstof": "Ware oppervlakte met een tekentabel, oppervlakte tussen twee krommen en de verschilfunctie",
+      "v": "1.1",
       "sem": 2,
       "n": 4,
       "pt": 12
@@ -160,8 +160,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO10",
       "titel": "SO 4 Integratie door splitsing en substitutie",
-      "leerstof": "Onbepaalde integralen door splitsing en substitutie, en bepaalde integralen met ",
-      "v": "1.0",
+      "leerstof": "Onbepaalde integralen door splitsing en substitutie, en bepaalde integralen met het aanpassen van de grenzen",
+      "v": "1.1",
       "sem": 2,
       "n": 5,
       "pt": 11
@@ -178,7 +178,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO12",
       "titel": "SO 6 Telproblemen",
-      "leerstof": "Permutaties, variaties en combinaties (met en zonder herhaling) herkennen en ber",
+      "leerstof": "Permutaties, variaties en combinaties (met en zonder herhaling) herkennen en berekenen",
       "v": "1.0",
       "sem": 2,
       "n": 5,
@@ -187,7 +187,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO13",
       "titel": "SO 7 Kansrekenen",
-      "leerstof": "Kansboom, complement, kruistabel, voorwaardelijke kans, onafhankelijkheid en de ",
+      "leerstof": "Kansboom, complement, kruistabel, voorwaardelijke kans, onafhankelijkheid en de regel van Bayes",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -196,7 +196,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO14",
       "titel": "SO 8 Basisbegrippen statistiek",
-      "leerstof": "Steekproef, variabelen, soorten data, steekproefvariabiliteit, betrouwbaarheid, ",
+      "leerstof": "Steekproef, variabelen, soorten data, steekproefvariabiliteit, betrouwbaarheid, misleidende grafieken, samenhang en causaliteit",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -205,8 +205,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO15",
       "titel": "SO 9 De normale verdeling",
-      "leerstof": "Normaliteit nagaan, kansen en grenzen met GeoGebra en met de tabel, symmetrisch ",
-      "v": "1.0",
+      "leerstof": "Normaliteit nagaan, kansen en grenzen met GeoGebra en met de tabel, symmetrisch interval en een nieuw gemiddelde",
+      "v": "1.1",
       "sem": 2,
       "n": 6,
       "pt": 12
@@ -214,8 +214,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO16",
       "titel": "SO 10 Hypothesetoetsen en betrouwbaarheidsintervallen",
-      "leerstof": "Verdeling van het steekproefgemiddelde, voorwaarden voor een proportie, hypothes",
-      "v": "1.0",
+      "leerstof": "Verdeling van het steekproefgemiddelde, voorwaarden voor een proportie, hypothesen opstellen, een hypothesetoets en een betrouwbaarheidsinterval voor een proportie",
+      "v": "1.1",
       "sem": 2,
       "n": 5,
       "pt": 8
@@ -225,8 +225,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO9",
       "titel": "SO 1 Georiënteerde oppervlakte en bepaalde integralen",
-      "leerstof": "Bepaalde integraal als georiënteerde oppervlakte, eigenschappen, ondersom en gem",
-      "v": "1.0",
+      "leerstof": "Bepaalde integraal als georiënteerde oppervlakte, eigenschappen, ondersom en gemiddelde waarde (zonder laptop)",
+      "v": "1.1",
       "sem": 2,
       "n": 4,
       "pt": 8
@@ -234,8 +234,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO10",
       "titel": "SO 2 Ware oppervlakte en differentialen",
-      "leerstof": "Oppervlakte tussen krommen (verschilfunctie, volgens de x-as en de y-as), parame",
-      "v": "1.0",
+      "leerstof": "Oppervlakte tussen krommen (verschilfunctie, volgens de x-as en de y-as), parameter bepalen en benaderen met differentialen",
+      "v": "1.1",
       "sem": 2,
       "n": 4,
       "pt": 11
@@ -243,7 +243,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO11",
       "titel": "SO 3 Splitsen en substitutie",
-      "leerstof": "Standaardintegralen, splitsen, substitutie en grenzen aanpassen.",
+      "leerstof": "Standaardintegralen, splitsen, substitutie en grenzen aanpassen",
       "v": "1.0",
       "sem": 2,
       "n": 5,
@@ -261,7 +261,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO13",
       "titel": "SO 5 Rationale en irrationale functies integreren",
-      "leerstof": "Partieelbreuken, een noemer met , een irrationale functie en een goniometrische ",
+      "leerstof": "Partieelbreuken, een noemer met D<0, een irrationale functie en een goniometrische substitutie",
       "v": "1.0",
       "sem": 2,
       "n": 4,
@@ -270,7 +270,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO14",
       "titel": "SO 6 Inhoud, booglengte en manteloppervlakte",
-      "leerstof": "Inhoud van omwentelingslichamen, booglengte en manteloppervlakte.",
+      "leerstof": "Inhoud van omwentelingslichamen, booglengte en manteloppervlakte",
       "v": "1.0",
       "sem": 2,
       "n": 4,
@@ -279,7 +279,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO15",
       "titel": "SO 7 Basisbegrippen statistiek",
-      "leerstof": "Steekproef en populatie, variabelen en data, steekproefvariabiliteit, betrouwbaa",
+      "leerstof": "Steekproef en populatie, variabelen en data, steekproefvariabiliteit, betrouwbaarheid, misleiding, samenhang en causaliteit",
       "v": "1.0",
       "sem": 2,
       "n": 6,
@@ -288,8 +288,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO16",
       "titel": "SO 8 De normale verdeling",
-      "leerstof": "Normaliteit nagaan, kansen met de tabel en met GeoGebra, grenzen, symmetrisch in",
-      "v": "1.0",
+      "leerstof": "Normaliteit nagaan, kansen met de tabel en met GeoGebra, grenzen, symmetrisch interval en een nieuw gemiddelde",
+      "v": "1.1",
       "sem": 2,
       "n": 6,
       "pt": 11
@@ -297,8 +297,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO17",
       "titel": "SO 9 Binomiale verdeling, hypothesetoetsen en betrouwbaarheidsintervallen",
-      "leerstof": "Binomiale verdeling, verwachtingswaarde en variantie, een hypothesetoets en een ",
-      "v": "1.0",
+      "leerstof": "Binomiale verdeling, verwachtingswaarde en variantie, een hypothesetoets en een betrouwbaarheidsinterval voor een proportie",
+      "v": "1.1",
       "sem": 2,
       "n": 5,
       "pt": 12
@@ -306,8 +306,8 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO18",
       "titel": "SO 10 Rijen en limieten van rijen",
-      "leerstof": "Rekenkundige en meetkundige rijen, recursieve rij met limiet, inductie, Newton-R",
-      "v": "1.0",
+      "leerstof": "Rekenkundige en meetkundige rijen, recursieve rij met limiet, inductie en Newton-Raphson",
+      "v": "1.1",
       "sem": 2,
       "n": 5,
       "pt": 9
@@ -315,7 +315,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO19",
       "titel": "SO 11 Reeksen en convergentie",
-      "leerstof": "Meetkundige reeks in een context, convergentiecriteria (Cauchy en d'Alembert), M",
+      "leerstof": "Meetkundige reeks in een context, convergentiecriteria (Cauchy en d'Alembert), Maclaurinreeks en convergentiestraal",
       "v": "1.0",
       "sem": 2,
       "n": 4,
@@ -325,7 +325,7 @@ window.REM_TEST_LIJST = {
       "id": "SO20",
       "titel": "SO 12 Parabool en ellips",
       "leerstof": "Parabool en ellips",
-      "v": "1.0",
+      "v": "1.1",
       "sem": 2,
       "n": 4,
       "pt": 11
@@ -333,7 +333,7 @@ window.REM_TEST_LIJST = {
     {
       "id": "SO21",
       "titel": "SO 13 Differentiaalvergelijkingen",
-      "leerstof": "Scheiden van veranderlijken, een lineaire DV, Bernoulli en een toepassing.",
+      "leerstof": "Scheiden van veranderlijken, een lineaire DV, Bernoulli en een toepassing",
       "v": "1.0",
       "sem": 2,
       "n": 5,
