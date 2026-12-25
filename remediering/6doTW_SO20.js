@@ -2,12 +2,12 @@ REM_REGISTREER({
   klas: '6doTW', id: 'SO20', titel: 'SO 12 Parabool en ellips',
   leerstof: 'Parabool en ellips: raaklijn, normaal en subnormaal, ellips uit een raaklijn en een ingeschreven vierkant.', sem: 2,
   vragen: [
-    { id: 'q11', onderwerp: 'Raaklijn aan een parabool', pt: 2, opgave: 'Bepaal de raaklijn aan de parabool $y^2=10x$ in het punt $D(10,10)$.',
+    { id: 'q11', onderwerp: 'Raaklijn aan een parabool', pt: 2, opgave: 'Bepaal de raaklijn aan de parabool $y^2=12x$ in het punt $D(27,18)$.',
       velden: [
-        { type: 'expr', label: '$y=$', ok: 'x/2+5', hulp: 'Typ een uitdrukking in x, bv. 5x - 8.' }
+        { type: 'expr', label: '$y=$', ok: 'x/3+9', hulp: 'Typ een uitdrukking in x, bv. 5x - 8.' }
       ],
       tip: 'Je mag de formule van de raaklijn gebruiken of impliciet afleiden.',
-      uitwerking: '$2p=10\\iff p=5$\n$y\\,y_1=p\\,(x+x_1)$: $10y=5(x+10)\\iff y=\\dfrac{1}{2}x+5$' },
+      uitwerking: '$2p=12\\iff p=6$\n$y\\,y_1=p\\,(x+x_1)$: $18y=6(x+27)\\iff y=\\dfrac{1}{3}x+9$' },
     { id: 'q3', onderwerp: 'Normaal en subnormaal', pt: 3, opgave: 'De raaklijn aan de parabool $y^2=6x$ in $P(6,6)$ heeft rico $\\dfrac{1}{2}$. $Q$ is het voetpunt van de loodlijn uit $P$ op de $x$-as en $N$ het snijpunt van de normaal met de $x$-as.',
       velden: [
         { type: 'getal', label: 'De rico van de normaal is', ok: '-2' },
