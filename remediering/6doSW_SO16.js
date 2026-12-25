@@ -27,7 +27,7 @@ REM_REGISTREER({
       velden: [
         { type: 'getal', label: '$\\overline{X}\\sim N(20;\\,\\sigma)$ met $\\sigma=$', ok: '0.5', hulp: 'Typ een decimaal getal.', check: { waarde: '4/sqrt(64)' } },
         { type: 'getal', label: 'p-waarde in %:', ok: '1.39', tol: 0.0111, hulp: 'Typ een kans in %, afgerond op 2 decimalen, zonder het teken %.' },
-        { type: 'kies', label: 'Besluit (met α = 5 %):', opties: ['H₀ verwerpen: voldoende bewijs dat het meer is', 'H₀ niet verwerpen: onvoldoende bewijs dat het meer is'], ok: 'H₀ verwerpen: voldoende bewijs dat het meer is' }
+        { type: 'mc', ok: 0, opties: ['$H_0$ verwerpen: er is voldoende bewijs dat het meer is.', '$H_0$ niet verwerpen: er is onvoldoende bewijs dat het meer is.'], label: 'Besluit (met $\\alpha=5\\,\\%$):' }
       ],
       tip: 'De standaardafwijking van $\\overline{X}$ is $\\dfrac{s}{\\sqrt{n}}$.',
       uitwerking: '$n=64\\geq 30$, dus $\\overline{X}\\sim N\\left(20;\\,\\dfrac{4}{\\sqrt{64}}\\right)=N(20;\\,0{,}5)$\np-waarde $=P(\\overline{X}>21{,}1)\\approx 1{,}39\\,\\%$ (GeoGebra)\n$1{,}39\\,\\%<5\\,\\%$: $H_0$ verwerpen. Er is voldoende bewijs dat een reep gemiddeld meer dan 20 g eiwit bevat.' },
