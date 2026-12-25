@@ -20,9 +20,9 @@ REM_REGISTREER({
     { id: 'q5', onderwerp: 'Kansen met GeoGebra', pt: 2, gg: 'rekenwerk', opgave: 'De massa $X$ (in g) van een tandwiel is $N(80;\\,5)$ verdeeld. Bereken in %, op 2 decimalen.',
       velden: [
         { type: 'getal', label: '$P(X>88)=$', ok: '5.48', tol: 0.0111, hulp: 'Typ een kans in %, afgerond op 2 decimalen, zonder het teken %.' },
-        { type: 'getal', label: '$P(74<X<82)=$', ok: '54.04', tol: 0.0111, hulp: 'Typ een kans in %, afgerond op 2 decimalen, zonder het teken %.' }
+        { type: 'getal', label: '$P(76<X<85)=$', ok: '62.95', tol: 0.0111, hulp: 'Typ een kans in %, afgerond op 2 decimalen, zonder het teken %.' }
       ],
-      uitwerking: '$X\\sim N(80;\\,5)$\n$P(X>88)\\approx 5{,}48\\,\\%$\n$P(74<X<82)\\approx 54{,}04\\,\\%$' },
+      uitwerking: '$X\\sim N(80;\\,5)$\n$P(X>88)\\approx 5{,}48\\,\\%$\n$P(76<X<85)\\approx 62{,}95\\,\\%$' },
     { id: 'q6', onderwerp: 'Grens met GeoGebra', pt: 1, gg: 'rekenwerk', opgave: 'Zelfde verdeling $X\\sim N(80;\\,5)$. De 15 % zwaarste tandwielen worden apart gehouden. Vanaf welke massa? Rond af op 2 decimalen.',
       velden: [
         { type: 'getal', label: 'Massa (in g):', ok: '85.18', tol: 0.0111, hulp: 'Typ een getal met 2 decimalen.' }
