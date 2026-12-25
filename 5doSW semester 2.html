@@ -2467,6 +2467,7 @@ const VIDEOS = [
     { yt: 'mPlrt-AF958', titel: 'Logaritmen deel 1: theorie', min: '2,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
     { yt: 'rmhMKxsW7Iw', titel: 'Logaritmen deel 2: voorbeelden', min: '3,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
     { yt: 'zx-N-INkbaM', titel: 'Het product van twee matrices', min: '6', onderdeel: 'SO 6 · Bewerkingen met matrices' },
+    { yt: '6RxnI5Da35Y', titel: 'Migratie met matrices', min: '4,5', onderdeel: 'SO 7 · Toepassingen op matrices' },
     { yt: 'R3rSr17TWFg', titel: 'Echelonvorm, precies één oplossing', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
     { yt: 'PK5Gz0ypZ0U', titel: 'Geen of oneindig veel oplossingen', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
 ];
@@ -6258,6 +6259,8 @@ regGen({ id: 'mt_wann', cat: 'mtoe', niveau: 3, titel: 'Na hoeveel jaar?', maak(
 
 // ########## leerpad_so7.js ##########
 // ===================== LEERPAD EN THEORIE SO 7: betekenis, Leslie en overgangen, wegen (23/12/2026) =====================
+// uitlegvideo over migratie (overgangsmatrix)
+const VIDEO_MIGR = videoBlok('6RxnI5Da35Y');
 lpTwee('lp_bet', 'mtoe', 1, 'Betekenis van een product', r => {
     const { c, T, G, H, w } = betData(r), i = r.int(0, 2), j = r.int(0, 1), kolW = c.kol.map(k => k), n = r.kies(c.niet, 2), betK = o => D.keuzeR(r, 'Wat betekenen de elementen van $T \\cdot G$?', { t: c.bet }, n.map(q => ({ t: q[0], uitleg: q[1], soort: 'labels' })), o);
     return { opgave: c.intro + ' ' + betZin(c, G), figuur: betFig(c, T), verb: vMat(T, G),
@@ -6317,7 +6320,7 @@ LP.push(
     { id: 'bet', etappe: 'so7', titel: 'Wat betekent het product?', kort: 'labels bij rijen en kolommen', ontdek: ONTDEK.bet, B: 'lp_bet_b', Z: ['lp_bet_z', 'mt_bet', 'mt_tot'],
         kern: KADER(L`$\underset{\text{drukkerij} \times \text{artikel}}{T} \cdot \underset{\text{artikel} \times \text{ploeg}}{G} = \underset{\text{drukkerij} \times \text{ploeg}}{H}$`) + '<p>Schrijf onder elke matrix wat in de rijen en wat in de kolommen staat. De <b>binnenste</b> labels moeten gelijk zijn. De <b>buitenste</b> zeggen wat het resultaat betekent.</p><p>Een totaal over alle kolommen: vermenigvuldig rechts met een kolom enen.</p>' },
     { id: 'model', etappe: 'so7', titel: 'Leslie en overgangen', kort: 'van graaf naar matrix, een hoge macht', ontdek: ONTDEK.model, B: 'lp_model_b', Z: ['lp_model_z', 'mt_les', 'mt_over', 'mt_lesn'],
-        kern: KADER(L`$\text{kolom} = \text{van} \qquad \text{rij} = \text{naar} \qquad P_n = M^n \cdot P_0$`) + '<ul><li><b>Lesliematrix</b>: rij 1 bevat het aantal jongen per dier, net onder de diagonaal staan de overlevingskansen.</li><li><b>Overgangsmatrix</b>: op de diagonaal staat wie blijft. De som van elke kolom is 1.</li></ul><p>Lange termijn: vergelijk twee hoge machten, bijvoorbeeld $M^{50} \\cdot P_0$ en $M^{100} \\cdot P_0$.</p>' },
+        kern: KADER(L`$\text{kolom} = \text{van} \qquad \text{rij} = \text{naar} \qquad P_n = M^n \cdot P_0$`) + '<ul><li><b>Lesliematrix</b>: rij 1 bevat het aantal jongen per dier, net onder de diagonaal staan de overlevingskansen.</li><li><b>Overgangsmatrix</b>: op de diagonaal staat wie blijft. De som van elke kolom is 1.</li></ul><p>Lange termijn: vergelijk twee hoge machten, bijvoorbeeld $M^{50} \\cdot P_0$ en $M^{100} \\cdot P_0$.</p>' + VIDEO_MIGR },
     { id: 'weg', etappe: 'so7', titel: 'Wegenmatrix', kort: 'aantal routes in 2 of 3 stappen', ontdek: ONTDEK.weg, B: 'lp_weg_b', Z: ['lp_weg_z', 'mt_weg2'],
         kern: '<table class="th-tabel"><tr><th>vraag</th><th>matrix</th></tr>' + rijT('rechtstreeks', '$M$') + rijT('in precies 2 stappen', '$M^2$') + rijT('in hoogstens 2 stappen', '$M + M^2$') + rijT('in hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table><p>Lees af: kolom = van, rij = naar.</p>' },
 );
@@ -6325,7 +6328,7 @@ LP.push(
 THEORIE.mtoe = [
     { titel: 'Betekenis van een product', gens: ['mt_bet', 'mt_tot'], html: KADER(L`$\underset{\text{drukkerij} \times \text{artikel}}{T} \cdot \underset{\text{artikel} \times \text{ploeg}}{G} = \underset{\text{drukkerij} \times \text{ploeg}}{H}$`) + '<p>De binnenste labels moeten gelijk zijn, de buitenste blijven over. Noteer altijd de eenheid.</p><p>Totaal per rij: vermenigvuldig rechts met een kolommatrix, bijvoorbeeld $\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}$.</p>' },
     { titel: 'Lesliematrix', gens: ['mt_les', 'mt_lesn', 'mt_wann', 'mt_lees'], html: `<div class="figuur">${NAAST(graafLeslie(OLF, OLS), mKleur(OLA, { boven: KLAS, rechts: KLAS, kopB: 'van', kopR: 'naar', label: 'L =' }))}</div>` + KADER(L`$P_n = L^n \cdot P_0$`) + '<ul><li>rij 1: gemiddeld aantal jongen per dier</li><li>net onder de diagonaal: overlevingskansen</li><li>$P_0$ is een kolommatrix</li></ul><p>Op lange termijn sterft de populatie uit, stabiliseert ze of groeit ze. Je ziet het door twee hoge machten te vergelijken.</p>' },
-    { titel: 'Overgangsmatrix', gens: ['mt_over', 'mt_lang'], html: `<div class="figuur">${NAAST(graafKring(['P', 'Q'], OOM), mKleur(OOM, { boven: ['P', 'Q'], rechts: ['P', 'Q'], kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<p>Kolom = van, rij = naar. De som van elke kolom is 1. $P_n = M^n \\cdot P_0$.</p><p>Op lange termijn <b>stabiliseert</b> de verdeling: de aantallen veranderen niet meer.</p>' },
+    { titel: 'Overgangsmatrix', gens: ['mt_over', 'mt_lang'], html: `<div class="figuur">${NAAST(graafKring(['P', 'Q'], OOM), mKleur(OOM, { boven: ['P', 'Q'], rechts: ['P', 'Q'], kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<p>Kolom = van, rij = naar. De som van elke kolom is 1. $P_n = M^n \\cdot P_0$.</p><p>Op lange termijn <b>stabiliseert</b> de verdeling: de aantallen veranderen niet meer.</p>' + VIDEO_MIGR },
     { titel: 'Wegenmatrix', gens: ['mt_weg', 'mt_weg2'], html: `<div class="figuur">${NAAST(graafKring(OWN, OWM, { tel: true }), mKleur(OWM, { boven: OWN, rechts: OWN, kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<table class="th-tabel">' + rijT('precies 2 stappen (1 tussenstop)', '$M^2$') + rijT('hoogstens 2 stappen', '$M + M^2$') + rijT('hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table>' },
 ];
 
