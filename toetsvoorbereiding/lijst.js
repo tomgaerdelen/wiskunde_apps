@@ -15,7 +15,7 @@ window.TV_LIJST = {"6doSW": [
   {id:"SO7", titel:"SO 2 Rekenregels logaritmen en exponentiële vergelijkingen", leerstof:"Rekenregels, uitwerken en samenvoegen, toon aan, logaritmische functie uit een grafiek en exponentiële vergelijkingen.", v:"1.0", sem:2, open:"2026-12-16", n:6, pt:16},
   {id:"SO8", titel:"SO 3 Rijen", leerstof:"Rijen herkennen, rekenkundige en meetkundige rijen in contexten, somteken en sparen.", v:"1.1", sem:2, open:"2026-12-16", n:6, pt:18},
   {id:"SO9", titel:"SO 4 Herhaling goniometrie en radialen", leerstof:"Verwante hoeken, exacte waarden, graden en radialen en de goniometrische cirkel.", v:"1.1", sem:2, open:"2026-12-16", n:3, pt:10},
-  {id:"SO10", titel:"SO 5 Goniometrische functies en vergelijkingen", leerstof:"Periode en amplitude, standaardvorm, voorschrift uit een grafiek, goniometrische vergelijkingen en een sinusmodel.", v:"1.1", sem:2, open:"2026-12-16", n:5, pt:18},
+  {id:"SO10", titel:"SO 5 Goniometrische functies en vergelijkingen", leerstof:"Periode en amplitude, standaardvorm, voorschrift uit een grafiek, goniometrische vergelijkingen en een sinusmodel.", v:"1.2", sem:2, open:"2026-12-16", n:5, pt:18},
   {id:"SO11", titel:"SO 6 Bewerkingen met matrices", leerstof:"Veelvoud, transponeren, matrixproduct, een eigenschap en machten.", v:"1.1", sem:2, open:"2026-12-16", n:3, pt:8},
   {id:"SO12", titel:"SO 7 Toepassingen op matrices", leerstof:"Matrixproduct in een context, wegenmatrix en Lesliematrix.", v:"1.0", sem:2, open:"2026-12-16", n:3, pt:11},
   {id:"SO13", titel:"SO 8 Stelsels", leerstof:"Stelsel met de hand, stelsels met GeoGebra en een vraagstuk met meerdere oplossingen.", v:"1.1", sem:2, open:"2026-12-16", n:3, pt:14},
