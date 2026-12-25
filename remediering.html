@@ -120,7 +120,9 @@
     body { padding:10px; } .kaart { padding:14px; } h1 { font-size:1.4rem; }
     .navbol { width:30px; height:30px; } .opgave { font-size:1rem; }
     .mxvak { width:56px; }
-    table.tt td { min-width:30px; padding:3px; } .knoppenrij .knop { flex:1; text-align:center; }
+    table.tt.smal .mxvak { width:40px; padding:5px 1px; font-size:.95rem; }  /* 5 kolommen of meer: alles zichtbaar op een gsm */
+    table.tt.smal td { padding:3px 2px; }
+    table.tt td { min-width:22px; padding:3px 1px; } table.tt select { appearance:none; -webkit-appearance:none; width:25px; padding:3px 0; text-align:center; text-align-last:center; } .knoppenrij .knop { flex:1; text-align:center; }
   }
   /* toetsvoorbereiding */
   .tv-fb { margin-top:12px; border-radius:10px; padding:10px 12px; line-height:1.5; border:1px solid; }
@@ -128,6 +130,8 @@
   .tv-uitw { margin-top:10px; } .tv-uitw summary { cursor:pointer; color:var(--blauw); }
   .veld-blok.tv-slot { opacity:.85; } .tv-veldmerk { float:right; font-size:1.1rem; }
   .navbol.tv-goed { background:#dcfce7; border-color:#22c55e; } .navbol.tv-fout { background:#fee2e2; border-color:#ef4444; } .navbol.tv-bezig { background:#fef3c7; border-color:#f59e0b; }
+  body:not(.tv) .katex { white-space:nowrap; }
+  body:not(.tv) .katex.breek { white-space:normal; }  /* te lang voor één regel: zie pasFormules */
   body.tv .katex { white-space:nowrap; }  /* controlelijst: geen formule over twee regels */
   .tv-z { padding:4px 0; overflow-x:auto; overflow-y:hidden; }  /* één regel van de uitwerking; lange formule schuift op een gsm */
   @media print { .naam-app, .knoppenrij, .navbollen { display:none !important; } body { background:#fff; } }
@@ -199,12 +203,25 @@ function kt(tex, display) {
 }
 function tx(s) {
   if (s == null) return '';
-  const delen = String(s).split(/(\$\$[\s\S]+?\$\$|\$[^$]+\$)/g);
+  const delen = String(s).split(/(\$\$[\s\S]+?\$\$|\$[^$]+\$(?:-as(?:sen)?)?)/g);
   return delen.map(d => {
     if (d.startsWith('$$')) return kt(d.slice(2, -2), true);
+    const as = d.match(/^(\$[^$]+\$)(-as(?:sen)?)$/); if (as) return '<span style="white-space:nowrap">' + kt(as[1].slice(1, -1), false) + as[2] + '</span>'; // "x-as" blijft samen
     if (d.startsWith('$') && d.length > 1) return kt(d.slice(1, -1), false);
     return esc(d).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   }).join('');
+}
+// Formules blijven op één regel; enkel wie echt te breed is voor zijn vak mag nog afbreken (anders is een stuk onzichtbaar op een gsm)
+function pasFormules(el) {
+  if (!el || SOORT === 'tv') return;
+  const pdf = el.id === 'rapport-buiten';
+  [...el.querySelectorAll('.katex')].map(k => {
+    if (k.closest('.tt, .mxw') || (!pdf && k.closest('.tv-z'))) return null; // die schuiven zelf
+    const vak = k.closest('.tv-z, .optie, .veld-label, .opgave, .tipvak, .hulp, .voorbeeld, .r-antw, .r-uitw, .pen, .sub, .r-meta, td, .kaart');
+    if (!vak) return null;
+    const cs = getComputedStyle(vak), br = vak.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return vak.clientWidth && k.getBoundingClientRect().width > br + 1 ? k : null;
+  }).forEach(k => { if (k) k.classList.add('breek'); });
 }
 const fmt = v => {
   if (!isFinite(v)) return v > 0 ? '+\\infty' : '-\\infty';
@@ -462,13 +479,13 @@ const HULP = {
   verz: 'Typ de oplossingen tussen accolades, gescheiden door ; (bv. {-2 ; 3}). Geen oplossingen: typ ∅ of "geen".',
   interval: 'Typ intervallen zoals in de les: ]-∞ ; -3[ ∪ ]1 ; +∞[ of IR of IR\\{2}. Geen oplossingen: ∅.'
 };
-function intDeelTex(s, expr) {
+function intDeelTex(s, expr, v) {
   s = String(s == null ? '' : s).trim(); if (!s) return '\\square';
-  try { return expr ? W.texMet(W.parse(stripLinks(s), ['x'])) : W.tex(W.parse(s, [])); } catch (e) { return '\\text{?}'; }
+  try { return expr ? W.texMet(W.parse(stripLinks(s), [v || 'x'])) : W.tex(W.parse(s, [])); } catch (e) { return '\\text{?}'; }
 }
-const intTex = w => { w = Array.isArray(w) ? w : []; return `\\displaystyle\\int_{${intDeelTex(w[0])}}^{${intDeelTex(w[1])}}\\left(${intDeelTex(w[2], true)}\\right)\\mathrm{d}x`; };
+const intTex = (w, v) => { w = Array.isArray(w) ? w : []; return `\\displaystyle\\int_{${intDeelTex(w[0])}}^{${intDeelTex(w[1])}}\\left(${intDeelTex(w[2], true, v)}\\right)\\mathrm{d}${v || 'x'}`; };
 function voorbeeldTex(veld, waarde) {
-  if (veld.type === 'integraal') return Array.isArray(waarde) && waarde.some(x => x && String(x).trim()) ? kt(intTex(waarde)) : '';
+  if (veld.type === 'integraal') return Array.isArray(waarde) && waarde.some(x => x && String(x).trim()) ? kt(intTex(waarde, veld.var)) : '';
   if (!String(waarde).trim()) return '';
   try {
     if (veld.type === 'expr') { const s = stripLinks(waarde); return kt(W.texMet(W.parse(s, varsVan(veld)), veld.varnaam)); }
@@ -523,7 +540,7 @@ function puntenVeld(veld, w) {
         if (!Array.isArray(w)) return 0; // oud bewaard antwoord (vroeger losse vakken)
         // [ondergrens, bovengrens, functie]; omgekeerde grenzen met de tegengestelde functie is ook juist
         const gr = (x, o) => { try { return gelijkGetal(getalUit(x), getalUit(o), veld.tol); } catch (e) { return false; } };
-        const fu = (x, o) => puntenVeld({ type: 'expr', ok: o, dom: veld.dom }, x) === 1;
+        const fu = (x, o) => puntenVeld({ type: 'expr', ok: o, dom: veld.dom, var: veld.var }, x) === 1;
         const [a, b, f] = veld.ok;
         if (gr(w[0], b) && gr(w[1], a) && !gr(a, b) && fu(w[2], `-(${f})`)) return 1;
         const goed = [gr(w[0], a), gr(w[1], b), fu(w[2], f)].filter(Boolean).length;
@@ -543,7 +560,7 @@ function toonAntwoord(veld, w) {
   if (veld.type === 'kies') return tx(w);
   if (veld.type === 'teken') return tekenTabelHtml(veld, w);
   if (veld.type === 'matrix') return matrixToon(veld, w);
-  if (veld.type === 'integraal') return Array.isArray(w) ? kt(intTex(w)) : '<i style="color:#94a3b8">niet ingevuld</i>';
+  if (veld.type === 'integraal') return Array.isArray(w) ? kt(intTex(w, veld.var)) : '<i style="color:#94a3b8">niet ingevuld</i>';
   const v = voorbeeldTex(veld, w);
   return v && !v.includes('fout-melding') ? v : esc(w);
 }
@@ -554,7 +571,7 @@ function toonJuist(veld) {
     if (veld.type === 'kies') return tx(veld.ok);
     if (veld.type === 'teken') return tekenTabelHtml(veld, veld.ok.split(''));
     if (veld.type === 'matrix') return matrixToon(veld, veld.ok);
-    if (veld.type === 'integraal') return kt(intTex(veld.ok));
+    if (veld.type === 'integraal') return kt(intTex(veld.ok, veld.var));
     if (veld.type === 'expr') return kt(W.texMet(W.parse(veld.ok, varsVan(veld)), veld.varnaam) + (veld.plusC ? '+c' : ''));
     if (veld.type === 'getal') return kt(texGetal(veld.ok));
     if (veld.type === 'verz') return kt('V=' + (veld.ok.length ? '\\left\\{' + veld.ok.map(o => W.tex(W.parse(o, []))).join(sepTex()) + '\\right\\}' : '\\varnothing'));
@@ -574,7 +591,7 @@ function matrixCel(w) { if (w == null || !String(w).trim()) return '·'; try { r
 const texGetal = s => { const m = String(s).trim().match(/^[-−]\s*(\d+)\s*\/\s*(\d+)$/); return m ? '-\\dfrac{' + m[1] + '}{' + m[2] + '}' : W.tex(W.parse(s, [])); };
 function matrixHtml(veld, cel) {
   const K = veld.kol, R = veld.ok.length / K, tab = veld.kop || veld.zij;
-  let h = `<table class="${tab ? 'tt' : 'mx'}">`;
+  let h = `<table class="${tab ? 'tt' : 'mx'}${tab && K >= 5 ? ' smal' : ''}">`;
   if (veld.kop) h += `<tr>${veld.zij ? `<td class="kop">${kt(veld.hoek || '')}</td>` : ''}${veld.kop.map(k => `<td class="kop">${kt(k)}</td>`).join('')}</tr>`;
   for (let r = 0; r < R; r++) { h += '<tr>'; if (veld.zij) h += `<td class="kop">${kt(veld.zij[r])}</td>`; for (let k = 0; k < K; k++) h += `<td>${cel(r * K + k)}</td>`; h += '</tr>'; }
   h += '</table>'; return tab ? h : `<span class="mxw">${h}</span>`;
@@ -878,17 +895,26 @@ function veldHtml(v, f, i) {
   if (f.type === 'integraal') {
     const cur = Array.isArray(w) ? w : [], id = `${v.id}_${i}`, vi = SET.vragen.indexOf(v);
     const vak = (c, kl, lab, ph) => `<input class="${kl}" id="${id}_${c}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${lab}" placeholder="${ph}" value="${esc(cur[c] || '')}" onfocus="INT_FOCUS['${id}']=${c}" oninput="zetCel('${v.id}',${i},${c},this.value);intVoorbeeld('${v.id}',${i},${vi})">`;
-    const sym = (f.symbolen || SYMBOLEN.integraal).map(sb => `<button type="button" onclick="voegIn('${id}_'+(INT_FOCUS['${id}'] ?? 2),'${sb.replace(/'/g, "\\'")}',this)">${esc(sb)}</button>`).join('');
-    return `<div class="veld-blok">${lab}<div class="int-vak"><span class="int-teken" aria-hidden="true">∫</span><span class="int-grenzen">${vak(1, 'int-gr', 'bovengrens', 'boven')}${vak(0, 'int-gr', 'ondergrens', 'onder')}</span><span class="int-haak" aria-hidden="true">(</span>${vak(2, 'int-f', 'functie', 'functie')}<span class="int-haak" aria-hidden="true">)</span><span class="int-dx">d<i>x</i></span></div>
+    const sym = symbolenVan(f).map(sb => `<button type="button" onclick="voegIn('${id}_'+(INT_FOCUS['${id}'] ?? 2),'${sb.replace(/'/g, "\\'")}',this)">${esc(sb)}</button>`).join('');
+    return `<div class="veld-blok">${lab}<div class="int-vak"><span class="int-teken" aria-hidden="true">∫</span><span class="int-grenzen">${vak(1, 'int-gr', 'bovengrens', 'boven')}${vak(0, 'int-gr', 'ondergrens', 'onder')}</span><span class="int-haak" aria-hidden="true">(</span>${vak(2, 'int-f', 'functie', 'functie')}<span class="int-haak" aria-hidden="true">)</span><span class="int-dx">d<i>${f.var || 'x'}</i></span></div>
     <div class="symbolen">${sym}</div>
     <div class="voorbeeld" id="vb_${id}">${voorbeeldTex(f, cur)}</div>
     <div class="hulp">${esc(f.hulp || HULP.integraal)}</div></div>`;
   }
-  const sym = (f.symbolen || SYMBOLEN[f.type] || []).map(sb => `<button type="button" onclick="voegIn('${v.id}_${i}','${sb.replace(/'/g, "\\'")}',this)">${esc(sb)}</button>`).join('');
+  const sym = symbolenVan(f).map(sb => `<button type="button" onclick="voegIn('${v.id}_${i}','${sb.replace(/'/g, "\\'")}',this)">${esc(sb)}</button>`).join('');
   return `<div class="veld-blok">${lab}<input class="tekstveld" id="${v.id}_${i}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(w || '')}" placeholder="${esc(f.placeholder || '')}" oninput="zetAntw('${v.id}',${i},this.value);document.getElementById('vb_${v.id}_${i}').innerHTML=voorbeeldTex(SET.vragen[${SET.vragen.indexOf(v)}].velden[${i}],this.value);tekenNav()">
     <div class="symbolen">${sym}</div>
     <div class="voorbeeld" id="vb_${v.id}_${i}">${voorbeeldTex(f, w || '')}</div>
     <div class="hulp">${esc(f.hulp || (f.plusC ? HULP.plusC : HULP[f.type]) || '')}</div></div>`;
+}
+// spreekt de hulptekst over π, e of ln, dan staat die knop er ook
+function symbolenVan(f) {
+  const l = (f.symbolen || SYMBOLEN[f.type] || []).slice(), h = f.hulp || '';
+  if (f.type !== 'getal' && f.type !== 'verz') return l;
+  const bij = (sb, re) => { if (re.test(h) && !l.includes(sb)) l.push(sb); };
+  bij('π', /knop(pen)? π/); bij('e', /met e\b|e met de letter|macht van e\b|knoppen π en e\b/); bij('ln( )', /ln\( \)/);
+  if (l.includes('e') && !l.includes('^')) l.push('^');
+  return l;
 }
 function voegIn(id, sb, knop) {
   const el = document.getElementById(id); if (!el) return;
@@ -932,7 +958,7 @@ function toonVraag() {
       ${HUIDIG < n - 1 ? `<button class="knop" onclick="HUIDIG++;toonVraag()">Volgende →</button>` : `<button class="knop groen" onclick="toonOverzicht()">Naar het rapport →</button>`}
     </div>
   </div>`;
-  tekenNav();
+  tekenNav(); pasFormules(scherm());
   if (actiefVeld && document.getElementById(actiefVeld)) document.getElementById(actiefVeld).focus();
 }
 
@@ -995,11 +1021,11 @@ function rapportHtml(res, score) {
         ${r.per[i] < 1 ? `<br><span class="lbl">Juist</span> ${toonJuist(f)}` : ''}
         ${r.per[i] < 1 && f.type === 'mc' && f.waarom && a[i] != null && f.waarom[a[i]] ? `<br><span class="pen">${tx(f.waarom[a[i]])}</span>` : ''}</div>`).join('')}
       </div>${r.v.fig ? `<div class="figuur r-fig">${grafiek(Object.assign({}, r.v.fig, { b: 340, h: 248 }))}</div>` : ''}</div>
-      ${r.v.uitwerking ? `<div class="r-uitw"><b>Uitwerking</b><br>${tx(r.v.uitwerking)}</div>` : ''}
+      ${r.v.uitwerking ? `<div class="r-uitw"><b>Uitwerking</b>${tvRegels(r.v.uitwerking)}</div>` : ''}
       ${r.pt < maxPt(r.v) && r.v.les ? `<p class="pen" style="margin:6px 0 0">${tx(r.v.les)}</p>` : ''}
     </div></div>`;
   });
-  h += `<div class="pdf-blok" style="text-align:right;color:#94a3b8;font-size:11px">© T. Gaerdelen</div></div>`;
+  h += `<div style="text-align:right;color:#94a3b8;font-size:11px;padding:10px 18px">© T. Gaerdelen</div></div>`;  // geen pdf-blok: © staat al onderaan elk blad
   return h;
 }
 // html2canvas tekent de hoge haken van KaTeX (3 rijen of meer, grote | en haakjes) verschoven: vaste maten in px en geen absolute plaats
@@ -1012,6 +1038,7 @@ function katexSvgVast(doc, el) {
 }
 async function maakPdf(bestandsnaam, opties) {
   const buiten = document.getElementById('rapport-buiten');
+  pasFormules(buiten);
   const blokken = [...buiten.querySelectorAll('.pdf-blok')];
   const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
   const marge = 12, breedte = 186, onder = 297 - 16; let y = marge;
@@ -1104,6 +1131,7 @@ function toonResultaat(net) {
     <div class="rij" style="justify-content:space-between"><button class="knop licht klein" onclick="toonLijst()">← Alle remediëringen</button>
       <div class="rij"><button class="knop klein" onclick="herdownload()">📄 Pdf opnieuw downloaden</button><button class="knop licht klein" onclick="opnieuw()">↻ Opnieuw maken</button></div></div>
   </div><div class="kaart">${rapportHtml(res, ST.ingediend.score).replace('id="rapport"', '')}</div>`;
+  pasFormules(scherm());
   window.scrollTo(0, 0);
 }
 async function herdownload() {
@@ -1482,7 +1510,7 @@ function tvRapportHtml(res, score) {
       ${!r.eerst && r.v.les ? `<p class="pen" style="margin:6px 0 0">${tx(r.v.les)}</p>` : ''}
     </div></div>`;
   });
-  h += `<div class="pdf-blok" style="text-align:right;color:#94a3b8;font-size:11px">© T. Gaerdelen</div></div>`;
+  h += `<div style="text-align:right;color:#94a3b8;font-size:11px;padding:10px 18px">© T. Gaerdelen</div></div>`;  // geen pdf-blok: © staat al onderaan elk blad
   return h;
 }
 async function tvDienIn() {
