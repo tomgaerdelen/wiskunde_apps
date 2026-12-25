@@ -4,7 +4,8 @@ REM_REGISTREER({
   vragen: [
     { id: 'q2', onderwerp: 'Ware oppervlakte', pt: 3, opgave: 'Bereken de ware oppervlakte tussen de grafiek van $f(x)=x^2-x-2$ en de $x$-as op $[0,\\,3]$.',
       velden: [
-        { type: 'mc', ok: 1, opties: ['$A=\\displaystyle\\int_0^3f(x)\\,\\mathrm{d}x$', '$A=\\displaystyle-\\int_0^2f(x)\\,\\mathrm{d}x+\\int_2^3f(x)\\,\\mathrm{d}x$', '$A=\\displaystyle\\int_0^2f(x)\\,\\mathrm{d}x-\\int_2^3f(x)\\,\\mathrm{d}x$', '$A=\\displaystyle-\\int_0^3f(x)\\,\\mathrm{d}x$'], label: 'Juiste opstelling:', waarom: ['De functie wisselt van teken in $x=2$: je moet splitsen.', '', 'Tussen 0 en 2 ligt de grafiek **onder** de $x$-as: daar komt het minteken.', 'De functie wisselt van teken in $x=2$: je moet splitsen.'] },
+        { type: 'getal', label: 'De nulwaarde van $f$ in $[0,\\,3]$ is $n=$', ok: '2', hulp: 'Typ een getal.' },
+        { type: 'mc', ok: 1, opties: ['$A=\\displaystyle\\int_0^3f(x)\\,\\mathrm{d}x$', '$A=\\displaystyle-\\int_0^nf(x)\\,\\mathrm{d}x+\\int_n^3f(x)\\,\\mathrm{d}x$', '$A=\\displaystyle\\int_0^nf(x)\\,\\mathrm{d}x-\\int_n^3f(x)\\,\\mathrm{d}x$', '$A=\\displaystyle-\\int_0^3f(x)\\,\\mathrm{d}x$'], label: 'Juiste opstelling ($n$ is die nulwaarde):', waarom: ['De functie wisselt van teken in $x=2$: je moet splitsen.', '', 'Tussen 0 en 2 ligt de grafiek **onder** de $x$-as: daar komt het minteken.', 'De functie wisselt van teken in $x=2$: je moet splitsen.'] },
         { type: 'getal', label: '$A=$', ok: '31/6', hulp: 'Exact: breuken met /, wortels met de knop √( ), ln met ln( ).', check: { waarde: '10/3+11/6' } }
       ],
       tip: 'Zoek de nulwaarden en kijk welke in $[0,\\,3]$ liggen.',
