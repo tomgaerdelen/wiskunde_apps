@@ -25,6 +25,6 @@ REM_REGISTREER({
         { type: 'getal', label: '$a=$', ok: '2' }
       ],
       tip: 'De constante $a$ mag je vóór de integraal zetten.',
-      uitwerking: '$\\dfrac{1}{3}\\displaystyle\\int_0^3ax^2\\,\\mathrm{d}x=6\\iff\\dfrac{a}{3}\\left[\\dfrac{x^3}{3}\\right]_0^3=6\\iff\\dfrac{a}{3}\\cdot 9=6\\iff 3a=6\\iff a=2$\nAntwoord: $a=2$' }
+      uitwerking: '$\\dfrac{1}{3}\\displaystyle\\int_0^3ax^2\\,\\mathrm{d}x=6\\iff\\dfrac{a}{3}\\left[\\dfrac{x^3}{3}\\right]_0^3=6\\iff\\dfrac{a}{3}\\cdot 9=6\\iff 3a=6\\iff a=2$' }
   ]
 });
