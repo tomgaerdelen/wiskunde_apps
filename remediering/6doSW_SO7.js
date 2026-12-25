@@ -6,7 +6,7 @@ REM_REGISTREER({
       fig: { x: [-2, 4], y: [-2, 3], krommen: [{ f: 'x-1' }], vlak: [{ f: 'x-1', van: 0, tot: 3 }] },
       velden: [
         { type: 'getal', label: 'De integraal is', ok: '3/2', check: { integraal: { f: 'x-1', a: 0, b: 3 } }, hulp: 'Exact: breuken met /, wortels met de knop √( ), ln met ln( ).' },
-        { type: 'kies', label: 'Het teken is positief/negatief omdat:', opties: ['meer oppervlakte boven de x-as, grenzen van klein naar groot', 'meer oppervlakte boven de x-as, grenzen van groot naar klein', 'meer oppervlakte onder de x-as, grenzen van klein naar groot', 'meer oppervlakte onder de x-as, grenzen van groot naar klein'], ok: 'meer oppervlakte boven de x-as, grenzen van klein naar groot' }
+        { type: 'mc', ok: 0, opties: ['Er ligt meer oppervlakte boven de $x$-as en de grenzen gaan van klein naar groot.', 'Er ligt meer oppervlakte boven de $x$-as en de grenzen gaan van groot naar klein.', 'Er ligt meer oppervlakte onder de $x$-as en de grenzen gaan van klein naar groot.', 'Er ligt meer oppervlakte onder de $x$-as en de grenzen gaan van groot naar klein.'], label: 'Verklaar het teken:' }
       ],
       tip: 'Een deel onder de $x$-as telt negatief (als de grenzen van klein naar groot gaan).',
       uitwerking: 'Onder de $x$-as: driehoek met basis 1 en hoogte 1. Boven de $x$-as: driehoek met basis 2 en hoogte 2.\n$\\displaystyle\\int_0^3(x-1)\\,\\mathrm{d}x=-\\left(\\dfrac{1\\cdot 1}{2}\\right)+\\left(\\dfrac{2\\cdot 2}{2}\\right)=-\\dfrac{1}{2}+2=\\dfrac{3}{2}$\nPositief: meer oppervlakte boven de $x$-as en grenzen van klein naar groot.' },
