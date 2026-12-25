@@ -2466,7 +2466,7 @@ function cirkelFig(bogen, open = []) {
 const VIDEOS = [
     { yt: 'mPlrt-AF958', titel: 'Logaritmen deel 1: theorie', min: '2,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
     { yt: 'rmhMKxsW7Iw', titel: 'Logaritmen deel 2: voorbeelden', min: '3,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
-    { yt: 'cnqLQelPIbY', titel: 'Het product van twee matrices', min: '6', onderdeel: 'SO 6 · Bewerkingen met matrices' },
+    { yt: 'zx-N-INkbaM', titel: 'Het product van twee matrices', min: '6', onderdeel: 'SO 6 · Bewerkingen met matrices' },
     { yt: 'R3rSr17TWFg', titel: 'Echelonvorm, precies één oplossing', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
     { yt: 'PK5Gz0ypZ0U', titel: 'Geen of oneindig veel oplossingen', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
 ];
@@ -6111,7 +6111,7 @@ lpTwee('lp_macht', 'mat', 2, 'Machten van een matrix', r => {
 const LPA = [[2, 0, 1], [-1, 3, 2]], LPB = [[1, 4], [2, -1], [3, 0]], LPC = mMaal(LPA, LPB);
 const LPMA = [null, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 0]], t: 'De machten worden de nulmatrix. Vanaf $A^3$ blijft er niets over.' }, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 1]], t: 'Vanaf $A^2$ verandert er niets meer: $A^2 = A^3 = A^4 = \\ldots$' }, { A: [[2, -3], [1, -2]], t: 'De machten wisselen af: $A^2 = I$, $A^3 = A$, $A^4 = I$, …' }];
 // uitlegvideo (YouTube): de speler laadt pas als de leerling het blok openklapt; de link werkt ook als de app als bestand geopend is
-const VIDEO_PROD = videoBlok('cnqLQelPIbY');
+const VIDEO_PROD = videoBlok('zx-N-INkbaM');
 Object.assign(ONTDEK, {
     prod: { opdracht: 'Kies een rij van $A$ en een kolom van $B$. Je ziet welk element van $A \\cdot B$ je dan berekent.', schuiven: [{ id: 'i', label: 'rij van $A$', min: 1, max: 2, stap: 1, waarde: 1 }, { id: 'j', label: 'kolom van $B$', min: 1, max: 2, stap: 1, waarde: 1 }],
         voorspel: { vraag: '$A$ is een $2 \\times 3$-matrix en $B$ een $3 \\times 2$-matrix. Welke afmetingen heeft $A \\cdot B$?', opties: [L`$3 \times 3$`, L`$2 \times 2$`, L`$2 \times 3$`], juist: () => 1, waarom: () => 'Je combineert elke rij van $A$ (dat zijn er 2) met elke kolom van $B$ (dat zijn er ook 2).', behoud: true },
