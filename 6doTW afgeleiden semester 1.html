@@ -224,6 +224,11 @@
     .antw-deel .tit { font-size: .74rem; font-weight: 800; color: var(--zacht); text-transform: uppercase; letter-spacing: .04em; }
     .antw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .antw-grid > div { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+    /* breuken nooit onderaan afgesneden, ook niet in de pdf (25/12/2026) */
+    .antw-grid > div, .vk .stappen li, .vk .opgave-tekst, .vk .duo-lijn, .vk .bew-regels > div { padding-bottom: 8px; }
+    .antw-grid > div:has(.mfrac) { line-height: 2.3; }
+    .antw-grid > div > .tit { line-height: 1.6; }
+    .pdf-pagina .antw-grid.onder, .pdf-bron .antw-grid.onder { grid-template-columns: 1fr; }
     .antw-deel .katex-display { margin: 2px 0; text-align: left; }
     .antw-deel .katex-display > .katex { text-align: left; }
     .antw-deel .fb { font-size: .88rem; margin-top: 4px; }
@@ -4082,6 +4087,12 @@ async function downloadPdf(blokken, bestandsnaam, verbergUitw = false) {
         bron.innerHTML = blokken.map((b, i) => `<div class="u" data-i="${i}">${b.html}</div>`).join('');
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
         const eenheden = [...bron.children];
+        // past een formule of tabel niet in een halve kolom, dan staan de twee antwoorden onder elkaar; past ze dan nog niet, dan iets kleiner (in een pdf kun je niet schuiven)
+        bron.querySelectorAll('.antw-grid').forEach(g => {
+            const teBreed = () => [...g.children, ...g.querySelectorAll('.tabel-vak, .katex-display')].filter(k => k.scrollWidth > k.clientWidth + 2);
+            if (teBreed().length) g.classList.add('onder');
+            teBreed().forEach(k => { k.style.fontSize = Math.floor(97 * k.clientWidth / k.scrollWidth) + '%'; });
+        });
         const hoogtes = eenheden.map(u => u.getBoundingClientRect().height);
         const maxPx = Math.floor(PDF_NUTTIG_MM * PDF_BREEDTE_PX / PDF_BREEDTE_MM);
         const brokken = [];
