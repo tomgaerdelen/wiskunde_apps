@@ -44,6 +44,6 @@ REM_REGISTREER({
         { type: 'getal', label: '$\\mu=$ (in g)', ok: '10.66', tol: 0.0111, hulp: 'Typ een getal met 2 decimalen.' }
       ],
       tip: 'De grens 10 ligt links van het gemiddelde, dus de $z$-waarde is negatief.',
-      uitwerking: '$P(X<10)=0{,}05\\iff P\\left(Z<\\dfrac{10-\\mu}{0{,}4}\\right)=0{,}05$\n$\\iff\\dfrac{10-\\mu}{0{,}4}=-1{,}64$\n$\\iff 10-\\mu=-0{,}656$\n$\\iff\\mu=10{,}66$ g' }
+      uitwerking: '$P(X<10)=0{,}05\\iff P\\left(Z<\\dfrac{10-\\mu}{0{,}4}\\right)=0{,}05$\n$\\iff\\dfrac{10-\\mu}{0{,}4}=-1{,}64$\n$\\iff 10-\\mu=-0{,}656$\n$\\iff\\mu=10{,}656\\approx 10{,}66$ g' }
   ]
 });
