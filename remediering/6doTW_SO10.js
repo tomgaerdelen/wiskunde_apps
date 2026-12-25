@@ -11,7 +11,7 @@ REM_REGISTREER({
     { id: 'q12', onderwerp: 'Op twee manieren', pt: 3, opgave: 'Bereken de oppervlakte tussen $y=\\sqrt{x}$ en $y=\\dfrac{x}{3}$.',
       velden: [
         { type: 'getal', label: 'Volgens de $x$-as: $A=$', ok: '9/2', check: { integraal: { f: 'sqrt(x)-x/3', a: 0, b: 9 } }, hulp: 'Exact: breuken met /, wortels met de knop √( ), ln met ln( ), π met de knop π.' },
-        { type: 'expr', label: 'Volgens de $y$-as is $A=\\displaystyle\\int_0^3(\\ldots)\\,\\mathrm{d}y$ met als functie:', ok: '3y-y^2', var: 'y', hulp: 'Typ een uitdrukking in y.' }
+        { type: 'integraal', label: 'Volgens de $y$-as: $A=$', ok: ['0', '3', '3y-y^2'], var: 'y', hulp: 'Vul de ondergrens (onderaan), de bovengrens (bovenaan) en de functie in y in. Machten met ^, maal mag weg.' }
       ],
       tip: 'Beide manieren moeten hetzelfde geven: een goede controle.',
       uitwerking: '$\\sqrt{x}=\\dfrac{x}{3}\\iff x=0$ of $x=9$\nVolgens de $x$-as: $A=\\displaystyle\\int_0^9\\left(\\sqrt{x}-\\dfrac{x}{3}\\right)\\,\\mathrm{d}x=\\left[\\dfrac{2}{3}x^{\\frac{3}{2}}-\\dfrac{x^2}{6}\\right]_0^9=18-\\dfrac{27}{2}=\\dfrac{9}{2}$\nVolgens de $y$-as: $x=y^2$ en $x=3y$, $A=\\displaystyle\\int_0^3(3y-y^2)\\,\\mathrm{d}y=\\dfrac{27}{2}-9=\\dfrac{9}{2}$' },
