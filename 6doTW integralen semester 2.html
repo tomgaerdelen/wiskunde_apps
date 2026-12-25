@@ -4613,6 +4613,41 @@ regGen({ id: 'ir_fout', cat: 'irra', niveau: 2, titel: 'Zoek de fout bij irratio
     return { opgave: `Iemand berekent $\\displaystyle I = ${onbT(f)}$. In de uitwerking staat één fout.`, fs: [f], delen: [D.foutregel('Welke regel is de eerste foute?', R, i, u)], hints: ['Past de gekozen substitutie bij de vorm onder de wortel?', 'Is $\\mathrm{d}x$ ook omgezet naar $\\mathrm{d}t$?', 'Staat het eindantwoord weer in $x$?'], stappen: [`Regel ${i + 1} is fout. ${u}`] };
 } });
 
+// ########## ../../../../../portaal-tools/app-motor/videos.js ##########
+// ===================== UITLEGVIDEO'S (YouTube) =====================
+// Gebruik: zet videos.js in volgorde.txt (voor theorie.js) en in de bron van de app één lijst, in de volgorde van de leerstof:
+//   const VIDEOS = [{ yt: 'YouTube-id', titel: 'Wat is een logaritme?', min: 4, onderdeel: 'Logaritmen', tekst: 'korte uitleg' }];
+// Daarmee verschijnt op het startscherm de tegel "Uitlegvideo's"; videoBlok('YouTube-id') geeft het uitklapblok voor theorie en kernidee.
+// Geen lijst of een lege lijst: geen tegel.
+function videoSpeler(v) {
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}" title="Uitlegvideo: ${esc(v.titel)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Openen op YouTube</a></p>`;
+}
+function videoBlok(yt) {
+    const v = VIDEOS.find(x => x.yt === yt);
+    return `<details class="typhulp"><summary>🎬 Uitlegvideo: ${esc(v.titel.charAt(0).toLowerCase() + v.titel.slice(1))} (${v.min} min)</summary><div class="inhoud">${videoSpeler(v)}</div></details>`;
+}
+function toonVideos() { ST.scherm = 'videos'; render(); window.scrollTo({ top: 0 }); }
+function renderVideos() {
+    APP.innerHTML = `<div class="kaart"><div class="balk" style="background:#0369a1"><button class="terug" data-act="menu">← Menu</button><h2>Uitlegvideo's</h2></div><div class="kaart-binnen">`
+        + VIDEOS.map(v => `<div class="theorie-blok"><h3>${esc(v.titel)}</h3><p class="grijs">${esc(v.onderdeel)} · ${v.min} min</p>${v.tekst ? `<p>${esc(v.tekst)}</p>` : ''}<div style="max-width:720px">${videoSpeler(v)}</div></div>`).join('') + '</div></div>';
+}
+{
+    const menuZonderVideos = renderMenu;
+    renderMenu = function () {   // eslint-disable-line no-func-assign
+        if (ST.scherm === 'videos') { renderVideos(); return; }
+        menuZonderVideos();
+        const na = APP.querySelector('.modus.theorie');
+        if (typeof VIDEOS === 'undefined' || !VIDEOS.length || !na) return;
+        na.insertAdjacentHTML('afterend', `<button class="modus" style="border-color:#7dd3fc;background:#f0f9ff" onclick="toonVideos()"><b style="color:#0369a1">🎬 Uitlegvideo's</b><span>${VIDEOS.length === 1 ? 'Een korte video' : `${VIDEOS.length} korte video's`} waarin de leerstof stap voor stap uitgelegd wordt.</span></button>`);
+    };
+}
+
+// ########## video_lijst.js ##########
+// Uitlegvideo's van Tom in deze app, in de volgorde van de leerstof (zie portaal-tools/app-motor/videos.js).
+const VIDEOS = [
+    { yt: 'gkEDCP62cQU', titel: 'Wat is een differentiaal?', min: 3, onderdeel: 'Differentialen (SO 2)', tekst: 'Een wortel schatten met de raaklijn: de differentiaal en de echte toename.' },
+];
+
 // ########## theorie.js ##########
 // ===================== THEORIE (volgens de cursus, deel 3 integralen p. 1-21) =====================
 const THEORIE = {
@@ -4898,7 +4933,7 @@ LP.push(
     { id: 'lp8_yas', etappe: 'opp', titel: 'Volgens de y-as', kort: 'horizontale stroken: rechts min links', ontdek: ONTDEK2.yas, B: 'lp_yas_b', Z: ['lp_yas_z', 'lp_yas2_z', 'op_beide'],
         kern: KADER(L`$A = \int_c^d \left(x_{\text{rechts}}(y) - x_{\text{links}}(y)\right)\mathrm{d}y$`) + L`<p>Schrijf elke kromme als $x$ in functie van $y$, bepaal de grenzen in $y$ en trek links af van rechts. Handig als een verticale strook van rand verandert.</p>` + `<div class="figuur">${FIG_KERN_YAS}</div>` },
     { id: 'lp9_diff', etappe: 'diff', titel: 'Differentialen', kort: 'benaderen met de raaklijn', ontdek: ONTDEK2.diff, B: 'lp_diff_b', Z: ['lp_diff_z', 'df_gonio'],
-        kern: KADER(L`$\df(a) = f'(a)\cdot\dx \qquad f(a + \dx) \approx f(a) + \df(a)$`) + KIES_TH + L`<p>In plaats van de kromme volg je de <b>raaklijn</b>. Voor een kleine $\dx$ is $\df$ (de raaklijn) bijna gelijk aan $\Df$ (de kromme). Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` + `<div class="figuur">${diffSchema()}</div>` + L`<p>Procentuele afwijking: $\dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$.</p>` },
+        kern: KADER(L`$\df(a) = f'(a)\cdot\dx \qquad f(a + \dx) \approx f(a) + \df(a)$`) + KIES_TH + L`<p>In plaats van de kromme volg je de <b>raaklijn</b>. Voor een kleine $\dx$ is $\df$ (de raaklijn) bijna gelijk aan $\Df$ (de kromme). Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` + `<div class="figuur">${diffSchema()}</div>` + L`<p>Procentuele afwijking: $\dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$.</p>` + videoBlok('gkEDCP62cQU') },
 );
 
 // ########## theorie_opp.js ##########
@@ -4918,7 +4953,7 @@ THEORIE.opp = [
 THEORIE.diff = [
     { titel: 'Differentialen benaderen', gens: ['df_wortel', 'df_wortel3', 'df_macht', 'df_gonio'], html:
         KADER(L`$\df(a) = f'(a)\cdot\dx \qquad f(a + \dx) \approx f(a) + \df(a)$`) + `<div class="figuur">${diffSchema()}</div>`
-        + KIES_TH + L`<p><b>Daarna rekenen</b></p><ol><li>Bereken $f'(a)$ en $\df(a) = f'(a)\cdot\dx$.</li><li>Benadering: $f(a) + \df(a)$.</li></ol><p>Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` },
+        + KIES_TH + L`<p><b>Daarna rekenen</b></p><ol><li>Bereken $f'(a)$ en $\df(a) = f'(a)\cdot\dx$.</li><li>Benadering: $f(a) + \df(a)$.</li></ol><p>Hoeken reken je om naar <b>radialen</b>: $1^\circ = \frac{\pi}{180}$.</p>` + videoBlok('gkEDCP62cQU') },
     { titel: 'Afwijking en toepassingen', gens: ['df_afwijking', 'df_inhoud'], html:
         KADER(L`afwijking $= \dfrac{|\text{benadering} - \text{exact}|}{\text{exact}} \cdot 100\%$`)
         + L`<p>Bij een toepassing is $\mathrm{d}V$ of $\mathrm{d}A$ de (bij benadering) verandering van de grootheid. De <b>relatieve</b> verandering is $\frac{\mathrm{d}V}{V}$.</p>` },
