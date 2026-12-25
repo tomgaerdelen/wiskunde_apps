@@ -6,7 +6,7 @@ REM_REGISTREER({
       fig: { x: [-1, 7], y: [-2, 3], krommen: [{ f: 'x/2-1' }], vlak: [{ f: 'x/2-1', van: 0, tot: 6 }] },
       velden: [
         { type: 'getal', label: 'De integraal is', ok: '-3', check: { integraal: { f: 'x/2-1', a: 6, b: 0 } }, hulp: 'Exact: breuken met /, wortels met de knop √( ), ln met ln( ), π met de knop π.' },
-        { type: 'kies', label: 'Verklaar het teken:', opties: ['meer oppervlakte boven de x-as, grenzen van klein naar groot', 'meer oppervlakte boven de x-as, grenzen van groot naar klein', 'meer oppervlakte onder de x-as, grenzen van klein naar groot', 'meer oppervlakte onder de x-as, grenzen van groot naar klein'], ok: 'meer oppervlakte boven de x-as, grenzen van groot naar klein' }
+        { type: 'mc', ok: 1, opties: ['Er ligt meer oppervlakte boven de $x$-as en de grenzen gaan van klein naar groot.', 'Er ligt meer oppervlakte boven de $x$-as en de grenzen gaan van groot naar klein.', 'Er ligt meer oppervlakte onder de $x$-as en de grenzen gaan van klein naar groot.', 'Er ligt meer oppervlakte onder de $x$-as en de grenzen gaan van groot naar klein.'], label: 'Verklaar het teken:' }
       ],
       tip: 'Bepaal eerst de integraal van 0 tot 6 en keer dan het teken om.',
       uitwerking: 'Onder de $x$-as: driehoek met basis 2 en hoogte 1. Boven de $x$-as: driehoek met basis 4 en hoogte 2.\n$\\displaystyle\\int_6^0\\left(\\dfrac{x}{2}-1\\right)\\,\\mathrm{d}x=-\\left[\\dfrac{4\\cdot 2}{2}-\\dfrac{2\\cdot 1}{2}\\right]=-[4-1]=-3$\nNegatief: meer oppervlakte boven de $x$-as, maar grenzen van groot naar klein.' },
