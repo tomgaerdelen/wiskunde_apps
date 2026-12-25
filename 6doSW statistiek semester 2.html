@@ -3231,6 +3231,35 @@ regGen({ id: 'we_symbool', cat: 'welk', niveau: 1, titel: 'Van woorden naar symb
     return { opgave: `${q.model}, met $X$ de ${q.c.X}.`, verb: [q.verb], delen: [MC(r, vraag, J(goed, uit), fout.map(f => X(f, uit, 'symbolen')))], hints: ['Is de grens gegeven of gevraagd?', 'Grootste waarden: rechts, dus $>$. Kleinste waarden: links, dus $<$.'], stappen: [uit, '!' + goed] };
 } });
 
+// ########## ../../../../../portaal-tools/app-motor/videos.js ##########
+// ===================== UITLEGVIDEO'S (YouTube) =====================
+// Gebruik: zet videos.js in volgorde.txt (voor theorie.js) en in de bron van de app één lijst, in de volgorde van de leerstof:
+//   const VIDEOS = [{ yt: 'YouTube-id', titel: 'Wat is een logaritme?', min: 4, onderdeel: 'Logaritmen', tekst: 'korte uitleg' }];
+// Daarmee verschijnt op het startscherm de tegel "Uitlegvideo's"; videoBlok('YouTube-id') geeft het uitklapblok voor theorie en kernidee.
+// Geen lijst of een lege lijst: geen tegel.
+function videoSpeler(v) {
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}" title="Uitlegvideo: ${esc(v.titel)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Openen op YouTube</a></p>`;
+}
+function videoBlok(yt) {
+    const v = VIDEOS.find(x => x.yt === yt);
+    return `<details class="typhulp"><summary>🎬 Uitlegvideo: ${esc(v.titel.charAt(0).toLowerCase() + v.titel.slice(1))} (${v.min} min)</summary><div class="inhoud">${videoSpeler(v)}</div></details>`;
+}
+function toonVideos() { ST.scherm = 'videos'; render(); window.scrollTo({ top: 0 }); }
+function renderVideos() {
+    APP.innerHTML = `<div class="kaart"><div class="balk" style="background:#0369a1"><button class="terug" data-act="menu">← Menu</button><h2>Uitlegvideo's</h2></div><div class="kaart-binnen">`
+        + VIDEOS.map(v => `<div class="theorie-blok"><h3>${esc(v.titel)}</h3><p class="grijs">${esc(v.onderdeel)} · ${v.min} min</p>${v.tekst ? `<p>${esc(v.tekst)}</p>` : ''}<div style="max-width:720px">${videoSpeler(v)}</div></div>`).join('') + '</div></div>';
+}
+{
+    const menuZonderVideos = renderMenu;
+    renderMenu = function () {   // eslint-disable-line no-func-assign
+        if (ST.scherm === 'videos') { renderVideos(); return; }
+        menuZonderVideos();
+        const na = APP.querySelector('.modus.theorie');
+        if (typeof VIDEOS === 'undefined' || !VIDEOS.length || !na) return;
+        na.insertAdjacentHTML('afterend', `<button class="modus" style="border-color:#7dd3fc;background:#f0f9ff" onclick="toonVideos()"><b style="color:#0369a1">🎬 Uitlegvideo's</b><span>${VIDEOS.length === 1 ? 'Een korte video' : `${VIDEOS.length} korte video's`} waarin de leerstof stap voor stap uitgelegd wordt.</span></button>`);
+    };
+}
+
 // ########## theorie.js ##########
 // ===================== THEORIE =====================
 const LIJST = (...l) => `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`, STAPPEN = (...l) => `<ol>${l.map(x => `<li>${x}</li>`).join('')}</ol>`, P_ = t => `<p>${t}</p>`;
@@ -3242,10 +3271,11 @@ const VWKADER = KADER(L`$n \geq 30 \qquad n \cdot p \geq 10 \qquad n \cdot (1 - 
 const breedSmal = () => duo({ kop: 'Eén persoon: $X$', kleur: KL.d, fig: klok({ mu: 48, s: 6, x: [28, 68], top: phi(0), breed: 300, as: [{ x: 36, t: '36' }, { x: 48, t: '48' }, { x: 60, t: '60' }] }), uit: '$X \\sim N(48;\\, 6)$' }, { kop: 'Gemiddelde van 36 personen: $\\bar{X}$', kleur: KL.o, fig: klok({ krommen: [{ mu: 48, s: 1, kleur: KL.o }], x: [28, 68], top: phi(0), breed: 300, as: [{ x: 36, t: '36' }, { x: 48, t: '48' }, { x: 60, t: '60' }] }), uit: L`$\bar{X} \sim N\left(48;\, \frac{6}{\sqrt{36}}\right) = N(48;\, 1)$` });
 const pwFig = () => duo({ kop: 'Kleine p-waarde', kleur: KL.o, fig: klok({ mu: .4, s: .02, breed: 300, vlak: [{ a: .44, b: 9, kleur: KL.o }], as: [{ x: .4, t: '0,40' }, { x: .44, t: '0,44', kleur: KL.o }] }), uit: '$2{,}28\\,\\% < 5\\,\\%$: we verwerpen $H_0$.' }, { kop: 'Grote p-waarde', kleur: KL.b, fig: klok({ mu: .4, s: .02, breed: 300, vlak: [{ a: .42, b: 9 }], as: [{ x: .38, t: '0,38' }, { x: .42, t: '0,42', kleur: KL.b }] }), uit: '$15{,}87\\,\\% > 5\\,\\%$: we verwerpen $H_0$ niet.' });
 const biFig = () => { const B = 360, H = 92, X = v => 40 + (v - .27) / .16 * 280, a = .2897, b = .4103, p = .35, y = 40; return FIG(svgKop(B, H, 'betrouwbaarheidsinterval') + `<line x1="${X(a)}" y1="${y}" x2="${X(b)}" y2="${y}" stroke="${KL.b}" stroke-width="6" stroke-linecap="round"/><circle cx="${X(p)}" cy="${y}" r="6" fill="${KL.d}"/>` + svgT(X(p), y - 14, 'p̂ = 35 %', { k: KL.d }) + svgT(X(a), y + 24, '28,97 %') + svgT(X(b), y + 24, '41,03 %') + svgT((X(a) + X(p)) / 2, y + 40, 'foutenmarge', { g: 11.5, v: false }) + svgT((X(b) + X(p)) / 2, y + 40, 'foutenmarge', { g: 11.5, v: false }) + '</svg>'); };
-const VIDEO_MATEN = '<details class="typhulp"><summary>🎬 Uitlegvideo: gemiddelde, mediaan en modus (3 min)</summary><div class="inhoud"><iframe src="https://www.youtube-nocookie.com/embed/vXorFTKeJyg" title="Uitlegvideo centrummaten" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/vXorFTKeJyg" target="_blank" rel="noopener">Openen op YouTube</a></p></div></details>';
+// Alle uitlegvideo's van deze app: tegel op het startscherm en uitklapblok (videos.js van de motor).
+const VIDEOS = [{ yt: 'vXorFTKeJyg', titel: 'Gemiddelde, mediaan en modus', min: 3, onderdeel: 'Centrum en spreiding (herhaling)', tekst: 'De centrummaten met voorbeelden, en waarom de mediaan niet gevoelig is voor uitschieters.' }];
 const THEORIE = {
     maten: [
-        { titel: 'Gemiddelde, mediaan en kwartielen', gens: ['ma_gem', 'ma_box'], html: LIJST(L`<b>Gemiddelde</b> $\bar{x}$: alles optellen en delen door het aantal.`, '<b>Mediaan</b> $Me$: eerst rangschikken, dan de middelste waarde. Bij een even aantal neem je het gemiddelde van de twee middelste.', '<b>Kwartielen</b> $Q_1$ en $Q_3$: samen met de mediaan verdelen ze de gegevens in vier delen van $25\\,\\%$.', '<b>Kwartielafstand</b>: $\\Delta Q = Q_3 - Q_1$.') + FIG(boxFig([32, 40, 47, 52, 63], 'tijd (in min)')) + VIDEO_MATEN },
+        { titel: 'Gemiddelde, mediaan en kwartielen', gens: ['ma_gem', 'ma_box'], html: LIJST(L`<b>Gemiddelde</b> $\bar{x}$: alles optellen en delen door het aantal.`, '<b>Mediaan</b> $Me$: eerst rangschikken, dan de middelste waarde. Bij een even aantal neem je het gemiddelde van de twee middelste.', '<b>Kwartielen</b> $Q_1$ en $Q_3$: samen met de mediaan verdelen ze de gegevens in vier delen van $25\\,\\%$.', '<b>Kwartielafstand</b>: $\\Delta Q = Q_3 - Q_1$.') + FIG(boxFig([32, 40, 47, 52, 63], 'tijd (in min)')) + videoBlok('vXorFTKeJyg') },
         { titel: 'Frequentietabel en gewogen gemiddelde', gens: ['ma_freq', 'ma_weeg', 'ma_groep'], html: P_('Elke waarde telt zo vaak mee als ze voorkomt. Een grote groep telt zwaarder mee dan een kleine.') + KADER(L`$\bar{x} = \frac{n_1 \cdot \bar{x}_1 + n_2 \cdot \bar{x}_2}{n_1 + n_2}$`) + P_('Is het aantal in een groep onbekend, dan noem je het $n$ en los je de vergelijking op.') },
         { titel: 'Standaardafwijking', gens: ['ma_s'], html: P_('De standaardafwijking zegt hoe ver de gegevens gemiddeld van het gemiddelde liggen.') + tabelH(['', 'populatie', 'steekproef'], [['gemiddelde', L`$\mu$`, L`$\bar{x}$`], ['standaardafwijking', L`$\sigma$`, '$s$']]) + P_('GeoGebra: zet de gegevens in één kolom van het rekenblad, selecteer ze en kies <b>Analyse één variabele</b>. Je gegevens zijn bijna altijd een steekproef: lees $s$ af.') },
     ],
