@@ -1,6 +1,6 @@
 REM_REGISTREER({
   klas: '6doTW', id: 'SO18', titel: 'SO 10 Rijen en limieten van rijen',
-  leerstof: 'Rekenkundige en meetkundige rijen, recursieve rij met limiet, inductie, Newton-Raphson en de definitie van limiet.', sem: 2,
+  leerstof: 'Rekenkundige en meetkundige rijen, recursieve rij met limiet, inductie en Newton-Raphson.', sem: 2,
   scheiding: ';',   // decimalen in deze remediëring: overal ; (Tom, 2/12/2026)
   vragen: [
     { id: 'q1', onderwerp: 'R.R. met een parameter', pt: 2, opgave: 'Bepaal $x$ zodat $x+1$, $2x+3$ en $4x+1$ (in deze volgorde) een rekenkundige rij vormen.',
