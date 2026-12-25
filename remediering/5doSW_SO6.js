@@ -9,20 +9,20 @@ REM_REGISTREER({
         { type: 'getal', label: 'Een groei van 5 % per dag komt overeen met een groei per week van (in %)', ok: '40.71', tol: 0.006, hulp: 'Percentage op 2 decimalen, zonder het teken %.', check: { waarde: '(1.05^7-1)*100' } }
       ],
       tip: 'Langere periode: tot de macht. Een week is 7 dagen, dus $a_{1w}=a_{7d}=(a_{1d})^7$.',
-      uitwerking: '$a_{4w}=(1{,}03)^4=1{,}1255$\n$a_{1d}=1{,}05$\n$a_{1w}=a_{7d}=(1{,}05)^7=1{,}4071\\;\\to\\;+40{,}71\\,\\%$' },
+      uitwerking: '$a_{4w}=(1{,}03)^4\\approx 1{,}1255$\n$a_{1d}=1{,}05$\n$a_{1w}=a_{7d}=(1{,}05)^7\\approx 1{,}4071\\;\\to\\;+40{,}71\\,\\%$' },
     { id: 'q2', onderwerp: 'Groeifactor naar een kortere periode', pt: 2, gg: 'rekenwerk', opgave: 'Vul aan. Rond percentages af op 2 decimalen.',
       velden: [
         { type: 'getal', label: 'Een jaarlijkse afname van 10 % komt overeen met een maandelijkse afname van (in %)', ok: '0.87', tol: 0.006, hulp: 'Percentage op 2 decimalen, zonder het teken %.', check: { waarde: '(1-0.9^(1/12))*100' } },
-        { type: 'getal', label: 'Een groei van (in %) … per uur komt overeen met een groei van 30 % per dag', ok: '1.10', tol: 0.006, hulp: 'Percentage op 2 decimalen, zonder het teken %.', check: { waarde: '(1.3^(1/24)-1)*100' } }
+        { type: 'getal', label: 'Een groei van 30 % per dag komt overeen met een groei per uur van (in %)', ok: '1.10', tol: 0.006, hulp: 'Percentage op 2 decimalen, zonder het teken %.', check: { waarde: '(1.3^(1/24)-1)*100' } }
       ],
-      uitwerking: '$a_{1j}=0{,}90$\n$a_{1m}=a_{\\frac{1}{12}j}=(0{,}90)^{\\frac{1}{12}}=0{,}9913\\;\\to\\;-0{,}87\\,\\%$\n$a_{1d}=1{,}30$\n$a_{1u}=a_{\\frac{1}{24}d}=(1{,}30)^{\\frac{1}{24}}=1{,}0110\\;\\to\\;+1{,}10\\,\\%$',
+      uitwerking: '$a_{1j}=0{,}90$\n$a_{1m}=a_{\\frac{1}{12}j}=(0{,}90)^{\\frac{1}{12}}\\approx 0{,}9913\\;\\to\\;-0{,}87\\,\\%$\n$a_{1d}=1{,}30$\n$a_{1u}=a_{\\frac{1}{24}d}=(1{,}30)^{\\frac{1}{24}}\\approx 1{,}0110\\;\\to\\;+1{,}10\\,\\%$',
       les: 'Deel een percentage nooit gewoon door 12 of 24: reken altijd met de groeifactor.' },
     { id: 'q5', onderwerp: 'Groeipercentage zoeken', pt: 2, gg: 'rekenwerk', opgave: 'Het aantal volgers van een sportclub is op 5 jaar tijd verdrievoudigd, met elk jaar hetzelfde groeipercentage. Hoeveel procent groei is dat per jaar? Rond af op 2 decimalen.',
       velden: [
         { type: 'getal', label: 'Groei per jaar (in %):', ok: '24.57', tol: 0.006, hulp: 'Percentage op 2 decimalen, zonder het teken %.', check: { waarde: '(3^(1/5)-1)*100' } }
       ],
       tip: 'Stel de vergelijking $a^5=\\ldots$ op. De beginwaarde valt weg.',
-      uitwerking: '$a^5=3$\n$\\iff a=\\sqrt[5]{3}=1{,}2457$\nOpl: een groei van 24,57 % per jaar.' },
+      uitwerking: '$a^5=3$\n$\\iff a=\\sqrt[5]{3}\\approx 1{,}2457$\nOpl: een groei van 24,57 % per jaar.' },
     { id: 'q6', onderwerp: 'Exponentiële functie in GeoGebra', pt: 2, gg: 'grafisch', opgave: 'Een filmpje van een wedstrijd wordt steeds meer bekeken. Het aantal kijkers na $t$ dagen is $N(t)=50\\cdot(1{,}2)^t$. Gebruik GeoGebra.',
       velden: [
         { type: 'getal', label: 'Hoeveel kijkers waren er bij het begin?', ok: '50', hulp: 'Typ een geheel getal.' },
