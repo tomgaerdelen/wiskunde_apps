@@ -2464,7 +2464,8 @@ function cirkelFig(bogen, open = []) {
 // Eén lijst, in de volgorde van de leerstof; tegel en scherm komen uit app-motor/videos.js.
 // Een nieuwe video: hier een regel, en videoBlok('<YouTube-id>') bij de theorie en het leerpad.
 const VIDEOS = [
-    { yt: '9ZMU83mCdlA', titel: 'Wat is een logaritme?', min: '4,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
+    { yt: 'mPlrt-AF958', titel: 'Logaritmen deel 1: theorie', min: '2,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
+    { yt: 'rmhMKxsW7Iw', titel: 'Logaritmen deel 2: voorbeelden', min: '3,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
     { yt: 'cnqLQelPIbY', titel: 'Het product van twee matrices', min: '6', onderdeel: 'SO 6 · Bewerkingen met matrices' },
     { yt: 'R3rSr17TWFg', titel: 'Echelonvorm, precies één oplossing', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
     { yt: 'PK5Gz0ypZ0U', titel: 'Geen of oneindig veel oplossingen', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
@@ -4109,7 +4110,7 @@ regGen({ id: 'lo_vgl', cat: 'log', niveau: 3, titel: 'Vergelijking met een logar
 // ########## theorie_so1.js ##########
 // ===================== THEORIE SO 1 (volgens de cursus H5) =====================
 // algemene figuur b·a^x + c met dezelfde symbolen als de formule
-const VIDEO_LOG = videoBlok('9ZMU83mCdlA');
+const VIDEO_LOG = videoBlok('mPlrt-AF958') + videoBlok('rmhMKxsW7Iw');
 const bacFiguur = () => { const f = x => 2 * Math.pow(1.7, x) + 1.4; return `<div class="figuur">${grafiek({ schema: true, x: [-4, 3], y: [-.8, 7], hoog: 240, krommen: [{ f, naam: 'f' }], lijnen: [{ van: [-4, 1.4], naar: [3, 1.4], kleur: KLEUR.onder }, { van: [.0, 1.4], naar: [.0, 3.4], kleur: KLEUR.extra, streep: false }], punten: [[0, 3.4]], tekst: [{ op: [-3.3, .95], t: 'y = c', kleur: KLEUR.onder }, { op: [.35, 2.3], t: 'b', kleur: KLEUR.extra }, { op: [1.35, 3.3], t: 'Sy(0, b + c)', kleur: KLEUR.kromme }], titel: 'b is de afstand van de asymptoot tot Sy' })}</div>`; };
 const rijT = (...c) => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`;
 const THEORIE = {
