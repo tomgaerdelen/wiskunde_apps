@@ -2459,6 +2459,20 @@ function cirkelFig(bogen, open = []) {
     return metLabels(W, s + '</svg>', lab);
 }
 
+// ########## video_lijst.js ##########
+// ===================== DE UITLEGVIDEO'S VAN DEZE APP (25/12/2026) =====================
+// Eén lijst, in de volgorde van de leerstof. Een nieuwe video: hier een regel, en ${videoBlok('...')} bij de theorie en het leerpad.
+const VIDEOS = [
+    { id: 'log', yt: '9ZMU83mCdlA', titel: 'wat is een logaritme?', min: '4,5', so: 'SO 1', onderdeel: 'Logaritmen berekenen' },
+    { id: 'prod', yt: 'cnqLQelPIbY', titel: 'het product van twee matrices', min: '6', so: 'SO 6', onderdeel: 'Bewerkingen met matrices' },
+    { id: 'stel1', yt: 'R3rSr17TWFg', titel: 'echelonvorm, precies één oplossing', min: '3,5', so: 'SO 8', onderdeel: 'Stelsels' },
+    { id: 'stel2', yt: 'PK5Gz0ypZ0U', titel: 'geen of oneindig veel oplossingen', min: '3,5', so: 'SO 8', onderdeel: 'Stelsels' },
+];
+// de speler (laadt pas als de leerling hem ziet) met een gewone link eronder: die werkt ook als de app als bestand geopend is
+const videoSpeler = v => `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}" title="Uitlegvideo ${v.titel}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Openen op YouTube</a></p>`;
+// uitklapblok bij de theorie en het leerpad
+const videoBlok = id => { const v = VIDEOS.find(x => x.id === id); return `<details class="typhulp"><summary>🎬 Uitlegvideo: ${v.titel} (${v.min} min)</summary><div class="inhoud">${videoSpeler(v)}</div></details>`; };
+
 // ########## ../../../../../portaal-tools/app-motor/getal_extra.js ##########
 // ===================== TWEE VRAAGTYPES VOOR GETALLEN: AFGEROND EN "BESTAAT NIET" =====================
 // Los bestand (22/12/2026, voor 5doSW semester 2): bouw.py laadt het niet vanzelf. Zet in volgorde.txt, vóór de inhoud:
@@ -4069,7 +4083,7 @@ regGen({ id: 'lo_vgl', cat: 'log', niveau: 3, titel: 'Vergelijking met een logar
 // ########## theorie_so1.js ##########
 // ===================== THEORIE SO 1 (volgens de cursus H5) =====================
 // algemene figuur b·a^x + c met dezelfde symbolen als de formule
-const VIDEO_LOG = '<details class="typhulp"><summary>🎬 Uitlegvideo: wat is een logaritme? (4,5 min)</summary><div class="inhoud"><iframe src="https://www.youtube-nocookie.com/embed/9ZMU83mCdlA" title="Uitlegvideo logaritme" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/9ZMU83mCdlA" target="_blank" rel="noopener">Openen op YouTube</a></p></div></details>';
+const VIDEO_LOG = videoBlok('log');
 const bacFiguur = () => { const f = x => 2 * Math.pow(1.7, x) + 1.4; return `<div class="figuur">${grafiek({ schema: true, x: [-4, 3], y: [-.8, 7], hoog: 240, krommen: [{ f, naam: 'f' }], lijnen: [{ van: [-4, 1.4], naar: [3, 1.4], kleur: KLEUR.onder }, { van: [.0, 1.4], naar: [.0, 3.4], kleur: KLEUR.extra, streep: false }], punten: [[0, 3.4]], tekst: [{ op: [-3.3, .95], t: 'y = c', kleur: KLEUR.onder }, { op: [.35, 2.3], t: 'b', kleur: KLEUR.extra }, { op: [1.35, 3.3], t: 'Sy(0, b + c)', kleur: KLEUR.kromme }], titel: 'b is de afstand van de asymptoot tot Sy' })}</div>`; };
 const rijT = (...c) => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`;
 const THEORIE = {
@@ -6070,7 +6084,7 @@ lpTwee('lp_macht', 'mat', 2, 'Machten van een matrix', r => {
 const LPA = [[2, 0, 1], [-1, 3, 2]], LPB = [[1, 4], [2, -1], [3, 0]], LPC = mMaal(LPA, LPB);
 const LPMA = [null, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 0]], t: 'De machten worden de nulmatrix. Vanaf $A^3$ blijft er niets over.' }, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 1]], t: 'Vanaf $A^2$ verandert er niets meer: $A^2 = A^3 = A^4 = \\ldots$' }, { A: [[2, -3], [1, -2]], t: 'De machten wisselen af: $A^2 = I$, $A^3 = A$, $A^4 = I$, …' }];
 // uitlegvideo (YouTube): de speler laadt pas als de leerling het blok openklapt; de link werkt ook als de app als bestand geopend is
-const VIDEO_PROD = '<details class="typhulp"><summary>🎬 Uitlegvideo: het product van twee matrices (6 min)</summary><div class="inhoud"><iframe src="https://www.youtube-nocookie.com/embed/cnqLQelPIbY" title="Uitlegvideo matrixproduct" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/cnqLQelPIbY" target="_blank" rel="noopener">Openen op YouTube</a></p></div></details>';
+const VIDEO_PROD = videoBlok('prod');
 Object.assign(ONTDEK, {
     prod: { opdracht: 'Kies een rij van $A$ en een kolom van $B$. Je ziet welk element van $A \\cdot B$ je dan berekent.', schuiven: [{ id: 'i', label: 'rij van $A$', min: 1, max: 2, stap: 1, waarde: 1 }, { id: 'j', label: 'kolom van $B$', min: 1, max: 2, stap: 1, waarde: 1 }],
         voorspel: { vraag: '$A$ is een $2 \\times 3$-matrix en $B$ een $3 \\times 2$-matrix. Welke afmetingen heeft $A \\cdot B$?', opties: [L`$3 \times 3$`, L`$2 \times 2$`, L`$2 \times 3$`], juist: () => 1, waarom: () => 'Je combineert elke rij van $A$ (dat zijn er 2) met elke kolom van $B$ (dat zijn er ook 2).', behoud: true },
@@ -6467,8 +6481,8 @@ Object.assign(ONTDEK, {
         teken: w => { const q = OVO.p.map((x, i) => x.n + w.t * OVO.d[i].n); return naastTex(...['x', 'y', 'z'].map((n, i) => `<span style="font-size:1.15rem;padding:6px 12px;border-radius:10px;background:${q[i] >= 1 ? '#dcfce7' : '#fee2e2'}">$${n} = ${q[i]}$ ${q[i] >= 1 ? '✔' : '✖'}</span>`)); },
         uit: w => { const q = OVO.p.map((x, i) => x.n + w.t * OVO.d[i].n), ok = q.every(x => x >= 1); return `Kamers: $${q.map(x => hv(x)).join(' + ')} = ${OVV[1]}$<br>Personen: $${q.map((x, i) => `${OVV[0][i]} \\cdot ${hv(x)}`).join(' + ')} = ${OVV[2]}$<br>${ok ? '<b>Mogelijk.</b>' : '<b>Niet mogelijk</b>: het stelsel klopt, maar niet elk aantal is minstens 1.'}`; } },
 });
-const VIDEO_STEL1 = '<details class="typhulp"><summary>🎬 Uitlegvideo: echelonvorm, precies één oplossing (3,5 min)</summary><div class="inhoud"><iframe src="https://www.youtube-nocookie.com/embed/R3rSr17TWFg" title="Uitlegvideo stelsels deel 1" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/R3rSr17TWFg" target="_blank" rel="noopener">Openen op YouTube</a></p></div></details>';
-const VIDEO_STEL2 = '<details class="typhulp"><summary>🎬 Uitlegvideo: geen of oneindig veel oplossingen (3,5 min)</summary><div class="inhoud"><iframe src="https://www.youtube-nocookie.com/embed/PK5Gz0ypZ0U" title="Uitlegvideo stelsels deel 2" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/PK5Gz0ypZ0U" target="_blank" rel="noopener">Openen op YouTube</a></p></div></details>';
+const VIDEO_STEL1 = videoBlok('stel1');
+const VIDEO_STEL2 = videoBlok('stel2');
 LP_ETAPPES.push({ id: 'so8', naam: 'Stelsels (SO 8)' });
 LP.push(
     { id: 'ech', etappe: 'so8', titel: 'Naar de echelonvorm', kort: 'oplossen met rijoperaties', ontdek: ONTDEK.ech, B: 'lp_ech_b', Z: ['lp_ech_z', 'st_ech'],
@@ -6882,8 +6896,8 @@ THEORIE.aanpak.push(
 // ===================== ELKE KAART OP HET PORTAAL TOONT ENKEL HAAR EIGEN ONDERWERP (Tom, 22/12/2026) =====================
 // Het portaal opent '5doSW semester 2.html?deel=rijen'. Zonder deel: exponentiële functies en logaritmen (de eerste kaart).
 // ?deel=alles toont alles samen: enkel om te testen (zelftest, verboden-lijst). Dit bestand staat na alle inhoud; enkel examentraining.js komt erna.
-const DEEL = (() => { let q = null; try { q = new URLSearchParams(location.search).get('deel'); } catch (e) { /* oude browser */ } return q === 'alles' || INST.kaarten[q] ? q : 'explog'; })();
-if (DEEL !== 'alles') {
+const DEEL = (() => { let q = null; try { q = new URLSearchParams(location.search).get('deel'); } catch (e) { /* oude browser */ } return q === 'alles' || q === 'videos' || INST.kaarten[q] ? q : 'explog'; })();
+if (DEEL !== 'alles' && DEEL !== 'videos') {   // videos: enkel het videoscherm, zie videos.js
     const K = INST.kaarten[DEEL], hier = new Set(INST.onderdelen.filter(c => K.so.some(s => INST.so[s].cats.includes(c.id))).map(c => c.id)), ap = new Set(K.aanpak || []);
     const hou = (lijst, f) => { const l = lijst.filter(f); lijst.splice(0, lijst.length, ...l); };
     hou(GEN, g => (g.cat === 'aanpak' ? ap.has(g.id) : hier.has(g.cat)));
@@ -7026,6 +7040,37 @@ if (DEEL === 'examen') {
             ${t ? examenHtml() : lijstHtml()}${ST.log.length ? `<div class="melding" style="background:var(--groen-licht);border-color:var(--groen-rand);color:#065f46">Je maakte in deze sessie al ${ST.log.length} oefening${ST.log.length === 1 ? '' : 'en'}. <button class="linkknop" data-act="oefenrapport">Download je oefenrapport (PDF)</button></div><div id="pdf-status" class="klein grijs"></div>` : ''}</div></div>`;
     };
 }
+
+// ########## videos.js ##########
+// ===================== TEGEL EN SCHERM "UITLEGVIDEO'S" (Tom, 25/12/2026) =====================
+// Een aparte tegel, zodat de leerlingen niet in het leerpad moeten zoeken. Ze opent één scherm met alle video's van de app.
+// Portaalkaart: ?deel=videos. Op de startschermen met video-onderwerpen (explog en matrices) staat dezelfde tegel.
+(() => {
+    const css = document.createElement('style');
+    css.textContent = `.modus.video { border-color: #fca5a5; background: #fef2f2; } .modus.video b { color: #b91c1c; }
+        .video-item { border: 1px solid var(--rand); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+        .video-item h3 { margin: 4px 0 10px; font-size: 1.05rem; } .video-item p { margin: 8px 0 0; }`;
+    document.head.appendChild(css);
+    const HOOFD = v => v.titel.charAt(0).toUpperCase() + v.titel.slice(1);
+    let open = DEEL === 'videos';
+    function videoScherm() {
+        const terug = DEEL === 'videos' ? '<a class="portaal-terug" href="index.html">← Alle apps</a>' : '<button class="linkknop" onclick="toonVideos(false)">← Menu</button>';
+        APP.innerHTML = `<div class="kaart"><div class="kop"><div class="portaal-terug-rij" data-html2canvas-ignore>${terug}</div><h1>🎬 Uitlegvideo's</h1><p>Korte filmpjes bij de leerstof van semester 2</p></div><div class="kaart-binnen">`
+            + VIDEOS.map(v => `<div class="video-item"><span class="so">${v.so}</span> <span class="klein grijs">${v.onderdeel} · ${v.min} min</span><h3>${HOOFD(v)}</h3>${videoSpeler(v)}</div>`).join('')
+            + '</div></div>';
+    }
+    window.toonVideos = aan => { open = aan; render(); window.scrollTo({ top: 0 }); };
+    const menu = renderMenu;
+    renderMenu = () => {
+        if (open) { videoScherm(); return; }
+        menu();
+        // tegel enkel waar de onderwerpen van de video's staan
+        const rooster = APP.querySelector('.modus-grid');
+        if (rooster && VIDEOS.some(v => CATS.some(c => c.so === v.so && c.naam === v.onderdeel)))
+            rooster.insertAdjacentHTML('beforeend', `<button class="modus video" onclick="toonVideos(true)"><b>🎬 Uitlegvideo's</b><span>Alle uitlegvideo's van deze app bij elkaar.</span></button>`);
+    };
+    if (DEEL === 'videos') document.title = 'Uitlegvideo\'s · 5doSW';
+})();
 
 // ########## schermen.js ##########
 function hashTekst(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
