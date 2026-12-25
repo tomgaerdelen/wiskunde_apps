@@ -1,11 +1,11 @@
 REM_REGISTREER({
   klas: '5doSW', id: 'SO15', titel: 'SO 10 Goniometrische vorm van complexe getallen',
-  leerstof: 'Modulus en argument, goniometrische vorm, en producten, quotiënten en machten via de goniometrische vorm (zonder ICT, hoeken in graden).', sem: 2,
+  leerstof: 'Modulus en argument, goniometrische vorm, en quotiënten en machten via de goniometrische vorm (zonder ICT, hoeken in graden).', sem: 2,
   vragen: [
     { id: 'q2', onderwerp: 'Modulus en argument', pt: 2, opgave: 'Gegeven: $z=3-3i$. Bepaal de modulus en het argument (tussen $-180^\\circ$ en $180^\\circ$).',
       velden: [
         { type: 'getal', label: '$r=$', ok: '3sqrt(2)', hulp: 'Typ een getal (exact). Een wortel typ je met de knop √( ).', check: { waarde: 'sqrt(18)' } },
-        { type: 'getal', label: '$\\theta=\\;(^\\circ)$', ok: '-45', hulp: 'Typ een getal (in graden).' }
+        { type: 'getal', label: '$\\theta$ (in graden) $=$', ok: '-45', hulp: 'Typ een getal (in graden).' }
       ],
       uitwerking: '$r=\\sqrt{3^2+(-3)^2}=\\sqrt{18}=3\\sqrt{2}$\n$\\tan\\theta=\\dfrac{-3}{3}=-1$ en $z$ ligt in het vierde kwadrant: $\\theta=-45^\\circ$' },
     { id: 'q4', onderwerp: 'Van goniometrische vorm naar a + bi', pt: 1, opgave: 'Schrijf in de vorm $a+bi$: $z=4\\left(\\cos 150^\\circ+i\\sin 150^\\circ\\right)$',
