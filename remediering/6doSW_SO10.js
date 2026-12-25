@@ -7,7 +7,7 @@ REM_REGISTREER({
         { type: 'expr', label: '$\\displaystyle\\int\\left(3\\cos x+\\dfrac{1}{\\sin^2x}\\right)\\,\\mathrm{d}x=$', ok: '3sin(x)-cot(x)', plusC: true, dom: [0.3, 2.8], check: { primVan: '3cos(x)+1/sin(x)^2' } },
         { type: 'expr', label: '$\\displaystyle\\int\\left(\\dfrac{2}{x}-e^x\\right)\\,\\mathrm{d}x=$', ok: '2ln(abs(x))-e^x', plusC: true, dom: [-3, 3], check: { primVan: '2/x-e^x' }, toon: '$2\\ln|x|-e^x+c$' }
       ],
-      uitwerking: '$3\\sin x-\\cot x+c,\\;c\\in\\text{IR}$\n$2\\ln|x|-e^x+c,\\;c\\in\\text{IR}$',
+      uitwerking: '$\\displaystyle\\int\\left(3\\cos x+\\dfrac{1}{\\sin^2x}\\right)\\,\\mathrm{d}x=3\\int\\cos x\\,\\mathrm{d}x+\\int\\dfrac{1}{\\sin^2x}\\,\\mathrm{d}x$\n$=3\\sin x-\\cot x+c,\\;c\\in\\text{IR}$\n$\\displaystyle\\int\\left(\\dfrac{2}{x}-e^x\\right)\\,\\mathrm{d}x=2\\int\\dfrac{1}{x}\\,\\mathrm{d}x-\\int e^x\\,\\mathrm{d}x$\n$=2\\ln|x|-e^x+c,\\;c\\in\\text{IR}$',
       les: 'Vergeet de absolute waarde niet bij $\\ln|x|$ en het minteken bij $-\\cot x$.' },
     { id: 'q4', onderwerp: 'Substitutie met een macht', pt: 2, opgave: 'Bereken met een gepaste substitutie.',
       velden: [
