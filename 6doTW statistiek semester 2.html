@@ -3345,6 +3345,35 @@ regGen({ id: 'mo_symb', cat: 'model', niveau: 2, titel: 'Van woorden naar symbol
         hints: ['Schrijf de waarden op die meetellen.', `Hoort $${k}$ er zelf bij?`], stappen: [`${wrd(k)[0].toUpperCase() + wrd(k).slice(1)}: $${sym(k)}$`, so === 'hoogstens' ? '!Dat is al de juiste vorm.' : `!$${sym(k)} = ${compl[so]}$`] };
 } });
 
+// ########## ../../../../../portaal-tools/app-motor/videos.js ##########
+// ===================== UITLEGVIDEO'S (YouTube) =====================
+// Gebruik: zet videos.js in volgorde.txt (voor theorie.js) en in de bron van de app één lijst, in de volgorde van de leerstof:
+//   const VIDEOS = [{ yt: 'YouTube-id', titel: 'Wat is een logaritme?', min: 4, onderdeel: 'Logaritmen', tekst: 'korte uitleg' }];
+// Daarmee verschijnt op het startscherm de tegel "Uitlegvideo's"; videoBlok('YouTube-id') geeft het uitklapblok voor theorie en kernidee.
+// Geen lijst of een lege lijst: geen tegel.
+function videoSpeler(v) {
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}" title="Uitlegvideo: ${esc(v.titel)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Openen op YouTube</a></p>`;
+}
+function videoBlok(yt) {
+    const v = VIDEOS.find(x => x.yt === yt);
+    return `<details class="typhulp"><summary>🎬 Uitlegvideo: ${esc(v.titel.charAt(0).toLowerCase() + v.titel.slice(1))} (${v.min} min)</summary><div class="inhoud">${videoSpeler(v)}</div></details>`;
+}
+function toonVideos() { ST.scherm = 'videos'; render(); window.scrollTo({ top: 0 }); }
+function renderVideos() {
+    APP.innerHTML = `<div class="kaart"><div class="balk" style="background:#0369a1"><button class="terug" data-act="menu">← Menu</button><h2>Uitlegvideo's</h2></div><div class="kaart-binnen">`
+        + VIDEOS.map(v => `<div class="theorie-blok"><h3>${esc(v.titel)}</h3><p class="grijs">${esc(v.onderdeel)} · ${v.min} min</p>${v.tekst ? `<p>${esc(v.tekst)}</p>` : ''}<div style="max-width:720px">${videoSpeler(v)}</div></div>`).join('') + '</div></div>';
+}
+{
+    const menuZonderVideos = renderMenu;
+    renderMenu = function () {   // eslint-disable-line no-func-assign
+        if (ST.scherm === 'videos') { renderVideos(); return; }
+        menuZonderVideos();
+        const na = APP.querySelector('.modus.theorie');
+        if (typeof VIDEOS === 'undefined' || !VIDEOS.length || !na) return;
+        na.insertAdjacentHTML('afterend', `<button class="modus" style="border-color:#7dd3fc;background:#f0f9ff" onclick="toonVideos()"><b style="color:#0369a1">🎬 Uitlegvideo's</b><span>${VIDEOS.length === 1 ? 'Een korte video' : `${VIDEOS.length} korte video's`} waarin de leerstof stap voor stap uitgelegd wordt.</span></button>`);
+    };
+}
+
 // ########## theorie.js ##########
 // ===================== THEORIE (volgens Deel 4 van de cursus) =====================
 const rijS = (...c) => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`, kopS = (...c) => `<tr>${c.map(x => `<th>${x}</th>`).join('')}</tr>`, TBS = t => `<div class="tabel-vak"><table class="th-tabel">${t}</table></div>`;
@@ -3352,7 +3381,11 @@ const klokSym = klok({ mu: 0, s: 1, sigma: true, buig: true, breed: 400, hoog: 1
 const vuistSym = klok({ mu: 0, s: 1, breed: 440, hoog: 210, vlak: [[-3.6, -3, '0,15'], [-3, -2, '2,35'], [-2, -1, '13,5'], [-1, 0, '34'], [0, 1, '34'], [1, 2, '13,5'], [2, 3, '2,35'], [3, 3.6, '0,15']].map(([a, b, t]) => ({ a, b, t, kleur: Math.abs(a + b) < 1.5 ? '#378ADD' : Math.abs(a + b) < 3.5 ? '#60a5fa' : '#93c5fd', tk: '#1d4ed8' })), as: [-3, -2, -1, 0, 1, 2, 3].map(k => ({ x: k, t: k ? `μ ${k < 0 ? '−' : '+'} ${Math.abs(k) > 1 ? Math.abs(k) : ''}σ` : 'μ' })), titel: 'vuistregel' });
 const FTAB = TBS(kopS('', 'populatie', 'steekproef') + rijS('gemiddelde', L`$\mu$`, L`$\bar{x}$`) + rijS('standaardafwijking', L`$\sigma$`, '$s$') + rijS('proportie', '$p$', L`$\hat{p}$`) + rijS('omvang', '$N$', '$n$'));
 const HYPO_STAP = L`<ol><li><b>Voorwaarden</b> nagaan.</li><li><b>$H_0$</b> (met $=$) en <b>$H_a$</b> (met $<$, $>$ of $\neq$).</li><li><b>Verdeling</b> als $H_0$ waar is.</li><li><b>p-waarde</b>: de kans op dit steekproefresultaat of een nog extremer resultaat. Bij $\neq$: de staart maal 2.</li><li><b>Vergelijken</b> met het significantieniveau: kleiner, dan verwerpen we $H_0$.</li><li><b>Besluit</b> in een zin over de context.</li></ol>`;
-const VIDEO_MATEN = '<details class="typhulp"><summary>🎬 Uitlegvideo: gemiddelde, mediaan en modus (3 min)</summary><div class="inhoud"><iframe src="https://www.youtube-nocookie.com/embed/vXorFTKeJyg" title="Uitlegvideo centrummaten" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/vXorFTKeJyg" target="_blank" rel="noopener">Openen op YouTube</a></p></div></details>';
+// uitlegvideo's van Tom, in de volgorde van de leerstof: vult de tegel "Uitlegvideo's" op het startscherm (videos.js)
+const VIDEOS = [
+    { yt: 'vXorFTKeJyg', titel: 'Gemiddelde, mediaan en modus', min: 3, onderdeel: 'Herhaling · Centrum en spreiding', tekst: 'De drie centrummaten, met voorbeelden. Je ziet ook waarom een uitschieter de mediaan niet stoort.' },
+];
+const VIDEO_MATEN = videoBlok('vXorFTKeJyg');
 const THEORIE = {
     maten: [
         { titel: 'Gemiddelde en mediaan', gens: ['ma_gem', 'ma_freq'], html: KADER(L`$\bar{x} = \frac{\sum x_i}{n}$ \qquad $\bar{x} = \frac{\sum x_i \cdot AF_i}{n}$`) + '<p>De <b>mediaan</b> is de middelste waarde nadat je de gegevens gerangschikt hebt. Bij een even aantal: het gemiddelde van de twee middelste.</p>' + VIDEO_MATEN },
