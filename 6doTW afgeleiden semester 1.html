@@ -2716,7 +2716,7 @@ regGen({ id: 'cy_waarden', cat: 'cyclo', niveau: 1, titel: 'Waarden van cyclomet
             const fouten = o.fn ? ALT[o.fn](o.v).map(w => ({ w, soort: 'cyclobereik', msg: `Die hoek heeft de juiste goniometrische waarde, maar ligt niet in het bereik van ${o.fn.replace('bg', 'Bg')}.` })) : [];
             return D.getal('Bereken.', o.v, { label: tx(e) + ' =', fouten, soort: 'cyclobereik' });
         }),
-        hints: [L`$\operatorname{Bgsin}$, $\operatorname{Bgtan} \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$; $\operatorname{Bgcos}$, $\operatorname{Bgcot} \in [0, \pi]$.`, L`$\operatorname{Bgsin} a = y \Leftrightarrow \sin y = a$ met $y$ in het bereik.`, 'Bij een samenstelling: teken een rechthoekige driehoek of gebruik de grondformule.'],
+        hints: [L`$\operatorname{Bgsin} \in \left[-\frac{\pi}{2}, \frac{\pi}{2}\right]$, $\operatorname{Bgtan} \in \left]-\frac{\pi}{2}, \frac{\pi}{2}\right[$; $\operatorname{Bgcos} \in [0, \pi]$, $\operatorname{Bgcot} \in \,]0, \pi[$.`, L`$\operatorname{Bgsin} a = y \Leftrightarrow \sin y = a$ met $y$ in het bereik.`, 'Bij een samenstelling: teken een rechthoekige driehoek of gebruik de grondformule.'],
         stappen: items.map((o, i) => L`${'abc'[i]}) $[[${o.e || `${o.fn}(${o.x})`}]] = [[${o.v}]]$`),
     };
 } });
