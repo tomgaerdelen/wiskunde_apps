@@ -1009,6 +1009,9 @@ const Ex = (() => {
 })();
 const { LeesFout } = Ex;
 const tx = s => Ex.texVan(s);
+// Grenzen aanpassen met tussenstap (Tom): u = cos 0 = 1, niet meteen u = 1. Geeft de tex die na "u =" komt.
+const xNaar = (u, a) => String(u).replace(/(\d)?(?<![a-z])x(?![a-z(])/g, (m, c) => { const s = String(a), v = /^(\d+|[a-z]+)$/.test(s) ? s : `(${s})`; return c ? `${c}*${v}` : v; });
+const grensT = (u, a, ua) => { const eind = tx(String(ua)); if (String(u) === 'x') return eind; const mid = tx(xNaar(u, a)); return mid === eind ? eind : `${mid} = ${eind}`; };
 
 // ########## nakijken.js ##########
 const OK = (msg = 'Juist!', extra = {}) => Object.assign({ ok: true, msg }, extra);
@@ -3383,9 +3386,9 @@ const FTAB = TBS(kopS('', 'populatie', 'steekproef') + rijS('gemiddelde', L`$\mu
 const HYPO_STAP = L`<ol><li><b>Voorwaarden</b> nagaan.</li><li><b>$H_0$</b> (met $=$) en <b>$H_a$</b> (met $<$, $>$ of $\neq$).</li><li><b>Verdeling</b> als $H_0$ waar is.</li><li><b>p-waarde</b>: de kans op dit steekproefresultaat of een nog extremer resultaat. Bij $\neq$: de staart maal 2.</li><li><b>Vergelijken</b> met het significantieniveau: kleiner, dan verwerpen we $H_0$.</li><li><b>Besluit</b> in een zin over de context.</li></ol>`;
 // uitlegvideo's van Tom, in de volgorde van de leerstof: vult de tegel "Uitlegvideo's" op het startscherm (videos.js)
 const VIDEOS = [
-    { yt: 'vXorFTKeJyg', titel: 'Gemiddelde, mediaan en modus', min: 3, onderdeel: 'Herhaling · Centrum en spreiding', tekst: 'De drie centrummaten, met voorbeelden. Je ziet ook waarom een uitschieter de mediaan niet stoort.' },
+    { yt: '1mBz9cVWZL0', titel: 'Gemiddelde, mediaan en modus', min: 3, onderdeel: 'Herhaling · Centrum en spreiding', tekst: 'De drie centrummaten, met voorbeelden. Je ziet ook waarom een uitschieter de mediaan niet stoort.' },
 ];
-const VIDEO_MATEN = videoBlok('vXorFTKeJyg');
+const VIDEO_MATEN = videoBlok('1mBz9cVWZL0');
 const THEORIE = {
     maten: [
         { titel: 'Gemiddelde en mediaan', gens: ['ma_gem', 'ma_freq'], html: KADER(L`$\bar{x} = \frac{\sum x_i}{n}$ \qquad $\bar{x} = \frac{\sum x_i \cdot AF_i}{n}$`) + '<p>De <b>mediaan</b> is de middelste waarde nadat je de gegevens gerangschikt hebt. Bij een even aantal: het gemiddelde van de twee middelste.</p>' + VIDEO_MATEN },
