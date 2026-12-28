@@ -982,6 +982,9 @@ const Ex = (() => {
 })();
 const { LeesFout } = Ex;
 const tx = s => Ex.texVan(s);
+// Grenzen aanpassen met tussenstap (Tom): u = cos 0 = 1, niet meteen u = 1. Geeft de tex die na "u =" komt.
+const xNaar = (u, a) => String(u).replace(/(\d)?(?<![a-z])x(?![a-z(])/g, (m, c) => { const s = String(a), v = /^(\d+|[a-z]+)$/.test(s) ? s : `(${s})`; return c ? `${c}*${v}` : v; });
+const grensT = (u, a, ua) => { const eind = tx(String(ua)); if (String(u) === 'x') return eind; const mid = tx(xNaar(u, a)); return mid === eind ? eind : `${mid} = ${eind}`; };
 
 // ########## nakijken.js ##########
 const OK = (msg = 'Juist!', extra = {}) => Object.assign({ ok: true, msg }, extra);
@@ -3272,10 +3275,10 @@ const breedSmal = () => duo({ kop: 'Eén persoon: $X$', kleur: KL.d, fig: klok({
 const pwFig = () => duo({ kop: 'Kleine p-waarde', kleur: KL.o, fig: klok({ mu: .4, s: .02, breed: 300, vlak: [{ a: .44, b: 9, kleur: KL.o }], as: [{ x: .4, t: '0,40' }, { x: .44, t: '0,44', kleur: KL.o }] }), uit: '$2{,}28\\,\\% < 5\\,\\%$: we verwerpen $H_0$.' }, { kop: 'Grote p-waarde', kleur: KL.b, fig: klok({ mu: .4, s: .02, breed: 300, vlak: [{ a: .42, b: 9 }], as: [{ x: .38, t: '0,38' }, { x: .42, t: '0,42', kleur: KL.b }] }), uit: '$15{,}87\\,\\% > 5\\,\\%$: we verwerpen $H_0$ niet.' });
 const biFig = () => { const B = 360, H = 92, X = v => 40 + (v - .27) / .16 * 280, a = .2897, b = .4103, p = .35, y = 40; return FIG(svgKop(B, H, 'betrouwbaarheidsinterval') + `<line x1="${X(a)}" y1="${y}" x2="${X(b)}" y2="${y}" stroke="${KL.b}" stroke-width="6" stroke-linecap="round"/><circle cx="${X(p)}" cy="${y}" r="6" fill="${KL.d}"/>` + svgT(X(p), y - 14, 'p̂ = 35 %', { k: KL.d }) + svgT(X(a), y + 24, '28,97 %') + svgT(X(b), y + 24, '41,03 %') + svgT((X(a) + X(p)) / 2, y + 40, 'foutenmarge', { g: 11.5, v: false }) + svgT((X(b) + X(p)) / 2, y + 40, 'foutenmarge', { g: 11.5, v: false }) + '</svg>'); };
 // Alle uitlegvideo's van deze app: tegel op het startscherm en uitklapblok (videos.js van de motor).
-const VIDEOS = [{ yt: 'vXorFTKeJyg', titel: 'Gemiddelde, mediaan en modus', min: 3, onderdeel: 'Centrum en spreiding (herhaling)', tekst: 'De centrummaten met voorbeelden, en waarom de mediaan niet gevoelig is voor uitschieters.' }];
+const VIDEOS = [{ yt: '1mBz9cVWZL0', titel: 'Gemiddelde, mediaan en modus', min: 3, onderdeel: 'Centrum en spreiding (herhaling)', tekst: 'De centrummaten met voorbeelden, en waarom de mediaan niet gevoelig is voor uitschieters.' }];
 const THEORIE = {
     maten: [
-        { titel: 'Gemiddelde, mediaan en kwartielen', gens: ['ma_gem', 'ma_box'], html: LIJST(L`<b>Gemiddelde</b> $\bar{x}$: alles optellen en delen door het aantal.`, '<b>Mediaan</b> $Me$: eerst rangschikken, dan de middelste waarde. Bij een even aantal neem je het gemiddelde van de twee middelste.', '<b>Kwartielen</b> $Q_1$ en $Q_3$: samen met de mediaan verdelen ze de gegevens in vier delen van $25\\,\\%$.', '<b>Kwartielafstand</b>: $\\Delta Q = Q_3 - Q_1$.') + FIG(boxFig([32, 40, 47, 52, 63], 'tijd (in min)')) + videoBlok('vXorFTKeJyg') },
+        { titel: 'Gemiddelde, mediaan en kwartielen', gens: ['ma_gem', 'ma_box'], html: LIJST(L`<b>Gemiddelde</b> $\bar{x}$: alles optellen en delen door het aantal.`, '<b>Mediaan</b> $Me$: eerst rangschikken, dan de middelste waarde. Bij een even aantal neem je het gemiddelde van de twee middelste.', '<b>Kwartielen</b> $Q_1$ en $Q_3$: samen met de mediaan verdelen ze de gegevens in vier delen van $25\\,\\%$.', '<b>Kwartielafstand</b>: $\\Delta Q = Q_3 - Q_1$.') + FIG(boxFig([32, 40, 47, 52, 63], 'tijd (in min)')) + videoBlok('1mBz9cVWZL0') },
         { titel: 'Frequentietabel en gewogen gemiddelde', gens: ['ma_freq', 'ma_weeg', 'ma_groep'], html: P_('Elke waarde telt zo vaak mee als ze voorkomt. Een grote groep telt zwaarder mee dan een kleine.') + KADER(L`$\bar{x} = \frac{n_1 \cdot \bar{x}_1 + n_2 \cdot \bar{x}_2}{n_1 + n_2}$`) + P_('Is het aantal in een groep onbekend, dan noem je het $n$ en los je de vergelijking op.') },
         { titel: 'Standaardafwijking', gens: ['ma_s'], html: P_('De standaardafwijking zegt hoe ver de gegevens gemiddeld van het gemiddelde liggen.') + tabelH(['', 'populatie', 'steekproef'], [['gemiddelde', L`$\mu$`, L`$\bar{x}$`], ['standaardafwijking', L`$\sigma$`, '$s$']]) + P_('GeoGebra: zet de gegevens in één kolom van het rekenblad, selecteer ze en kies <b>Analyse één variabele</b>. Je gegevens zijn bijna altijd een steekproef: lees $s$ af.') },
     ],
