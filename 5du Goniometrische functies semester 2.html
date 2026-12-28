@@ -936,6 +936,9 @@ const Ex = (() => {
 })();
 const { LeesFout } = Ex;
 const tx = s => Ex.texVan(s);
+// Grenzen aanpassen met tussenstap (Tom): u = cos 0 = 1, niet meteen u = 1. Geeft de tex die na "u =" komt.
+const xNaar = (u, a) => String(u).replace(/(\d)?(?<![a-z])x(?![a-z(])/g, (m, c) => { const s = String(a), v = /^(\d+|[a-z]+)$/.test(s) ? s : `(${s})`; return c ? `${c}*${v}` : v; });
+const grensT = (u, a, ua) => { const eind = tx(String(ua)); if (String(u) === 'x') return eind; const mid = tx(xNaar(u, a)); return mid === eind ? eind : `${mid} = ${eind}`; };
 
 // ########## nakijken.js ##########
 const OK = (msg = 'Juist!', extra = {}) => Object.assign({ ok: true, msg }, extra);
@@ -2999,12 +3002,45 @@ regGen({ id: 'sv_context', cat: 'sinv', niveau: 3, titel: 'Wanneer is de uitwijk
         hints: [`Typ in GeoGebra <code>y = ${a} sin(pi/6 x)</code> en <code>y = ${k}</code>.`, 'Kijk enkel tussen 0 en 12 seconden.'], stappen: [`$${f} = ${k}$`, '>' + vglFig(a, b, 0, 12, { asX: 't', hoog: 230, lijnen: [{ van: [-1, k], naar: [14, k], kleur: KLEUR.onder }], punten: s.map(x => [x, k, { kleur: KLEUR.onder }]) }), `!Na $${s.join('$ en na $')}$ seconden`] };
 } });
 
+// ########## ../../../../../portaal-tools/app-motor/videos.js ##########
+// ===================== UITLEGVIDEO'S (YouTube) =====================
+// Gebruik: zet videos.js in volgorde.txt (voor theorie.js) en in de bron van de app één lijst, in de volgorde van de leerstof:
+//   const VIDEOS = [{ yt: 'YouTube-id', titel: 'Wat is een logaritme?', min: 4, onderdeel: 'Logaritmen', tekst: 'korte uitleg' }];
+// Daarmee verschijnt op het startscherm de tegel "Uitlegvideo's"; videoBlok('YouTube-id') geeft het uitklapblok voor theorie en kernidee.
+// Geen lijst of een lege lijst: geen tegel.
+function videoSpeler(v) {
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${v.yt}" title="Uitlegvideo: ${esc(v.titel)}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px"></iframe><p><a href="https://youtu.be/${v.yt}" target="_blank" rel="noopener">Openen op YouTube</a></p>`;
+}
+function videoBlok(yt) {
+    const v = VIDEOS.find(x => x.yt === yt);
+    return `<details class="typhulp"><summary>🎬 Uitlegvideo: ${esc(v.titel.charAt(0).toLowerCase() + v.titel.slice(1))} (${v.min} min)</summary><div class="inhoud">${videoSpeler(v)}</div></details>`;
+}
+function toonVideos() { ST.scherm = 'videos'; render(); window.scrollTo({ top: 0 }); }
+function renderVideos() {
+    APP.innerHTML = `<div class="kaart"><div class="balk" style="background:#0369a1"><button class="terug" data-act="menu">← Menu</button><h2>Uitlegvideo's</h2></div><div class="kaart-binnen">`
+        + VIDEOS.map(v => `<div class="theorie-blok"><h3>${esc(v.titel)}</h3><p class="grijs">${esc(v.onderdeel)} · ${v.min} min</p>${v.tekst ? `<p>${esc(v.tekst)}</p>` : ''}<div style="max-width:720px">${videoSpeler(v)}</div></div>`).join('') + '</div></div>';
+}
+{
+    const menuZonderVideos = renderMenu;
+    renderMenu = function () {   // eslint-disable-line no-func-assign
+        if (ST.scherm === 'videos') { renderVideos(); return; }
+        menuZonderVideos();
+        const na = APP.querySelector('.modus.theorie');
+        if (typeof VIDEOS === 'undefined' || !VIDEOS.length || !na) return;
+        na.insertAdjacentHTML('afterend', `<button class="modus" style="border-color:#7dd3fc;background:#f0f9ff" onclick="toonVideos()"><b style="color:#0369a1">🎬 Uitlegvideo's</b><span>${VIDEOS.length === 1 ? 'Een korte video' : `${VIDEOS.length} korte video's`} waarin de leerstof stap voor stap uitgelegd wordt.</span></button>`);
+    };
+}
+
 // ########## theorie.js ##########
 // ===================== THEORIE (volgens de "Onthouden"-kaders in de cursus van 5duHT) =====================
 const scFig = g => figuur(gonCirkel({ punten: [{ g, naam: L`P(\cos\alpha, \sin\alpha)`, sin: true, cos: true, boog: g }], W: 330, cx: 130 }));
 const abcFig = () => figuur(asGraf({ x: [-1.2, 8.4], y: [-2.9, 2.9], hoog: 230, stap: 100, krommen: [{ f: x => 2 * Math.sin(Math.PI / 3 * (x - 1)), naam: 'f' }], punten: [[1, 0, { kleur: KLEUR.onder }], [7, 0, { kleur: KLEUR.onder }]], lijnen: [{ van: [2.5, 0], naar: [2.5, 2], kleur: KS.tan }, { van: [1, -2.45], naar: [7, -2.45], kleur: KS.hoek, streep: false }, { van: [1, 0], naar: [1, -2.45] }, { van: [7, 0], naar: [7, -2.45] }],
     labels: [[1, .15, 'c', KLEUR.onder, 'r', 'b'], [2.6, 1, 'a', KS.tan, 'l'], [4, -2.35, L`p = \frac{2\pi}{b}`, KS.hoek, 'm', 'b']], titel: 'amplitude a, periode p en faseverschil c op de grafiek' }));
 const vkFig = k => asGraf({ breed: 230, hoog: 170, x: [-.6, 7], y: [-4.8, 4.8], pi: [1, 1], krommen: [{ f: x => 3 * Math.sin(x), naam: 'f' }], lijnen: [{ van: [-.6, k], naar: [7, k], kleur: KLEUR.onder }], punten: k > 3 ? [] : k === 3 ? [[Math.PI / 2, 3, { kleur: KLEUR.onder }]] : [Math.asin(k / 3), Math.PI - Math.asin(k / 3)].map(x => [x, k, { kleur: KLEUR.onder }]), titel: 'sinusfunctie en horizontale rechte' });
+const VIDEOS = [
+    { yt: 'MGpTEIIrhNE', titel: 'Van goniometrische cirkel naar sinusgrafiek', min: '5', onderdeel: 'De sinusfunctie' },
+    { yt: '_ZokyEt_i6E', titel: 'De algemene sinusfunctie', min: '5', onderdeel: 'De algemene sinusfunctie' },
+];
 const THEORIE = {
     hoek: [
         { titel: 'Georiënteerde hoeken', gens: ['ho_zin', 'ho_zelfde', 'ho_context'], html: '<p>Een georiënteerde hoek heeft een <b>draaizin</b>. Tegen de wijzers van de klok in is <b>positief</b>, met de wijzers mee is <b>negatief</b>.</p>' + naast([L`$\alpha = 130^\circ$`, gonCirkel({ punten: [{ g: 130, naam: 'P', boog: 130 }] }), 'positieve zin'], [L`$\alpha = -130^\circ$`, gonCirkel({ punten: [{ g: 230, naam: 'P', boog: -130 }] }), 'negatieve zin'])
@@ -3027,11 +3063,11 @@ const THEORIE = {
         { titel: 'Booglengte (extra)', gens: ['ra_boog'], html: KADER(L`$b = r \cdot \alpha$ met $\alpha$ in radialen`) + L`<p>Een schijf met straal $5$ cm draait over $7$ rad. Een punt op de rand legt $5 \cdot 7 = 35$ cm af.</p>` },
     ],
     sinf: [
-        { titel: 'De functie sin x', gens: ['si_tabel', 'si_punt'], html: L`<p>Bij elke hoek $x$ (in radialen) hoort één sinus: de hoogte van het beeldpunt. Zet je die hoogtes naast elkaar, dan krijg je een golf.</p>` + sinGraf(-Math.PI, 3 * Math.PI) + tabelT(['$x$', '$0$', L`$\frac{\pi}{6}$`, L`$\frac{\pi}{3}$`, L`$\frac{\pi}{2}$`, L`$\pi$`, L`$\frac{3\pi}{2}$`, L`$2\pi$`], [[L`$\sin x$`, '$0$', '$0{,}5$', L`$\approx 0{,}87$`, '$1$', '$0$', '$-1$', '$0$']]) },
+        { titel: 'De functie sin x', gens: ['si_tabel', 'si_punt'], html: L`<p>Bij elke hoek $x$ (in radialen) hoort één sinus: de hoogte van het beeldpunt. Zet je die hoogtes naast elkaar, dan krijg je een golf.</p>` + sinGraf(-Math.PI, 3 * Math.PI) + tabelT(['$x$', '$0$', L`$\frac{\pi}{6}$`, L`$\frac{\pi}{3}$`, L`$\frac{\pi}{2}$`, L`$\pi$`, L`$\frac{3\pi}{2}$`, L`$2\pi$`], [[L`$\sin x$`, '$0$', '$0{,}5$', L`$\approx 0{,}87$`, '$1$', '$0$', '$-1$', '$0$']]) + videoBlok('MGpTEIIrhNE') },
         { titel: 'Kenmerken van sin x', gens: ['si_kenm', 'si_teken', 'si_verloop'], html: tabelT(['kenmerk', L`$f(x) = \sin x$`], [['domein', L`$\text{dom } f = \text{IR}$`], ['bereik', L`$\text{ber } f = \left[-1, 1\right]$`], ['nulwaarden', L`$x = k \cdot \pi$ met $k$ een geheel getal`], ['periode', L`$2\pi$`], ['evenwichtslijn', '$y = 0$'], ['amplitude', '$1$'], ['maximum', L`$1$, bij $x = \frac{\pi}{2} + k \cdot 2\pi$`], ['minimum', L`$-1$, bij $x = \frac{3\pi}{2} + k \cdot 2\pi$`]]) + L`<p><b>Tekentabel in één periode:</b></p>` + tekentabelHtml(['x', L`\sin x`], ['0', 'pi', '2pi'], [true, true, true], ['+', '-']) },
     ],
     alg: [
-        { titel: 'De betekenis van a, b en c', gens: ['al_per', 'al_kenm', 'al_effect', 'al_bereik', 'al_lees', 'al_koppel', 'al_context'], html: KADER(L`$f(x) = a\sin[b(x - c)]$ met $a > 0$ en $b > 0$`) + abcFig() + tabelT(['', 'naam', 'betekenis'], [['$a$', 'amplitude', 'hoogte van een top'], ['$b$', '', L`periode $p = \frac{2\pi}{b}$`], ['$c$', 'faseverschil', 'begin van een golf: verschuiving naar rechts ($c > 0$) of links ($c < 0$)']]) + L`<p>Staat er $x + 2$, dan is $c = -2$.</p><p>Het bereik is $\left[-a, a\right]$.</p>` },
+        { titel: 'De betekenis van a, b en c', gens: ['al_per', 'al_kenm', 'al_effect', 'al_bereik', 'al_lees', 'al_koppel', 'al_context'], html: KADER(L`$f(x) = a\sin[b(x - c)]$ met $a > 0$ en $b > 0$`) + abcFig() + tabelT(['', 'naam', 'betekenis'], [['$a$', 'amplitude', 'hoogte van een top'], ['$b$', '', L`periode $p = \frac{2\pi}{b}$`], ['$c$', 'faseverschil', 'begin van een golf: verschuiving naar rechts ($c > 0$) of links ($c < 0$)']]) + L`<p>Staat er $x + 2$, dan is $c = -2$.</p><p>Het bereik is $\left[-a, a\right]$.</p>` + videoBlok('_ZokyEt_i6E') },
         { titel: 'Voorschrift opstellen', gens: ['al_voor'], html: abcFig() + L`<ol><li>$c$: waar begint een golf? De grafiek snijdt daar de $x$-as en stijgt.</li><li>$a$: hoe hoog ligt een top?</li><li>$p$: hoe lang is één golf?</li><li>$b = \frac{2\pi}{p}$</li><li>Vul in: $f(x) = a\sin[b(x - c)]$.</li></ol>` },
         { titel: 'Verticaal verschuiven (extra)', gens: ['al_d'], html: KADER(L`$f(x) = a\sin[b(x - c)] + d$`) + golfFig(1, B_(1), 0, 2, { kaal: true }) + '<p>De evenwichtslijn is $y = d$. Het maximum is $d + a$, het minimum is $d - a$.</p>' },
     ],
@@ -3101,10 +3137,10 @@ const LP = [
     { id: 'rad', etappe: 'e4', titel: 'Van graden naar radialen', kort: 'maal pi gedeeld door 180', ontdek: ONTDEK.rad, B: 'lp_rad_b', Z: ['ra_naarrad'], kern: KADER(L`$180^\circ = \pi$ rad`) + L`<p>Vermenigvuldig met $\frac{\pi}{180}$ en vereenvoudig.</p><p>$50^\circ = 50 \cdot \frac{\pi}{180} = \frac{5\pi}{18}$</p>` },
     { id: 'gr', etappe: 'e4', titel: 'Van radialen naar graden', kort: 'vervang pi door 180°', B: 'lp_gr_b', Z: ['ra_naargr'], kern: L`<p>Vervang $\pi$ door $180^\circ$ en reken uit.</p><p>$\frac{4\pi}{9} = \frac{4 \cdot 180^\circ}{9} = 80^\circ$</p>` },
     { id: 'raduid', etappe: 'e4', titel: 'Radialen op de cirkel', kort: 'het beeldpunt plaatsen', B: 'lp_raduid_b', Z: ['ra_duid', 'ra_getal'], kern: tabelT(['kwart cirkel', 'halve cirkel', 'driekwart cirkel', 'hele cirkel'], [[L`$\frac{\pi}{2}$`, L`$\pi$`, L`$\frac{3\pi}{2}$`, L`$2\pi$`]]) + L`<p>Twijfel je? Zet de hoek eerst om in graden.</p>` },
-    { id: 'tabel', etappe: 'e5', titel: 'Van cirkel naar grafiek', kort: 'waarden van sin x', ontdek: ONTDEK.tabel, B: 'lp_tabel_b', Z: ['si_tabel', 'si_punt'], kern: L`<p>De sinus is de hoogte van het beeldpunt.</p>` + tabelT(['$x$', L`$\frac{\pi}{6}$`, L`$\frac{\pi}{3}$`, L`$\frac{\pi}{2}$`], [[L`$\sin x$`, '$0{,}5$', L`$\approx 0{,}87$`, '$1$']]) + L`<p>De andere waarden vind je door te spiegelen: dezelfde hoogte, of dezelfde diepte met een minteken.</p>` },
+    { id: 'tabel', etappe: 'e5', titel: 'Van cirkel naar grafiek', kort: 'waarden van sin x', ontdek: ONTDEK.tabel, B: 'lp_tabel_b', Z: ['si_tabel', 'si_punt'], kern: L`<p>De sinus is de hoogte van het beeldpunt.</p>` + tabelT(['$x$', L`$\frac{\pi}{6}$`, L`$\frac{\pi}{3}$`, L`$\frac{\pi}{2}$`], [[L`$\sin x$`, '$0{,}5$', L`$\approx 0{,}87$`, '$1$']]) + L`<p>De andere waarden vind je door te spiegelen: dezelfde hoogte, of dezelfde diepte met een minteken.</p>` + videoBlok('MGpTEIIrhNE') },
     { id: 'kenm', etappe: 'e5', titel: 'Kenmerken van sin x', kort: 'domein, bereik, periode, amplitude', B: 'lp_kenm_b', Z: ['si_kenm', 'si_verloop'], kern: sinGraf(-Math.PI, 3 * Math.PI) + L`<ul><li><b>periode</b>: lengte van één golf, $2\pi$</li><li><b>evenwichtslijn</b>: het midden, $y = 0$</li><li><b>amplitude</b>: van de evenwichtslijn tot een top, $1$</li><li>$\text{dom } f = \text{IR}$ en $\text{ber } f = \left[-1, 1\right]$</li></ul>` },
     { id: 'teken', etappe: 'e5', titel: 'Tekentabel van sin x', kort: 'nulwaarden en tekens', B: 'lp_teken_b', Z: ['si_teken'], kern: L`<p>Nulwaarden: $x = k \cdot \pi$ met $k$ een geheel getal.</p><p>Bij elke nulwaarde wisselt het teken:</p>` + tekentabelHtml(['x', L`\sin x`], ['0', 'pi', '2pi'], [true, true, true], ['+', '-']) },
-    { id: 'per', etappe: 'e6', titel: 'Amplitude en periode', kort: 'wat doen a en b?', ontdek: ONTDEK.per, B: 'lp_per_b', Z: ['al_per', 'al_bereik'], kern: KADER(L`$f(x) = a\sin(bx)$: amplitude $a \qquad$ periode $p = \frac{2\pi}{b}$`) + L`<p>$f(x) = 5\sin(7x)$: amplitude $5$ en periode $\frac{2\pi}{7}$</p><p>$f(x) = \sin\left(\frac{\pi}{8}x\right)$: periode $2\pi : \frac{\pi}{8} = 16$</p>` },
+    { id: 'per', etappe: 'e6', titel: 'Amplitude en periode', kort: 'wat doen a en b?', ontdek: ONTDEK.per, B: 'lp_per_b', Z: ['al_per', 'al_bereik'], kern: KADER(L`$f(x) = a\sin(bx)$: amplitude $a \qquad$ periode $p = \frac{2\pi}{b}$`) + L`<p>$f(x) = 5\sin(7x)$: amplitude $5$ en periode $\frac{2\pi}{7}$</p><p>$f(x) = \sin\left(\frac{\pi}{8}x\right)$: periode $2\pi : \frac{\pi}{8} = 16$</p>` + videoBlok('_ZokyEt_i6E') },
     { id: 'abc', etappe: 'e6', titel: 'Faseverschil', kort: 'naar links of naar rechts', ontdek: ONTDEK.abc, B: 'lp_abc_b', Z: ['al_kenm', 'al_effect'], kern: KADER(L`$f(x) = a\sin[b(x - c)]$`) + L`<ul><li>$c > 0$: verschuiving naar rechts</li><li>$c < 0$: verschuiving naar links</li></ul><p>$x - 7$ geeft $c = 7$ en $x + 7$ geeft $c = -7$.</p>` },
     { id: 'voor', etappe: 'e6', titel: 'Voorschrift opstellen', kort: 'eerst c, dan a, p en b', ontdek: ONTDEK.voor, B: 'lp_voor_b', Z: ['al_voor', 'al_koppel'], kern: abcFig() + L`<ol><li>$c$: het begin van een golf</li><li>$a$: de hoogte van een top</li><li>$p$: de lengte van één golf</li><li>$b = \frac{2\pi}{p}$</li></ol>` },
     { id: 'vgl', etappe: 'e7', titel: 'Grafisch oplossen', kort: 'snijpunten met een horizontale rechte', ontdek: ONTDEK.vgl, B: 'lp_vgl_b', Z: ['sv_lees', 'sv_aantal'], kern: L`<ol><li>Teken de rechte $y = k$.</li><li>Zoek de snijpunten in het interval.</li><li>Lees de <b>$x$-waarden</b> af: dat zijn de oplossingen.</li></ol>` },
