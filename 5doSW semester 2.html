@@ -2464,13 +2464,14 @@ function cirkelFig(bogen, open = []) {
 // Eén lijst, in de volgorde van de leerstof; tegel en scherm komen uit app-motor/videos.js.
 // Een nieuwe video: hier een regel, en videoBlok('<YouTube-id>') bij de theorie en het leerpad.
 const VIDEOS = [
-    { yt: 'mPlrt-AF958', titel: 'Logaritmen deel 1: theorie', min: '2,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
-    { yt: 'rmhMKxsW7Iw', titel: 'Logaritmen deel 2: voorbeelden', min: '3,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
-    { yt: 'zx-N-INkbaM', titel: 'Het product van twee matrices', min: '6', onderdeel: 'SO 6 · Bewerkingen met matrices' },
-    { yt: 'WM7yNgvhl9g', titel: 'Lesliematrix: hoe evolueert een populatie?', min: '4', onderdeel: 'SO 7 · Toepassingen op matrices' },
-    { yt: '6RxnI5Da35Y', titel: 'Migratie met matrices', min: '4,5', onderdeel: 'SO 7 · Toepassingen op matrices' },
-    { yt: 'R3rSr17TWFg', titel: 'Echelonvorm, precies één oplossing', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
-    { yt: 'PK5Gz0ypZ0U', titel: 'Geen of oneindig veel oplossingen', min: '3,5', onderdeel: 'SO 8 · Stelsels' },
+    { yt: 'NmJaeHNP50s', titel: 'Logaritmen deel 1: theorie', min: '2,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
+    { yt: 'r-xdooIT160', titel: 'Logaritmen deel 2: voorbeelden', min: '3,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
+    { yt: 'FRq5Ea2XZMk', titel: 'Het product van twee matrices', min: '6,5', onderdeel: 'SO 6 · Bewerkingen met matrices' },
+    { yt: 'nhjaWGGS530', titel: 'Lesliematrix: hoe evolueert een populatie?', min: '4,5', onderdeel: 'SO 7 · Toepassingen op matrices' },
+    { yt: 'zVKUtXSe_f8', titel: 'Migratie met matrices', min: '5', onderdeel: 'SO 7 · Toepassingen op matrices' },
+    { yt: '_6nT52Jb7xw', titel: 'De wegenmatrix: hoeveel routes zijn er?', min: '4,5', onderdeel: 'SO 7 · Toepassingen op matrices' },
+    { yt: 'GcaqooRwV9Q', titel: 'Echelonvorm, precies één oplossing', min: '4,5', onderdeel: 'SO 8 · Stelsels' },
+    { yt: 't4_09KyRW1c', titel: 'Geen of oneindig veel oplossingen', min: '4,5', onderdeel: 'SO 8 · Stelsels' },
 ];
 
 // ########## ../../../../../portaal-tools/app-motor/videos.js ##########
@@ -4112,7 +4113,7 @@ regGen({ id: 'lo_vgl', cat: 'log', niveau: 3, titel: 'Vergelijking met een logar
 // ########## theorie_so1.js ##########
 // ===================== THEORIE SO 1 (volgens de cursus H5) =====================
 // algemene figuur b·a^x + c met dezelfde symbolen als de formule
-const VIDEO_LOG = videoBlok('mPlrt-AF958') + videoBlok('rmhMKxsW7Iw');
+const VIDEO_LOG = videoBlok('NmJaeHNP50s') + videoBlok('r-xdooIT160');
 const bacFiguur = () => { const f = x => 2 * Math.pow(1.7, x) + 1.4; return `<div class="figuur">${grafiek({ schema: true, x: [-4, 3], y: [-.8, 7], hoog: 240, krommen: [{ f, naam: 'f' }], lijnen: [{ van: [-4, 1.4], naar: [3, 1.4], kleur: KLEUR.onder }, { van: [.0, 1.4], naar: [.0, 3.4], kleur: KLEUR.extra, streep: false }], punten: [[0, 3.4]], tekst: [{ op: [-3.3, .95], t: 'y = c', kleur: KLEUR.onder }, { op: [.35, 2.3], t: 'b', kleur: KLEUR.extra }, { op: [1.35, 3.3], t: 'Sy(0, b + c)', kleur: KLEUR.kromme }], titel: 'b is de afstand van de asymptoot tot Sy' })}</div>`; };
 const rijT = (...c) => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`;
 const THEORIE = {
@@ -6113,7 +6114,7 @@ lpTwee('lp_macht', 'mat', 2, 'Machten van een matrix', r => {
 const LPA = [[2, 0, 1], [-1, 3, 2]], LPB = [[1, 4], [2, -1], [3, 0]], LPC = mMaal(LPA, LPB);
 const LPMA = [null, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 0]], t: 'De machten worden de nulmatrix. Vanaf $A^3$ blijft er niets over.' }, { A: [[0, 2, 1], [0, 0, 3], [0, 0, 1]], t: 'Vanaf $A^2$ verandert er niets meer: $A^2 = A^3 = A^4 = \\ldots$' }, { A: [[2, -3], [1, -2]], t: 'De machten wisselen af: $A^2 = I$, $A^3 = A$, $A^4 = I$, …' }];
 // uitlegvideo (YouTube): de speler laadt pas als de leerling het blok openklapt; de link werkt ook als de app als bestand geopend is
-const VIDEO_PROD = videoBlok('zx-N-INkbaM');
+const VIDEO_PROD = videoBlok('FRq5Ea2XZMk');
 Object.assign(ONTDEK, {
     prod: { opdracht: 'Kies een rij van $A$ en een kolom van $B$. Je ziet welk element van $A \\cdot B$ je dan berekent.', schuiven: [{ id: 'i', label: 'rij van $A$', min: 1, max: 2, stap: 1, waarde: 1 }, { id: 'j', label: 'kolom van $B$', min: 1, max: 2, stap: 1, waarde: 1 }],
         voorspel: { vraag: '$A$ is een $2 \\times 3$-matrix en $B$ een $3 \\times 2$-matrix. Welke afmetingen heeft $A \\cdot B$?', opties: [L`$3 \times 3$`, L`$2 \times 2$`, L`$2 \times 3$`], juist: () => 1, waarom: () => 'Je combineert elke rij van $A$ (dat zijn er 2) met elke kolom van $B$ (dat zijn er ook 2).', behoud: true },
@@ -6261,9 +6262,11 @@ regGen({ id: 'mt_wann', cat: 'mtoe', niveau: 3, titel: 'Na hoeveel jaar?', maak(
 // ########## leerpad_so7.js ##########
 // ===================== LEERPAD EN THEORIE SO 7: betekenis, Leslie en overgangen, wegen (23/12/2026) =====================
 // uitlegvideo over migratie (overgangsmatrix)
-const VIDEO_MIGR = videoBlok('6RxnI5Da35Y');
+const VIDEO_MIGR = videoBlok('zVKUtXSe_f8');
 // uitlegvideo over de Lesliematrix
-const VIDEO_LESLIE = videoBlok('WM7yNgvhl9g');
+const VIDEO_LESLIE = videoBlok('nhjaWGGS530');
+// uitlegvideo over de wegenmatrix
+const VIDEO_WEG = videoBlok('_6nT52Jb7xw');
 lpTwee('lp_bet', 'mtoe', 1, 'Betekenis van een product', r => {
     const { c, T, G, H, w } = betData(r), i = r.int(0, 2), j = r.int(0, 1), kolW = c.kol.map(k => k), n = r.kies(c.niet, 2), betK = o => D.keuzeR(r, 'Wat betekenen de elementen van $T \\cdot G$?', { t: c.bet }, n.map(q => ({ t: q[0], uitleg: q[1], soort: 'labels' })), o);
     return { opgave: c.intro + ' ' + betZin(c, G), figuur: betFig(c, T), verb: vMat(T, G),
@@ -6325,14 +6328,14 @@ LP.push(
     { id: 'model', etappe: 'so7', titel: 'Leslie en overgangen', kort: 'van graaf naar matrix, een hoge macht', ontdek: ONTDEK.model, B: 'lp_model_b', Z: ['lp_model_z', 'mt_les', 'mt_over', 'mt_lesn'],
         kern: KADER(L`$\text{kolom} = \text{van} \qquad \text{rij} = \text{naar} \qquad P_n = M^n \cdot P_0$`) + '<ul><li><b>Lesliematrix</b>: rij 1 bevat het aantal jongen per dier, net onder de diagonaal staan de overlevingskansen.</li><li><b>Overgangsmatrix</b>: op de diagonaal staat wie blijft. De som van elke kolom is 1.</li></ul><p>Lange termijn: vergelijk twee hoge machten, bijvoorbeeld $M^{50} \\cdot P_0$ en $M^{100} \\cdot P_0$.</p>' + VIDEO_LESLIE + VIDEO_MIGR },
     { id: 'weg', etappe: 'so7', titel: 'Wegenmatrix', kort: 'aantal routes in 2 of 3 stappen', ontdek: ONTDEK.weg, B: 'lp_weg_b', Z: ['lp_weg_z', 'mt_weg2'],
-        kern: '<table class="th-tabel"><tr><th>vraag</th><th>matrix</th></tr>' + rijT('rechtstreeks', '$M$') + rijT('in precies 2 stappen', '$M^2$') + rijT('in hoogstens 2 stappen', '$M + M^2$') + rijT('in hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table><p>Lees af: kolom = van, rij = naar.</p>' },
+        kern: '<table class="th-tabel"><tr><th>vraag</th><th>matrix</th></tr>' + rijT('rechtstreeks', '$M$') + rijT('in precies 2 stappen', '$M^2$') + rijT('in hoogstens 2 stappen', '$M + M^2$') + rijT('in hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table><p>Lees af: kolom = van, rij = naar.</p>' + VIDEO_WEG },
 );
 // ---------- theorie ----------
 THEORIE.mtoe = [
     { titel: 'Betekenis van een product', gens: ['mt_bet', 'mt_tot'], html: KADER(L`$\underset{\text{drukkerij} \times \text{artikel}}{T} \cdot \underset{\text{artikel} \times \text{ploeg}}{G} = \underset{\text{drukkerij} \times \text{ploeg}}{H}$`) + '<p>De binnenste labels moeten gelijk zijn, de buitenste blijven over. Noteer altijd de eenheid.</p><p>Totaal per rij: vermenigvuldig rechts met een kolommatrix, bijvoorbeeld $\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}$.</p>' },
     { titel: 'Lesliematrix', gens: ['mt_les', 'mt_lesn', 'mt_wann', 'mt_lees'], html: `<div class="figuur">${NAAST(graafLeslie(OLF, OLS), mKleur(OLA, { boven: KLAS, rechts: KLAS, kopB: 'van', kopR: 'naar', label: 'L =' }))}</div>` + KADER(L`$P_n = L^n \cdot P_0$`) + '<ul><li>rij 1: gemiddeld aantal jongen per dier</li><li>net onder de diagonaal: overlevingskansen</li><li>$P_0$ is een kolommatrix</li></ul><p>Op lange termijn sterft de populatie uit, stabiliseert ze of groeit ze. Je ziet het door twee hoge machten te vergelijken.</p>' + VIDEO_LESLIE },
     { titel: 'Overgangsmatrix', gens: ['mt_over', 'mt_lang'], html: `<div class="figuur">${NAAST(graafKring(['P', 'Q'], OOM), mKleur(OOM, { boven: ['P', 'Q'], rechts: ['P', 'Q'], kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<p>Kolom = van, rij = naar. De som van elke kolom is 1. $P_n = M^n \\cdot P_0$.</p><p>Op lange termijn <b>stabiliseert</b> de verdeling: de aantallen veranderen niet meer.</p>' + VIDEO_MIGR },
-    { titel: 'Wegenmatrix', gens: ['mt_weg', 'mt_weg2'], html: `<div class="figuur">${NAAST(graafKring(OWN, OWM, { tel: true }), mKleur(OWM, { boven: OWN, rechts: OWN, kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<table class="th-tabel">' + rijT('precies 2 stappen (1 tussenstop)', '$M^2$') + rijT('hoogstens 2 stappen', '$M + M^2$') + rijT('hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table>' },
+    { titel: 'Wegenmatrix', gens: ['mt_weg', 'mt_weg2'], html: `<div class="figuur">${NAAST(graafKring(OWN, OWM, { tel: true }), mKleur(OWM, { boven: OWN, rechts: OWN, kopB: 'van', kopR: 'naar', label: 'M =' }))}</div>` + '<table class="th-tabel">' + rijT('precies 2 stappen (1 tussenstop)', '$M^2$') + rijT('hoogstens 2 stappen', '$M + M^2$') + rijT('hoogstens 3 stappen', '$M + M^2 + M^3$') + '</table>' + VIDEO_WEG },
 ];
 
 // ########## inhoud_stel.js ##########
@@ -6514,8 +6517,8 @@ Object.assign(ONTDEK, {
         teken: w => { const q = OVO.p.map((x, i) => x.n + w.t * OVO.d[i].n); return naastTex(...['x', 'y', 'z'].map((n, i) => `<span style="font-size:1.15rem;padding:6px 12px;border-radius:10px;background:${q[i] >= 1 ? '#dcfce7' : '#fee2e2'}">$${n} = ${q[i]}$ ${q[i] >= 1 ? '✔' : '✖'}</span>`)); },
         uit: w => { const q = OVO.p.map((x, i) => x.n + w.t * OVO.d[i].n), ok = q.every(x => x >= 1); return `Kamers: $${q.map(x => hv(x)).join(' + ')} = ${OVV[1]}$<br>Personen: $${q.map((x, i) => `${OVV[0][i]} \\cdot ${hv(x)}`).join(' + ')} = ${OVV[2]}$<br>${ok ? '<b>Mogelijk.</b>' : '<b>Niet mogelijk</b>: het stelsel klopt, maar niet elk aantal is minstens 1.'}`; } },
 });
-const VIDEO_STEL1 = videoBlok('R3rSr17TWFg');
-const VIDEO_STEL2 = videoBlok('PK5Gz0ypZ0U');
+const VIDEO_STEL1 = videoBlok('GcaqooRwV9Q');
+const VIDEO_STEL2 = videoBlok('t4_09KyRW1c');
 LP_ETAPPES.push({ id: 'so8', naam: 'Stelsels (SO 8)' });
 LP.push(
     { id: 'ech', etappe: 'so8', titel: 'Naar de echelonvorm', kort: 'oplossen met rijoperaties', ontdek: ONTDEK.ech, B: 'lp_ech_b', Z: ['lp_ech_z', 'st_ech'],
