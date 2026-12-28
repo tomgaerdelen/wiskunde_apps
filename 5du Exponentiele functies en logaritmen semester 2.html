@@ -940,6 +940,9 @@ const Ex = (() => {
 })();
 const { LeesFout } = Ex;
 const tx = s => Ex.texVan(s);
+// Grenzen aanpassen met tussenstap (Tom): u = cos 0 = 1, niet meteen u = 1. Geeft de tex die na "u =" komt.
+const xNaar = (u, a) => String(u).replace(/(\d)?(?<![a-z])x(?![a-z(])/g, (m, c) => { const s = String(a), v = /^(\d+|[a-z]+)$/.test(s) ? s : `(${s})`; return c ? `${c}*${v}` : v; });
+const grensT = (u, a, ua) => { const eind = tx(String(ua)); if (String(u) === 'x') return eind; const mid = tx(xNaar(u, a)); return mid === eind ? eind : `${mid} = ${eind}`; };
 
 // ########## nakijken.js ##########
 const OK = (msg = 'Juist!', extra = {}) => Object.assign({ ok: true, msg }, extra);
@@ -3153,9 +3156,12 @@ const stijgDaalFig = () => naast([L`$a > 1$: stijgend`, grafiek({ schema: true, 
 const baxFig = () => `<div class="figuur">${grafiek({ schema: true, zonderGetallen: true, x: [-2.5, 2.6], y: [-.8, 7], hoog: 230, krommen: [{ f: x => 1.6 * 1.9 ** x, naam: 'f' }], lijnen: [{ van: [1, 0], naar: [1, 3.04] }, { van: [0, 3.04], naar: [1, 3.04] }], punten: [[0, 1.6], [1, 3.04]], tekst: [{ op: [-.3, 1.75], t: 'b', kleur: KLEUR.onder }, { op: [-.45, 3.1], t: 'b · a', kleur: KLEUR.onder }, { op: [1, -.5], t: '1' }], titel: 'b op de y-as en b maal a bij x = 1' })}</div>`;
 // uitlegvideo's van Tom, in de volgorde van de leerstof: vult de tegel "Uitlegvideo's" op het startscherm (videos.js)
 const VIDEOS = [
-    { yt: 'kxRBNCOv03k', titel: 'Wat is een logaritme?', min: 4, onderdeel: 'Logaritmen', tekst: 'De definitie, de voorwaarden en vijf voorbeelden van eenvoudig naar moeilijker, zonder rekenmachine.' },
+    { yt: 'zneK4Lbepx0', titel: 'Logaritmen deel 1: theorie', min: '2,5', onderdeel: 'Logaritmen' },
+    { yt: 'rOHaGu1vetw', titel: 'Logaritmen deel 2: voorbeelden', min: '3,5', onderdeel: 'Logaritmen' },
+    { yt: 'g2Q3N88HNp4', titel: 'De logaritmische schaal', min: '6,5', onderdeel: 'Logaritmische schaal' },
+    { yt: 'o4yMbHfrrvE', titel: 'Exponentiële groei', min: '6', onderdeel: 'Groeimodellen' },
 ];
-const VIDEO_LOG = videoBlok('kxRBNCOv03k');
+const VIDEO_LOG = videoBlok('zneK4Lbepx0') + videoBlok('rOHaGu1vetw');
 const THEORIE = {
     wortel: [
         { titel: 'n-demachtswortels', gens: ['wo_waarde', 'wo_macht', 'wo_kubus'], html: KADER(L`$\sqrt[n]{a} = x \Leftrightarrow x^n = a$`)
@@ -3173,7 +3179,7 @@ const THEORIE = {
     ],
     schaal: [
         { titel: 'Logaritmische schaal', gens: ['sc_macht', 'sc_plaats', 'sc_lees', 'sc_factor'], html: '<p>Op een gewone schaal is elke stap <b>plus</b> hetzelfde getal. Op een logaritmische schaal is elke stap <b>maal 10</b>. Zo passen heel kleine en heel grote getallen op één schaal.</p>' + `<div class="figuur">${DUID.schaal.teken({ van: -2, tot: 4, stap: .1, fijn: true }, null, '', [{ v: 2.3, naam: 'A', kleur: '#b45309' }])}</div>`
-            + L`<p><b>Plaatsen:</b> de plaats van $x$ is de exponent $k = \log(x)$.</p><p>$\log(200) \approx 2{,}3$, dus $200$ staat bij het punt $A$.</p><p><b>Aflezen:</b> lees de exponent $k$ af. De waarde is $10^k$.</p>` },
+            + L`<p><b>Plaatsen:</b> de plaats van $x$ is de exponent $k = \log(x)$.</p><p>$\log(200) \approx 2{,}3$, dus $200$ staat bij het punt $A$.</p><p><b>Aflezen:</b> lees de exponent $k$ af. De waarde is $10^k$.</p>` + videoBlok('g2Q3N88HNp4') },
         { titel: 'Decibel en pH', gens: ['sc_db', 'sc_ph'], html: L`<p>Sommige grootheden meet je met een logaritme. Vul de formule in en gebruik $\log(10^k) = k$.</p><p>Geluid: $L = 10 \cdot \log\left(\frac{I}{I_0}\right)$. Is $\frac{I}{I_0} = 10^2$, dan is $L = 10 \cdot 2 = 20$ dB.</p><p>Zuurtegraad: $\text{pH} = -\log(c)$. Is $c = 10^{-8}$, dan is $\text{pH} = -(-8) = 8$.</p>` },
     ],
     expf: [
@@ -3187,7 +3193,7 @@ const THEORIE = {
         { titel: 'Met een logaritme', gens: ['ev_log', 'ev_context'], html: KADER(L`$a^x = c \Leftrightarrow x = \log_a(c) = \frac{\log(c)}{\log(a)}$`) + L`<p>Dit gebruik je als het rechterlid geen mooie macht is.</p><p>$2 \cdot 3^x = 14$</p><p>$3^x = 7$</p><p>$x = \log_3(7) \approx 1{,}77$</p>` },
     ],
     groei: [
-        { titel: 'Lineair of exponentieel', gens: ['gr_tabel', 'gr_soort', 'gr_lin'], html: tabelT(['', 'lineaire groei', 'exponentiële groei'], [['per stap', 'evenveel erbij of eraf', 'maal hetzelfde getal'], ['constant', 'het verschil', 'het quotiënt'], ['voorschrift', L`$f(t) = b + a \cdot t$`, L`$f(t) = b \cdot a^t$`], ['$b$', 'beginwaarde', 'beginwaarde'], ['$a$', 'groeisnelheid', 'groeifactor'], ['grafiek', 'rechte', 'kromme']]) },
+        { titel: 'Lineair of exponentieel', gens: ['gr_tabel', 'gr_soort', 'gr_lin'], html: tabelT(['', 'lineaire groei', 'exponentiële groei'], [['per stap', 'evenveel erbij of eraf', 'maal hetzelfde getal'], ['constant', 'het verschil', 'het quotiënt'], ['voorschrift', L`$f(t) = b + a \cdot t$`, L`$f(t) = b \cdot a^t$`], ['$b$', 'beginwaarde', 'beginwaarde'], ['$a$', 'groeisnelheid', 'groeifactor'], ['grafiek', 'rechte', 'kromme']]) + videoBlok('o4yMbHfrrvE') },
         { titel: 'Percentage en groeifactor', gens: ['gr_factor', 'gr_procent', 'gr_bet'], html: KADER(L`toename van $p\,\%$: $a = 1 + \frac{p}{100} \qquad$ afname van $p\,\%$: $a = 1 - \frac{p}{100}$`) + L`<p>Toename van $35\,\%$: je hebt $135\,\%$, dus $a = 1{,}35$.</p><p>Afname van $35\,\%$: je houdt $65\,\%$ over, dus $a = 0{,}65$.</p><p>Terug: $a = 1{,}04$ is een toename van $4\,\%$ en $a = 0{,}96$ een afname van $4\,\%$.</p>` },
         { titel: 'Een groeimodel gebruiken', gens: ['gr_model', 'gr_wanneer', 'gr_intrest'], html: L`<ol><li>Beginwaarde $b$: de waarde bij $t = 0$.</li><li>Groeifactor $a$: uit het percentage.</li><li>Voorschrift: $f(t) = b \cdot a^t$.</li><li>Waarde na een tijd: vul $t$ in.</li><li>Na hoeveel tijd? Teken in GeoGebra de grafiek en een horizontale rechte op de gevraagde hoogte. Lees de $x$-waarde van het snijpunt af.</li></ol><p><b>Intrest:</b> enkelvoudig is elk jaar hetzelfde bedrag erbij (lineair). Samengesteld is elk jaar maal de groeifactor (exponentieel).</p>` },
     ],
@@ -3252,14 +3258,14 @@ const LP = [
     { id: 'log', etappe: 'e2', titel: 'Wat is een logaritme?', kort: 'de exponent zoeken', ontdek: ONTDEK.log, B: 'lp_log_b', Z: ['lg_def', 'lg_bijz'], kern: KADER(L`$\log_a(x) = y \Leftrightarrow a^y = x$`) + L`<p>Een logaritme is een <b>exponent</b>.</p><p>$\log_4(64) = 3$, want $4^3 = 64$</p><p>Het argument $x$ moet positief zijn. Staat er geen grondtal, dan is het 10.</p>` + VIDEO_LOG },
     { id: 'logb', etappe: 'e2', titel: 'Een logaritme bepalen', kort: 'argument als macht van het grondtal', B: 'lp_logb_b', Z: ['lg_bereken', 'lg_breuk'], kern: L`<p>Schrijf het argument als een macht van het grondtal. De exponent is het antwoord.</p><p>$\log_9(81)$: $\ 81 = 9^2$, dus $\log_9(81) = 2$</p><p>$\log_3\left(\frac19\right)$: $\ \frac19 = \frac{1}{3^2} = 3^{-2}$, dus $\log_3\left(\frac19\right) = -2$</p>` },
     { id: 'tussen', etappe: 'e2', titel: 'Een logaritme schatten', kort: 'tussen welke gehele getallen?', B: 'lp_tussen_b', Z: ['lg_tussen'], kern: L`<p>Is het argument geen mooie macht? Zoek dan de twee machten waar het tussen ligt.</p><p>$\log_2(12)$: $\ 2^3 = 8$ en $2^4 = 16$</p><p>$8 < 12 < 16$, dus $3 < \log_2(12) < 4$</p>` },
-    { id: 'schaal', etappe: 'e2', titel: 'Logaritmische schaal', kort: 'elke stap is maal 10', ontdek: ONTDEK.schaal, B: 'lp_schaal_b', Z: ['sc_plaats', 'sc_lees'], kern: L`<p>Op een logaritmische schaal staan de machten van 10 op gelijke afstand: elke stap is <b>maal 10</b>.</p><p>De plaats van een getal $x$ is de exponent $\log(x)$.</p><p>$\log(200) \approx 2{,}3$: iets voorbij $10^2$</p>` },
+    { id: 'schaal', etappe: 'e2', titel: 'Logaritmische schaal', kort: 'elke stap is maal 10', ontdek: ONTDEK.schaal, B: 'lp_schaal_b', Z: ['sc_plaats', 'sc_lees'], kern: L`<p>Op een logaritmische schaal staan de machten van 10 op gelijke afstand: elke stap is <b>maal 10</b>.</p><p>De plaats van een getal $x$ is de exponent $\log(x)$.</p><p>$\log(200) \approx 2{,}3$: iets voorbij $10^2$</p>` + videoBlok('g2Q3N88HNp4') },
     { id: 'ax', etappe: 'e3', titel: 'Stijgend of dalend?', kort: 'kijk naar het grondtal', ontdek: ONTDEK.ax, B: 'lp_ax_b', Z: ['ef_verloop'], kern: '<p>Bij een exponentiële functie staat $x$ in de exponent. Het grondtal bepaalt het verloop:</p>' + stijgDaalFig() },
     { id: 'bax', etappe: 'e3', titel: 'Voorschrift uit een tabel', kort: 'beginwaarde en groeifactor', ontdek: ONTDEK.bax, B: 'lp_bax_b', Z: ['ef_vtabel', 'ef_tabel'], kern: KADER(L`$f(x) = b \cdot a^x$`) + L`<ul><li>$b = f(0)$: de waarde bij $x = 0$</li><li>$a = \frac{f(1)}{f(0)}$: een waarde gedeeld door de vorige</li></ul>` },
     { id: 'graf', etappe: 'e3', titel: 'Voorschrift uit een grafiek', kort: 'twee punten aflezen', B: 'lp_graf_b', Z: ['ef_graf', 'ef_koppel'], kern: baxFig() + L`<ul><li>$b$ lees je af op de $y$-as</li><li>$a = \frac{f(1)}{f(0)} = \frac{f(1)}{b}$</li></ul>` },
     { id: 'kenm', etappe: 'e3', titel: 'Kenmerken', kort: 'domein, bereik, asymptoot, gedrag', B: 'lp_kenm_b', Z: ['ef_kenm'], kern: L`<ul><li>$\text{dom } f = \text{IR}$: elke $x$ mag</li><li>$\text{ber } f = \left]0, +\infty\right[$: de functiewaarden zijn altijd positief</li><li>snijpunt met de $y$-as: $(0, b)$, geen nulpunten</li><li>horizontale asymptoot: de $x$-as, $y = 0$</li></ul>` },
     { id: 'vgl', etappe: 'e4', titel: 'Gelijke grondtallen', kort: 'eerst delen, dan zelfde grondtal', ontdek: ONTDEK.vgl, B: 'lp_vgl_b', Z: ['ev_grond', 'ev_deel'], kern: KADER(L`$a^x = a^k \Leftrightarrow x = k$`) + L`<ol><li>Zorg dat de macht alleen staat: deel door het getal ervoor.</li><li>Schrijf beide leden met hetzelfde grondtal.</li><li>De exponenten zijn gelijk.</li></ol>` },
     { id: 'vlog', etappe: 'e4', titel: 'Oplossen met een logaritme', kort: 'als het geen mooie macht is', B: 'lp_vlog_b', Z: ['ev_log', 'ev_aanpak'], kern: KADER(L`$a^x = c \Leftrightarrow x = \log_a(c)$`) + L`<p>$2 \cdot 3^x = 14$</p><p>$3^x = 7$</p><p>$x = \log_3(7) \approx 1{,}77$</p><p>In GeoGebra typ je <code>log(3, 7)</code>: eerst het grondtal.</p>` },
-    { id: 'groei', etappe: 'e5', titel: 'Lineair of exponentieel?', kort: 'verschillen en quotiënten vergelijken', ontdek: ONTDEK.groei, B: 'lp_groei_b', Z: ['gr_tabel', 'gr_soort'], kern: tabelT(['lineaire groei', 'exponentiële groei'], [['gelijke verschillen', 'gelijke quotiënten'], [L`$f(t) = b + a \cdot t$`, L`$f(t) = b \cdot a^t$`]]) + '<p>Telkens is $b = f(0)$ de beginwaarde.</p>' },
+    { id: 'groei', etappe: 'e5', titel: 'Lineair of exponentieel?', kort: 'verschillen en quotiënten vergelijken', ontdek: ONTDEK.groei, B: 'lp_groei_b', Z: ['gr_tabel', 'gr_soort'], kern: tabelT(['lineaire groei', 'exponentiële groei'], [['gelijke verschillen', 'gelijke quotiënten'], [L`$f(t) = b + a \cdot t$`, L`$f(t) = b \cdot a^t$`]]) + '<p>Telkens is $b = f(0)$ de beginwaarde.</p>' + videoBlok('o4yMbHfrrvE') },
     { id: 'pct', etappe: 'e5', titel: 'Van percentage naar groeifactor', kort: 'start altijd van 100 %', ontdek: ONTDEK.pct, B: 'lp_pct_b', Z: ['gr_factor', 'gr_procent'], kern: KADER(L`toename van $p\,\%$: $a = 1 + \frac{p}{100} \qquad$ afname van $p\,\%$: $a = 1 - \frac{p}{100}$`) },
     { id: 'model', etappe: 'e5', titel: 'Een groeimodel opstellen', kort: 'van tekst naar formule', B: 'lp_model_b', Z: ['gr_model', 'gr_bet'], kern: KADER(L`$f(t) = b \cdot a^t$`) + '<ol><li>beginwaarde $b$: de waarde bij $t = 0$</li><li>groeifactor $a$: uit het percentage</li><li>voorschrift schrijven</li><li>$t$ invullen</li></ol>' },
     { id: 'wann', etappe: 'e5', titel: 'Na hoeveel tijd?', kort: 'verdubbelen of halveren, met GeoGebra', ontdek: ONTDEK.wann, B: 'lp_wann_b', Z: ['gr_wanneer'], kern: '<p>De waarde is gegeven, de tijd $t$ is gezocht.</p><ol><li>Stel het voorschrift op.</li><li>Teken in GeoGebra de grafiek en de horizontale rechte op de gevraagde hoogte.</li><li>Lees de $x$-waarde van het snijpunt af: dat is de tijd.</li></ol>' },
