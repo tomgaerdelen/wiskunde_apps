@@ -1164,6 +1164,9 @@ const Ex = (() => {
 })();
 const { LeesFout } = Ex;
 const tx = s => Ex.texVan(s);
+// Grenzen aanpassen met tussenstap (Tom): u = cos 0 = 1, niet meteen u = 1. Geeft de tex die na "u =" komt.
+const xNaar = (u, a) => String(u).replace(/(\d)?(?<![a-z])x(?![a-z(])/g, (m, c) => { const s = String(a), v = /^(\d+|[a-z]+)$/.test(s) ? s : `(${s})`; return c ? `${c}*${v}` : v; });
+const grensT = (u, a, ua) => { const eind = tx(String(ua)); if (String(u) === 'x') return eind; const mid = tx(xNaar(u, a)); return mid === eind ? eind : `${mid} = ${eind}`; };
 
 // ########## nakijken.js ##########
 const OK = (msg = 'Juist!', extra = {}) => Object.assign({ ok: true, msg }, extra);
@@ -2466,6 +2469,8 @@ function cirkelFig(bogen, open = []) {
 const VIDEOS = [
     { yt: 'NmJaeHNP50s', titel: 'Logaritmen deel 1: theorie', min: '2,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
     { yt: 'r-xdooIT160', titel: 'Logaritmen deel 2: voorbeelden', min: '3,5', onderdeel: 'SO 1 · Logaritmen berekenen' },
+    { yt: 'MGpTEIIrhNE', titel: 'Van goniometrische cirkel naar sinusgrafiek', min: '5', onderdeel: 'SO 5 · Sinusfuncties en vergelijkingen' },
+    { yt: '_ZokyEt_i6E', titel: 'De algemene sinusfunctie', min: '5', onderdeel: 'SO 5 · Sinusfuncties en vergelijkingen' },
     { yt: 'FRq5Ea2XZMk', titel: 'Het product van twee matrices', min: '6,5', onderdeel: 'SO 6 · Bewerkingen met matrices' },
     { yt: 'nhjaWGGS530', titel: 'Lesliematrix: hoe evolueert een populatie?', min: '4,5', onderdeel: 'SO 7 · Toepassingen op matrices' },
     { yt: 'zVKUtXSe_f8', titel: 'Migratie met matrices', min: '5', onderdeel: 'SO 7 · Toepassingen op matrices' },
@@ -5806,12 +5811,12 @@ Object.assign(THEORIE, {
         { titel: 'Sinus en cosinus', gens: ['si_basis'], html:
             `<div class="figuur"><b>$y = \\sin x$</b>${basisFig('sin')}</div><div class="figuur"><b>$y = \\cos x$</b>${basisFig('cos')}</div>`
             + '<table class="th-tabel"><tr><th></th><th>$\\sin x$</th><th>$\\cos x$</th></tr>' + rijT('domein', '$\\text{IR}$', '$\\text{IR}$') + rijT('bereik', '$[-1, 1]$', '$[-1, 1]$') + rijT('periode', '$2\\pi$', '$2\\pi$') + rijT('nulwaarden', '$k\\pi$', '$\\frac{\\pi}{2} + k\\pi$') + rijT('maximum voor', '$x = \\frac{\\pi}{2} + k \\cdot 2\\pi$', '$x = k \\cdot 2\\pi$') + '</table>'
-            + L`<p>Telkens met $k \in Z$. De cosinus is een verschoven sinus: $\cos x = \sin\left(x + \frac{\pi}{2}\right)$.</p>` },
+            + L`<p>Telkens met $k \in Z$. De cosinus is een verschoven sinus: $\cos x = \sin\left(x + \frac{\pi}{2}\right)$.</p>` + videoBlok('MGpTEIIrhNE') },
         { titel: 'De tangens', gens: ['si_tan'], html:
             `<div class="figuur">${tanFig()}</div>` + L`<ul><li>domein: $\text{IR} \setminus \left\{\frac{\pi}{2} + k\pi\right\}$, want daar is $\cos x = 0$</li><li>bereik: $\text{IR}$</li><li>periode: $\pi$</li><li>nulwaarden: $k\pi$</li><li>V.A.: $x = \frac{\pi}{2} + k\pi$</li></ul>` },
         { titel: 'De algemene sinusfunctie', gens: ['si_lees', 'si_top', 'si_recht'], html:
             KADER(L`$f(x) = a \cdot \sin\left[b\left(x - c\right)\right] + d \qquad a > 0,\; b > 0$`) + `<table class="th-tabel">${rijT('$a$', 'amplitude: van de evenwichtslijn tot een top')}${rijT('$b$', 'periode $p = \\frac{2\\pi}{b}$')}${rijT('$c$', 'horizontale verschuiving: hier gaat de grafiek stijgend door de evenwichtslijn')}${rijT('$d$', 'evenwichtslijn $y = d$')}</table>`
-            + `<p><b>Schetsen in een rechthoek.</b> Voorbeeld: $f(x) = ${sfT(THF)}$.</p><p>${parT(THF)}</p><div class="figuur">${sfFig(THF)}</div><p>Horizontaal van $c$ tot $c + p$, verticaal van $d - a$ tot $d + a$. Start in $(c, d)$ en stijg. De top ligt een kwart periode verder.</p>` },
+            + `<p><b>Schetsen in een rechthoek.</b> Voorbeeld: $f(x) = ${sfT(THF)}$.</p><p>${parT(THF)}</p><div class="figuur">${sfFig(THF)}</div><p>Horizontaal van $c$ tot $c + p$, verticaal van $d - a$ tot $d + a$. Start in $(c, d)$ en stijg. De top ligt een kwart periode verder.</p>` + videoBlok('_ZokyEt_i6E') },
         { titel: 'Naar de standaardvorm', gens: ['si_std', 'si_min', 'si_cos'], html:
             L`<ol><li>Zet $b$ buiten haakjes: $\sin(3x - \pi) = \sin\left[3\left(x - \frac{\pi}{3}\right)\right]$</li><li>Is $b < 0$: $\sin(-\alpha) = -\sin \alpha$</li><li>Is $a < 0$: $-\sin \alpha = \sin(\alpha + \pi)$</li><li>Staat er een cosinus: $\cos \alpha = \sin\left(\alpha + \frac{\pi}{2}\right)$</li></ol><p>Tel eerst $\pi$ of $\frac{\pi}{2}$ op bij de hoek en zet pas daarna $b$ buiten haakjes.</p>` },
         { titel: 'Voorschrift opstellen', gens: ['si_voor', 'si_twee', 'si_koppel', 'si_verand', 'si_vraag'], html:
@@ -5931,8 +5936,8 @@ Object.assign(ONTDEK, {
 });
 LP_ETAPPES.push({ id: 'so5', naam: 'Sinusfuncties en vergelijkingen (SO 5)' });
 LP.push(
-    { id: 'golf', etappe: 'so5', titel: 'Van cirkel naar grafiek', kort: 'toppen, nulwaarden en periode', ontdek: ONTDEK.golf, B: 'lp_golf_b', Z: ['lp_golf_z', 'si_basis', 'si_tan'], kern: '<div class="figuur">' + basisFig('sin') + '</div>' + L`<ul><li>$\sin x$: nulwaarden $k\pi$, maximum bij $\frac{\pi}{2} + k \cdot 2\pi$</li><li>$\cos x$: nulwaarden $\frac{\pi}{2} + k\pi$, maximum bij $k \cdot 2\pi$</li><li>periode $2\pi$, bereik $[-1, 1]$</li></ul>` },
-    { id: 'par', etappe: 'so5', titel: 'Wat doen a, b, c en d?', kort: 'amplitude, periode, verschuiving, rechthoek', ontdek: ONTDEK.par, B: 'lp_par_b', Z: ['lp_par_z', 'si_recht', 'si_lees'], kern: KADER(L`$f(x) = a \cdot \sin\left[b\left(x - c\right)\right] + d$`) + L`<ul><li>$a$: amplitude</li><li>$p = \frac{2\pi}{b}$: periode</li><li>$c$: hier start de golf, stijgend door de evenwichtslijn</li><li>$y = d$: evenwichtslijn</li></ul><p>Rechthoek: van $c$ tot $c + p$ en van $d - a$ tot $d + a$. De top ligt een kwart periode na $c$.</p>` },
+    { id: 'golf', etappe: 'so5', titel: 'Van cirkel naar grafiek', kort: 'toppen, nulwaarden en periode', ontdek: ONTDEK.golf, B: 'lp_golf_b', Z: ['lp_golf_z', 'si_basis', 'si_tan'], kern: '<div class="figuur">' + basisFig('sin') + '</div>' + L`<ul><li>$\sin x$: nulwaarden $k\pi$, maximum bij $\frac{\pi}{2} + k \cdot 2\pi$</li><li>$\cos x$: nulwaarden $\frac{\pi}{2} + k\pi$, maximum bij $k \cdot 2\pi$</li><li>periode $2\pi$, bereik $[-1, 1]$</li></ul>` + videoBlok('MGpTEIIrhNE') },
+    { id: 'par', etappe: 'so5', titel: 'Wat doen a, b, c en d?', kort: 'amplitude, periode, verschuiving, rechthoek', ontdek: ONTDEK.par, B: 'lp_par_b', Z: ['lp_par_z', 'si_recht', 'si_lees'], kern: KADER(L`$f(x) = a \cdot \sin\left[b\left(x - c\right)\right] + d$`) + L`<ul><li>$a$: amplitude</li><li>$p = \frac{2\pi}{b}$: periode</li><li>$c$: hier start de golf, stijgend door de evenwichtslijn</li><li>$y = d$: evenwichtslijn</li></ul><p>Rechthoek: van $c$ tot $c + p$ en van $d - a$ tot $d + a$. De top ligt een kwart periode na $c$.</p>` + videoBlok('_ZokyEt_i6E') },
     { id: 'std', etappe: 'so5', titel: 'De standaardvorm', kort: 'b buiten haakjes, mintekens wegwerken', ontdek: ONTDEK.std, B: 'lp_std_b', Z: ['lp_std_z', 'si_std', 'si_cos'], kern: KADER(L`$-\sin \alpha = \sin(\alpha + \pi) \qquad \sin(-\alpha) = -\sin \alpha \qquad \cos \alpha = \sin\left(\alpha + \frac{\pi}{2}\right)$`) + L`<p>Pas eerst de regel toe, zet daarna $b$ buiten haakjes:</p><p>$\sin(2x - \pi) = \sin\left[2\left(x - \frac{\pi}{2}\right)\right]$</p>` },
     { id: 'voor', etappe: 'so5', titel: 'Voorschrift uit een grafiek', kort: 'a, d, p en c aflezen', ontdek: ONTDEK.voor, B: 'lp_voor_b', Z: ['lp_voor_z', 'si_twee'], kern: `<table class="th-tabel">${rijT('$a = \\frac{\\text{max} - \\text{min}}{2}$', '$d = \\frac{\\text{max} + \\text{min}}{2}$')}${rijT('$b = \\frac{2\\pi}{p}$', '$c$: stijgend door $y = d$')}</table><p>Meerdere waarden van $c$ zijn goed: ze verschillen een periode.</p>` },
     { id: 'gvgl', etappe: 'so5', titel: 'Goniometrische vergelijkingen', kort: 'twee reeksen, delen door b', ontdek: ONTDEK.gvgl, B: 'lp_gvgl_b', Z: ['lp_gvgl_z', 'gv_b', 'gv_c'], kern: KADER(L`$\sin x = \sin \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = \pi - \alpha + k \cdot 2\pi$`) + KADER(L`$\cos x = \cos \alpha \Leftrightarrow x = \alpha + k \cdot 2\pi \;\lor\; x = -\alpha + k \cdot 2\pi$`) + L`<p>Afzonderen, cirkel, twee reeksen, delen door $b$ (ook de periode), $c$ naar rechts.</p>` },
@@ -6953,7 +6958,7 @@ if (DEEL !== 'alles' && DEEL !== 'videos') {   // videos: enkel het videoscherm,
 }
 
 // uitlegvideo's (app-motor/videos.js): de tegel staat enkel bij de kaarten waarvan de leerstof een video heeft
-if (['rijen', 'gonio', 'complex'].includes(DEEL)) VIDEOS.splice(0);
+if (['rijen', 'complex'].includes(DEEL)) VIDEOS.splice(0);
 if (DEEL === 'videos') {   // portaalkaart "Uitlegvideo's": meteen het videoscherm, terug naar het portaal
     const scherm = renderVideos;
     renderVideos = () => { scherm(); APP.querySelector('[data-act="menu"]').outerHTML = '<a class="terug" style="text-decoration:none" href="index.html">← Alle apps</a>'; };
