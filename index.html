@@ -422,7 +422,7 @@
 <div id="rem-melding" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rem-melding-titel">
   <div class="modal-box rem-box">
     <h2 id="rem-melding-titel">📝 Remediëring te maken</h2>
-    <p>Je leerkracht vraagt je deze remediëring te maken. Je rapport gaat daarna automatisch naar je leerkracht.</p>
+    <p><span id="rem-melding-uitleg">Je leerkracht vraagt je deze remediëring te maken.</span> Je rapport gaat daarna automatisch naar je leerkracht.</p>
     <div id="rem-melding-lijst"></div>
     <div class="modal-actions">
       <button class="btn-cancel rem-later" onclick="remLater()">Doe ik later nog</button>
@@ -783,7 +783,7 @@ const APPS = [
     "beschrijving": "Vóór de toets: een oefentoets met meteen feedback per oefening. Fout? Dan krijg je een tip en een tweede kans, daarna de uitwerking. Je mag zo vaak oefenen als je wil. Je rapport komt automatisch bij je leerkracht.",
     "bestand": "remediering.html?soort=voorbereiding",
     "sem": 2,
-    "versie": "1.5",
+    "versie": "1.6",
     "nieuw": false,
     "onderdeel": "Remediëring",
     "klassen": [
@@ -1291,7 +1291,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   toonRemMelding();
 });
 
-// --- Remediëring te maken (toegewezen via de klasapp; enkel de code gaat naar de server) ---
+// --- Remediëring of toetsvoorbereiding te maken (toegewezen door de leerkracht; enkel de code en de klas gaan naar de server) ---
 function remEsc(t) {
   return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -1306,15 +1306,22 @@ async function toonRemMelding() {
   const klas = (localStorage.getItem('wisk_leerling_klas') || '').trim();
   try { if (code && sessionStorage.getItem('rem_later') === code) return; } catch (e) { /* geen opslag */ }
   if (!code || !klas || klas === 'alle klassen') return;
-  let open = [];
-  try { open = await RemOpdrachten.zichtbareOpen(code, klas); } catch (e) { return; }
-  if (beurt !== remBeurt || !open.length) return;
+  const veilig = p => Promise.resolve(p).catch(() => []);
+  const [open, voorb] = await Promise.all([veilig(RemOpdrachten.zichtbareOpen(code, klas)), veilig(RemOpdrachten.voorbereidingen ? RemOpdrachten.voorbereidingen(code, klas) : [])]);
+  if (beurt !== remBeurt || !(open.length + voorb.length)) return;
   const nu = Date.now();
+  document.getElementById('rem-melding-titel').textContent = !voorb.length ? '📝 Remediëring te maken' : !open.length ? '📝 Voorbereiding te maken' : '📝 Nog te maken';
+  document.getElementById('rem-melding-uitleg').textContent = `Je leerkracht vraagt je ${!voorb.length ? 'deze remediëring' : !open.length ? 'deze voorbereiding' : 'dit'} te maken.`;
   document.getElementById('rem-melding-lijst').innerHTML = open.map(o => {
     const laat = Date.parse(o.deadline) < nu, dag = RemOpdrachten.fmtDeadline(o.deadline);
     return `<div class="rem-item${laat ? ' te-laat' : ''}"><div><strong>${remEsc(o.titel || ('Remediëring ' + o.rem_id))}</strong>` +
       `<div class="rem-wanneer">${laat ? `De deadline was ${remEsc(dag)}. Maak ze zo snel mogelijk.` : `Maak ze uiterlijk ${remEsc(dag)}.`}</div></div>` +
       `<a class="rem-nu" href="remediering.html?rem=${encodeURIComponent(o.rem_id)}&amp;opdracht=${encodeURIComponent(o.id)}" onclick="remLater()">Nu maken →</a></div>`;
+  }).join('') + voorb.map(o => {
+    const laat = Date.parse(o.deadline) < nu, dag = RemOpdrachten.fmtDeadline(o.deadline);
+    return `<div class="rem-item${laat ? ' te-laat' : ''}"><div><strong>Voorbereiding ${remEsc(o.item.titel)}</strong>` +
+      `<div class="rem-wanneer">${laat ? `De deadline was ${remEsc(dag)}. Maak ze nog vóór de toets.` : `Maak ze uiterlijk ${remEsc(dag)}.`}</div></div>` +
+      `<a class="rem-nu" href="remediering.html?soort=voorbereiding&amp;toets=${encodeURIComponent(o.tv_id)}" onclick="remLater()">Nu maken →</a></div>`;
   }).join('');
   vak.classList.add('open');
 }
