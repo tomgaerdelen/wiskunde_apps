@@ -2835,6 +2835,7 @@ function renderVideos() {
 // ########## video_lijst.js ##########
 // Uitlegvideo's van Tom in deze app, in de volgorde van de leerstof (zie portaal-tools/app-motor/videos.js).
 const VIDEOS = [
+    { yt: 'eG0_UnifV5M', titel: 'De middelwaardestelling', min: '5', onderdeel: 'Gemiddelde waarde (SO 1)', tekst: 'Wat de stelling zegt, waarom ze klopt en hoe je de gemiddelde waarde berekent.' },
     { yt: 'MiwFHCPF-y0', titel: 'Wat is een differentiaal?', min: '3,5', onderdeel: 'Substitutie (SO 4)', tekst: 'Een wortel schatten met de raaklijn: de differentiaal en de echte toename.' },
 ];
 
@@ -2889,7 +2890,7 @@ const THEORIE = {
             + L`<p>Voorbeeld: $f(x) = 2x$ en $F(2) = 3$.</p><ul><li>Alle primitieven: $F(x) = x^2 + c$</li><li>Voorwaarde: $F(2) = 3 \Leftrightarrow 4 + c = 3 \Leftrightarrow c = -1$</li><li>Opl: $F(x) = x^2 - 1$</li></ul>` },
         { titel: 'Gemiddelde waarde', gens: ['gm_recht', 'gm_veel', 'gm_c', 'gm_sport', 'gm_par'], html:
             L`<p>De gemiddelde waarde is de <b>hoogte van een rechthoek</b> die even groot is als het gebied bij de grafiek. De breedte van die rechthoek is $b - a$.</p>` + gemFiguur() + KADER(L`$\displaystyle f(c) = \frac{1}{b - a} \cdot \int_a^b f(x)\,\mathrm{d}x \quad$ met $c \in [a, b]$`)
-            + L`<p>De bepaalde integraal bereken je met een primitieve:</p>` + KADER(L`$\int_a^b f(x)\,\mathrm{d}x = \left[F(x)\right]_a^b = F(b) - F(a)$`) + L`<p>Vraagt men ook $c$? Los dan $f(c) = $ gemiddelde waarde op en hou enkel de oplossingen in $[a, b]$.</p>` },
+            + L`<p>De bepaalde integraal bereken je met een primitieve:</p>` + KADER(L`$\int_a^b f(x)\,\mathrm{d}x = \left[F(x)\right]_a^b = F(b) - F(a)$`) + L`<p>Vraagt men ook $c$? Los dan $f(c) = $ gemiddelde waarde op en hou enkel de oplossingen in $[a, b]$.</p>` + videoBlok('eG0_UnifV5M') },
     ],
 };
 
@@ -4008,7 +4009,7 @@ const LP = [
     { id: 'ls4_prim', etappe: 'geor', titel: 'Primitieven en een voorwaarde', kort: 'het omgekeerde van afleiden', ontdek: ONTDEK.prim, B: 'ls_prim_b', Z: ['ls_prim_z'],
         kern: KADER(L`$F'(x) = f(x) \quad \Rightarrow \quad \int f(x)\,\mathrm{d}x = F(x) + c, \quad c \in IR$`) + basisTabel() + L`<p>Met een voorwaarde, bv. $F(2) = 3$, vind je de waarde van $c$.</p>` },
     { id: 'ls5_gem', etappe: 'geor', titel: 'Gemiddelde waarde', kort: 'de rechthoek die even groot is', ontdek: ONTDEK.gem, B: 'ls_gem_b', Z: ['ls_gem_z', 'gm_c'],
-        kern: gemFiguur() + KADER(L`$\displaystyle f(c) = \frac{1}{b - a} \cdot \int_a^b f(x)\,\mathrm{d}x$`) + L`<p>De integraal bereken je met een primitieve:</p>` + KADER(L`$\int_a^b f(x)\,\mathrm{d}x = \left[F(x)\right]_a^b = F(b) - F(a)$`) },
+        kern: gemFiguur() + KADER(L`$\displaystyle f(c) = \frac{1}{b - a} \cdot \int_a^b f(x)\,\mathrm{d}x$`) + L`<p>De integraal bereken je met een primitieve:</p>` + KADER(L`$\int_a^b f(x)\,\mathrm{d}x = \left[F(x)\right]_a^b = F(b) - F(a)$`) + videoBlok('eG0_UnifV5M') },
 ];
 
 // ########## leerpad_2.js ##########
