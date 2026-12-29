@@ -1303,6 +1303,12 @@ async function tvStart() {
   if (!window.TV_LIJST) { try { await tvLaadScript('toetsvoorbereiding/lijst.js?t=' + Date.now()); } catch (e) { /* hieronder gemeld */ } }
   if (!window.TvInzendingen) { try { await tvLaadScript('tv-inzendingen.js'); } catch (e) { /* versturen later opnieuw */ } }
   tvToonLijst();
+  // Vanuit de melding in het portaal: meteen de juiste voorbereiding (één keer, zodat vernieuwen of teruggaan de lijst toont).
+  const wens = new URLSearchParams(location.search).get('toets');
+  if (wens && leerlingCode() && KLAS && (tvLijst()[KLAS] || []).some(x => x.id === wens && isZichtbaar(x))) {
+    try { history.replaceState(null, '', location.pathname + '?soort=voorbereiding'); } catch (e) { /* oude browser */ }
+    tvOpenSet(wens);
+  }
   if (leerlingCode()) tvVerstuurWachtrij().catch(() => {});
 }
 function tvGeenCode() {
