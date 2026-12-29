@@ -66,6 +66,27 @@
       .filter(r => r.item && isZichtbaar(r.item, nu));
   }
 
+  // Oproepen voor een toetsvoorbereiding (29/12/2026, via Lescentrum): enkel de eigen, niet-ingediende en niet-vervallen.
+  // De titel komt uit toetsvoorbereiding/lijst.js; die wordt pas geladen als er een oproep is. Bij een fout: [].
+  function laadTvLijst() {
+    if (window.TV_LIJST) return Promise.resolve();
+    return new Promise(ok => {
+      const s = document.createElement('script'), klaar = () => { clearTimeout(t); ok(); }, t = setTimeout(ok, tijdslimiet.rpc);
+      s.src = 'toetsvoorbereiding/lijst.js'; s.onload = s.onerror = klaar; document.head.appendChild(s);
+    });
+  }
+  async function voorbereidingen(code, klas, nu) {
+    const c = schoneCode(code), k = String(klas || '').trim();
+    if (c.length < 4 || !k || k === 'alle klassen') return [];
+    try {
+      const rijen = await rpc('tv_mijn_oproepen', { p_code: c, p_klas: k });
+      if (!Array.isArray(rijen) || !rijen.length) return [];
+      await laadTvLijst();
+      const items = ((window.TV_LIJST || {})[k]) || [];
+      return rijen.map(r => ({ ...r, item: items.find(it => it.id === r.tv_id) })).filter(r => r.item && isZichtbaar(r.item, nu));
+    } catch (e) { return []; }
+  }
+
   // Rapport opladen en de opdracht als ingediend markeren. Geeft { ok, fout }.
   async function indienen({ id, code, klas, score, poging, vraag, pdfBlob }) {
     const c = schoneCode(code);
@@ -88,5 +109,5 @@
     }
   }
 
-  window.RemOpdrachten = { vervaldatum, isZichtbaar, fmtDeadline, mijn, zichtbareOpen, indienen, tijdslimiet };
+  window.RemOpdrachten = { vervaldatum, isZichtbaar, fmtDeadline, mijn, zichtbareOpen, voorbereidingen, indienen, tijdslimiet };
 })();
