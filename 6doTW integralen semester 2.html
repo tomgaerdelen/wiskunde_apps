@@ -4648,6 +4648,7 @@ function renderVideos() {
 // ########## video_lijst.js ##########
 // Uitlegvideo's van Tom in deze app, in de volgorde van de leerstof (zie portaal-tools/app-motor/videos.js).
 const VIDEOS = [
+    { yt: 'eG0_UnifV5M', titel: 'De middelwaardestelling', min: '5', onderdeel: 'Gemiddelde waarde (SO 1)', tekst: 'Wat de stelling zegt, waarom ze klopt en hoe je de gemiddelde waarde berekent.' },
     { yt: 'MiwFHCPF-y0', titel: 'Wat is een differentiaal?', min: '3,5', onderdeel: 'Differentialen (SO 2)', tekst: 'Een wortel schatten met de raaklijn: de differentiaal en de echte toename.' },
 ];
 
@@ -4693,7 +4694,7 @@ const THEORIE = {
         { titel: 'Gemiddelde waarde (middelwaardestelling)', gens: ['ho_gem1', 'ho_gem2', 'ho_gem3', 'ho_gempar'], html:
             KADER(L`$\displaystyle f(c) = \frac{1}{b - a}\int_a^b f(x)\,\mathrm{d}x \quad$ met $c \in [a, b]$`)
             + `<div class="figuur">${grafiek({ x: [-.6, 4.6], y: [-.6, 5], krommen: [{ f: 'x^2/4 + 1/2', a: -.4, b: 4.2 }], rechthoeken: [{ a: 0, b: 4, h: 11 / 6, kleur: KLEUR.extra }], lijnen: [{ van: [4 / Math.sqrt(3), 0], naar: [4 / Math.sqrt(3), 11 / 6] }], punten: [[4 / Math.sqrt(3), 11 / 6, { kleur: KLEUR.extra }]], tekst: [{ op: [4 / Math.sqrt(3) + .25, .35], t: 'c' }], hoog: 230, titel: 'rechthoek met gemiddelde hoogte' })}</div>`
-            + L`<p>De rechthoek met breedte $b - a$ en hoogte $f(c)$ heeft dezelfde oppervlakte als het gebied onder de grafiek. Los $f(c) = f_{gem}$ op en controleer: "want $c \in [a, b]$". Soms zijn er twee waarden van $c$.</p>` },
+            + L`<p>De rechthoek met breedte $b - a$ en hoogte $f(c)$ heeft dezelfde oppervlakte als het gebied onder de grafiek. Los $f(c) = f_{gem}$ op en controleer: "want $c \in [a, b]$". Soms zijn er twee waarden van $c$.</p>` + videoBlok('eG0_UnifV5M') },
         { titel: 'De hoofdstelling en limieten', gens: ['ho_afg', 'ho_lim'], html:
             KADER(L`$\displaystyle I_a(x) = \int_a^x f(t)\,\mathrm{d}t \quad\Rightarrow\quad I_a'(x) = f(x)$ en $I_a(a) = 0$`) + L`<p>Staat $x$ onderaan, wissel dan eerst de grenzen om (minteken).</p><p><b>Limiet:</b> als de grenzen gelijk worden, is de integraal 0. Je krijgt vaak $\frac{0}{0}$. Gebruik dan de regel van de l'Hôpital en leid de teller af met de hoofdstelling: je moet de integraal zelf niet uitrekenen.</p>` },
     ],
@@ -4806,7 +4807,7 @@ const LP = [
     { id: 'lp4_prim', etappe: 'geor', titel: 'Primitieve en bepaalde integraal', kort: 'van oppervlakte naar $F(b) - F(a)$'.replace(/\$/g, ''), ontdek: ONTDEK.prim, B: 'lp_prim_b', Z: ['lp_prim_z'],
         kern: KADER(L`$\int f(x)\,\mathrm{d}x = F(x) + c,\ c \in IR \qquad \int_a^b f(x)\,\mathrm{d}x = \left[F(x)\right]_a^b = F(b) - F(a)$`) + L`<p>$F$ is een primitieve als $F'(x) = f(x)$. Alle primitieven verschillen enkel een constante. Een onbepaalde integraal eindigt op $+\,c$; een bepaalde integraal is een <b>getal</b>.</p>` },
     { id: 'lp5_gem', etappe: 'geor', titel: 'Gemiddelde waarde', kort: 'de rechthoek die even groot is', ontdek: ONTDEK.gem, B: 'lp_gem_b', Z: ['lp_gem_z'],
-        kern: KADER(L`$\displaystyle f(c) = \frac{1}{b - a}\int_a^b f(x)\,\mathrm{d}x \quad$ met $c \in [a, b]$`) + L`<p>Bereken de integraal, deel door de <b>breedte</b> $b - a$, en los dan $f(c) = f_{gem}$ op. Hou enkel de waarden van $c$ in $[a, b]$: het kunnen er twee zijn.</p>` },
+        kern: KADER(L`$\displaystyle f(c) = \frac{1}{b - a}\int_a^b f(x)\,\mathrm{d}x \quad$ met $c \in [a, b]$`) + L`<p>Bereken de integraal, deel door de <b>breedte</b> $b - a$, en los dan $f(c) = f_{gem}$ op. Hou enkel de waarden van $c$ in $[a, b]$: het kunnen er twee zijn.</p>` + videoBlok('eG0_UnifV5M') },
 ];
 
 // ########## leerpad_opp.js ##########
