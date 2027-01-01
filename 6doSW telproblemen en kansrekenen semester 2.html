@@ -968,6 +968,9 @@ const Ex = (() => {
 })();
 const { LeesFout } = Ex;
 const tx = s => Ex.texVan(s);
+// Grenzen aanpassen met tussenstap (Tom): u = cos 0 = 1, niet meteen u = 1. Geeft de tex die na "u =" komt.
+const xNaar = (u, a) => String(u).replace(/(\d)?(?<![a-z])x(?![a-z(])/g, (m, c) => { const s = String(a), v = /^(\d+|[a-z]+)$/.test(s) ? s : `(${s})`; return c ? `${c}*${v}` : v; });
+const grensT = (u, a, ua) => { const eind = tx(String(ua)); if (String(u) === 'x') return eind; const mid = tx(xNaar(u, a)); return mid === eind ? eind : `${mid} = ${eind}`; };
 
 // ########## nakijken.js ##########
 const OK = (msg = 'Juist!', extra = {}) => Object.assign({ ok: true, msg }, extra);
@@ -3180,7 +3183,7 @@ function renderVideos() {
 // ########## video_lijst.js ##########
 // Uitlegvideo's van Tom in deze app, in de volgorde van de leerstof (zie portaal-tools/app-motor/videos.js).
 const VIDEOS = [
-    { yt: 'l6IYyDuMWhs', titel: 'Herhalingscombinaties', min: 4, onderdeel: 'Combinaties · extra leerstof, niet voor de toets', tekst: 'Kiezen waarbij de volgorde niet telt en herhaling mag: tellen met puntjes en streepjes.' },
+    { yt: 'QUD2YOoiAyY', titel: 'Herhalingscombinaties', min: 4, onderdeel: 'Combinaties · extra leerstof, niet voor de toets', tekst: 'Kiezen waarbij de volgorde niet telt en herhaling mag: tellen met puntjes en streepjes.' },
 ];
 
 // ########## theorie.js ##########
@@ -3209,7 +3212,7 @@ const THEORIE = {
     comb: [
         { titel: 'Combinaties', gens: ['co_een', 'co_match'], html: P_('Je kiest een groepje, en de volgorde speelt geen rol. Elk groepje van $p$ kan je op $p!$ manieren rangschikken, dus deel je de variatie door $p!$.') + KADER(L`$C^{p}_{n} = \frac{V^{p}_{n}}{p!} = \frac{n!}{(n - p)! \, p!}$`) + `<div>${duo({ kop: L`$V^{2}_{4} = 12$`, fig: paarRooster(4, 'V'), uit: 'AB en BA zijn verschillend' }, { kop: L`$C^{2}_{4} = \frac{12}{2!} = 6$`, kleur: KL.o, fig: paarRooster(4, 'C'), uit: 'AB en BA zijn hetzelfde groepje' })}</div>` },
         { titel: 'Meer keuzes en omgekeerd rekenen', gens: ['co_van', 'co_ieder', 'co_terug', 'co_ploeg'], html: LIJST('<b>Uit twee groepen</b>: kies uit elke groep apart (combinatie) en vermenigvuldig.', '<b>Iedereen kiest voor zichzelf</b>: tel de keuzes van één persoon en neem de macht.', '<b>Ploegen zonder naam</b>: deel door $2!$ bij twee ploegen, door $3!$ bij drie ploegen.', L`<b>Aantal terugzoeken</b>: $C^{2}_{n} = \frac{n(n - 1)}{2}$. Los de vergelijking op en neem de positieve oplossing.`) + VB('Kies 2 van 6 yogadocenten en 3 van 5 lesuren.', L`$C^{2}_{6} \cdot C^{3}_{5} = 15 \cdot 10 = 150$`) },
-        { titel: 'Extra: herhalingscombinaties', gens: [], html: P_('Extra leerstof, niet voor de toets.') + videoBlok('l6IYyDuMWhs') },
+        { titel: 'Extra: herhalingscombinaties', gens: [], html: P_('Extra leerstof, niet voor de toets.') + videoBlok('QUD2YOoiAyY') },
     ],
     gem: [
         { titel: 'Welke soort telprobleem?', gens: ['ge_soort', 'ge_koppel'], html: STAPPEN('Rangschik je <b>alles</b>, of kies je een deel?', 'Is de <b>volgorde</b> belangrijk?', 'Mag er <b>herhaling</b> zijn, of zijn er gelijke elementen?') + SOORTTABEL() },
